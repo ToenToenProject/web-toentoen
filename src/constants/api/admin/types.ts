@@ -1,6 +1,7 @@
 export type ChatStatus = 'Unsolved' | 'Process' | 'Done';
 
 export interface Message {
+    id?: string;
     sender: 'user' | 'admin' | 'system';
     text: string;
     time: string;

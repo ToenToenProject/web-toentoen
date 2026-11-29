@@ -6,6 +6,11 @@ import { ChatListPanel } from '@/components/admin/inbox/ChatListPanel';
 import { MainChatArea } from '@/components/admin/inbox/MainChatArea';
 import { adminService } from '@/services/adminService';
 import { RoleGuard } from '@/components/auth/RoleGuard';
+import {
+  getOpsSocket,
+  type LiveChatMessagePayload,
+  type TicketStatusChangedPayload,
+} from '@/lib/socket';
 
 // Map API status to UI labels and styling
 const mapStatusToUI = (apiStatus: string): ChatStatus => {
@@ -27,9 +32,9 @@ function InboxPageContent() {
   const [searchQuery, setSearchQuery] = useState("");
     const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
 
-    const fetchTickets = useCallback(async () => {
+    const fetchTickets = useCallback(async (silent = false) => {
     try {
-      setIsLoadingList(true);
+      if (!silent) setIsLoadingList(true);
       const res = await adminService.getTickets().catch(() => null);
       
       const ticketsArray = res?.tickets || []; 
@@ -99,6 +104,7 @@ function InboxPageContent() {
             const isSystem = m.sender === 'SYSTEM' || m.sender_type === 'SYSTEM' || m.is_auto_reply;
             const isAdmin = m.sender?.toLowerCase() === 'agent' || m.sender?.toLowerCase() === 'admin' || m.sender_type === 'AGENT';
             return {
+              id: m.id ? String(m.id) : undefined,
               sender: isSystem ? 'system' : (isAdmin ? 'admin' : 'user'),
               text: m.message || m.text || "",
               time: m.timestamp || (m.createdAt ? new Date(m.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : "00:00"),
@@ -159,6 +165,100 @@ function InboxPageContent() {
     fetchTicketDetail();
   }, [selectedChatId]);
 
+  // Real-time Socket.io: join/leave room & listen for live chat events
+  useEffect(() => {
+    const socket = getOpsSocket();
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    if (selectedChatId) {
+      socket.emit('ticket:join', { ticketId: selectedChatId });
+      socket.emit('ticket:read', { ticketId: selectedChatId });
+    }
+
+    const handleNewMessage = (msg: LiveChatMessagePayload) => {
+      if (!msg?.ticket_id || msg.ticket_id !== selectedChatId) return;
+
+      const isSystem = msg.sender_type === 'SYSTEM';
+      const isAdmin = msg.sender_type === 'AGENT';
+      const mappedMsg: Message = {
+        id: msg.id,
+        sender: isSystem ? 'system' : isAdmin ? 'admin' : 'user',
+        text: msg.message || '',
+        time:
+          msg.timestamp ||
+          (msg.created_at
+            ? new Date(msg.created_at).toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })
+            : '00:00'),
+        senderName: msg.sender_name,
+      };
+
+      setActiveChat((prev) => {
+        if (!prev || prev.id !== msg.ticket_id) return prev;
+        if (mappedMsg.id && prev.messages.some((m) => m.id === mappedMsg.id)) {
+          return prev;
+        }
+        return {
+          ...prev,
+          lastMessage: mappedMsg.text,
+          lastTime: mappedMsg.time,
+          messages: [...prev.messages, mappedMsg],
+        };
+      });
+    };
+
+    const handleInboxNewMessage = (msg: LiveChatMessagePayload) => {
+      if (!msg?.ticket_id) return;
+      setChatList((prev) =>
+        prev.map((c) =>
+          c.id === msg.ticket_id
+            ? {
+                ...c,
+                lastMessage: msg.message || c.lastMessage,
+                lastTime: msg.timestamp || c.lastTime,
+              }
+            : c
+        )
+      );
+    };
+
+    const handleStatusChanged = ({ ticket_id, status }: TicketStatusChangedPayload) => {
+      if (!ticket_id || !status) return;
+      const mappedStatus = mapStatusToUI(status);
+      setChatList((prev) =>
+        prev.map((c) => (c.id === ticket_id ? { ...c, status: mappedStatus } : c))
+      );
+      setActiveChat((prev) =>
+        prev && prev.id === ticket_id ? { ...prev, status: mappedStatus } : prev
+      );
+    };
+
+    const handleInboxRefresh = () => {
+      fetchTickets(true);
+    };
+
+    socket.on('ticket:new_message', handleNewMessage);
+    socket.on('inbox:new_message', handleInboxNewMessage);
+    socket.on('inbox:new_message', handleInboxRefresh);
+    socket.on('inbox:session_updated', handleInboxRefresh);
+    socket.on('ticket:status_changed', handleStatusChanged);
+
+    return () => {
+      if (selectedChatId) {
+        socket.emit('ticket:leave', { ticketId: selectedChatId });
+      }
+      socket.off('ticket:new_message', handleNewMessage);
+      socket.off('inbox:new_message', handleInboxNewMessage);
+      socket.off('inbox:new_message', handleInboxRefresh);
+      socket.off('inbox:session_updated', handleInboxRefresh);
+      socket.off('ticket:status_changed', handleStatusChanged);
+    };
+  }, [selectedChatId, fetchTickets]);
+
     const handleUpdateStatus = async () => {
     if (!activeChat || isUpdatingStatus) return;
     const nextStatusAPI = activeChat.status === 'Done' ? 'QUEUE' : (activeChat.status === 'Process' ? 'SOLVED' : 'IN_PROGRESS');
@@ -178,7 +278,9 @@ function InboxPageContent() {
   const handleSendMessage = async (text: string) => {
     if (!activeChat) return;
 
+    const tempId = `temp-${Date.now()}`;
     const newMessage: Message = {
+      id: tempId,
       sender: 'admin',
       text: text,
       time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
@@ -190,7 +292,15 @@ function InboxPageContent() {
     } : prev);
 
     try {
-      await adminService.sendTicketMessage(activeChat.id, text);
+      const res: any = await adminService.sendTicketMessage(activeChat.id, text);
+      if (res?.id) {
+        setActiveChat(prev => prev ? {
+          ...prev,
+          messages: prev.messages
+            .map(m => (m.id === tempId ? { ...m, id: String(res.id) } : m))
+            .filter((m, idx, arr) => !m.id || arr.findIndex(x => x.id === m.id) === idx)
+        } : prev);
+      }
     } catch (error: any) {
       console.error("Send Message Error:", error);
       alert(`Pesan gagal dikirim ke server: ${error.message}`);

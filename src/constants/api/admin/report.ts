@@ -147,10 +147,33 @@ export const adminApi = {
     return res.json();
   },
 
-  postAdjudication: async (reportId: string, action: string) => {
+  postAdjudication: async (
+    reportId: string,
+    decision: 'pending' | 'agree' | 'decline' | string,
+    notes?: string,
+    actionTaken?: string
+  ) => {
     if (!reportId) throw new Error("Report ID is required");
-    const payload = { status: action }; 
-    const res = await fetch(`${BASE_URL}/reports/${reportId}/adjudicate`, {
+    const normalized = decision.toLowerCase();
+    const payload: Record<string, unknown> =
+      normalized === 'pending'
+        ? {
+            decision: 'pending',
+            pending_review_hours: 24,
+            ...(notes?.trim() ? { notes: notes.trim() } : {}),
+          }
+        : normalized === 'agree'
+          ? {
+              decision: 'agree',
+              action_taken: actionTaken || 'resolved',
+              ...(notes?.trim() ? { notes: notes.trim() } : {}),
+            }
+          : {
+              decision: 'decline',
+              ...(notes?.trim() ? { notes: notes.trim() } : {}),
+            };
+
+    const res = await fetch(`${BASE_URL}/reports/${encodeURIComponent(reportId)}/adjudicate`, {
       method: 'POST',
       headers: getHeaders(),
       credentials: "include",

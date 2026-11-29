@@ -174,8 +174,8 @@ export default function ReportTicketComponent() {
         {/* KANBAN BOARD */}
         <div className="flex-1 flex gap-3 sm:gap-4 overflow-x-auto min-w-0 snap-x snap-mandatory pb-2">
           {[
-            { title: "Unsolved", data: unsolvedTickets, color: "bg-red-600" },
-            { title: "Pending", data: pendingTickets, color: "bg-orange-500" },
+            { title: "Pending", data: unsolvedTickets, color: "bg-red-600" },
+            { title: "In Progress", data: pendingTickets, color: "bg-orange-500" },
             { title: "Solved", data: solvedTickets, color: "bg-green-600" }
           ].map(col => (
             <div key={col.title} className="w-[85vw] sm:w-[320px] snap-start shrink-0 bg-white border border-gray-300 rounded-xl flex flex-col">

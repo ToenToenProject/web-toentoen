@@ -6,6 +6,16 @@ import { adminService } from '@/services/adminService';
 import { adminApi } from '@/constants/api/admin/report';
 import { KanbanCardSkeleton } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
+import { getOpsSocket } from '@/lib/socket';
+
+const STARTER_AVATAR = '/assets/avatars/starter-photo-profile.jpg';
+
+const getSafeAvatar = (url?: string | null) => {
+  if (!url || url.includes('unsplash.com') || url.includes('pravatar.cc')) {
+    return STARTER_AVATAR;
+  }
+  return url;
+};
 
 const fallbackSidebarMenus = [
   {
@@ -46,9 +56,10 @@ function SupervisorReportContent() {
   const [expandedMenu, setExpandedMenu] = useState<string>("Merchant / Business");
   const [activeCategory, setActiveCategory] = useState<string>("ALL"); // 'ALL' = Semua Laporan
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
-  const [chatInput, setChatInput] = useState("");
+  const [notesInput, setNotesInput] = useState("");
+  const [actionTaken, setActionTaken] = useState("resolved");
+  const [submittingAction, setSubmittingAction] = useState(false);
   const [showFlagMenu, setShowFlagMenu] = useState(false);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Retrieve Kanban tickets, category taxonomies, and supervisor evaluations
   useEffect(() => {
@@ -72,7 +83,7 @@ function SupervisorReportContent() {
             id: s.id || s.worker_id || `ADM-${101 + idx}`,
             name: s.name || "Staff Admin",
             role: s.role || `Staff Admin - Tier 1`,
-            avatar: s.avatar || `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150`,
+            avatar: getSafeAvatar(s.avatar || s.avatar_url),
           }));
           setStaffList(mapped);
         } else if (evalRes.status === 'fulfilled' && evalRes.value?.evaluations?.length) {
@@ -80,13 +91,13 @@ function SupervisorReportContent() {
             id: e.agentId || `SA-${idx + 1}`,
             name: e.agentName || "Staff Admin",
             role: `Staff Admin - ${e.slaBreaches === 0 ? 'Tier 1' : 'Tier 2'}`,
-            avatar: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150`,
+            avatar: STARTER_AVATAR,
           }));
           setStaffList(mapped);
         } else {
           setStaffList([
-            { id: 'ADM-101', name: 'Budi Santoso', role: 'Staff Admin - Tier 1', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150' },
-            { id: 'ADM-102', name: 'Citra Amelia', role: 'Staff Admin - Tier 2', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150' },
+            { id: 'ADM-101', name: 'Budi Santoso', role: 'Staff Admin - Tier 1', avatar: STARTER_AVATAR },
+            { id: 'ADM-102', name: 'Citra Amelia', role: 'Staff Admin - Tier 2', avatar: STARTER_AVATAR },
           ]);
         }
 
@@ -128,9 +139,12 @@ function SupervisorReportContent() {
               const assignedId = item.assigned_staff?.id || item.assignedTo || item.assigned_to || (idx % 2 === 0 ? 'ADM-101' : 'ADM-102');
               const assignedName = item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || (idx % 2 === 0 ? 'Budi Santoso' : 'Citra Amelia');
               const reporterName = item.reporter?.name || item.customerName || item.reporterName || item.customer?.name || 'Pelanggan';
-              const reporterAvatar = item.reporter?.avatar_url || item.avatar || item.customer?.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150';
+              const reporterAvatar = getSafeAvatar(item.reporter?.avatar_url || item.avatar || item.customer?.avatar);
               const ticketCode = item.report_code || (item.id ? (String(item.id).startsWith('#') ? item.id : `#${item.id}`) : `#TK-${group.toUpperCase().slice(0, 2)}-${100 + idx}`);
-              const issueText = item.description || item.reason || item.issue || item.subject || (idx === 0 ? 'saya melakukan pesanan ke toko ayam kopdes, ternyata ada di hutan, saya terkena scam' : 'Laporan Pengguna');
+              const rawIssueText = item.description || item.reason || item.issue || item.subject || (idx === 0 ? 'saya melakukan pesanan ke toko ayam kopdes, ternyata ada di hutan, saya terkena scam' : 'Laporan Pengguna');
+              const issueText = typeof rawIssueText === 'string' && rawIssueText.startsWith('enc::')
+                ? (item.reason || item.subject || 'Pesan terenkripsi (klik kartu untuk memuat percakapan)')
+                : rawIssueText;
               const rawType = (item.type || (item.report_code ? 'report' : def.type)).toLowerCase();
               const finalType = rawType === 'support_ticket' ? 'ticket' : rawType;
 
@@ -141,6 +155,7 @@ function SupervisorReportContent() {
                 assignedTo: assignedId,
                 assignedStaffName: assignedName,
                 name: reporterName,
+                email: item.reporter?.email || item.customer?.email || '',
                 role: item.target_type === 'business' ? '(Merchant)' : (item.role || (idx % 2 === 0 ? '(User)' : '(Merchant)')),
                 isVip: item.priority === 'HIGH' || item.isVip || item.priority === 'VIP',
                 issue: issueText,
@@ -154,8 +169,13 @@ function SupervisorReportContent() {
                 duration: item.elapsed_time || item.duration || '10m',
                 flag: item.flag || { type: group === 'unsolved' ? 'red' : group === 'pending' ? 'orange' : 'green', count: 1 },
                 messages: Array.isArray(item.messages) && item.messages.length > 0 
-                  ? item.messages 
-                  : [{ sender: 'user', text: item.description || item.reason || item.lastMessage || 'Laporan telah diajukan dan sedang diproses tim.' }]
+                  ? item.messages.map((m: any) => ({
+                      ...m,
+                      text: typeof m.text === 'string' && m.text.startsWith('enc::')
+                        ? 'Pesan terenkripsi — sedang memuat versi terdekripsi...'
+                        : m.text,
+                    }))
+                  : [{ sender: 'user', text: issueText }]
               });
             });
           };
@@ -175,7 +195,7 @@ function SupervisorReportContent() {
             });
             if (match) {
               setSelectedTicket(match);
-              setHeaderTab('REPORT');
+              setHeaderTab(match.type === 'ticket' ? 'TICKET' : 'REPORT');
             }
           }
         } else {
@@ -204,7 +224,7 @@ function SupervisorReportContent() {
             type: t.type,
             evidence: [],
             time: '10.00',
-            avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
+            avatar: STARTER_AVATAR,
             duration: '8m',
             flag: { type: idx === 0 ? 'red' : 'green', count: 1 },
             messages: [{ sender: 'user', text: t.subject }]
@@ -220,6 +240,93 @@ function SupervisorReportContent() {
 
     loadData();
     return () => { isMounted = false; };
+  }, []);
+
+  // Real-time Socket.io: refresh Kanban board on reports:board_updated
+  useEffect(() => {
+    const socket = getOpsSocket();
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    const handleBoardUpdated = async () => {
+      const boardRes = await adminApi.getKanbanBoard().catch(() => null);
+      if (!boardRes?.data?.columns) return;
+
+      const cols = boardRes.data.columns;
+      const refreshed: any[] = [];
+      const mapCol = (items: any[], group: 'unsolved' | 'pending' | 'solved') => {
+        if (!Array.isArray(items)) return;
+        items.forEach((item: any, idx: number) => {
+          const rawIssueText =
+            item.description || item.reason || item.issue || item.subject || 'Laporan Pengguna';
+          const issueText =
+            typeof rawIssueText === 'string' && rawIssueText.startsWith('enc::')
+              ? item.reason || item.subject || 'Pesan terenkripsi'
+              : rawIssueText;
+          const rawType = (item.type || (item.report_code ? 'report' : 'report')).toLowerCase();
+          const finalType = rawType === 'support_ticket' ? 'ticket' : rawType;
+          refreshed.push({
+            id:
+              item.report_code ||
+              (item.id ? `#${String(item.id).replace(/^#+/, '')}` : `#TK-${idx}`),
+            rawId: item.report_id || item.id,
+            statusGroup: group,
+            assignedTo:
+              item.assigned_staff?.id || item.assignedTo || item.assigned_to || 'ADM-101',
+            assignedStaffName:
+              item.assigned_staff?.name ||
+              item.assignedStaffName ||
+              item.assigned_staff_name ||
+              'Staff Admin',
+            name:
+              item.reporter?.name ||
+              item.customerName ||
+              item.reporterName ||
+              item.customer?.name ||
+              'Pelanggan',
+            role: item.target_type === 'business' ? '(Merchant)' : '(User)',
+            isVip: item.priority === 'HIGH' || item.isVip || item.priority === 'VIP',
+            issue: issueText,
+            targetName: item.target_name,
+            category:
+              item.category ||
+              item.reportCategory ||
+              item.parent_category ||
+              'Merchant / Business',
+            subcategory: item.subcategory || item.sub_category || item.reason || 'Lainnya',
+            type: finalType,
+            evidence: Array.isArray(item.evidence) ? item.evidence : [],
+            time: item.elapsed_time || item.time || '10.00',
+            avatar: getSafeAvatar(
+              item.reporter?.avatar_url ||
+              item.avatar ||
+              item.customer?.avatar
+            ),
+            duration: item.elapsed_time || item.duration || '10m',
+            flag: item.flag || {
+              type: group === 'unsolved' ? 'red' : group === 'pending' ? 'orange' : 'green',
+              count: 1,
+            },
+            messages:
+              Array.isArray(item.messages) && item.messages.length > 0
+                ? item.messages
+                : [{ sender: 'user', text: issueText }],
+          });
+        });
+      };
+
+      mapCol(cols.unsolved, 'unsolved');
+      mapCol(cols.pending, 'pending');
+      mapCol(cols.solved, 'solved');
+      setTickets(refreshed);
+    };
+
+    socket.on('reports:board_updated', handleBoardUpdated);
+
+    return () => {
+      socket.off('reports:board_updated', handleBoardUpdated);
+    };
   }, []);
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -241,7 +348,7 @@ function SupervisorReportContent() {
           id: t.assignedTo,
           name: t.assignedStaffName,
           role: 'Staff Admin',
-          avatar: t.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150'
+          avatar: getSafeAvatar(t.avatar)
         });
       }
     });
@@ -283,49 +390,95 @@ function SupervisorReportContent() {
       }
     }
   }, [selectedStaff, activeCategory, headerTab, filteredTickets, selectedTicket]);
-  useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-    }
-  }, [selectedTicket?.messages]);
 
   const handleSelectTicket = (ticket: any) => {
     setSelectedTicket(ticket);
+    setNotesInput("");
     setShowFlagMenu(false);
   };
 
-  const handleSendMessage = () => {
-    if (!chatInput.trim() || !selectedTicket) return;
-    
-    const newMessage = { sender: 'admin', text: chatInput };
-    const updatedTicket = { ...selectedTicket, messages: [...selectedTicket.messages, newMessage] };
-    
-    setSelectedTicket(updatedTicket);
-    setTickets(prev => prev.map(t => t.id === updatedTicket.id ? updatedTicket : t));
-    setChatInput("");
-  };
+  const handleAction = async (actionName: 'InProgress' | 'Solve' | 'Decline') => {
+    if (!selectedTicket || submittingAction) return;
+    const targetId = selectedTicket.rawId || String(selectedTicket.id).replace('#', '');
+    const decision: 'pending' | 'agree' | 'decline' =
+      actionName === 'InProgress' ? 'pending' : actionName === 'Solve' ? 'agree' : 'decline';
+    const nextGroup: 'pending' | 'solved' = actionName === 'InProgress' ? 'pending' : 'solved';
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendMessage();
-    }
-  };
-
-  const handleAction = async (actionName: string) => {
-    if (!selectedTicket) return;
-    const cleanId = String(selectedTicket.id).replace('#', '');
+    setSubmittingAction(true);
     try {
-      await adminApi.postAdjudication(cleanId, actionName.toLowerCase()).catch(() => null);
-    } catch (e) {
+      await adminApi.postAdjudication(
+        targetId,
+        decision,
+        notesInput,
+        decision === 'agree'
+          ? (selectedTicket.type === 'ticket' ? 'resolved' : actionTaken)
+          : undefined
+      );
+      setNotesInput("");
+
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === selectedTicket.id ? { ...t, statusGroup: nextGroup } : t
+        )
+      );
+      setSelectedTicket((prev: any) =>
+        prev ? { ...prev, statusGroup: nextGroup } : prev
+      );
+
+      // Refetch board from backend to stay synchronized
+      const boardRes = await adminApi.getKanbanBoard().catch(() => null);
+      if (boardRes?.data?.columns) {
+        const cols = boardRes.data.columns;
+        const refreshed: any[] = [];
+        const mapCol = (items: any[], group: 'unsolved' | 'pending' | 'solved') => {
+          if (!Array.isArray(items)) return;
+          items.forEach((item: any, idx: number) => {
+            const rawIssueText =
+              item.description || item.reason || item.issue || item.subject || 'Laporan Pengguna';
+            const issueText =
+              typeof rawIssueText === 'string' && rawIssueText.startsWith('enc::')
+                ? item.reason || item.subject || 'Pesan terenkripsi'
+                : rawIssueText;
+            const rawType = (item.type || (item.report_code ? 'report' : 'report')).toLowerCase();
+            const finalType = rawType === 'support_ticket' ? 'ticket' : rawType;
+            refreshed.push({
+              id: item.report_code || (item.id ? `#${String(item.id).replace(/^#+/, '')}` : `#TK-${idx}`),
+              rawId: item.report_id || item.id,
+              statusGroup: group,
+              assignedTo: item.assigned_staff?.id || item.assignedTo || item.assigned_to || 'ADM-101',
+              assignedStaffName: item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || 'Staff Admin',
+              name: item.reporter?.name || item.customerName || item.reporterName || item.customer?.name || 'Pelanggan',
+              email: item.reporter?.email || item.customer?.email || '',
+              role: item.target_type === 'business' ? '(Merchant)' : '(User)',
+              isVip: item.priority === 'HIGH' || item.isVip || item.priority === 'VIP',
+              issue: issueText,
+              targetName: item.target_name,
+              category: item.category || item.reportCategory || item.parent_category || 'Merchant / Business',
+              subcategory: item.subcategory || item.sub_category || item.reason || 'Lainnya',
+              type: finalType,
+              evidence: Array.isArray(item.evidence) ? item.evidence : [],
+              time: item.elapsed_time || item.time || '10.00',
+              avatar: getSafeAvatar(item.reporter?.avatar_url || item.avatar || item.customer?.avatar),
+              duration: item.elapsed_time || item.duration || '10m',
+              flag: item.flag || { type: group === 'unsolved' ? 'red' : group === 'pending' ? 'orange' : 'green', count: 1 },
+            });
+          });
+        };
+        mapCol(cols.unsolved, 'unsolved');
+        mapCol(cols.pending, 'pending');
+        mapCol(cols.solved, 'solved');
+        setTickets(refreshed);
+      }
+    } catch (err: any) {
+      console.error('Gagal melakukan ajudikasi:', err);
+      alert(`Gagal memperbarui status: ${err?.message || 'Error server'}`);
+    } finally {
+      setSubmittingAction(false);
     }
-    alert(`Aksi [${actionName}] dipilih. Tiket ${selectedTicket.id} ditindaklanjuti.`);
-    setTickets(prev => prev.filter(t => t.id !== selectedTicket.id));
-    setSelectedTicket(null);
   };
 
   const handleSetPriority = (level: number) => {
-    alert(`Prioritas tiket ${selectedTicket?.id} diubah ke Prioritas ${level}`);
+    alert(`Prioritas laporan ${selectedTicket?.id} diubah ke Prioritas ${level}`);
     setShowFlagMenu(false);
   };
   const renderKanbanCard = (ticket: any, group: string, idx: number) => {
@@ -342,8 +495,9 @@ function SupervisorReportContent() {
       >
         <div className="flex items-start space-x-3 min-w-0">
           <img 
-            src={ticket.avatar} 
+            src={getSafeAvatar(ticket.avatar)} 
             alt="Avatar" 
+            onError={(e) => { e.currentTarget.src = STARTER_AVATAR; }}
             className="w-9 h-9 rounded-full object-cover shrink-0 border border-gray-100 shadow-2xs" 
           />
           <div className="flex-1 min-w-0 text-xs">
@@ -388,20 +542,23 @@ function SupervisorReportContent() {
       {/* 1. TOP HEADER */}
       <header className="bg-white border-b border-gray-200 px-3 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-sm">
         <div className="flex flex-wrap items-center gap-3 lg:gap-6 min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-gray-900">Report & Support Ticket</h1>
-          
+          <h1 className="text-lg sm:text-xl font-extrabold text-gray-900">Report &amp; Support Ticket</h1>
+
           {/* Header Tab: Report vs Support Ticket */}
           <div className="flex bg-white rounded-lg border border-gray-300 overflow-hidden text-sm font-medium shadow-2xs">
-            <button 
+            <button
               type="button"
               onClick={() => setHeaderTab('REPORT')}
               className={`px-5 py-1.5 transition-colors cursor-pointer ${headerTab === 'REPORT' ? 'bg-teal-500 text-white font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               Report
             </button>
-            <button 
+            <button
               type="button"
-              onClick={() => setHeaderTab('TICKET')}
+              onClick={() => {
+                setHeaderTab('TICKET');
+                setActiveCategory('ALL');
+              }}
               className={`px-5 py-1.5 transition-colors cursor-pointer ${headerTab === 'TICKET' ? 'bg-teal-500 text-white font-bold' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               Support Ticket
@@ -498,14 +655,14 @@ function SupervisorReportContent() {
         </div>
 
         <div className="hidden lg:block text-xs font-semibold text-gray-500">
-          Total Tiket Laporan: <span className="font-bold text-gray-800">{filteredTickets.length}</span>
+          Total {headerTab === 'TICKET' ? 'Support Ticket' : 'Laporan'}: <span className="font-bold text-gray-800">{filteredTickets.length}</span>
         </div>
       </header>
 
       {/* 2. MAIN CONTENT AREA */}
       <div className="flex flex-1 min-h-0 overflow-hidden p-3 sm:p-4 gap-4">
-        
         {/* KOLOM KIRI: REPORT CATEGORY SIDEBAR */}
+        {headerTab === 'REPORT' && (
         <div className="hidden lg:flex w-56 xl:w-64 flex-col shrink-0 bg-transparent">
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-bold text-gray-900 text-lg">Kategori Laporan</h2>
@@ -578,6 +735,7 @@ function SupervisorReportContent() {
             })}
           </div>
         </div>
+        )}
 
         {/* KOLOM TENGAH: KANBAN BOARD */}
         <div className="flex-1 min-w-0 flex gap-3 sm:gap-4 overflow-x-auto pb-2 custom-scrollbar snap-x snap-mandatory">
@@ -586,8 +744,8 @@ function SupervisorReportContent() {
           <div className={`w-[85vw] sm:w-[320px] ${selectedTicket ? 'xl:w-[280px] 2xl:w-[320px]' : 'xl:w-auto xl:flex-1'} snap-start flex flex-col border border-gray-300 rounded-xl bg-white shrink-0 shadow-sm overflow-hidden transition-all duration-200`}>
             <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-white shrink-0">
               <div>
-                <h3 className="font-bold text-gray-900 text-lg leading-tight">Unsolved</h3>
-                <p className="text-xs text-gray-500 mt-0.5">{unsolvedTickets.length} Laporan</p>
+                <h3 className="font-bold text-gray-900 text-lg leading-tight">Pending</h3>
+                <p className="text-xs text-gray-500 mt-0.5">{unsolvedTickets.length} Antrean Baru</p>
               </div>
               <span className="bg-red-600 text-white text-sm font-bold px-2.5 py-1 rounded-md">{unsolvedTickets.length}</span>
             </div>
@@ -595,7 +753,7 @@ function SupervisorReportContent() {
               {loading && Array.from({ length: 3 }).map((_, i) => <KanbanCardSkeleton key={i} />)}
               {!loading && unsolvedTickets.length === 0 && (
                 <div className="text-center py-12 px-4 text-xs text-gray-400">
-                  <p className="font-semibold text-gray-600 mb-1">Tidak ada tiket</p>
+                  <p className="font-semibold text-gray-600 mb-1">Tidak ada laporan</p>
                   <p>Belum ada laporan {activeCategory !== 'ALL' ? `kategori "${activeCategory}"` : ''}</p>
                 </div>
               )}
@@ -607,8 +765,8 @@ function SupervisorReportContent() {
           <div className={`w-[85vw] sm:w-[320px] ${selectedTicket ? 'xl:w-[280px] 2xl:w-[320px]' : 'xl:w-auto xl:flex-1'} snap-start flex flex-col border border-gray-300 rounded-xl bg-white shrink-0 shadow-sm overflow-hidden transition-all duration-200`}>
             <div className="p-4 border-b border-gray-100 flex justify-between items-center bg-white shrink-0">
               <div>
-                <h3 className="font-bold text-gray-900 text-lg leading-tight">Pending</h3>
-                <p className="text-xs text-gray-500 mt-0.5">{pendingTickets.length} Tertunda</p>
+                <h3 className="font-bold text-gray-900 text-lg leading-tight">In Progress</h3>
+                <p className="text-xs text-gray-500 mt-0.5">{pendingTickets.length} Sedang Diproses</p>
               </div>
               <span className="bg-orange-500 text-white text-sm font-bold px-2.5 py-1 rounded-md">{pendingTickets.length}</span>
             </div>
@@ -616,8 +774,8 @@ function SupervisorReportContent() {
               {loading && Array.from({ length: 3 }).map((_, i) => <KanbanCardSkeleton key={i} />)}
               {!loading && pendingTickets.length === 0 && (
                 <div className="text-center py-12 px-4 text-xs text-gray-400">
-                  <p className="font-semibold text-gray-600 mb-1">Tidak ada tiket</p>
-                  <p>Belum ada tiket tertunda {activeCategory !== 'ALL' ? `kategori "${activeCategory}"` : ''}</p>
+                  <p className="font-semibold text-gray-600 mb-1">Tidak ada laporan</p>
+                  <p>Belum ada laporan ditinjau {activeCategory !== 'ALL' ? `kategori "${activeCategory}"` : ''}</p>
                 </div>
               )}
               {!loading && pendingTickets.map((ticket, idx) => renderKanbanCard(ticket, 'pending', idx))}
@@ -637,8 +795,8 @@ function SupervisorReportContent() {
               {loading && Array.from({ length: 3 }).map((_, i) => <KanbanCardSkeleton key={i} />)}
               {!loading && solvedTickets.length === 0 && (
                 <div className="text-center py-12 px-4 text-xs text-gray-400">
-                  <p className="font-semibold text-gray-600 mb-1">Tidak ada tiket</p>
-                  <p>Belum ada tiket terselesaikan {activeCategory !== 'ALL' ? `kategori "${activeCategory}"` : ''}</p>
+                  <p className="font-semibold text-gray-600 mb-1">Tidak ada laporan</p>
+                  <p>Belum ada laporan terselesaikan {activeCategory !== 'ALL' ? `kategori "${activeCategory}"` : ''}</p>
                 </div>
               )}
               {!loading && solvedTickets.map((ticket, idx) => renderKanbanCard(ticket, 'solved', idx))}
@@ -662,7 +820,7 @@ function SupervisorReportContent() {
               {/* Detail User Header with Close Button ✕ */}
             <div className="p-4 border-b border-gray-100 flex items-start justify-between gap-2 shrink-0 bg-white shadow-sm z-10">
               <div className="flex items-start space-x-3 min-w-0 flex-1">
-                <img src={selectedTicket.avatar} alt="Profile" className="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0" />
+                <img src={getSafeAvatar(selectedTicket.avatar)} onError={(e) => { e.currentTarget.src = STARTER_AVATAR; }} alt="Profile" className="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0" />
                 <div className="flex-1 text-sm min-w-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-1.5 min-w-0">
@@ -700,78 +858,172 @@ function SupervisorReportContent() {
               </button>
             </div>
 
-            {/* Chat Stream */}
-            <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-5 flex flex-col space-y-4 bg-gray-50/50 custom-scrollbar">
-              {selectedTicket.messages.map((msg: any, index: number) => (
-                <div key={index} className={`flex items-start space-x-3 w-full ${msg.sender === 'admin' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-                  {msg.sender === 'user' && (
-                    <img src={selectedTicket.avatar} alt="User" className="w-8 h-8 rounded-full object-cover shrink-0 border border-gray-200" />
+            {/* Detail Content (1-shot form + resolution note, no chat stream) */}
+            <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-gray-50/50 custom-scrollbar">
+              <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
+                  </span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                      selectedTicket.statusGroup === 'solved'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : selectedTicket.statusGroup === 'pending'
+                          ? 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-red-50 text-red-700 border-red-200'
+                    }`}
+                  >
+                    {selectedTicket.statusGroup === 'solved'
+                      ? 'Solved (Selesai)'
+                      : selectedTicket.statusGroup === 'pending'
+                        ? 'In Progress (Sedang Ditinjau)'
+                        : 'Pending (Antrean Baru)'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 text-xs">
+                  <div>
+                    <span className="text-gray-400 block">Kategori</span>
+                    <span className="font-semibold text-gray-800">
+                      {selectedTicket.category}
+                      {selectedTicket.subcategory ? ` • ${selectedTicket.subcategory}` : ''}
+                    </span>
+                  </div>
+                  {selectedTicket.email && (
+                    <div>
+                      <span className="text-gray-400 block">Email Pelapor</span>
+                      <span className="font-medium text-gray-700">{selectedTicket.email}</span>
+                    </div>
                   )}
-                  <div className={`p-3 shadow-sm text-sm max-w-[80%] xl:max-w-[260px] ${
-                    msg.sender === 'admin' 
-                      ? 'bg-teal-500 text-white rounded-2xl rounded-tr-none' 
-                      : 'bg-white border border-gray-200 rounded-2xl rounded-tl-none text-gray-800'
-                  }`}>
-                    {msg.sender === 'user' && <h5 className="font-bold text-gray-900 mb-1 text-xs">{selectedTicket.name}</h5>}
-                    <p className={`leading-relaxed text-xs ${msg.sender === 'admin' ? 'text-teal-50' : 'text-gray-600'}`}>
-                      {msg.text}
+                  <div>
+                    <span className="text-gray-400 block mb-1">Deskripsi</span>
+                    <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50 border border-gray-100 rounded-lg p-3">
+                      {selectedTicket.issue || '-'}
                     </p>
                   </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Action Buttons & Chat Input */}
-            <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white shrink-0 border-t border-gray-100 space-y-3 relative">
-              <div className="flex space-x-2">
-                <button onClick={() => handleAction('Agree')} className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-lg flex-1 transition-colors cursor-pointer">Agree</button>
-                <button onClick={() => handleAction('Pending')} className="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-4 py-2 rounded-lg flex-1 transition-colors cursor-pointer">Pending</button>
-                <button onClick={() => handleAction('Decline')} className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex-1 transition-colors cursor-pointer">Decline</button>
-                
-                <div className="relative flex">
-                  <button 
-                    onClick={() => setShowFlagMenu(!showFlagMenu)} 
-                    className="bg-teal-500 hover:bg-teal-600 text-white px-3 py-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clipRule="evenodd" /></svg>
-                  </button>
-
-                  {showFlagMenu && (
-                    <div className="absolute bottom-full mb-2 right-0 bg-white border border-gray-200 shadow-xl rounded-lg p-2 flex flex-col space-y-1.5 z-20 min-w-[50px]">
-                      {[3, 2, 1].map((level) => (
-                        <React.Fragment key={level}>
-                          <button onClick={() => handleSetPriority(level)} className="flex items-center space-x-2 text-xs font-bold px-2 py-1.5 hover:bg-gray-100 rounded text-gray-700 transition-colors w-full cursor-pointer">
-                            <svg className={`w-3 h-3 ${level === 3 ? 'text-red-500' : level === 2 ? 'text-orange-500' : 'text-emerald-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg> 
-                            <span>{level}</span>
-                          </button>
-                          {level > 1 && <div className="border-t border-gray-100 w-full"></div>}
-                        </React.Fragment>
+                {Array.isArray(selectedTicket.evidence) && selectedTicket.evidence.length > 0 && (
+                  <div className="pt-2 border-t border-gray-100">
+                    <span className="text-xs font-semibold text-gray-600 block mb-2">
+                      Bukti Lampiran ({selectedTicket.evidence.length})
+                    </span>
+                    <div className="grid grid-cols-2 gap-2">
+                      {selectedTicket.evidence.map((url: string, i: number) => (
+                        <a
+                          key={i}
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block border border-gray-200 rounded-lg overflow-hidden hover:opacity-90"
+                        >
+                          <img src={url} alt={`Bukti ${i + 1}`} className="w-full h-24 object-cover" />
+                        </a>
                       ))}
                     </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="border border-gray-300 rounded-xl p-3 bg-gray-50 flex flex-col shadow-sm focus-within:ring-1 focus-within:ring-teal-500 transition-shadow">
-                <textarea 
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Tulis balasan... (Tekan Enter untuk kirim)" 
-                  className="bg-transparent w-full resize-none text-xs focus:outline-none mb-3 text-gray-700 h-16"
-                ></textarea>
-                
-                <div className="flex justify-end items-center text-gray-500">
-                  <button 
-                    onClick={handleSendMessage}
-                    disabled={!chatInput.trim()}
-                    className="bg-black hover:bg-gray-800 disabled:bg-gray-400 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors cursor-pointer"
-                  >
-                    <span>Kirim</span>
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
             </div>
+
+            {/* Resolution Note & Action Buttons */}
+            {selectedTicket.statusGroup !== 'solved' && (
+              <div className="p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white shrink-0 border-t border-gray-100 space-y-3 relative">
+                {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Tindakan Moderasi (action_taken)
+                    </label>
+                    <select
+                      value={actionTaken}
+                      onChange={(e) => setActionTaken(e.target.value)}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white text-gray-800"
+                    >
+                      <option value="resolved">Selesaikan Laporan (resolved)</option>
+                      <option value="warning">Peringatan Merchant/User (warning)</option>
+                      <option value="remove_content">Hapus Konten / Produk (remove_content)</option>
+                      <option value="suspend_business">Tangguhkan Bisnis / Toko (suspend_business)</option>
+                    </select>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    {selectedTicket.type === 'ticket'
+                      ? 'Pesan / Solusi untuk Pengguna (notes)'
+                      : 'Catatan Internal Moderator (notes)'}
+                  </label>
+                  <textarea
+                    value={notesInput}
+                    onChange={(e) => setNotesInput(e.target.value)}
+                    placeholder={
+                      selectedTicket.type === 'ticket'
+                        ? 'Tulis pesan atau solusi untuk pengguna (opsional, kosongkan untuk pesan default)...'
+                        : 'Tulis catatan internal moderasi (opsional, kosongkan untuk catatan default)...'
+                    }
+                    className="w-full border border-gray-300 rounded-xl p-3 bg-gray-50 resize-none text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 text-gray-700 h-20"
+                  />
+                </div>
+
+                <div className="flex space-x-2">
+                  {selectedTicket.statusGroup === 'unsolved' && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={submittingAction}
+                        onClick={() => handleAction('InProgress')}
+                        className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex-1 transition-colors cursor-pointer"
+                      >
+                        {submittingAction ? 'Memproses...' : 'Tinjau / In Progress'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={submittingAction}
+                        onClick={() => handleAction('Decline')}
+                        className="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex-1 transition-colors cursor-pointer"
+                      >
+                        Tolak (Decline)
+                      </button>
+                    </>
+                  )}
+                  {selectedTicket.statusGroup === 'pending' && (
+                    <button
+                      type="button"
+                      disabled={submittingAction}
+                      onClick={() => handleAction('Solve')}
+                      className="bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex-1 transition-colors cursor-pointer"
+                    >
+                      {submittingAction ? 'Memproses...' : 'Selesaikan'}
+                    </button>
+                  )}
+
+                  <div className="relative flex">
+                    <button
+                      type="button"
+                      onClick={() => setShowFlagMenu(!showFlagMenu)}
+                      className="bg-teal-500 hover:bg-teal-600 text-white px-3 py-2 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clipRule="evenodd" /></svg>
+                    </button>
+
+                    {showFlagMenu && (
+                      <div className="absolute bottom-full mb-2 right-0 bg-white border border-gray-200 shadow-xl rounded-lg p-2 flex flex-col space-y-1.5 z-20 min-w-[50px]">
+                        {[3, 2, 1].map((level) => (
+                          <React.Fragment key={level}>
+                            <button onClick={() => handleSetPriority(level)} className="flex items-center space-x-2 text-xs font-bold px-2 py-1.5 hover:bg-gray-100 rounded text-gray-700 transition-colors w-full cursor-pointer">
+                              <svg className={`w-3 h-3 ${level === 3 ? 'text-red-500' : level === 2 ? 'text-orange-500' : 'text-emerald-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg>
+                              <span>{level}</span>
+                            </button>
+                            {level > 1 && <div className="border-t border-gray-100 w-full"></div>}
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           </>
         )}

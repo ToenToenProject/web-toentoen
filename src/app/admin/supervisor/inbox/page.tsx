@@ -10,6 +10,11 @@ import {
 } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { Lightbulb, CheckCheck, Check } from 'lucide-react';
+import {
+  getOpsSocket,
+  type LiveChatMessagePayload,
+  type TicketStatusChangedPayload,
+} from '@/lib/socket';
 
 interface CustomerAccountOverview {
   account_since?: string;
@@ -158,124 +163,121 @@ function SupervisorInboxContent() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-  useEffect(() => {
-    let isMounted = true;
-    const fetchSupervisorTickets = async () => {
-      try {
-        setLoading(true);
-        // Retrieve all active unassigned and in-progress tickets for supervisor queue
-        const statusParam = activeTab === 'queue' ? 'all' : 'SOLVED';
-        const res = await adminService.getTickets({
-          status: statusParam,
-          search: searchQuery.trim() || undefined,
-        }).catch(() => null);
-        
-        if (isMounted) {
-          if (res?.tickets && res.tickets.length > 0) {
-            const rawList = activeTab === 'queue'
-              ? res.tickets.filter((t: any) => t.status !== 'SOLVED' && t.status !== 'CLOSED')
-              : res.tickets.filter((t: any) => t.status === 'SOLVED');
+  const fetchSupervisorTickets = React.useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoading(true);
+      // Retrieve all active unassigned and in-progress tickets for supervisor queue
+      const statusParam = activeTab === 'queue' ? 'all' : 'SOLVED';
+      const res = await adminService.getTickets({
+        status: statusParam,
+        search: searchQuery.trim() || undefined,
+      }).catch(() => null);
 
-            const mapped = rawList.map((t: any, idx: number) => {
-              const ticketId = t.ticket_id || t.id || `tkt-${idx + 1}`;
-              const rawCode = t.ticket_id || t.ticket_code || t.code || t.id || `TK-${idx + 1}`;
-              let sanitized = String(rawCode).replace(/^#+/, '').trim();
-              sanitized = sanitized.replace(/-+/g, '-');
-              if (sanitized.startsWith('-')) sanitized = sanitized.slice(1);
-              const upper = sanitized.toUpperCase();
-              if (!upper.startsWith('TK-') && !upper.startsWith('TCK-') && !upper.startsWith('TKT-') && !upper.startsWith('RPT-')) {
-                sanitized = `TK-${sanitized}`;
-              }
-              const displayCode = `#${sanitized.toUpperCase()}`;
-              const isVip = t.is_vip || t.priority === 'VIP' || t.customer?.is_vip || t.requester?.is_vip || false;
-              const customerName = t.customer?.name || t.requester?.name || 'Pelanggan';
-              const rawCustAvatar = t.customer?.avatar_url || t.requester?.avatar_url || t.customer?.avatar || t.avatar;
-              const customerAvatar = (rawCustAvatar && !rawCustAvatar.includes('unsplash.com') && !rawCustAvatar.includes('pravatar.cc')) 
-                ? rawCustAvatar 
-                : "/assets/avatars/starter-photo-profile.jpg";
-              const customerEmail = t.customer?.email || t.requester?.email || 'user@toentoen.com';
-              const customerPhone = t.customer?.phone || t.requester?.phone || '-';
-              const customerId = t.customer?.id || t.requester?.id || ticketId;
+      if (res?.tickets && res.tickets.length > 0) {
+        const rawList = activeTab === 'queue'
+          ? res.tickets.filter((t: any) => t.status !== 'SOLVED' && t.status !== 'CLOSED')
+          : res.tickets.filter((t: any) => t.status === 'SOLVED');
 
-              return {
-                id: displayCode,
-                ticketId: ticketId,
-                rawId: ticketId,
-                agent: t.assignedTo || "Layla (Admin CS)",
-                date: t.date || (t.updatedAt ? new Date(t.updatedAt).toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' }) : "Hari ini"),
-                rating: t.customer?.rating ?? t.rating ?? null,
-                waitingTime: t.waiting_time || "5m 12s",
-                chatTime: t.chat_time || "8m 30s",
-                avatar: customerAvatar,
-                type: isVip ? "VIP" : "Standard",
-                priority: isVip ? "VIP" : "STANDARD",
-                status: t.status || (activeTab === 'queue' ? 'QUEUE' : 'SOLVED'),
-                subject: t.subject || "Pertanyaan Pelanggan",
-                category: t.category || "Kendala Transaksi",
-                channel: t.channel || "Web Chat",
-                lastMessage: t.last_message || t.lastMessage || "Pesan tiket...",
-                customer: {
-                  id: customerId,
-                  name: customerName,
-                  email: customerEmail,
-                  phone: customerPhone,
-                  avatar: customerAvatar,
-                  is_vip: isVip,
-                  tier: isVip ? "VIP" : "STANDARD"
-                },
-              };
-            });
-            setTickets(mapped);
-
-            // Automatic ticket selection favoring query parameter if present
-            let targetTicket: any = null;
-            if (queryTicketId) {
-              const cleanQuery = queryTicketId.replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
-              
-              // Extract trailing numeric identifier for resilient ticket ID matching
-              const extractDigits = (val: string) => {
-                const match = val.match(/(\d+)$/);
-                return match ? parseInt(match[1], 10) : null;
-              };
-              const queryNum = extractDigits(cleanQuery);
-
-              targetTicket = mapped.find((m: any) => {
-                const cleanId = String(m.id).replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
-                const cleanTicketId = String(m.ticketId || '').replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
-                const cleanRawId = String(m.rawId || '').replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
-                if (queryNum !== null) {
-                  const mNum = extractDigits(cleanId) ?? extractDigits(cleanTicketId) ?? extractDigits(cleanRawId);
-                  if (mNum !== null && mNum === queryNum) return true;
-                }
-                return cleanId === cleanQuery || 
-                       cleanTicketId === cleanQuery || 
-                       cleanRawId === cleanQuery || 
-                       cleanId.includes(cleanQuery) || 
-                       cleanQuery.includes(cleanRawId) ||
-                       cleanQuery.includes(cleanTicketId);
-              });
-            }
-
-            if (targetTicket) {
-              setSelectedTicket(targetTicket);
-            } else if (!selectedTicket || !mapped.some(m => m.id === selectedTicket.id)) {
-              setSelectedTicket(mapped[0]);
-            }
-          } else {
-            setTickets([]);
-            setSelectedTicket(null);
+        const mapped = rawList.map((t: any, idx: number) => {
+          const ticketId = t.ticket_id || t.id || `tkt-${idx + 1}`;
+          const rawCode = t.ticket_id || t.ticket_code || t.code || t.id || `TK-${idx + 1}`;
+          let sanitized = String(rawCode).replace(/^#+/, '').trim();
+          sanitized = sanitized.replace(/-+/g, '-');
+          if (sanitized.startsWith('-')) sanitized = sanitized.slice(1);
+          const upper = sanitized.toUpperCase();
+          if (!upper.startsWith('TK-') && !upper.startsWith('TCK-') && !upper.startsWith('TKT-') && !upper.startsWith('RPT-') && !upper.startsWith('LCS-')) {
+            sanitized = `TK-${sanitized}`;
           }
-        }
-      } catch (err) {
-        console.error("Gagal load supervisor tickets", err);
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    };
+          const displayCode = `#${sanitized.toUpperCase()}`;
+          const isVip = t.is_vip || t.priority === 'VIP' || t.customer?.is_vip || t.requester?.is_vip || false;
+          const customerName = t.customer?.name || t.requester?.name || 'Pelanggan';
+          const rawCustAvatar = t.customer?.avatar_url || t.requester?.avatar_url || t.customer?.avatar || t.avatar;
+          const customerAvatar = (rawCustAvatar && !rawCustAvatar.includes('unsplash.com') && !rawCustAvatar.includes('pravatar.cc'))
+            ? rawCustAvatar
+            : "/assets/avatars/starter-photo-profile.jpg";
+          const customerEmail = t.customer?.email || t.requester?.email || 'user@toentoen.com';
+          const customerPhone = t.customer?.phone || t.requester?.phone || '-';
+          const customerId = t.customer?.id || t.requester?.id || ticketId;
 
-    fetchSupervisorTickets();
-    return () => { isMounted = false; };
-  }, [activeTab, searchQuery]);
+          return {
+            id: displayCode,
+            ticketId: ticketId,
+            rawId: ticketId,
+            agent: t.assignedTo || "Layla (Admin CS)",
+            date: t.date || (t.updatedAt ? new Date(t.updatedAt).toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' }) : "Hari ini"),
+            rating: t.customer?.rating ?? t.rating ?? null,
+            waitingTime: t.waiting_time || "5m 12s",
+            chatTime: t.chat_time || "8m 30s",
+            avatar: customerAvatar,
+            type: isVip ? "VIP" : "Standard",
+            priority: isVip ? "VIP" : "STANDARD",
+            status: t.status || (activeTab === 'queue' ? 'QUEUE' : 'SOLVED'),
+            subject: t.subject || "Pertanyaan Pelanggan",
+            category: t.category || "Kendala Transaksi",
+            channel: t.channel || "Web Chat",
+            lastMessage: t.last_message || t.lastMessage || "Pesan tiket...",
+            customer: {
+              id: customerId,
+              name: customerName,
+              email: customerEmail,
+              phone: customerPhone,
+              avatar: customerAvatar,
+              is_vip: isVip,
+              tier: isVip ? "VIP" : "STANDARD"
+            },
+          };
+        });
+        setTickets(mapped);
+
+        // Automatic ticket selection favoring query parameter if present
+        let targetTicket: any = null;
+        if (queryTicketId) {
+          const cleanQuery = queryTicketId.replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
+          const extractDigits = (val: string) => {
+            const match = val.match(/(\d+)$/);
+            return match ? parseInt(match[1], 10) : null;
+          };
+          const queryNum = extractDigits(cleanQuery);
+
+          targetTicket = mapped.find((m: any) => {
+            const cleanId = String(m.id).replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
+            const cleanTicketId = String(m.ticketId || '').replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
+            const cleanRawId = String(m.rawId || '').replace(/^#+/, '').replace(/-+/g, '-').toLowerCase();
+            if (queryNum !== null) {
+              const mNum = extractDigits(cleanId) ?? extractDigits(cleanTicketId) ?? extractDigits(cleanRawId);
+              if (mNum !== null && mNum === queryNum) return true;
+            }
+            return cleanId === cleanQuery ||
+              cleanTicketId === cleanQuery ||
+              cleanRawId === cleanQuery ||
+              cleanId.includes(cleanQuery) ||
+              cleanQuery.includes(cleanRawId) ||
+              cleanQuery.includes(cleanTicketId);
+          });
+        }
+
+        if (targetTicket) {
+          setSelectedTicket(targetTicket);
+        } else {
+          setSelectedTicket((prev: any) => {
+            if (!prev) return mapped[0];
+            return mapped.find((m: any) => m.id === prev.id) || mapped[0];
+          });
+        }
+      } else {
+        setTickets([]);
+        setSelectedTicket(null);
+      }
+    } catch (err) {
+      console.error("Gagal load supervisor tickets", err);
+    } finally {
+      if (!silent) setLoading(false);
+    }
+  }, [activeTab, searchQuery, queryTicketId]);
+
+  useEffect(() => {
+    fetchSupervisorTickets(false);
+  }, [fetchSupervisorTickets]);
 
   // Retrieve ticket messages and customer profile upon ticket selection
   useEffect(() => {
@@ -356,6 +358,91 @@ function SupervisorInboxContent() {
     return () => { isMounted = false; };
   }, [selectedTicket]);
 
+  // Real-time Socket.io: join/leave room & listen for live chat events
+  useEffect(() => {
+    const socket = getOpsSocket();
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    const activeTicketId =
+      selectedTicket?.ticketId || selectedTicket?.rawId || selectedTicket?.id || '';
+
+    if (activeTicketId) {
+      socket.emit('ticket:join', { ticketId: activeTicketId });
+      socket.emit('ticket:read', { ticketId: activeTicketId });
+    }
+
+    const handleNewMessage = (msg: LiveChatMessagePayload) => {
+      if (!msg?.ticket_id || msg.ticket_id !== activeTicketId) return;
+
+      const mappedMsg: TicketMessage = {
+        id: msg.id,
+        sender: msg.sender_type || 'CUSTOMER',
+        senderName: msg.sender_name || (msg.sender_type === 'AGENT' ? 'Admin' : 'Pelanggan'),
+        message: msg.message || '',
+        createdAt: msg.created_at || new Date().toISOString(),
+        timestamp: msg.timestamp,
+      };
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === mappedMsg.id)) return prev;
+        return [...prev, mappedMsg];
+      });
+    };
+
+    const handleInboxNewMessage = (msg: LiveChatMessagePayload) => {
+      if (!msg?.ticket_id) return;
+      setTickets((prev) =>
+        prev.map((t) => {
+          const tid = t.ticketId || t.rawId || t.id;
+          if (tid !== msg.ticket_id) return t;
+          return {
+            ...t,
+            lastMessage: msg.message || t.lastMessage,
+            date: msg.timestamp || t.date,
+          };
+        })
+      );
+    };
+
+    const handleStatusChanged = ({ ticket_id, status }: TicketStatusChangedPayload) => {
+      if (!ticket_id || !status) return;
+      setTickets((prev) =>
+        prev.map((t) => {
+          const tid = t.ticketId || t.rawId || t.id;
+          return tid === ticket_id ? { ...t, status } : t;
+        })
+      );
+      setSelectedTicket((prev: any) => {
+        if (!prev) return prev;
+        const tid = prev.ticketId || prev.rawId || prev.id;
+        return tid === ticket_id ? { ...prev, status } : prev;
+      });
+    };
+
+    const handleInboxRefresh = () => {
+      fetchSupervisorTickets(true);
+    };
+
+    socket.on('ticket:new_message', handleNewMessage);
+    socket.on('inbox:new_message', handleInboxNewMessage);
+    socket.on('inbox:new_message', handleInboxRefresh);
+    socket.on('inbox:session_updated', handleInboxRefresh);
+    socket.on('ticket:status_changed', handleStatusChanged);
+
+    return () => {
+      if (activeTicketId) {
+        socket.emit('ticket:leave', { ticketId: activeTicketId });
+      }
+      socket.off('ticket:new_message', handleNewMessage);
+      socket.off('inbox:new_message', handleInboxNewMessage);
+      socket.off('inbox:new_message', handleInboxRefresh);
+      socket.off('inbox:session_updated', handleInboxRefresh);
+      socket.off('ticket:status_changed', handleStatusChanged);
+    };
+  }, [selectedTicket?.ticketId, selectedTicket?.rawId, selectedTicket?.id, fetchSupervisorTickets]);
+
   // Mutate ticket status (PATCH /tickets/:id/status)
   const handleUpdateStatus = async (targetStatus?: string) => {
     if (!selectedTicket || isUpdatingStatus) return;
@@ -394,7 +481,7 @@ function SupervisorInboxContent() {
         message: currentText,
         createdAt: new Date().toISOString()
       };
-      setMessages(prev => [...prev, newMsg]);
+      setMessages(prev => (prev.some(m => m.id === newMsg.id) ? prev : [...prev, newMsg]));
 
       if (solveTicket) {
         setSelectedTicket((prev: any) => prev ? { ...prev, status: 'SOLVED' } : prev);
