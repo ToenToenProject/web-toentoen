@@ -47,7 +47,7 @@ export const HeroSection = () => {
                     onClick={() => openEarlyAccess("user")}
                     className="inline-flex items-center justify-center rounded-full bg-[#00c2a8] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#00a892] shadow-lg shadow-[#00c2a8]/25 cursor-pointer"
                 >
-                    Daftar Akses Awal Konsumen
+                    Daftar Akses Awal
                 </button>
                 <button
                     type="button"

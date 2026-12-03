@@ -26,7 +26,8 @@ export const adminApi = {
     category?: string; 
     subcategory?: string; 
     assigned_to?: string; 
-    status?: string; 
+    status?: string;
+    flag?: string;
     search?: string; 
   }) => {
     try {
@@ -45,6 +46,9 @@ export const adminApi = {
       }
       if (params?.status) {
         query.append('status', params.status);
+      }
+      if (params?.flag && params.flag !== 'all') {
+        query.append('flag', params.flag);
       }
       if (params?.search) {
         query.append('search', params.search);
@@ -193,6 +197,18 @@ export const adminApi = {
       body: JSON.stringify(payload),
     });
     if (!res.ok) throw new Error(`Post Message Error: ${res.status}`);
+    return res.json();
+  },
+
+  updateReportFlag: async (reportId: string, flag: 'GREEN' | 'YELLOW' | 'RED') => {
+    if (!reportId) throw new Error("Report ID is required");
+    const res = await fetch(`${BASE_URL}/reports/${encodeURIComponent(reportId)}/flag`, {
+      method: 'PATCH',
+      headers: getHeaders(),
+      credentials: "include",
+      body: JSON.stringify({ flag }),
+    });
+    if (!res.ok) throw new Error(`Update Flag Error: ${res.status}`);
     return res.json();
   },
 };

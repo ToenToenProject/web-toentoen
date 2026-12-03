@@ -15,6 +15,16 @@ import {
   type LiveChatMessagePayload,
   type TicketStatusChangedPayload,
 } from '@/lib/socket';
+import {
+  FlagDotBadge,
+  FlagFilterChips,
+  FlagSelectorPopover,
+} from '@/components/admin/common/PriorityFlagControl';
+import {
+  getPriorityFlagMeta,
+  normalizePriorityFlag,
+  type PriorityFlag,
+} from '@/constants/api/admin/priorityFlag';
 
 interface CustomerAccountOverview {
   account_since?: string;
@@ -93,6 +103,10 @@ function SupervisorInboxContent() {
   const [customerDetail, setCustomerDetail] = useState<CustomerProfileDetail | null>(null);
   const [activeTab, setActiveTab] = useState<'queue' | 'solved'>('queue');
   const [filterType, setFilterType] = useState('All');
+  const [flagFilter, setFlagFilter] = useState<'all' | PriorityFlag>('all');
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
   const [loading, setLoading] = useState(false);
@@ -163,17 +177,26 @@ function SupervisorInboxContent() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-  const fetchSupervisorTickets = React.useCallback(async (silent = false) => {
+  const fetchSupervisorTickets = React.useCallback(async (silent = false, targetPage = 1, append = false) => {
     try {
-      if (!silent) setLoading(true);
+      if (append) setLoadingMore(true);
+      else if (!silent) setLoading(true);
       // Retrieve all active unassigned and in-progress tickets for supervisor queue
       const statusParam = activeTab === 'queue' ? 'all' : 'SOLVED';
       const res = await adminService.getTickets({
         status: statusParam,
         search: searchQuery.trim() || undefined,
+        flag: flagFilter,
+        page: targetPage,
+        limit: 20,
       }).catch(() => null);
 
       if (res?.tickets && res.tickets.length > 0) {
+        const totalPages = res.pagination?.totalPages;
+        setHasMore(
+          totalPages != null ? targetPage < totalPages : res.tickets.length >= 20
+        );
+        setPage(targetPage);
         const rawList = activeTab === 'queue'
           ? res.tickets.filter((t: any) => t.status !== 'SOLVED' && t.status !== 'CLOSED')
           : res.tickets.filter((t: any) => t.status === 'SOLVED');
@@ -211,6 +234,8 @@ function SupervisorInboxContent() {
             avatar: customerAvatar,
             type: isVip ? "VIP" : "Standard",
             priority: isVip ? "VIP" : "STANDARD",
+            flag: t.flag,
+            flagMeta: normalizePriorityFlag((t as any).flag, (t as any).flag_meta),
             status: t.status || (activeTab === 'queue' ? 'QUEUE' : 'SOLVED'),
             subject: t.subject || "Pertanyaan Pelanggan",
             category: t.category || "Kendala Transaksi",
@@ -227,7 +252,14 @@ function SupervisorInboxContent() {
             },
           };
         });
-        setTickets(mapped);
+        if (append) {
+          setTickets((prev) => {
+            const existingIds = new Set(prev.map((x) => x.ticketId || x.id));
+            return [...prev, ...mapped.filter((m) => !existingIds.has(m.ticketId || m.id))];
+          });
+        } else {
+          setTickets(mapped);
+        }
 
         // Automatic ticket selection favoring query parameter if present
         let targetTicket: any = null;
@@ -265,15 +297,19 @@ function SupervisorInboxContent() {
           });
         }
       } else {
-        setTickets([]);
-        setSelectedTicket(null);
+        setHasMore(false);
+        if (!append) {
+          setTickets([]);
+          setSelectedTicket(null);
+        }
       }
     } catch (err) {
       console.error("Gagal load supervisor tickets", err);
     } finally {
-      if (!silent) setLoading(false);
+      if (append) setLoadingMore(false);
+      else if (!silent) setLoading(false);
     }
-  }, [activeTab, searchQuery, queryTicketId]);
+  }, [activeTab, searchQuery, flagFilter, queryTicketId]);
 
   useEffect(() => {
     fetchSupervisorTickets(false);
@@ -425,11 +461,39 @@ function SupervisorInboxContent() {
       fetchSupervisorTickets(true);
     };
 
+    const handleFlagChanged = (payload: {
+      ticket_id?: string;
+      flag?: string;
+      flag_meta?: any;
+      action?: string;
+    }) => {
+      if (!payload?.ticket_id) return;
+      if (payload.action && payload.action !== 'flag_changed') return;
+      const nextMeta = normalizePriorityFlag(payload.flag, payload.flag_meta);
+      setTickets((prev) =>
+        prev.map((t) => {
+          const tid = t.ticketId || t.rawId || t.id;
+          return tid === payload.ticket_id
+            ? { ...t, flag: nextMeta.level, flagMeta: nextMeta }
+            : t;
+        })
+      );
+      setSelectedTicket((prev: any) => {
+        if (!prev) return prev;
+        const tid = prev.ticketId || prev.rawId || prev.id;
+        return tid === payload.ticket_id
+          ? { ...prev, flag: nextMeta.level, flagMeta: nextMeta }
+          : prev;
+      });
+    };
+
     socket.on('ticket:new_message', handleNewMessage);
     socket.on('inbox:new_message', handleInboxNewMessage);
     socket.on('inbox:new_message', handleInboxRefresh);
     socket.on('inbox:session_updated', handleInboxRefresh);
     socket.on('ticket:status_changed', handleStatusChanged);
+    socket.on('ticket:flag_changed', handleFlagChanged);
+    socket.on('tickets:updated', handleFlagChanged);
 
     return () => {
       if (activeTicketId) {
@@ -440,6 +504,8 @@ function SupervisorInboxContent() {
       socket.off('inbox:new_message', handleInboxRefresh);
       socket.off('inbox:session_updated', handleInboxRefresh);
       socket.off('ticket:status_changed', handleStatusChanged);
+      socket.off('ticket:flag_changed', handleFlagChanged);
+      socket.off('tickets:updated', handleFlagChanged);
     };
   }, [selectedTicket?.ticketId, selectedTicket?.rawId, selectedTicket?.id, fetchSupervisorTickets]);
 
@@ -459,6 +525,37 @@ function SupervisorInboxContent() {
       alert(`Gagal mengubah status: ${err.message || 'Error server'}`);
     } finally {
       setIsUpdatingStatus(false);
+    }
+  };
+
+  const handleChangeTicketFlag = async (nextFlag: PriorityFlag) => {
+    if (!selectedTicket) return;
+    const ticketIdentifier = selectedTicket.ticketId || selectedTicket.rawId || selectedTicket.id;
+    const prevMeta = selectedTicket.flagMeta || getPriorityFlagMeta('GREEN');
+    const nextMeta = getPriorityFlagMeta(nextFlag);
+
+    // Optimistic UI update
+    setSelectedTicket((prev: any) =>
+      prev ? { ...prev, flag: nextFlag, flagMeta: nextMeta } : prev
+    );
+    setTickets((prev) =>
+      prev.map((t) =>
+        t.id === selectedTicket.id ? { ...t, flag: nextFlag, flagMeta: nextMeta } : t
+      )
+    );
+
+    try {
+      await adminService.updateTicketFlag(ticketIdentifier, nextFlag);
+    } catch (err: any) {
+      setSelectedTicket((prev: any) =>
+        prev ? { ...prev, flag: prevMeta.level, flagMeta: prevMeta } : prev
+      );
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === selectedTicket.id ? { ...t, flag: prevMeta.level, flagMeta: prevMeta } : t
+        )
+      );
+      alert(`Gagal memperbarui flag prioritas: ${err?.message || 'Error server'}`);
     }
   };
 
@@ -582,6 +679,7 @@ function SupervisorInboxContent() {
               </button>
             ))}
           </div>
+          <FlagFilterChips value={flagFilter} onChange={setFlagFilter} />
         </div>
 
         {/* Ticket Items Scrollable */}
@@ -609,6 +707,12 @@ function SupervisorInboxContent() {
               }
               return true;
             })
+            .sort((a, b) => {
+              const rank: Record<string, number> = { RED: 3, YELLOW: 2, GREEN: 1 };
+              const diff = (rank[b.flagMeta?.level || 'GREEN'] || 1) - (rank[a.flagMeta?.level || 'GREEN'] || 1);
+              if (diff !== 0) return diff;
+              return Number(b.type === 'VIP') - Number(a.type === 'VIP');
+            })
             .map((ticket, idx) => {
             const isSelected = selectedTicket?.id === ticket.id;
             return (
@@ -634,15 +738,18 @@ function SupervisorInboxContent() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0 text-xs space-y-1">
-                    <div className="flex justify-between items-center">
+                    <div className="flex justify-between items-center gap-1.5">
                       <h4 className="font-bold text-gray-900 truncate">{ticket.customer?.name || ticket.agent}</h4>
-                      <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        ticket.type === 'VIP' 
-                          ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-2xs' 
-                          : 'bg-gray-100 text-gray-600'
-                      }`}>
-                        {ticket.type}
-                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <FlagDotBadge meta={ticket.flagMeta || getPriorityFlagMeta('GREEN')} />
+                        <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                          ticket.type === 'VIP' 
+                            ? 'bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 shadow-2xs' 
+                            : 'bg-gray-100 text-gray-600'
+                        }`}>
+                          {ticket.type}
+                        </span>
+                      </div>
                     </div>
                     <p className="text-gray-600 text-[11px] truncate font-medium">{ticket.subject}</p>
                     <div className="flex justify-between items-center text-gray-400 text-[10px] pt-0.5">
@@ -654,6 +761,16 @@ function SupervisorInboxContent() {
               </div>
             );
           })}
+          {!loading && hasMore && (
+            <button
+              type="button"
+              disabled={loadingMore}
+              onClick={() => fetchSupervisorTickets(true, page + 1, true)}
+              className="w-full py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {loadingMore ? 'Memuat tiket berikutnya...' : 'Muat Lebih Banyak'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -682,6 +799,12 @@ function SupervisorInboxContent() {
                 <span className="font-semibold text-gray-700">{selectedTicket.id}</span> • Pelanggan: <span className="font-semibold text-gray-800">{selectedTicket.customer?.name || 'Customer'}</span>
               </p>
             </div>
+            <FlagSelectorPopover
+              currentMeta={selectedTicket.flagMeta || getPriorityFlagMeta('GREEN')}
+              onSelect={handleChangeTicketFlag}
+              direction="down"
+              align="right"
+            />
           </div>
         ) : (
           <div className="p-4 text-gray-400 text-sm">Pilih tiket untuk melihat percakapan</div>

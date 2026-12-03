@@ -11,11 +11,11 @@ const INTERNAL_PREFIXES = ["/admin", "/sales", "/cmo", "/social-media"];
 
 export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
-  // Suppress marketing chrome on internal operational dashboards and customer-service
+  // Suppress marketing chrome on internal operational dashboards
   const isInternalAdmin = INTERNAL_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-  const hideChrome = pathname.startsWith("/customer-service") || isInternalAdmin;
+  const hideChrome = isInternalAdmin;
 
   return (
     <AuthProvider>

@@ -1,0 +1,29 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!\\.well-known/|post/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "toentoen.com"
+        }
+      ],
+      "destination": "https://www.toentoen.com/:path",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/.well-known/assetlinks.json",
+      "destination": "https://dev-api.toentoen.com/.well-known/assetlinks.json"
+    },
+    {
+      "source": "/.well-known/apple-app-site-association",
+      "destination": "https://dev-api.toentoen.com/.well-known/apple-app-site-association"
+    },
+    {
+      "source": "/post/:postId",
+      "destination": "https://dev-api.toentoen.com/post/:postId"
+    }
+  ]
+}

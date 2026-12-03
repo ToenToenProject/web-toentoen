@@ -48,7 +48,7 @@ export const ProductCTA = () => {
                     onClick={() => openEarlyAccess("user")}
                     className="mt-auto w-full py-3 rounded-full bg-[#00c2a8] text-white font-bold text-sm hover:bg-[#00a892] transition-colors cursor-pointer"
                 >
-                    Daftar Akses Awal Konsumen
+                    Daftar Akses Awal
                 </button>
                 </div>
 
@@ -95,7 +95,7 @@ export const ProductCTA = () => {
                         onClick={() => openEarlyAccess("user")}
                         className="flex items-center gap-2 rounded-full bg-[#00c2a8] px-8 py-3.5 font-bold text-white transition hover:bg-[#00a892] shadow-lg shadow-[#00c2a8]/25 cursor-pointer"
                     >
-                        <span>Daftar Akses Awal Konsumen</span>
+                        <span>Daftar Akses Awal</span>
                     </button>
                     <button
                         type="button"

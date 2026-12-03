@@ -37,7 +37,7 @@ export const ProductHero = () => {
                         onClick={() => openEarlyAccess("user")} 
                         className="flex items-center gap-2 rounded-full bg-white/20 px-8 py-3.5 font-bold text-white backdrop-blur-md transition hover:bg-white/30 cursor-pointer"
                     >
-                        <span>Daftar Akses Awal Konsumen</span>
+                        <span>Daftar Akses Awal</span>
                     </button>
                 </div>
             </div>

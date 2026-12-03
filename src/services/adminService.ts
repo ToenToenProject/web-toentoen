@@ -250,6 +250,7 @@ export const adminService = {
     search?: string;
     status?: string;
     priority?: string;
+    flag?: string;
     page?: number;
     limit?: number;
   } = {}): Promise<{ tickets: TicketItem[]; pagination?: { page: number; total: number; totalPages: number } }> => {
@@ -257,6 +258,7 @@ export const adminService = {
     if (params.search) query.set("search", params.search);
     if (params.status && params.status !== "all") query.set("status", params.status);
     if (params.priority && params.priority !== "all") query.set("priority", params.priority);
+    if (params.flag && params.flag !== "all") query.set("flag", params.flag);
     query.set("page", String(params.page || 1));
     query.set("limit", String(params.limit || 20));
 
@@ -336,6 +338,20 @@ export const adminService = {
     return fetchApi<{ success: boolean; message: string }>(`/tickets/${ticketId}/status`, {
       method: "PATCH",
       body: JSON.stringify({ status: status.toUpperCase() }),
+    });
+  },
+
+  /**
+   * Update ticket priority flag (GREEN | YELLOW | RED).
+   * PATCH /tickets/:id/flag
+   */
+  updateTicketFlag: async (
+    ticketId: string,
+    flag: 'GREEN' | 'YELLOW' | 'RED'
+  ): Promise<{ success: boolean; data?: any }> => {
+    return fetchApi<{ success: boolean; data?: any }>(`/tickets/${encodeURIComponent(ticketId)}/flag`, {
+      method: "PATCH",
+      body: JSON.stringify({ flag }),
     });
   },
 
