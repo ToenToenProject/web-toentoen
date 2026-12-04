@@ -121,7 +121,7 @@ function parseBoardColumns(cols: any): BoardItem[] {
         name: String(reporterName),
         email: String(item.reporter?.email || item.customer?.email || ''),
         role: item.target_type === 'business' ? '(Merchant)' : (item.role || '(User)'),
-        isVip: Boolean(item.priority === 'HIGH' || item.isVip || item.priority === 'VIP'),
+        isVip: Boolean(item.is_vip || item.isVip || item.tier === 'VIP' || item.reporter?.is_vip || item.reporter?.tier === 'VIP' || item.priority === 'VIP'),
         issue: String(issueText),
         targetName: item.target_name,
         category: String(item.category || item.reportCategory || item.parent_category || def.cat),
@@ -1032,7 +1032,18 @@ function SupervisorReportContent() {
                                   <div className="font-semibold text-gray-900 truncate max-w-[140px]">
                                     {item.name}
                                   </div>
-                                  <div className="text-[10px] text-gray-500">{item.role}</div>
+                                  <div className="flex items-center gap-1.5 mt-0.5">
+                                    <span className="text-[10px] text-gray-500">{item.role}</span>
+                                    <span
+                                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                                        item.isVip
+                                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                                          : 'bg-gray-100 text-gray-600 border border-gray-200'
+                                      }`}
+                                    >
+                                      {item.isVip ? 'VIP' : 'Standard'}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </td>
@@ -1178,9 +1189,20 @@ function SupervisorReportContent() {
               <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/50">
                 <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
+                      </span>
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                          selectedTicket.isVip
+                            ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                            : 'bg-gray-100 text-gray-600 border border-gray-200'
+                        }`}
+                      >
+                        {selectedTicket.isVip ? 'VIP' : 'Standard'}
+                      </span>
+                    </div>
                     {renderStatusPill(selectedTicket.statusGroup)}
                   </div>
 
