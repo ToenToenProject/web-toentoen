@@ -264,8 +264,8 @@ function InboxPageContent() {
   }, [selectedChatId, fetchTickets]);
 
     const handleUpdateStatus = async () => {
-    if (!activeChat || isUpdatingStatus) return;
-    const nextStatusAPI = activeChat.status === 'Done' ? 'QUEUE' : (activeChat.status === 'Process' ? 'SOLVED' : 'IN_PROGRESS');
+    if (!activeChat || isUpdatingStatus || activeChat.status === 'Done') return;
+    const nextStatusAPI = activeChat.status === 'Process' ? 'SOLVED' : 'IN_PROGRESS';
     
     try {
       setIsUpdatingStatus(true);

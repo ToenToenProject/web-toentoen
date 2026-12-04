@@ -67,7 +67,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
           </div>
           <button 
             onClick={onUpdateStatus}
-            disabled={isUpdatingStatus}
+            disabled={isUpdatingStatus || activeChat.status === 'Done'}
             className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center space-x-2 text-white disabled:opacity-50 flex-shrink-0 transition-colors
               ${activeChat.status === 'Done' ? 'bg-green-600 hover:bg-green-700' : (activeChat.status === 'Process' ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-red-500 hover:bg-red-600')}
             `}>

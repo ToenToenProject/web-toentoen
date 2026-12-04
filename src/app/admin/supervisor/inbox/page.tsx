@@ -507,8 +507,9 @@ function SupervisorInboxContent() {
   // Mutate ticket status (PATCH /tickets/:id/status)
   const handleUpdateStatus = async (targetStatus?: string) => {
     if (!selectedTicket || isUpdatingStatus) return;
+    if (!targetStatus && selectedTicket.status === 'SOLVED') return;
     const ticketIdentifier = selectedTicket.ticketId || selectedTicket.rawId || selectedTicket.id;
-    const nextStatus = targetStatus || (selectedTicket.status === 'SOLVED' ? 'IN_PROGRESS' : 'SOLVED');
+    const nextStatus = targetStatus || 'SOLVED';
 
     setIsUpdatingStatus(true);
     try {
@@ -1150,37 +1151,28 @@ function SupervisorInboxContent() {
 
             <p className="font-semibold text-gray-800 leading-snug">{selectedTicket.subject}</p>
             
-            {/* Tombol Aksi Selesaikan / Buka Kembali Tiket */}
-            <div className="pt-2 border-t border-gray-100">
-              <button
-                type="button"
-                onClick={() => handleUpdateStatus()}
-                disabled={isUpdatingStatus}
-                className={`w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all shadow-2xs cursor-pointer ${
-                  selectedTicket.status === 'SOLVED'
-                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                } disabled:opacity-50`}
-              >
-                {isUpdatingStatus ? (
-                  <span>Memproses...</span>
-                ) : selectedTicket.status === 'SOLVED' ? (
-                  <>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                    <span>Buka Kembali Tiket</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Selesaikan Tiket</span>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
-                    </svg>
-                  </>
-                )}
-              </button>
-            </div>
+            {/* Tombol Aksi Selesaikan Tiket */}
+            {selectedTicket.status !== 'SOLVED' && (
+              <div className="pt-2 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => handleUpdateStatus()}
+                  disabled={isUpdatingStatus}
+                  className="w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all shadow-2xs cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
+                >
+                  {isUpdatingStatus ? (
+                    <span>Memproses...</span>
+                  ) : (
+                    <>
+                      <span>Selesaikan Tiket</span>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Recent Activity Box (Live dari Backend) */}
