@@ -431,10 +431,19 @@ function SupervisorReportContent() {
   const pendingTickets = useMemo(() => filteredBase.filter((t) => t.statusGroup === 'pending'), [filteredBase]);
   const solvedTickets = useMemo(() => filteredBase.filter((t) => t.statusGroup === 'solved'), [filteredBase]);
 
-  // Table view items filtered by statusTab + paginated
+  // Table view items filtered by statusTab + ordered: Pending (unsolved) -> In Progress (pending) -> Solved (solved)
   const tableItems = useMemo(() => {
-    if (statusTab === 'all') return filteredBase;
-    return filteredBase.filter((t) => t.statusGroup === statusTab);
+    const STATUS_RANK: Record<BoardItem['statusGroup'], number> = {
+      unsolved: 0,
+      pending: 1,
+      solved: 2,
+    };
+    const base =
+      statusTab === 'all'
+        ? filteredBase
+        : filteredBase.filter((t) => t.statusGroup === statusTab);
+
+    return [...base].sort((a, b) => STATUS_RANK[a.statusGroup] - STATUS_RANK[b.statusGroup]);
   }, [filteredBase, statusTab]);
 
   const totalPages = Math.max(1, Math.ceil(tableItems.length / pageSize));
