@@ -1,16 +1,37 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
-import { CMO_POST_CARDS, CmoPostCard } from '@/constants/cmoData';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { smmService, SmmPostItem } from '@/services/smmService';
 
 export const CmoPostView: React.FC = () => {
+  const [posts, setPosts] = useState<SmmPostItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string>('All');
   const [isSortOpen, setIsSortOpen] = useState<boolean>(false);
   const [selectedSortOptions, setSelectedSortOptions] = useState<string[]>(['Like']);
   const sortRef = useRef<HTMLDivElement>(null);
 
-  const channels = ['All', 'Tiktok', 'Facebook', 'Instagram', 'Linkedin'];
+  const channels = ['All', 'Tiktok', 'Facebook', 'Instagram'];
   const sortOptions = ['Like', 'Comment', 'Repost', 'Save/Bookmark'];
+
+  const fetchPosts = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const sortBy = selectedSortOptions[0] || 'Like';
+      const data = await smmService.getAnalyticsPosts(selectedChannel, sortBy);
+      setPosts(data);
+    } catch (err: any) {
+      setError(err?.message || 'Gagal memuat data postingan');
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedChannel, selectedSortOptions]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
@@ -34,7 +55,7 @@ export const CmoPostView: React.FC = () => {
       setSelectedSortOptions([...sortOptions]);
     }
   };
-  const filteredPosts = CMO_POST_CARDS.filter((post) => {
+  const filteredPosts = posts.filter((post) => {
     if (selectedChannel === 'All') return true;
     return post.channel.toLowerCase() === selectedChannel.toLowerCase();
   });
@@ -160,9 +181,25 @@ export const CmoPostView: React.FC = () => {
         </div>
       </div>
 
+      {/* Loading / Error / Empty State */}
+      {loading && (
+        <div className="py-12 text-center text-sm text-gray-500">Memuat postingan...</div>
+      )}
+      {!loading && error && (
+        <div className="py-10 text-center text-sm text-red-600 bg-red-50 rounded-xl border border-red-100">
+          {error}
+        </div>
+      )}
+      {!loading && !error && sortedPosts.length === 0 && (
+        <div className="py-12 text-center text-sm text-gray-500 bg-white rounded-xl border border-gray-200">
+          Belum ada postingan pada kanal ini.
+        </div>
+      )}
+
       {/* 3x2 Grid Post Cards */}
+      {!loading && !error && sortedPosts.length > 0 && (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {sortedPosts.map((post: CmoPostCard) => (
+        {sortedPosts.map((post: SmmPostItem) => (
           <div
             key={post.id}
             className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
@@ -259,6 +296,9 @@ export const CmoPostView: React.FC = () => {
               {/* CTA Go to post */}
               <button
                 type="button"
+                onClick={() => {
+                  if (post.url) window.open(post.url, '_blank', 'noopener,noreferrer');
+                }}
                 className="flex items-center gap-1 px-2.5 py-1 bg-[#00A896] hover:bg-[#008f80] text-white text-[11px] font-semibold rounded-lg shadow-xs transition-colors shrink-0"
               >
                 <span>Go to post</span>
@@ -268,6 +308,7 @@ export const CmoPostView: React.FC = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 };

@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import {
-  CMO_SOCIAL_METRICS,
-  CMO_WEEKLY_CALENDAR,
-  CMO_SOCIAL_TEAM_MEMBERS,
-  CMO_DIVISION_CHANNELS,
   SocialMetric,
   CalendarDay,
   CalendarPostItem,
+  SocialTeamMember,
+  DivisionChannelRow,
 } from '@/constants/cmoData';
+import { cmoService } from '@/services/cmoService';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 
 const getSafeAvatar = (url?: string) => {
@@ -20,6 +20,7 @@ const getSafeAvatar = (url?: string) => {
 };
 
 export const CmoSocialMediaTabView: React.FC = () => {
+  const router = useRouter();
   const [calendarView, setCalendarView] = useState<'weekly' | 'monthly'>('weekly');
   const [isDivisionAExpanded, setIsDivisionAExpanded] = useState<boolean>(true);
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
@@ -35,8 +36,32 @@ export const CmoSocialMediaTabView: React.FC = () => {
   });
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-  const supervisorRow = CMO_DIVISION_CHANNELS[0];
-  const memberRows = CMO_DIVISION_CHANNELS.slice(1);
+  const [kpis, setKpis] = useState<SocialMetric[]>([
+    { title: 'TOTAL ENGAGEMENT', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'SCHEDULED POSTS', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'OPEN INBOX', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'CHANNEL HEALTH', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+  ]);
+  const [calendar, setCalendar] = useState<CalendarDay[]>([]);
+  const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
+  const [divisionChannels, setDivisionChannels] = useState<DivisionChannelRow[]>([]);
+
+  const loadSocialOverview = useCallback(async () => {
+    const data = await cmoService.getSocialOverview(calendarView, selectedDate);
+    if (!data) return;
+    if (Array.isArray(data.kpis)) setKpis(data.kpis);
+    if (Array.isArray(data.calendar)) setCalendar(data.calendar);
+    if (Array.isArray(data.teamCapacity)) setTeamMembers(data.teamCapacity);
+    if (Array.isArray(data.divisionChannels)) setDivisionChannels(data.divisionChannels);
+  }, [calendarView, selectedDate]);
+
+  useEffect(() => {
+    loadSocialOverview();
+  }, [loadSocialOverview]);
+
+  const supervisorRow = divisionChannels[0];
+  const memberRows = divisionChannels.slice(1);
+  const onlineCount = teamMembers.filter((m) => m.status === 'Online').length;
 
   const handleApplyDate = (date: Date, formattedLabel: string, isoDate: string) => {
     setSelectedDate(isoDate);
@@ -48,7 +73,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
     const csvHeaders = ["Channel", "Handle", "Owner", "Role", "Status"];
     const rows: (string | number)[][] = [];
 
-    CMO_DIVISION_CHANNELS.forEach((row) => {
+    divisionChannels.forEach((row) => {
       row.channels.forEach((chan) => {
         rows.push([
           chan.channel,
@@ -111,7 +136,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
 
       {/* 4 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {CMO_SOCIAL_METRICS.map((metric: SocialMetric, idx: number) => (
+        {kpis.map((metric: SocialMetric, idx: number) => (
           <div key={idx} className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
               {metric.title}
@@ -168,7 +193,8 @@ export const CmoSocialMediaTabView: React.FC = () => {
                 {/* Create & schedule post */}
                 <button
                   type="button"
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+                  onClick={() => router.push('/social-media')}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
                   <span>+ Create &amp; schedule post</span>
                 </button>
@@ -178,7 +204,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
             {/* 7-Day Calendar Grid */}
             <div className="overflow-x-auto pb-2 -mx-1 px-1 sm:mx-0 sm:px-0">
               <div className="grid grid-cols-7 border-t border-b border-gray-200 divide-x divide-gray-200 min-h-[220px] min-w-[620px]">
-                {CMO_WEEKLY_CALENDAR.map((day: CalendarDay) => (
+                {calendar.map((day: CalendarDay) => (
                   <div key={day.dayName + day.dateNumber} className="p-2 flex flex-col">
                     {/* Day header */}
                     <div className="flex items-center justify-center gap-1 mb-2.5 text-center">
@@ -232,11 +258,11 @@ export const CmoSocialMediaTabView: React.FC = () => {
         <div className="lg:col-span-4 bg-white rounded-xl border border-gray-200 p-5 shadow-xs flex flex-col">
           <div className="mb-4">
             <h3 className="text-sm font-bold text-gray-900">Team Capacity</h3>
-            <p className="text-xs text-gray-500 mt-0.5">3 online</p>
+            <p className="text-xs text-gray-500 mt-0.5">{onlineCount} online</p>
           </div>
 
           <div className="space-y-3 divide-y divide-gray-100 flex-1">
-            {CMO_SOCIAL_TEAM_MEMBERS.map((member) => (
+            {teamMembers.map((member) => (
               <div key={member.id} className="pt-3 first:pt-0 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <img
