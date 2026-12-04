@@ -11,6 +11,7 @@ import {
   ClipboardList,
   ShieldCheck,
   Users,
+  Store,
   Mail,
 } from 'lucide-react';
 
@@ -42,6 +43,11 @@ const ITEMS = [
     href: '/admin/supervisor/users',
     label: 'Users',
     icon: Users,
+  },
+  {
+    href: '/admin/supervisor/merchants',
+    label: 'Merchants',
+    icon: Store,
   },
   {
     href: '/admin/supervisor/contact',

@@ -9,6 +9,7 @@ import {
   MessageSquare,
   ClipboardList,
   Users,
+  Store,
   Mail,
 } from 'lucide-react';
 
@@ -28,6 +29,11 @@ const ITEMS = [
     href: '/admin/staff/users',
     label: 'Users',
     icon: <Users className="h-5 w-5" />,
+  },
+  {
+    href: '/admin/staff/merchants',
+    label: 'Merchants',
+    icon: <Store className="h-5 w-5" />,
   },
   {
     href: '/admin/staff/contact',
