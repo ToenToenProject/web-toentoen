@@ -17,17 +17,17 @@ interface MerchantsManagerProps {
   readOnly?: boolean;
 }
 
-const STATUS_BADGE: Record<string, string> = {
-  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  draft: 'bg-gray-100 text-gray-600 border-gray-200',
-  suspended: 'bg-amber-50 text-amber-700 border-amber-200',
-  banned: 'bg-red-50 text-red-700 border-red-200',
+const STATUS_DOT: Record<string, { label: string; dotClass: string }> = {
+  active: { label: 'Active', dotClass: 'bg-emerald-500' },
+  draft: { label: 'Draft', dotClass: 'bg-gray-400' },
+  suspended: { label: 'Suspended', dotClass: 'bg-amber-500' },
+  banned: { label: 'Banned', dotClass: 'bg-rose-500' },
 };
 
-const TIER_BADGE: Record<string, string> = {
-  premium: 'bg-amber-100 text-amber-800 border-amber-200',
-  basic: 'bg-teal-50 text-teal-700 border-teal-200',
-  free: 'bg-gray-100 text-gray-600 border-gray-200',
+const TIER_LABEL: Record<string, string> = {
+  premium: 'Premium',
+  basic: 'Basic',
+  free: 'Free',
 };
 
 function formatDate(v?: string) {
@@ -113,6 +113,21 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
     }
   };
 
+  const handleMoveToTrash = async () => {
+    if (!detail || updatingStatus || readOnly) return;
+    if (!confirm(`Pindahkan "${detail.business_name}" ke Trash? (Disimpan 30 hari dan bisa dipulihkan.)`)) return;
+    setUpdatingStatus(true);
+    try {
+      await merchantsApi.softDelete(detail.business_id);
+      setDetail(null);
+      await loadMerchants();
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memindahkan merchant ke Trash');
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Filters Bar */}
@@ -179,9 +194,24 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
       )}
 
       {/* Merchants Table */}
-      <AdminTableContainer>
-        <div className="overflow-x-auto">
-          <table className={ADMIN_TABLE_CLASSES.table}>
+      <AdminTableContainer
+        footer={
+          <AdminPagination
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            itemCount={items.length}
+            loading={loading}
+            onPageChange={setPage}
+            onLimitChange={(sz: number) => {
+              setLimit(sz);
+              setPage(1);
+            }}
+          />
+        }
+      >
+        <table className={ADMIN_TABLE_CLASSES.table}>
             <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
                 <th className="px-4 py-3">Merchant</th>
@@ -242,27 +272,25 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                       {m.city || m.province ? `${m.city || ''}${m.city && m.province ? ', ' : ''}${m.province || ''}` : '-'}
                     </td>
                     <td className="px-3 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
-                          TIER_BADGE[m.subscription_tier] || TIER_BADGE.free
-                        }`}
-                      >
-                        {m.subscription_tier || 'free'}
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-700">
+                        {TIER_LABEL[m.subscription_tier] || m.subscription_tier || 'Free'}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-700 font-medium">
+                    <td className="px-3 py-3 text-xs text-gray-700 font-medium tabular-nums">
                       {m.product_count}
                     </td>
                     <td className="px-3 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize border ${
-                          STATUS_BADGE[m.status] || STATUS_BADGE.draft
-                        }`}
-                      >
-                        {m.status}
-                      </span>
+                      {(() => {
+                        const st = STATUS_DOT[m.status] || { label: m.status || '-', dotClass: 'bg-gray-400' };
+                        return (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${st.dotClass}`} />
+                            {st.label}
+                          </span>
+                        );
+                      })()}
                     </td>
-                    <td className="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">
+                    <td className="px-3 py-3 text-xs text-gray-500 whitespace-nowrap tabular-nums">
                       {formatDate(m.created_at)}
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -272,7 +300,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                           e.stopPropagation();
                           handleOpenDetail(m.business_id);
                         }}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer"
+                        className={ADMIN_TABLE_CLASSES.actionBtn}
                       >
                         Detail
                       </button>
@@ -282,21 +310,6 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
               )}
             </tbody>
           </table>
-        </div>
-
-        <AdminPagination
-          page={page}
-          limit={limit}
-          total={total}
-          totalPages={totalPages}
-          itemCount={items.length}
-          loading={loading}
-          onPageChange={setPage}
-          onLimitChange={(sz: number) => {
-            setLimit(sz);
-            setPage(1);
-          }}
-        />
       </AdminTableContainer>
 
       {/* Detail & Moderation Modal */}
@@ -410,6 +423,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                           Ban Permanen
                         </button>
                       )}
+                      <button
+                        type="button"
+                        disabled={updatingStatus}
+                        onClick={handleMoveToTrash}
+                        className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer ml-auto"
+                      >
+                        Pindahkan ke Trash
+                      </button>
                     </div>
                   </div>
                 )}

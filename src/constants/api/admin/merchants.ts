@@ -116,4 +116,17 @@ export const merchantsApi = {
     }
     return json.data;
   },
+
+  async softDelete(businessId: string) {
+    const res = await fetch(`${BASE_URL}/merchants/${encodeURIComponent(businessId)}`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+      credentials: 'include',
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Gagal memindahkan merchant ke Trash');
+    }
+    return json.data;
+  },
 };

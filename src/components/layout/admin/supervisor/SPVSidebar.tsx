@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Users,
   Store,
+  Trash2,
   Mail,
 } from 'lucide-react';
 
@@ -53,6 +54,11 @@ const ITEMS = [
     href: '/admin/supervisor/contact',
     label: 'Pesan Website',
     icon: Mail,
+  },
+  {
+    href: '/admin/supervisor/trash',
+    label: 'Trash (30 Hari)',
+    icon: Trash2,
   },
 ];
 
