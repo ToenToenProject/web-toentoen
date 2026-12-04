@@ -40,9 +40,9 @@ const initialPerformanceMetrics: MetricItem[] = [
     title: "ACTIVE TICKETS",
     mainValue: "0",
     subMetrics: [
-      { label: "Open", value: "0", color: "text-gray-600" },
-      { label: "Pending", value: "0", color: "text-gray-600" },
-      { label: "unassigned", value: "0", color: "text-red-500" },
+      { label: "Pending", value: "0", color: "text-amber-600" },
+      { label: "In Progress", value: "0", color: "text-teal-600" },
+      { label: "Solved", value: "0", color: "text-emerald-600" },
     ]
   },
   {
@@ -97,6 +97,7 @@ function SupervisorDashboardContent() {
 
     const [currentDate, setCurrentDate] = useState(getInitialTodayString());
     const [selectedDateObj, setSelectedDateObj] = useState<Date>(new Date());
+    const [selectedEndDateObj, setSelectedEndDateObj] = useState<Date>(new Date());
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const [profile, setProfile] = useState({
       name: user?.name || "Admin Supervisor",
@@ -105,29 +106,45 @@ function SupervisorDashboardContent() {
     });
     const [loading, setLoading] = useState(true);
 
-    const handleTakeAction = (alert: any) => {
-      let url = alert.action_url;
-      if (!url) {
-        if (alert.type === 'REPORT' || alert.action_type === 'INVESTIGATION') {
-          url = `/admin/supervisor/report?id=${encodeURIComponent(alert.ticket_id || alert.id)}`;
-        } else {
-          url = `/admin/supervisor/inbox?id=${encodeURIComponent(alert.ticket_id || alert.id)}`;
-        }
+    const resolveAlertUrl = (alert: any) => {
+      const tId = String(alert.ticket_id || alert.id || '').replace(/^#+/, '').trim();
+      const upperId = tId.toUpperCase();
+      const alertType = String(alert.type || '').toUpperCase();
+      const actionType = String(alert.action_type || '').toUpperCase();
+
+      const isReport = alertType === 'REPORT' || actionType === 'INVESTIGATION' || upperId.startsWith('RPT-');
+      if (isReport) {
+        return `/admin/supervisor/report?id=${encodeURIComponent(tId)}&tab=report`;
       }
-      // Normalize route path if backend returns /supervisor prefix
+
+      const isSupportTicket = alertType === 'SUPPORT_TICKET' || upperId.startsWith('TCK-');
+      if (isSupportTicket) {
+        return `/admin/supervisor/report?id=${encodeURIComponent(tId)}&tab=ticket`;
+      }
+
+      let url = alert.action_url || `/admin/supervisor/inbox?id=${encodeURIComponent(tId)}`;
       if (url.startsWith('/supervisor/')) {
         url = url.replace('/supervisor/', '/admin/supervisor/');
       } else if (!url.startsWith('/admin/supervisor/')) {
         url = `/admin/supervisor${url.startsWith('/') ? '' : '/'}${url}`;
       }
-      router.push(url);
+      return url;
     };
 
-    const loadSupervisorData = async (filterPeriod = 'today', filterDate?: string) => {
+    const handleTakeAction = (alert: any) => {
+      router.push(resolveAlertUrl(alert));
+    };
+
+    const loadSupervisorData = async (filterPeriod = 'today', filterDate?: string, startDate?: string, endDate?: string) => {
       try {
         setLoading(true);
         const [dashRes, evalData, kanbanRes, staffList] = await Promise.allSettled([
-          adminService.getAdminDashboard({ period: filterPeriod, date: filterDate }),
+          adminService.getAdminDashboard({
+            period: filterPeriod,
+            date: filterDate,
+            start_date: startDate,
+            end_date: endDate,
+          }),
           adminService.getSupervisorEvaluations(),
           adminApi.getKanbanBoard({ type: 'ALL' }),
           adminApi.getAdminStaff('STAFF_ADMIN')
@@ -164,19 +181,37 @@ function SupervisorDashboardContent() {
 
             if (perf) {
               hasLiveMetrics = true;
-              const openCount = perf.active_tickets?.breakdown?.open ?? 0;
-              const pendingCount = perf.active_tickets?.breakdown?.pending ?? 0;
-              const unassignedCount = perf.active_tickets?.breakdown?.unassigned ?? 0;
-              const totalActive = perf.active_tickets?.total ?? (openCount + pendingCount + unassignedCount);
+              const breakdown = perf.active_tickets?.breakdown || {};
+              const hasNewBreakdown = breakdown.in_progress !== undefined && breakdown.solved !== undefined;
+
+              const isTicketItem = (item: any) => {
+                const t = String(item?.type || '').toUpperCase();
+                return t === 'SUPPORT_TICKET' || t === 'TICKET';
+              };
+              const cols = kanbanRes.status === 'fulfilled' ? kanbanRes.value?.data?.columns : null;
+              const kanbanPending = Array.isArray(cols?.unsolved) ? cols.unsolved.filter(isTicketItem).length : null;
+              const kanbanInProgress = Array.isArray(cols?.pending) ? cols.pending.filter(isTicketItem).length : null;
+              const kanbanSolved = Array.isArray(cols?.solved) ? cols.solved.filter(isTicketItem).length : null;
+
+              const pendingCount = hasNewBreakdown
+                ? (breakdown.pending ?? 0)
+                : (kanbanPending ?? ((breakdown.pending ?? 0) + (breakdown.unassigned ?? 0)));
+              const inProgressCount = hasNewBreakdown
+                ? (breakdown.in_progress ?? 0)
+                : (kanbanInProgress ?? breakdown.open ?? 0);
+              const solvedCount = hasNewBreakdown
+                ? (breakdown.solved ?? 0)
+                : (kanbanSolved ?? 0);
+              const totalActive = perf.active_tickets?.total ?? (pendingCount + inProgressCount);
 
               setMetrics([
                 {
                   title: "ACTIVE TICKETS",
                   mainValue: String(totalActive),
                   subMetrics: [
-                    { label: "Open", value: String(openCount), color: "text-gray-600" },
-                    { label: "Pending", value: String(pendingCount), color: "text-gray-600" },
-                    { label: "unassigned", value: String(unassignedCount), color: "text-red-500" },
+                    { label: "Pending", value: String(pendingCount), color: "text-amber-600" },
+                    { label: "In Progress", value: String(inProgressCount), color: "text-teal-600" },
+                    { label: "Solved", value: String(solvedCount), color: "text-emerald-600" },
                   ]
                 },
                 {
@@ -216,9 +251,9 @@ function SupervisorDashboardContent() {
                   title: "ACTIVE TICKETS",
                   mainValue: String((summary.activeChats || 0) + (summary.waitingQueue || 0)),
                   subMetrics: [
-                    { label: "Open", value: String(summary.activeChats ?? 0), color: "text-gray-600" },
-                    { label: "Pending", value: String(summary.waitingQueue ?? 0), color: "text-gray-600" },
-                    { label: "unassigned", value: String(summary.unresolvedTickets ?? 0), color: "text-red-500" },
+                    { label: "Pending", value: String(summary.waitingQueue ?? 0), color: "text-amber-600" },
+                    { label: "In Progress", value: String(summary.activeChats ?? 0), color: "text-teal-600" },
+                    { label: "Solved", value: String(summary.solvedTickets ?? 0), color: "text-emerald-600" },
                   ]
                 },
                 {
@@ -257,11 +292,16 @@ function SupervisorDashboardContent() {
               liveAlerts = rawAlerts.map((a: any) => {
                 const tId = a.ticket_id || a.id || "TCK-DEV-001";
                 const isReport = a.type === 'REPORT' || a.action_type === 'INVESTIGATION' || String(tId).toUpperCase().includes('RPT');
+                const isSupportTicket = a.type === 'SUPPORT_TICKET' || String(tId).toUpperCase().startsWith('TCK-');
                 return {
                   ticket_id: tId,
                   type: isReport ? 'REPORT' : 'SUPPORT_TICKET',
                   action_type: a.action_type || (isReport ? 'INVESTIGATION' : 'INBOX'),
-                  action_url: a.action_url || (isReport ? `/admin/supervisor/report?id=${tId}` : `/admin/supervisor/inbox?id=${tId}`),
+                  action_url: isReport
+                    ? `/admin/supervisor/report?id=${encodeURIComponent(tId)}&tab=report`
+                    : isSupportTicket
+                      ? `/admin/supervisor/report?id=${encodeURIComponent(tId)}&tab=ticket`
+                      : (a.action_url || `/admin/supervisor/inbox?id=${encodeURIComponent(tId)}`),
                   time_remaining: a.time_remaining || (a.priority === 'VIP' ? '1 hours remaining' : '4 hours remaining'),
                   issue_type: a.issue_type || a.subject || "Customer Support Escalation",
                   target_name: a.target_name || a.customerName || a.customer_name || "",
@@ -321,15 +361,14 @@ function SupervisorDashboardContent() {
             const allActive = [...unsolved, ...pending];
             if (!hasLiveMetrics) {
               const totalActive = allActive.length;
-              const unassignedCount = allActive.filter((t: any) => !t.assigned_to || t.assigned_to === 'unassigned').length;
               setMetrics([
                 {
                   title: "ACTIVE TICKETS",
                   mainValue: String(totalActive),
                   subMetrics: [
-                    { label: "Open", value: String(unsolved.length), color: "text-gray-600" },
-                    { label: "Pending", value: String(pending.length), color: "text-gray-600" },
-                    { label: "unassigned", value: String(unassignedCount), color: "text-red-500" },
+                    { label: "Pending", value: String(unsolved.length), color: "text-amber-600" },
+                    { label: "In Progress", value: String(pending.length), color: "text-teal-600" },
+                    { label: "Solved", value: String(solved.length), color: "text-emerald-600" },
                   ]
                 },
                 {
@@ -448,10 +487,22 @@ function SupervisorDashboardContent() {
       };
     }, [user]);
 
-    const handleApplyDate = (date: Date, formattedLabel: string, isoDate: string, period?: string) => {
+    const handleApplyDate = (
+      date: Date,
+      formattedLabel: string,
+      isoDate: string,
+      period?: string,
+      endDate?: Date,
+      isoEndDate?: string
+    ) => {
       setSelectedDateObj(date);
+      setSelectedEndDateObj(endDate || date);
       setCurrentDate(formattedLabel);
-      loadSupervisorData(period || 'custom', isoDate);
+      if (isoEndDate && isoEndDate !== isoDate) {
+        loadSupervisorData(period || 'custom', undefined, isoDate, isoEndDate);
+      } else {
+        loadSupervisorData(period || 'custom', isoDate);
+      }
     }; 
 
     const handleExportReport = () => {
@@ -502,11 +553,11 @@ function SupervisorDashboardContent() {
     }; 
 
     return (
-        <main className="w-full bg-white min-h-screen pb-8">
+        <main className="w-full bg-white min-h-screen pb-24 md:pb-8">
             {/* HEADER */}
-            <header className="bg-white border border-gray-300 px-3 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-sm">
+            <header className="bg-white border border-gray-200 px-3 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-2xs">
                 <div className="flex items-center space-x-3 min-w-0">
-                    <div className="w-10 h-10 shrink-0 rounded-full bg-gray-300 overflow-hidden border border-gray-200">
+                    <div className="w-10 h-10 shrink-0 rounded-full bg-teal-50 overflow-hidden border border-teal-200/80">
                         <img 
                             src={profile.avatarUrl || "/assets/avatars/starter-photo-profile.jpg"} 
                             alt="Profile" 
@@ -516,7 +567,7 @@ function SupervisorDashboardContent() {
                     </div>
                     <div>
                         <h2 className="text-sm font-bold text-gray-900 leading-none">{profile.name}</h2>
-                        <span className="text-xs text-gray-500">{profile.role}</span>
+                        <span className="text-xs text-[#007A74] font-medium block mt-1">{profile.role}</span>
                     </div>
                 </div>
                 <button 
@@ -524,7 +575,7 @@ function SupervisorDashboardContent() {
                       await logout();
                       router.push('/login');
                     }} 
-                    className="shrink-0 bg-teal-500 hover:bg-teal-600 text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors"
+                    className="shrink-0 bg-[#00A896] hover:bg-[#008f80] text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors cursor-pointer"
                 >
                     <span className="hidden sm:inline">Log Out</span>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -537,17 +588,20 @@ function SupervisorDashboardContent() {
                 <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
 
                 {/* OVERVIEW BAR */}
-                <div className="bg-white border border-gray-300 rounded-xl p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 shadow-sm">
-                    <h3 className="font-semibold text-gray-800 text-sm">Support Operations Overview</h3>
+                <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 shadow-2xs">
+                    <div className="flex items-center gap-2.5">
+                        <span className="w-1.5 h-5 rounded-full bg-[#00A896]" />
+                        <h3 className="font-semibold text-gray-900 text-sm">Support Operations Overview</h3>
+                    </div>
                     <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                         <button
                             type="button"
                             onClick={() => setIsDatePickerOpen(true)}
-                            className="w-full sm:w-auto border border-gray-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 text-gray-800 font-semibold flex items-center justify-between sm:justify-start gap-2.5 transition-all shadow-2xs cursor-pointer group"
+                            className="w-full sm:w-auto border border-gray-200 rounded-lg px-3.5 py-2 text-xs sm:text-sm bg-white hover:bg-teal-50/40 hover:border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-gray-800 font-semibold flex items-center justify-between sm:justify-start gap-2.5 transition-all cursor-pointer group"
                             title="Klik untuk memilih tanggal"
                         >
                             <div className="flex items-center gap-2">
-                                <svg className="w-4 h-4 text-teal-600 group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-4 h-4 text-[#00A896] group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                                 <span>{currentDate}</span>
@@ -559,7 +613,7 @@ function SupervisorDashboardContent() {
                         <button 
                             type="button"
                             onClick={handleExportReport}
-                            className="bg-teal-500 hover:bg-teal-600 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs"
+                            className="bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer"
                             title="Unduh laporan operasional admin format CSV"
                         >
                             <span>Export report</span>
@@ -569,8 +623,8 @@ function SupervisorDashboardContent() {
                 </div>
 
                 {/* PERFORMANCE METRICS GRID */}
-                <div className="bg-white border border-gray-300 rounded-xl p-4 sm:p-6 shadow-sm">
-                    <h3 className="font-semibold text-gray-800 text-sm mb-4">Performance overview</h3>
+                <div className="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 shadow-2xs">
+                    <h3 className="font-semibold text-gray-900 text-sm mb-4">Performance overview</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
                         {loading ? (
                             Array.from({ length: 5 }).map((_, idx) => (
@@ -578,8 +632,15 @@ function SupervisorDashboardContent() {
                             ))
                         ) : (
                             metrics.map((metric, idx) => (
-                                <div key={idx} className="border border-gray-300 rounded-xl p-4 flex flex-col justify-between">
-                                    <h4 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">{metric.title}</h4>
+                                <div
+                                    key={idx}
+                                    className={`border rounded-xl p-4 flex flex-col justify-between transition-colors ${
+                                      idx === 0
+                                        ? 'border-teal-200 bg-teal-50/25 hover:border-teal-300'
+                                        : 'border-gray-200 bg-white hover:border-teal-200'
+                                    }`}
+                                >
+                                    <h4 className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">{metric.title}</h4>
                                     <div className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">{metric.mainValue}</div>
                                     
                                     {metric.subMetrics ? (
@@ -608,9 +669,16 @@ function SupervisorDashboardContent() {
                     {/* URGENT ALERTS (Menyesuaikan Tinggi Penuh ke Kolom Kanan) */}
                     <div className="lg:col-span-5 xl:col-span-4 relative min-h-[440px] lg:min-h-0">
                         <div className="lg:absolute lg:inset-0 bg-white border border-gray-300 rounded-xl shadow-sm flex flex-col overflow-hidden">
-                            <div className="p-5 border-b border-gray-200 shrink-0">
-                                <h3 className="font-bold text-gray-900 text-sm">Urgent alerts & SLA breaches</h3>
-                                <p className="text-xs text-gray-500 mt-1">Requires action</p>
+                            <div className="p-5 border-b border-gray-200 shrink-0 flex items-center justify-between gap-3">
+                                <div>
+                                    <h3 className="font-bold text-gray-900 text-sm">Urgent alerts & SLA breaches</h3>
+                                    <p className="text-xs text-gray-500 mt-1">Requires action</p>
+                                </div>
+                                {!loading && (
+                                    <span className="min-w-7 h-7 px-1.5 rounded-lg bg-[#E11D48] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
+                                        {alerts.length}
+                                    </span>
+                                )}
                             </div>
                             <div className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
                             {loading ? (
@@ -632,14 +700,35 @@ function SupervisorDashboardContent() {
                                     const isReport = alert.type === 'REPORT';
                                     const displayId = String(alert.ticket_id || alert.id || '').replace(/^#+/, '');
                                     const timeRemaining = alert.time_remaining || alert.timeRemaining || 'SLA Terbatas';
+                                    const lowerTime = String(timeRemaining).toLowerCase();
+                                    const hourMatch = lowerTime.match(/(\d+(?:[.,]\d+)?)\s*(?:hours?|hrs?|jam|h\b)/);
+                                    const minMatch = lowerTime.match(/(\d+(?:[.,]\d+)?)\s*(?:mins?|minutes?|menit|m\b)/);
+                                    const isCritical =
+                                        /overdue|breach|expired|lewat|telat|^-\d/.test(lowerTime) ||
+                                        (hourMatch ? parseFloat(hourMatch[1].replace(',', '.')) < 6 : Boolean(minMatch));
+
+                                    const cardTheme = isCritical
+                                        ? 'border-rose-200 bg-gradient-to-b from-rose-50/50 via-white to-white'
+                                        : isReport
+                                            ? 'border-orange-200 bg-gradient-to-b from-orange-50/50 via-white to-white'
+                                            : 'border-teal-200 bg-gradient-to-b from-teal-50/50 via-white to-white';
+
+                                    const dotTheme = isCritical
+                                        ? 'bg-rose-500'
+                                        : isReport
+                                            ? 'bg-orange-500'
+                                            : 'bg-teal-500';
+
+                                    const buttonTheme = isCritical
+                                        ? 'bg-rose-600 hover:bg-rose-700 hover:shadow-rose-100'
+                                        : isReport
+                                            ? 'bg-orange-500 hover:bg-orange-600 hover:shadow-orange-100'
+                                            : 'bg-teal-600 hover:bg-teal-700 hover:shadow-teal-100';
+
                                     return (
                                         <div 
                                             key={idx} 
-                                            className={`rounded-xl border p-4 flex flex-col justify-between transition-all duration-200 hover:shadow-md ${
-                                                isReport 
-                                                    ? 'border-red-200 bg-gradient-to-b from-red-50/50 via-white to-white' 
-                                                    : 'border-teal-200 bg-gradient-to-b from-teal-50/50 via-white to-white'
-                                            }`}
+                                            className={`rounded-xl border p-4 flex flex-col justify-between transition-all duration-200 hover:shadow-md ${cardTheme}`}
                                         >
                                             <div>
                                                 {/* Baris 1: Badge Tipe, ID Tiket & Sisa Waktu SLA */}
@@ -647,7 +736,7 @@ function SupervisorDashboardContent() {
                                                     <div className="flex items-center gap-1.5 min-w-0">
                                                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide shrink-0 ${
                                                             isReport 
-                                                                ? 'bg-red-100 text-red-700 border border-red-200' 
+                                                                ? 'bg-orange-100 text-orange-700 border border-orange-200' 
                                                                 : 'bg-teal-100 text-teal-800 border border-teal-200'
                                                         }`}>
                                                             {isReport ? 'Report' : 'Ticket'}
@@ -656,8 +745,12 @@ function SupervisorDashboardContent() {
                                                     </div>
                                                     
                                                     {/* Chip SLA Countdown */}
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200 shrink-0">
-                                                        <svg className="w-3 h-3 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${
+                                                        isCritical
+                                                            ? 'text-rose-700 bg-rose-50 border-rose-200'
+                                                            : 'text-amber-700 bg-amber-50 border-amber-200'
+                                                    }`}>
+                                                        <svg className={`w-3 h-3 shrink-0 ${isCritical ? 'text-rose-500' : 'text-amber-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                                         </svg>
                                                         {timeRemaining}
@@ -671,7 +764,7 @@ function SupervisorDashboardContent() {
 
                                                 {/* Baris 3: Pelanggan / Target */}
                                                 <div className="flex items-center gap-2 mt-2 text-xs text-gray-600">
-                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${isReport ? 'bg-red-500' : 'bg-teal-500'}`}></span>
+                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${dotTheme}`}></span>
                                                     <span className="font-medium text-gray-700 truncate">
                                                         {alert.target_name || (isReport ? 'Target' : 'Customer')}
                                                     </span>
@@ -681,11 +774,7 @@ function SupervisorDashboardContent() {
                                             {/* Baris 4: Tombol Aksi Berwarna & Menarik */}
                                             <button 
                                                 onClick={() => handleTakeAction(alert)}
-                                                className={`w-full mt-4 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold text-white transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer ${
-                                                    isReport 
-                                                        ? 'bg-rose-600 hover:bg-rose-700 hover:shadow-rose-100' 
-                                                        : 'bg-teal-600 hover:bg-teal-700 hover:shadow-teal-100'
-                                                }`}
+                                                className={`w-full mt-4 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold text-white transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer ${buttonTheme}`}
                                             >
                                                 <span>Take Action</span>
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -891,6 +980,7 @@ function SupervisorDashboardContent() {
                 isOpen={isDatePickerOpen}
                 onClose={() => setIsDatePickerOpen(false)}
                 selectedDate={selectedDateObj}
+                selectedEndDate={selectedEndDateObj}
                 onApply={handleApplyDate}
             />
         </main>

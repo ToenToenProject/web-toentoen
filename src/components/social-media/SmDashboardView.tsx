@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  SM_SOCIAL_METRICS,
-  SM_WEEKLY_CALENDAR,
-  SM_TEAM_MEMBERS,
   SocialMetric,
   CalendarDay,
   CalendarPostItem,
+  SocialTeamMember,
 } from '@/constants/socialMediaData';
+import { smmService } from '@/services/smmService';
 
 interface SmDashboardViewProps {
   onCreatePost?: () => void;
@@ -16,6 +15,50 @@ interface SmDashboardViewProps {
 
 export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }) => {
   const [calendarView, setCalendarView] = useState<'weekly' | 'monthly'>('weekly');
+  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [kpis, setKpis] = useState<SocialMetric[]>([
+    { title: 'TOTAL ENGAGEMENT', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'SCHEDULED POSTS', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'OPEN INBOX', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'CHANNEL HEALTH', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+  ]);
+  const [calendar, setCalendar] = useState<CalendarDay[]>([]);
+  const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
+  const [exporting, setExporting] = useState(false);
+
+  const loadOverview = useCallback(async () => {
+    try {
+      const data = await smmService.getOverview(selectedDate, calendarView);
+      if (Array.isArray(data?.kpis)) setKpis(data.kpis);
+      if (Array.isArray(data?.calendar)) setCalendar(data.calendar);
+      if (Array.isArray(data?.teamCapacity)) setTeamMembers(data.teamCapacity);
+    } catch (err) {
+      console.error('Failed to load SMM overview:', err);
+    }
+  }, [selectedDate, calendarView]);
+
+  useEffect(() => {
+    loadOverview();
+  }, [loadOverview]);
+
+  const handleExportReport = async () => {
+    try {
+      setExporting(true);
+      const blob = await smmService.exportReportCsv();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `smm-performance-report-${selectedDate}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Export failed:', err);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -29,25 +72,24 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         </div>
 
         <div className="flex items-center gap-3 self-end sm:self-auto">
-          {/* Date Picker Button */}
+          {/* Date Picker Input */}
           <div className="relative">
-            <button
-              type="button"
-              className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs"
-            >
-              <span>Today, January 27, 2027</span>
-              <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs focus:outline-none focus:border-[#00A896]"
+            />
           </div>
 
           {/* Export Report */}
           <button
             type="button"
-            className="flex items-center gap-2 px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+            disabled={exporting}
+            onClick={handleExportReport}
+            className="flex items-center gap-2 px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-60 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
           >
-            <span>Export report</span>
+            <span>{exporting ? 'Exporting...' : 'Export report'}</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -57,7 +99,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
 
       {/* 4 Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {SM_SOCIAL_METRICS.map((metric: SocialMetric, idx: number) => (
+        {kpis.map((metric: SocialMetric, idx: number) => (
           <div key={idx} className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
               {metric.title}
@@ -125,7 +167,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
             {/* 7-Day Calendar Grid */}
             <div className="overflow-x-auto pb-2 -mx-1 px-1 sm:mx-0 sm:px-0">
               <div className="grid grid-cols-7 border-t border-b border-gray-200 divide-x divide-gray-200 min-h-[220px] min-w-[620px]">
-                {SM_WEEKLY_CALENDAR.map((day: CalendarDay) => (
+                {calendar.map((day: CalendarDay) => (
                   <div key={day.dayName + day.dateNumber} className="p-2 flex flex-col">
                     {/* Day header */}
                     <div className="flex items-center justify-center gap-1 mb-2.5 text-center">
@@ -179,32 +221,44 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         <div className="lg:col-span-4 bg-white rounded-xl border border-gray-200 p-5 shadow-xs flex flex-col">
           <div className="mb-4">
             <h3 className="text-sm font-bold text-gray-900">Team Capacity</h3>
-            <p className="text-xs text-gray-500 mt-0.5">3 online</p>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {teamMembers.filter((m) => m.status === 'Online').length} online
+            </p>
           </div>
 
           <div className="space-y-3 divide-y divide-gray-100 flex-1">
-            {SM_TEAM_MEMBERS.map((member) => (
-              <div key={member.id} className="pt-3 first:pt-0 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src={member.avatar}
-                    alt={member.name}
-                    className="w-7 h-7 rounded-full object-cover border border-gray-200 shadow-2xs"
-                  />
-                  <span className="text-xs font-semibold text-gray-800">{member.name}</span>
-                </div>
+            {teamMembers.length === 0 ? (
+              <p className="text-xs text-gray-400">Belum ada anggota tim terdaftar.</p>
+            ) : (
+              teamMembers.map((member) => (
+                <div key={member.id} className="pt-3 first:pt-0 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    {member.avatar ? (
+                      <img
+                        src={member.avatar}
+                        alt={member.name}
+                        className="w-7 h-7 rounded-full object-cover border border-gray-200 shadow-2xs"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 rounded-full bg-[#E8FAF5] text-[#00A896] flex items-center justify-center text-[11px] font-bold border border-[#00A896]/20">
+                        {(member.name || 'S').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="text-xs font-semibold text-gray-800">{member.name}</span>
+                  </div>
 
-                <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                    member.status === 'Online'
-                      ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                      : 'bg-gray-100 text-gray-500 border border-gray-200'
-                  }`}
-                >
-                  {member.status}
-                </span>
-              </div>
-            ))}
+                  <span
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      member.status === 'Online'
+                        ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                        : 'bg-gray-100 text-gray-500 border border-gray-200'
+                    }`}
+                  >
+                    {member.status}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

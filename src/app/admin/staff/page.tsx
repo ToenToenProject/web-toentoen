@@ -28,9 +28,9 @@ function AdminStaffDashboardContent() {
       title: "ACTIVE TICKETS",
       mainValue: "500",
       subMetrics: [
-        { label: "Open", value: "200", color: "text-gray-600" },
-        { label: "Pending", value: "100", color: "text-gray-600" },
-        { label: "Unassigned", value: "200", color: "text-red-500" },
+        { label: "Pending", value: "200", color: "text-amber-600" },
+        { label: "In Progress", value: "100", color: "text-teal-600" },
+        { label: "Solved", value: "200", color: "text-emerald-600" },
       ]
     },
     {
@@ -139,9 +139,11 @@ function AdminStaffDashboardContent() {
           if (apiData.urgentTickets && Array.isArray(apiData.urgentTickets)) {
             setAlertsData(
               apiData.urgentTickets.map((t: any) => ({
-                id: t.id || "TKT-URGENT",
-                timeRemaining: t.priority === "VIP" ? "Prioritas VIP" : "Mendesak",
-                issue: t.subject || "Tiket Perlu Penanganan",
+                id: t.ticket_id || t.id || "TKT-URGENT",
+                type: t.type,
+                action_url: t.action_url,
+                timeRemaining: t.time_remaining || (t.priority === "VIP" ? "Prioritas VIP" : "Mendesak"),
+                issue: t.issue_type || t.subject || "Tiket Perlu Penanganan",
               }))
             );
           } else {
@@ -154,9 +156,9 @@ function AdminStaffDashboardContent() {
               title: "ACTIVE TICKETS",
               mainValue: perf.active_tickets?.total?.toString() || "0",
               subMetrics: [
-                { label: "Open", value: perf.active_tickets?.breakdown?.open?.toString() || "0", color: "text-gray-600" },
-                { label: "Pending", value: perf.active_tickets?.breakdown?.pending?.toString() || "0", color: "text-gray-600" },
-                { label: "Unassigned", value: perf.active_tickets?.breakdown?.unassigned?.toString() || "0", color: "text-red-500" },
+                { label: "Pending", value: perf.active_tickets?.breakdown?.pending?.toString() || "0", color: "text-amber-600" },
+                { label: "In Progress", value: (perf.active_tickets?.breakdown?.in_progress ?? perf.active_tickets?.breakdown?.open)?.toString() || "0", color: "text-teal-600" },
+                { label: "Solved", value: perf.active_tickets?.breakdown?.solved?.toString() || "0", color: "text-emerald-600" },
               ]
             },
             {
@@ -239,7 +241,7 @@ function AdminStaffDashboardContent() {
   if (error) return <div className="text-red-500 text-center mt-10">Error: {error}</div>;
 
   return (
-    <main className="w-full bg-gray-50 min-h-screen">
+    <main className="w-full bg-white min-h-screen pb-24 md:pb-8">
       <Header 
         onLogout={handleLogout}
         userName={profile.name} 
@@ -247,10 +249,10 @@ function AdminStaffDashboardContent() {
         avatarUrl={profile.avatarUrl}
       />
 
-      <div className="p-3 sm:p-6 pt-0 sm:pt-0 space-y-4 sm:space-y-6">
-        <div className="flex flex-wrap justify-between items-end gap-2">
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Dashboard</h1>
-          <span className="text-sm text-gray-500 bg-white px-3 py-1 rounded-md border border-gray-200">
+      <div className="px-3 sm:px-6 pt-2 space-y-4">
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+          <span className="text-xs font-semibold text-[#007A74] bg-teal-50/70 px-3 py-1.5 rounded-lg border border-teal-200/70">
             {currentDate}
           </span>
         </div>

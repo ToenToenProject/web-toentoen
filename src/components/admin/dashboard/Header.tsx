@@ -8,9 +8,9 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onLogout, userName, userRole, avatarUrl }) => (
-  <header className="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center m-2 sm:m-4 rounded-xl shadow-sm gap-2">
+  <header className="bg-white border border-gray-200 px-3 sm:px-6 py-3 flex justify-between items-center m-3 sm:m-4 rounded-xl shadow-2xs gap-2">
     <div className="flex items-center space-x-3 min-w-0">
-      <div className="w-10 h-10 shrink-0 rounded-full bg-gray-300 overflow-hidden">
+      <div className="w-10 h-10 shrink-0 rounded-full bg-teal-50 overflow-hidden border border-teal-200/80">
         <img 
           src={avatarUrl || "/assets/avatars/starter-photo-profile.jpg"} 
           alt="Profile" 
@@ -20,12 +20,12 @@ export const Header: React.FC<HeaderProps> = ({ onLogout, userName, userRole, av
       </div>
       <div>
         <h2 className="text-sm font-bold text-gray-900 leading-none">{userName}</h2>
-        <span className="text-xs text-gray-500">{userRole}</span>
+        <span className="text-xs text-[#007A74] font-medium block mt-1">{userRole}</span>
       </div>
     </div>
     <button 
       onClick={onLogout} 
-      className="shrink-0 bg-teal-500 hover:bg-teal-600 text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors"
+      className="shrink-0 bg-[#00A896] hover:bg-[#008f80] text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors cursor-pointer"
       aria-label="Log Out"
     >
       <span className="hidden sm:inline">Log Out</span>

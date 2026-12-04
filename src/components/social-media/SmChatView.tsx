@@ -1,47 +1,109 @@
 "use client";
 
-import React, { useState } from 'react';
-import {
-  SM_CHAT_CONTACTS,
-  SM_CHAT_MESSAGES,
-  SmChatContact,
-  SmChatMessage,
-} from '@/constants/socialMediaData';
+import React, { useState, useEffect, useCallback } from 'react';
 import { CheckCheck } from 'lucide-react';
+import { smmService, SmmConversationItem, SmmChatMessageItem } from '@/services/smmService';
+
+function formatMessageTime(createdAt?: string, fallbackTime?: string): string {
+  if (createdAt) {
+    const d = new Date(createdAt);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+  }
+  if (fallbackTime && /^\d{1,2}[:.]\d{2}$/.test(fallbackTime.trim())) {
+    const [hh, mm] = fallbackTime.trim().split(/[:.]/).map(Number);
+    const now = new Date();
+    const utcDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hh, mm));
+    return utcDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  return fallbackTime || '';
+}
 
 export const SmChatView: React.FC = () => {
   const [selectedChannel, setSelectedChannel] = useState<string>('All');
-  const [selectedContact, setSelectedContact] = useState<SmChatContact>(SM_CHAT_CONTACTS[0]);
-  const [messages, setMessages] = useState<SmChatMessage[]>(SM_CHAT_MESSAGES);
+  const [contacts, setContacts] = useState<SmmConversationItem[]>([]);
+  const [selectedContact, setSelectedContact] = useState<SmmConversationItem | null>(null);
+  const [messages, setMessages] = useState<SmmChatMessageItem[]>([]);
   const [replyText, setReplyText] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [syncing, setSyncing] = useState<boolean>(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
 
-  const channels = ['All', 'Whatsapp', 'Instagram', 'Facebook', 'Linkedin', 'Tiktok'];
+  const channels = ['All', 'Instagram', 'Facebook'];
 
-  const handleSendMessage = () => {
-    if (!replyText.trim()) return;
+  const loadConversations = useCallback(async () => {
+    try {
+      const list = await smmService.getConversations(selectedChannel, searchQuery);
+      setContacts(list);
+      setSelectedContact((prev) => {
+        if (prev && list.some((c) => c.id === prev.id)) return prev;
+        return list[0] || null;
+      });
+    } catch (err) {
+      console.error('Failed to load social conversations:', err);
+    }
+  }, [selectedChannel, searchQuery]);
 
-    const newMessage: SmChatMessage = {
-      id: `msg-${Date.now()}`,
-      sender: 'you',
-      text: replyText.trim(),
-      time: 'Just now',
-      isRead: false,
-    };
+  const handleSyncMetaDm = useCallback(async () => {
+    try {
+      setSyncing(true);
+      await smmService.syncConversations();
+    } catch (err) {
+      console.warn('Meta DM sync skipped:', err instanceof Error ? err.message : err);
+    } finally {
+      await loadConversations();
+      setSyncing(false);
+    }
+  }, [loadConversations]);
 
-    setMessages((prev) => [...prev, newMessage]);
+  useEffect(() => {
+    handleSyncMetaDm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    loadConversations();
+  }, [loadConversations]);
+
+  useEffect(() => {
+    if (!selectedContact?.id) {
+      setMessages([]);
+      return;
+    }
+    smmService
+      .getConversationMessages(selectedContact.id)
+      .then((msgs) => setMessages(msgs))
+      .catch(() => setMessages([]));
+  }, [selectedContact?.id]);
+
+  const handleSendMessage = async () => {
+    if (!replyText.trim() || !selectedContact?.id) return;
+    const textToSend = replyText.trim();
+    setSendError(null);
     setReplyText('');
+    try {
+      const sent = await smmService.sendConversationMessage(selectedContact.id, textToSend);
+      setMessages((prev) => [...prev, sent]);
+    } catch (err) {
+      const rawMsg = err instanceof Error ? err.message : 'Gagal mengirim pesan';
+      const friendlyMsg = /#10|jendela yang diizinkan|allowed window/i.test(rawMsg)
+        ? 'Tidak dapat membalas: batas waktu 24 jam sejak pesan terakhir pelanggan di Instagram/Facebook telah berakhir (aturan Meta API #10).'
+        : rawMsg;
+      setSendError(friendlyMsg);
+      setReplyText(textToSend);
+      console.warn('Failed to send Meta DM:', rawMsg);
+    }
   };
 
-  const handleSelectContact = (contact: SmChatContact) => {
+  const handleSelectContact = (contact: SmmConversationItem) => {
     setSelectedContact(contact);
+    setSendError(null);
     setMobileView('chat');
   };
 
-  const filteredContacts = SM_CHAT_CONTACTS.filter((contact) =>
-    contact.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredContacts = contacts;
 
   return (
     <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs flex h-[calc(100vh-120px)] sm:h-[calc(100vh-140px)] min-h-[500px]">
@@ -55,15 +117,14 @@ export const SmChatView: React.FC = () => {
         <div className="p-3 sm:p-4 border-b border-gray-100 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-base sm:text-lg font-bold text-gray-900">Chat</h2>
-            {/* Filter Dropdown */}
+            {/* Sync DM Button */}
             <button
               type="button"
-              className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-2xs"
+              disabled={syncing}
+              onClick={handleSyncMetaDm}
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 shadow-2xs"
             >
-              <span>Filter by...</span>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+              <span>{syncing ? 'Syncing...' : 'Sync IG/FB'}</span>
             </button>
           </div>
 
@@ -108,40 +169,49 @@ export const SmChatView: React.FC = () => {
 
         {/* Scrollable Contacts */}
         <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
-          {filteredContacts.map((contact) => {
-            const isSelected = selectedContact.id === contact.id;
-            return (
-              <div
-                key={contact.id}
-                onClick={() => handleSelectContact(contact)}
-                className={`p-3 flex items-center gap-3 cursor-pointer transition-colors ${
-                  isSelected
-                    ? 'bg-white shadow-xs border-l-4 border-l-[#00A896]'
-                    : 'hover:bg-gray-100/60'
-                }`}
-              >
-                <div className="relative shrink-0">
-                  <img
-                    src={contact.avatar}
-                    alt={contact.name}
-                    className="w-9 h-9 rounded-full object-cover border border-gray-200"
-                  />
-                  <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
-                    f
-                  </span>
-                </div>
+          {filteredContacts.length === 0 ? (
+            <div className="p-6 text-center text-xs text-gray-400">
+              Belum ada percakapan DM masuk.
+            </div>
+          ) : (
+            filteredContacts.map((contact) => {
+              const isSelected = selectedContact?.id === contact.id;
+              return (
+                <div
+                  key={contact.id}
+                  onClick={() => handleSelectContact(contact)}
+                  className={`p-3 flex items-center gap-3 cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'bg-white shadow-xs border-l-4 border-l-[#00A896]'
+                      : 'hover:bg-gray-100/60'
+                  }`}
+                >
+                  <div className="relative shrink-0">
+                    <img
+                      src={contact.avatar && !contact.avatar.includes('unsplash.com') ? contact.avatar : '/assets/avatars/starter-photo-profile.jpg'}
+                      alt={contact.name}
+                      onError={(e) => {
+                        e.currentTarget.src = '/assets/avatars/starter-photo-profile.jpg';
+                      }}
+                      className="w-9 h-9 rounded-full object-cover border border-gray-200"
+                    />
+                    <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
+                      {(contact.channel || 'F').charAt(0).toUpperCase()}
+                    </span>
+                  </div>
 
-                <div className="flex-1 min-w-0">
-                  <span className="text-xs font-bold text-gray-900 block truncate">
-                    {contact.name}
-                  </span>
-                  <span className="text-[10px] text-gray-500 block truncate">
-                    {contact.platform}
-                  </span>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs font-bold text-gray-900 block truncate">
+                      {contact.name}
+                    </span>
+                    <span className="text-[10px] text-gray-500 block truncate">
+                      {contact.channel}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -167,21 +237,24 @@ export const SmChatView: React.FC = () => {
 
           <div className="relative shrink-0">
             <img
-              src={selectedContact.avatar}
-              alt={selectedContact.name}
+              src={selectedContact?.avatar && !selectedContact.avatar.includes('unsplash.com') ? selectedContact.avatar : '/assets/avatars/starter-photo-profile.jpg'}
+              alt={selectedContact?.name || 'User'}
+              onError={(e) => {
+                e.currentTarget.src = '/assets/avatars/starter-photo-profile.jpg';
+              }}
               className="w-9 h-9 rounded-full object-cover border border-gray-200"
             />
             <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
-              f
+              {(selectedContact?.channel || 'F').charAt(0).toUpperCase()}
             </span>
           </div>
 
           <div className="min-w-0">
             <h3 className="text-xs font-bold text-gray-900 leading-tight truncate">
-              {selectedContact.name}
+              {selectedContact?.name || 'Pilih percakapan'}
             </h3>
             <span className="text-[11px] text-gray-500 leading-tight">
-              {selectedContact.platform}
+              {selectedContact?.channel || '-'}
             </span>
           </div>
         </div>
@@ -198,8 +271,11 @@ export const SmChatView: React.FC = () => {
               >
                 {!isMe && (
                   <img
-                    src={selectedContact.avatar}
+                    src={selectedContact?.avatar && !selectedContact.avatar.includes('unsplash.com') ? selectedContact.avatar : '/assets/avatars/starter-photo-profile.jpg'}
                     alt="Sender"
+                    onError={(e) => {
+                      e.currentTarget.src = '/assets/avatars/starter-photo-profile.jpg';
+                    }}
                     className="w-7 h-7 rounded-full object-cover border border-gray-200 mt-1 shrink-0"
                   />
                 )}
@@ -212,11 +288,11 @@ export const SmChatView: React.FC = () => {
                   }`}
                 >
                   <div className="font-bold mb-1 text-[11px]">
-                    {isMe ? 'You' : 'Sarah'}
+                    {isMe ? 'You' : (selectedContact?.name || 'Customer')}
                   </div>
                   <p className="break-words">{msg.text}</p>
                   <div className="flex items-center justify-end gap-1 text-[10px] text-gray-500 mt-2">
-                    <span>{msg.time}</span>
+                    <span>{formatMessageTime(msg.createdAt, msg.time)}</span>
                     {isMe && (
                       <CheckCheck className="w-3.5 h-3.5 text-[#00A896]" />
                     )}
@@ -228,7 +304,20 @@ export const SmChatView: React.FC = () => {
         </div>
 
         {/* Bottom Reply Area */}
-        <div className="p-2.5 sm:p-3.5 border-t border-gray-200 bg-white">
+        <div className="p-2.5 sm:p-3.5 border-t border-gray-200 bg-white space-y-2">
+          {sendError && (
+            <div className="flex items-start justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <span>{sendError}</span>
+              <button
+                type="button"
+                onClick={() => setSendError(null)}
+                className="text-amber-600 hover:text-amber-900 font-bold shrink-0 cursor-pointer"
+                aria-label="Tutup peringatan"
+              >
+                ×
+              </button>
+            </div>
+          )}
           <div className="border border-gray-200 rounded-xl p-2.5 bg-gray-50/60 focus-within:bg-white focus-within:border-[#00A896] transition-colors">
             <textarea
               rows={2}

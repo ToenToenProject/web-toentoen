@@ -14,7 +14,11 @@ import {
   AppAccountRoleBadge,
   AppAccountStatusBadge,
 } from './AppAccountStatusBadge';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import {
+  ADMIN_TABLE_CLASSES,
+  AdminPagination,
+  AdminTableContainer,
+} from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 
 const ROLE_OPTIONS: { value: AppAccountRole | 'all'; label: string }[] = [
@@ -200,25 +204,25 @@ export function AppAccountsManager({
   const hasNext = totalPages != null ? page < totalPages : items.length === limit;
 
   return (
-    <main className="w-full bg-white min-h-screen p-6 space-y-4">
+    <main className={ADMIN_TABLE_CLASSES.page}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Manajemen Akun Pengguna</h1>
-          <p className="text-sm text-gray-500">
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Manajemen Akun Pengguna</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             Tata kelola akun aplikasi mobile ToenToen (Customer, Owner, dan Business Admin).
             {readOnly ? ' Mode Read-Only (PII disamarkan).' : ''}
           </p>
         </div>
 
         {!readOnly && (
-          <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl bg-gray-100/90 p-1 border border-gray-200/80">
             <button
               type="button"
               onClick={() => setActiveTab('accounts')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'accounts'
-                  ? 'bg-[#00A896] text-white shadow-xs'
-                  : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
+                  ? 'bg-white text-teal-700 shadow-2xs border border-gray-200/60'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Daftar Akun
@@ -226,10 +230,10 @@ export function AppAccountsManager({
             <button
               type="button"
               onClick={() => setActiveTab('blocklist')}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 activeTab === 'blocklist'
-                  ? 'bg-[#00A896] text-white shadow-xs'
-                  : 'bg-white text-gray-600 border border-gray-300 hover:bg-gray-50'
+                  ? 'bg-white text-teal-700 shadow-2xs border border-gray-200/60'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               Blocklist Identitas
@@ -241,14 +245,14 @@ export function AppAccountsManager({
       {activeTab === 'accounts' ? (
         <>
           {/* FILTER & SEARCH */}
-          <div className="border border-gray-300 rounded-xl p-4 flex flex-wrap gap-3 items-center">
+          <div className={ADMIN_TABLE_CLASSES.filterBar}>
             <select
               value={role}
               onChange={(e) => {
                 setRole(e.target.value as AppAccountRole | 'all');
                 setPage(1);
               }}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+              className={ADMIN_TABLE_CLASSES.select}
             >
               {ROLE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -263,7 +267,7 @@ export function AppAccountsManager({
                 setStatus(e.target.value as AppAccountStatus | 'all');
                 setPage(1);
               }}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+              className={ADMIN_TABLE_CLASSES.select}
             >
               {STATUS_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -288,7 +292,7 @@ export function AppAccountsManager({
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari Account ID, email, username, atau nomor HP..."
-                className="w-full border border-gray-300 rounded-lg pl-9 pr-8 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
+                className={ADMIN_TABLE_CLASSES.searchInput}
               />
               {searchInput && (
                 <button
@@ -312,7 +316,7 @@ export function AppAccountsManager({
             <button
               type="button"
               onClick={loadAccounts}
-              className="border border-gray-300 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-1.5 cursor-pointer"
+              className={ADMIN_TABLE_CLASSES.refreshBtn}
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -327,15 +331,31 @@ export function AppAccountsManager({
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
+            <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3">
               {error}
             </div>
           )}
 
           {/* TABLE */}
-          <div className="border border-gray-300 rounded-xl overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-900">
-              <thead className="text-xs font-bold text-gray-700 bg-gray-100 uppercase">
+          <AdminTableContainer
+            footer={
+              <AdminPagination
+                page={page}
+                limit={limit}
+                total={total}
+                totalPages={totalPages}
+                itemCount={items.length}
+                loading={loading}
+                onPageChange={setPage}
+                onLimitChange={(val) => {
+                  setLimit(val);
+                  setPage(1);
+                }}
+              />
+            }
+          >
+            <table className={ADMIN_TABLE_CLASSES.table}>
+              <thead className={ADMIN_TABLE_CLASSES.thead}>
                 <tr>
                   <th className="px-4 py-3">Akun</th>
                   <th className="px-4 py-3">Email / Telepon</th>
@@ -345,12 +365,12 @@ export function AppAccountsManager({
                   <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className={ADMIN_TABLE_CLASSES.tbody}>
                 {loading ? (
                   <KycTableRowSkeleton count={Math.min(limit, 8)} />
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                    <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
                       Tidak ada akun yang sesuai filter.
                     </td>
                   </tr>
@@ -359,12 +379,12 @@ export function AppAccountsManager({
                     const accountId = item.accountId || item.id || '';
                     const href = `${detailBasePath}/${encodeURIComponent(accountId)}`;
                     return (
-                      <tr key={accountId} className="hover:bg-gray-50">
+                      <tr key={accountId} className={ADMIN_TABLE_CLASSES.tr}>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-gray-900">
                             {item.fullName || item.name || item.username || '-'}
                           </div>
-                          <div className="text-xs text-gray-500 font-mono">
+                          <div className="text-[11px] text-gray-500 font-mono">
                             {accountId}
                             {item.username ? ` • @${item.username}` : ''}
                           </div>
@@ -379,12 +399,12 @@ export function AppAccountsManager({
                         <td className="px-4 py-3">
                           <AppAccountStatusBadge status={item.status} />
                         </td>
-                        <td className="px-4 py-3 text-gray-600">{formatDate(item.createdAt)}</td>
+                        <td className="px-4 py-3 text-gray-500 whitespace-nowrap tabular-nums">{formatDate(item.createdAt)}</td>
                         <td className="px-4 py-3 text-right">
                           {accountId ? (
                             <Link
                               href={href}
-                              className="border border-gray-900 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 inline-block"
+                              className={ADMIN_TABLE_CLASSES.actionBtn}
                             >
                               Lihat detail
                             </Link>
@@ -398,53 +418,17 @@ export function AppAccountsManager({
                 )}
               </tbody>
             </table>
-          </div>
-
-          {/* PAGINATION */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-600">
-            <div className="flex items-center space-x-3">
-              <ShowEntriesDropdown
-                value={limit}
-                onChange={(val) => {
-                  setLimit(val);
-                  setPage(1);
-                }}
-              />
-              <span>
-                Halaman {page}
-                {totalPages ? ` dari ${totalPages}` : ''}
-                {total != null ? ` - ${total} data` : ''}
-              </span>
-            </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={page <= 1 || loading}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="border border-gray-300 px-3 py-1.5 rounded-lg disabled:opacity-40 cursor-pointer"
-              >
-                Sebelumnya
-              </button>
-              <button
-                type="button"
-                disabled={!hasNext || loading}
-                onClick={() => setPage((p) => p + 1)}
-                className="border border-gray-300 px-3 py-1.5 rounded-lg disabled:opacity-40 cursor-pointer"
-              >
-                Berikutnya
-              </button>
-            </div>
-          </div>
+          </AdminTableContainer>
         </>
       ) : (
         /* BLOCKLIST TAB (Supervisor / Managerial / C-Level only) */
         <div className="space-y-4">
-          <div className="border border-gray-300 rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className={`${ADMIN_TABLE_CLASSES.filterBar} justify-between`}>
+            <div className="flex items-center gap-2.5">
               <select
                 value={blockRoleFilter}
                 onChange={(e) => setBlockRoleFilter(e.target.value as AppAccountRole | 'all')}
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+                className={ADMIN_TABLE_CLASSES.select}
               >
                 {ROLE_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -455,7 +439,7 @@ export function AppAccountsManager({
               <button
                 type="button"
                 onClick={loadBlocklist}
-                className="border border-gray-300 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 cursor-pointer"
+                className={ADMIN_TABLE_CLASSES.refreshBtn}
               >
                 Refresh
               </button>
@@ -614,9 +598,9 @@ export function AppAccountsManager({
             </form>
           )}
 
-          <div className="border border-gray-300 rounded-xl overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-900">
-              <thead className="text-xs font-bold text-gray-700 bg-gray-100 uppercase">
+          <AdminTableContainer>
+            <table className={ADMIN_TABLE_CLASSES.table}>
+              <thead className={ADMIN_TABLE_CLASSES.thead}>
                 <tr>
                   <th className="px-4 py-3">Identitas</th>
                   <th className="px-4 py-3">Tipe</th>
@@ -626,19 +610,19 @@ export function AppAccountsManager({
                   <th className="px-4 py-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className={ADMIN_TABLE_CLASSES.tbody}>
                 {blockLoading ? (
                   <KycTableRowSkeleton count={5} />
                 ) : blocklist.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                    <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
                       Tidak ada identitas di blocklist.
                     </td>
                   </tr>
                 ) : (
                   blocklist.map((b) => (
-                    <tr key={b.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium">{b.identifierValue}</td>
+                    <tr key={b.id} className={ADMIN_TABLE_CLASSES.tr}>
+                      <td className="px-4 py-3 font-semibold text-gray-900">{b.identifierValue}</td>
                       <td className="px-4 py-3 text-xs font-mono text-gray-600">
                         {b.identifierType}
                       </td>
@@ -651,13 +635,13 @@ export function AppAccountsManager({
                         </div>
                         <div className="text-xs text-gray-500">{b.reasonDetail}</div>
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{formatDate(b.createdAt)}</td>
+                      <td className="px-4 py-3 text-gray-500 whitespace-nowrap tabular-nums">{formatDate(b.createdAt)}</td>
                       <td className="px-4 py-3 text-right">
                         {b.isActive !== false ? (
                           <button
                             type="button"
                             onClick={() => setUnblockTarget(b)}
-                            className="border border-gray-900 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 cursor-pointer"
+                            className={ADMIN_TABLE_CLASSES.actionBtn}
                           >
                             Buka Blokir
                           </button>
@@ -670,7 +654,7 @@ export function AppAccountsManager({
                 )}
               </tbody>
             </table>
-          </div>
+          </AdminTableContainer>
         </div>
       )}
     </main>

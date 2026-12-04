@@ -36,15 +36,17 @@ async function handleProxy(req: NextRequest, { params }: { params: Promise<{ pat
       if (contentType.includes('application/json')) {
         body = await req.text();
       } else if (contentType.includes('multipart/form-data')) {
-        body = await req.formData();
+        body = await req.arrayBuffer();
       } else {
         const text = await req.text();
         if (text) body = text;
       }
     }
 
+    const isLongOperation = pathString.includes('sync') || pathString.includes('upload') || pathString.includes('publish') || pathString.includes('smm/posts');
+    const timeoutMs = isLongOperation ? 60000 : 10000;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     let backendRes: Response;
     try {

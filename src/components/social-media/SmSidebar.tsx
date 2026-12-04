@@ -1,7 +1,9 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
+import { usePermission } from '@/hooks/usePermission';
 
 export type SmViewType = 'dashboard' | 'schedule' | 'post' | 'chat' | 'account';
 
@@ -11,6 +13,8 @@ interface SmSidebarProps {
 }
 
 export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate }) => {
+  const { isCLevel } = usePermission();
+
   return (
     <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:overflow-hidden md:border-r md:border-t-0 md:py-4">
       {/* Brand Icon */}
@@ -29,6 +33,20 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
 
       {/* Navigation Icons */}
       <nav className="flex w-full flex-row items-center justify-around md:w-auto md:flex-col md:justify-start md:gap-4">
+        {/* Tombol kembali ke CMO Hub jika akun adalah CMO / C_LEVEL */}
+        {isCLevel() && (
+          <Link
+            href="/cmo"
+            title="Kembali ke CMO Hub"
+            className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
+          >
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+            </svg>
+            <span className="text-[9px] font-bold">CMO</span>
+          </Link>
+        )}
+
         {/* 1. Dashboard Grid Icon */}
         <button
           type="button"

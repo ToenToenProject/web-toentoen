@@ -50,13 +50,15 @@ export default function ReportTicketComponent() {
             const statusMapped: TicketStatus = rawStatus === 'solved' ? 'Solved' : rawStatus === 'pending' ? 'Pending' : 'Unsolved';
             const priorityMapped: Priority = item.priority === 'HIGH' ? 1 : item.priority === 'MEDIUM' ? 2 : 3;
 
+            const rawTicketId = item.report_code || item.ticket_id || item.report_id;
+
             return {
-              id: item.report_id,
+              id: item.report_id || item.ticket_id,
               name: item.reporter?.name || 'Unknown',
               role: item.target_type === 'business' ? 'Merchant' : 'User',
               isVip: false, // Default fallback
               category: item.reason,
-              ticketId: item.report_code,
+              ticketId: rawTicketId ? (String(rawTicketId).startsWith('#') ? String(rawTicketId) : `#${rawTicketId}`) : '-',
               time: item.elapsed_time || '0m',
               status: statusMapped,
               priority: priorityMapped,

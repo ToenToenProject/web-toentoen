@@ -28,18 +28,7 @@ export const SmAuthGuard: React.FC<SmAuthGuardProps> = ({ children }) => {
     const verifyAccess = async () => {
       let activeUser: UserSession | null = contextUser;
 
-      // Fast-path session evaluation from cached storage
-      if (!activeUser && typeof window !== 'undefined') {
-        try {
-          const cached = localStorage.getItem('user');
-          if (cached) {
-            activeUser = JSON.parse(cached);
-          }
-        } catch {
-        }
-      }
-
-      // Revalidate session via backend /api/v1/auth/me
+      // Always revalidate session via backend /api/v1/auth/me when contextUser is not yet present
       if (!activeUser) {
         try {
           const sessionUser = await checkSession();
@@ -77,6 +66,8 @@ export const SmAuthGuard: React.FC<SmAuthGuardProps> = ({ children }) => {
         roleUpper === 'CONTENT_CREATOR' ||
         roleUpper === 'SMM' ||
         roleUpper === 'SOCIAL_MEDIA' ||
+        roleUpper === 'SOCIAL-MEDIA' ||
+        roleUpper.includes('SOCIAL') ||
         roleUpper.includes('MARKETING') ||
         roleUpper === 'C_LEVEL' ||
         roleUpper.includes('CMO') ||

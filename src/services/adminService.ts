@@ -222,10 +222,12 @@ export const adminService = {
    * Official admin and supervisor dashboard overview.
    * GET /dashboard/admin
    */
-  getAdminDashboard: async (params?: { period?: string; date?: string }): Promise<AdminDashboardData> => {
+  getAdminDashboard: async (params?: { period?: string; date?: string; start_date?: string; end_date?: string }): Promise<AdminDashboardData> => {
     const query = new URLSearchParams();
     if (params?.period) query.set("period", params.period);
     if (params?.date) query.set("date", params.date);
+    if (params?.start_date) query.set("start_date", params.start_date);
+    if (params?.end_date) query.set("end_date", params.end_date);
     const qs = query.toString();
     try {
       return await fetchApi<AdminDashboardData>(`/dashboard/admin${qs ? `?${qs}` : ''}`);

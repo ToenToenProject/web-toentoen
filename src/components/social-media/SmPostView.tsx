@@ -1,18 +1,63 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
-import { SM_POST_CARDS, SmPostCard } from '@/constants/socialMediaData';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { ThumbsUp, MessageSquare, Eye, Repeat2, Bookmark } from 'lucide-react';
+import { smmService, SmmPostItem } from '@/services/smmService';
 
 export const SmPostView: React.FC = () => {
+  const [posts, setPosts] = useState<SmmPostItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [syncing, setSyncing] = useState<boolean>(false);
+  const [reposting, setReposting] = useState<boolean>(false);
   const [selectedChannel, setSelectedChannel] = useState<string>('All');
   const [isSortOpen, setIsSortOpen] = useState<boolean>(false);
   const [selectedSortOptions, setSelectedSortOptions] = useState<string[]>(['Like']);
-  const [activeModalPost, setActiveModalPost] = useState<SmPostCard | null>(null);
+  const [activeModalPost, setActiveModalPost] = useState<SmmPostItem | null>(null);
   const sortRef = useRef<HTMLDivElement>(null);
 
-  const channels = ['All', 'Tiktok', 'Facebook', 'Instagram', 'Linkedin'];
+  const channels = ['All', 'Tiktok', 'Facebook', 'Instagram'];
   const sortOptions = ['Like', 'Comment', 'Repost', 'Save/Bookmark'];
+
+  const loadPosts = useCallback(async () => {
+    try {
+      setLoading(true);
+      const data = await smmService.getAnalyticsPosts(selectedChannel, selectedSortOptions[0] || 'Like');
+      setPosts(data);
+    } catch (err) {
+      console.error('Failed to load SMM posts:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedChannel, selectedSortOptions]);
+
+  useEffect(() => {
+    loadPosts();
+  }, [loadPosts]);
+
+  const handleSyncMetrics = async () => {
+    try {
+      setSyncing(true);
+      await smmService.syncAnalytics();
+      await loadPosts();
+    } catch (err) {
+      console.error('Sync analytics failed:', err);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleRepost = async (postId: string) => {
+    try {
+      setReposting(true);
+      await smmService.repostPost(postId);
+      setActiveModalPost(null);
+      await loadPosts();
+    } catch (err) {
+      console.error('Repost failed:', err);
+    } finally {
+      setReposting(false);
+    }
+  };
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
@@ -36,7 +81,7 @@ export const SmPostView: React.FC = () => {
       setSelectedSortOptions([...sortOptions]);
     }
   };
-  const filteredPosts = SM_POST_CARDS.filter((post) => {
+  const filteredPosts = posts.filter((post) => {
     if (selectedChannel === 'All') return true;
     return post.channel.toLowerCase() === selectedChannel.toLowerCase();
   });
@@ -164,7 +209,7 @@ export const SmPostView: React.FC = () => {
 
       {/* 3x2 Grid Post Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {sortedPosts.map((post: SmPostCard) => (
+        {sortedPosts.map((post: SmmPostItem) => (
           <div
             key={post.id}
             onClick={() => setActiveModalPost(post)}
@@ -172,13 +217,23 @@ export const SmPostView: React.FC = () => {
           >
             {/* Card Body */}
             <div className="p-3.5 flex gap-3">
-              {/* Thumbnail Image */}
+              {/* Thumbnail Image / Video */}
               <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg overflow-hidden bg-gray-100 border border-gray-100">
-                <img
-                  src={post.image}
-                  alt="Post thumbnail"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                />
+                {/\.(mp4|mov|webm|m4v)(\?|$)/i.test(post.image || "") ? (
+                  <video
+                    src={`${post.image}#t=0.1`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
+                ) : (
+                  <img
+                    src={post.image}
+                    alt="Post thumbnail"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
+                )}
               </div>
 
               {/* Text & Header */}
@@ -291,11 +346,20 @@ export const SmPostView: React.FC = () => {
             <div className="flex flex-col sm:flex-row gap-4 mb-5">
               {/* Image */}
               <div className="w-full sm:w-1/2 aspect-square rounded-xl overflow-hidden bg-gray-100 shrink-0">
-                <img
-                  src={activeModalPost.image}
-                  alt="Post details"
-                  className="w-full h-full object-cover"
-                />
+                {/\.(mp4|mov|webm|m4v)(\?|$)/i.test(activeModalPost.image || "") ? (
+                  <video
+                    src={activeModalPost.image}
+                    controls
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={activeModalPost.image}
+                    alt="Post details"
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
 
               {/* Content */}
@@ -349,12 +413,24 @@ export const SmPostView: React.FC = () => {
                 </span>
               </div>
 
-              <button
-                type="button"
-                className="w-full sm:w-auto px-4 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs"
-              >
-                Go to post &#8629;
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={reposting}
+                  onClick={() => handleRepost(activeModalPost.id)}
+                  className="px-4 py-1.5 bg-white border border-[#00A896] text-[#00A896] hover:bg-[#E8FAF5] disabled:opacity-50 text-xs font-semibold rounded-lg"
+                >
+                  {reposting ? 'Reposting...' : 'Repost'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSyncMetrics}
+                  disabled={syncing}
+                  className="px-4 py-1.5 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold rounded-lg shadow-xs"
+                >
+                  {syncing ? 'Syncing...' : 'Sync Metrics'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

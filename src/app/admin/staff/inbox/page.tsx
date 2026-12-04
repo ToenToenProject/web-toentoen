@@ -56,7 +56,11 @@ function InboxPageContent() {
           status: mapStatusToUI(item.status),
           isInactive: false,
           ticketTitle: item.subject || "Ticket Issue",
-          ticketId: item.id ? (item.id.startsWith('#') ? item.id : `#${item.id}`) : `#TK-${item.ticket_id}`,
+          ticketId: item.id
+            ? (String(item.id).startsWith('#') ? item.id : `#${item.id}`)
+            : item.ticket_id
+              ? `#${String(item.ticket_id).replace(/^#+/, '')}`
+              : '#TCK-UNKNOWN',
           email: item.customer?.email || item.requester?.email || "",
           phone: item.customer?.phone || item.requester?.phone || "",
           accountSince: "-",
@@ -144,7 +148,7 @@ function InboxPageContent() {
           status: baseChatItem?.status || 'Unsolved',
           isInactive: false,
           ticketTitle: baseChatItem?.ticketTitle || "Ticket Issue",
-          ticketId: baseChatItem?.ticketId || `#TK-${selectedChatId}`,
+          ticketId: baseChatItem?.ticketId || (selectedChatId ? `#${String(selectedChatId).replace(/^#+/, '')}` : '-'),
           email: custProfile?.email || baseChatItem?.email || "-",
           phone: custProfile?.phone || baseChatItem?.phone || "-",
           accountSince: custProfile?.registeredAt || "-",

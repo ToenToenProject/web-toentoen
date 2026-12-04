@@ -7,7 +7,11 @@ import {
   type ContactInboxStats,
   type ContactStatus,
 } from '@/constants/api/admin/contact';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import {
+  ADMIN_TABLE_CLASSES,
+  AdminPagination,
+  AdminTableContainer,
+} from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 
 const STATUS_OPTIONS: { value: ContactStatus | 'ALL'; label: string }[] = [
@@ -27,11 +31,11 @@ const CATEGORY_OPTIONS = [
   'Saran & Masukan',
 ];
 
-const STATUS_BADGE: Record<string, { label: string; className: string }> = {
-  NEW: { label: 'New', className: 'bg-blue-50 text-blue-700 border-blue-200' },
-  IN_PROGRESS: { label: 'In Progress', className: 'bg-amber-50 text-amber-700 border-amber-200' },
-  REPLIED: { label: 'Replied', className: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  ARCHIVED: { label: 'Archived', className: 'bg-gray-100 text-gray-600 border-gray-200' },
+const STATUS_BADGE: Record<string, { label: string; dotClass: string }> = {
+  NEW: { label: 'New', dotClass: 'bg-blue-500' },
+  IN_PROGRESS: { label: 'In Progress', dotClass: 'bg-amber-500' },
+  REPLIED: { label: 'Replied', dotClass: 'bg-emerald-500' },
+  ARCHIVED: { label: 'Archived', dotClass: 'bg-gray-400' },
 };
 
 function formatDate(v?: string | null) {
@@ -170,43 +174,45 @@ export function ContactInboxManager() {
   };
 
   return (
-    <main className="w-full bg-white min-h-screen p-6 space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Contact Us Inbox</h1>
-        <p className="text-sm text-gray-500">
-          Daftar pesan masuk dari halaman publik Contact Us ToenToen.
-        </p>
+    <main className={ADMIN_TABLE_CLASSES.page}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Pesan Website</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Kelola pertanyaan, kemitraan, dan masukan dari formulir publik website ToenToen.
+          </p>
+        </div>
       </div>
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="border border-gray-200 rounded-xl p-4 bg-white">
-          <span className="text-[11px] font-bold uppercase text-gray-400">Total Pesan</span>
-          <p className="text-2xl font-extrabold text-gray-900 mt-1">{stats.total}</p>
+        <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Total Pesan</span>
+          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.total}</p>
         </div>
-        <div className="border border-gray-200 rounded-xl p-4 bg-white">
-          <span className="text-[11px] font-bold uppercase text-blue-500">New</span>
-          <p className="text-2xl font-extrabold text-blue-600 mt-1">{stats.new}</p>
+        <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">New</span>
+          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.new}</p>
         </div>
-        <div className="border border-gray-200 rounded-xl p-4 bg-white">
-          <span className="text-[11px] font-bold uppercase text-amber-500">In Progress</span>
-          <p className="text-2xl font-extrabold text-amber-600 mt-1">{stats.inProgress}</p>
+        <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">In Progress</span>
+          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.inProgress}</p>
         </div>
-        <div className="border border-gray-200 rounded-xl p-4 bg-white">
-          <span className="text-[11px] font-bold uppercase text-emerald-500">Replied</span>
-          <p className="text-2xl font-extrabold text-emerald-600 mt-1">{stats.replied}</p>
+        <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Replied</span>
+          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.replied}</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="border border-gray-300 rounded-xl p-4 flex flex-wrap gap-3 items-center">
+      <div className={ADMIN_TABLE_CLASSES.filterBar}>
         <select
           value={status}
           onChange={(e) => {
             setStatus(e.target.value as ContactStatus | 'ALL');
             setPage(1);
           }}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+          className={ADMIN_TABLE_CLASSES.select}
         >
           {STATUS_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -221,7 +227,7 @@ export function ContactInboxManager() {
             setCategory(e.target.value);
             setPage(1);
           }}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+          className={ADMIN_TABLE_CLASSES.select}
         >
           {CATEGORY_OPTIONS.map((c) => (
             <option key={c} value={c}>
@@ -231,34 +237,70 @@ export function ContactInboxManager() {
         </select>
 
         <div className="relative flex-1 min-w-[240px]">
+          <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </span>
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Cari nama, email, subjek, atau referensi (CS-...)..."
-            className="w-full border border-gray-300 rounded-lg px-3.5 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
+            className={ADMIN_TABLE_CLASSES.searchInput}
           />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => setSearchInput('')}
+              className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
+              title="Hapus pencarian"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          )}
         </div>
 
         <button
           type="button"
           onClick={loadContacts}
-          className="border border-gray-300 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 cursor-pointer"
+          className={ADMIN_TABLE_CLASSES.refreshBtn}
         >
-          Refresh
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh</span>
         </button>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
+        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3">
           {error}
         </div>
       )}
 
       {/* Table */}
-      <div className="border border-gray-300 rounded-xl overflow-x-auto">
-        <table className="w-full text-left text-sm text-gray-900">
-          <thead className="text-xs font-bold text-gray-700 bg-gray-100 uppercase">
+      <AdminTableContainer
+        footer={
+          <AdminPagination
+            page={page}
+            limit={limit}
+            total={totalItems}
+            totalPages={totalPages}
+            itemCount={items.length}
+            loading={loading}
+            onPageChange={setPage}
+            onLimitChange={(val) => {
+              setLimit(val);
+              setPage(1);
+            }}
+          />
+        }
+      >
+        <table className={ADMIN_TABLE_CLASSES.table}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-4 py-3">Pengirim</th>
               <th className="px-4 py-3">Subjek &amp; Kategori</th>
@@ -267,23 +309,23 @@ export function ContactInboxManager() {
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {loading ? (
               <KycTableRowSkeleton count={Math.min(limit, 8)} />
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
-                  Belum ada pesan Contact Us yang sesuai.
+                <td colSpan={5} className="px-4 py-12 text-center text-gray-400">
+                  Belum ada pesan website yang sesuai filter.
                 </td>
               </tr>
             ) : (
               items.map((item) => {
                 const badge = STATUS_BADGE[item.status] || {
                   label: item.status,
-                  className: 'bg-gray-100 text-gray-700 border-gray-200',
+                  dotClass: 'bg-gray-400',
                 };
                 return (
-                  <tr key={item.id || item.referenceId} className="hover:bg-gray-50">
+                  <tr key={item.id || item.referenceId} className={ADMIN_TABLE_CLASSES.tr}>
                     <td className="px-4 py-3">
                       <div className="font-semibold text-gray-900">{item.name}</div>
                       <div className="text-xs text-gray-500">{item.email}</div>
@@ -294,18 +336,17 @@ export function ContactInboxManager() {
                       <div className="text-xs text-gray-500">{item.category}</div>
                     </td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badge.className}`}
-                      >
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${badge.dotClass}`} />
                         {badge.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-600">{formatDate(item.createdAt)}</td>
+                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap tabular-nums">{formatDate(item.createdAt)}</td>
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => openDetail(item)}
-                        className="border border-gray-900 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-gray-50 cursor-pointer"
+                        className={ADMIN_TABLE_CLASSES.actionBtn}
                       >
                         Lihat detail
                       </button>
@@ -316,41 +357,7 @@ export function ContactInboxManager() {
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-600">
-        <div className="flex items-center space-x-3">
-          <ShowEntriesDropdown
-            value={limit}
-            onChange={(val) => {
-              setLimit(val);
-              setPage(1);
-            }}
-          />
-          <span>
-            Halaman {page} dari {totalPages} - {totalItems} data
-          </span>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="border border-gray-300 px-3 py-1.5 rounded-lg disabled:opacity-40 cursor-pointer"
-          >
-            Sebelumnya
-          </button>
-          <button
-            type="button"
-            disabled={page >= totalPages || loading}
-            onClick={() => setPage((p) => p + 1)}
-            className="border border-gray-300 px-3 py-1.5 rounded-lg disabled:opacity-40 cursor-pointer"
-          >
-            Berikutnya
-          </button>
-        </div>
-      </div>
+      </AdminTableContainer>
 
       {/* Detail & Update Modal */}
       {selected && (

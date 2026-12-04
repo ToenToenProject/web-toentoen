@@ -9,7 +9,7 @@ import {
 } from '@/services/salesService';
 import { RegisterMerchantModal } from './RegisterMerchantModal';
 import { MerchantHistoryModal } from './MerchantHistoryModal';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { SalesTableRowSkeleton } from '@/components/ui/Skeleton';
 import {
@@ -266,7 +266,7 @@ export const SalesDashboardView: React.FC = () => {
       </div>
 
       {/* SUPPORT OPERATIONS OVERVIEW (Single Combined Card) */}
-      <div className="bg-white border border-gray-300 rounded-xl p-4 sm:p-6 shadow-sm">
+      <div className="bg-white border border-gray-200/90 rounded-xl p-4 sm:p-6 shadow-2xs">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
           <h3 className="font-semibold text-gray-800 text-sm">Support Operations Overview</h3>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
@@ -309,7 +309,7 @@ export const SalesDashboardView: React.FC = () => {
           {overviewCards.map((metric, idx) => (
             <div
               key={idx}
-              className="border border-gray-300 rounded-xl p-4 flex flex-col justify-between bg-white hover:border-teal-400 hover:shadow-xs transition-all"
+              className="border border-gray-200/90 rounded-xl p-4 flex flex-col justify-between bg-white hover:border-teal-300 hover:shadow-2xs transition-all"
             >
               <h4 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">
                 {metric.label}
@@ -333,7 +333,7 @@ export const SalesDashboardView: React.FC = () => {
       </div>
 
       {/* SECTION 2: Team Capacity */}
-      <section className="bg-white border border-gray-300 rounded-xl shadow-sm overflow-hidden">
+      <section className="bg-white border border-gray-200/90 rounded-xl shadow-2xs overflow-hidden">
         {/* Table Header Controls */}
         <div className="p-4 sm:p-5 border-b border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -394,9 +394,9 @@ export const SalesDashboardView: React.FC = () => {
         </div>
 
         {/* Table Container */}
-        <div className="overflow-x-auto">
+        <div className="overflow-auto max-h-[calc(100vh-300px)] custom-scrollbar">
           <table className="w-full text-left border-collapse min-w-[950px]">
-            <thead className="bg-[#f8fafc] text-gray-600 text-[11px] font-bold uppercase tracking-wider border-b border-gray-200">
+            <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-xs text-gray-500 text-[11px] font-bold uppercase tracking-wider border-b border-gray-200">
               <tr>
                 <th className="py-3.5 px-4">Merchant Invited</th>
                 <th className="py-3.5 px-4">Store Name / Category</th>
@@ -442,57 +442,27 @@ export const SalesDashboardView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleToggleStoreStatus(m.id, m.status)}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all shadow-2xs ${
-                              isOnline
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
-                                : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200'
-                            }`}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
                             title="Klik untuk mengubah status Buka / Tutup toko"
                           >
-                            <span className={`w-1.5 h-1.5 rounded-full ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'}`}></span>
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
                             <span>{isOnline ? 'Online' : 'Tutup'}</span>
                           </button>
                         </td>
 
                         {/* Monthly Goals */}
                         <td className="py-3.5 px-4 text-center">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                            m.monthlyGoals === 'Achieved'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-600 border border-rose-200'
-                          }`}>
-                            {m.monthlyGoals === 'Achieved' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Tercapai</span>
-                              </>
-                            ) : (
-                              <>
-                                <X className="w-3.5 h-3.5 text-rose-500" />
-                                <span>Belum</span>
-                              </>
-                            )}
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${m.monthlyGoals === 'Achieved' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                            <span>{m.monthlyGoals === 'Achieved' ? 'Tercapai' : 'Belum'}</span>
                           </span>
                         </td>
 
                         {/* Weekly Goals */}
                         <td className="py-3.5 px-4 text-center">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                            m.weeklyGoals === 'Achieved'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-600 border border-rose-200'
-                          }`}>
-                            {m.weeklyGoals === 'Achieved' ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                <span>Tercapai</span>
-                              </>
-                            ) : (
-                              <>
-                                <X className="w-3.5 h-3.5 text-rose-500" />
-                                <span>Belum</span>
-                              </>
-                            )}
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+                            <span className={`w-2 h-2 rounded-full shrink-0 ${m.weeklyGoals === 'Achieved' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                            <span>{m.weeklyGoals === 'Achieved' ? 'Tercapai' : 'Belum'}</span>
                           </span>
                         </td>
 
@@ -557,7 +527,7 @@ export const SalesDashboardView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedHistoryMerchant({ id: m.id, name: m.store?.name || m.merchantInvited?.name })}
-                            className="px-2.5 py-1 text-xs font-semibold bg-white hover:bg-gray-100 text-gray-700 rounded-lg transition-colors border border-gray-300 shadow-2xs"
+                            className={ADMIN_TABLE_CLASSES.actionBtn}
                             title="Lihat riwayat kepatuhan 30 hari"
                           >
                             Riwayat 30H
@@ -642,71 +612,20 @@ export const SalesDashboardView: React.FC = () => {
         </div>
 
         {/* Pagination Footer */}
-        <div className="px-6 py-4 border-t border-gray-200/80 bg-gray-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center space-x-4">
-            <ShowEntriesDropdown
-              value={pageSize}
-              onChange={(newVal) => {
-                setPageSize(newVal);
-                setCurrentPage(1);
-              }}
-            />
-            <div className="text-gray-500 font-medium">
-              <span>Menampilkan </span>
-              <span className="font-bold text-gray-900">
-                {totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1}
-              </span>
-              <span> - </span>
-              <span className="font-bold text-gray-900">
-                {Math.min(currentPage * pageSize, totalCount)}
-              </span>
-              <span> dari </span>
-              <span className="font-bold text-gray-900">{totalCount}</span>
-              <span> merchant</span>
-            </div>
-          </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center space-x-1.5">
-              <button
-                type="button"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition-colors"
-              >
-                Sebelumnya
-              </button>
-
-              <div className="flex items-center space-x-1">
-                {Array.from({ length: totalPages }).map((_, idx) => {
-                  const pNum = idx + 1;
-                  return (
-                    <button
-                      key={pNum}
-                      type="button"
-                      onClick={() => setCurrentPage(pNum)}
-                      className={`w-8 h-8 rounded-lg font-bold transition-all shadow-2xs text-xs ${
-                        currentPage === pNum
-                          ? 'bg-teal-600 text-white'
-                          : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      {pNum}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition-colors"
-              >
-                Selanjutnya
-              </button>
-            </div>
-          )}
+        <div className="px-4 sm:px-6 py-3.5 border-t border-gray-200/80 bg-gray-50/70">
+          <AdminPagination
+            page={currentPage}
+            limit={pageSize}
+            total={totalCount}
+            totalPages={totalPages}
+            itemCount={merchants.length}
+            loading={loading}
+            onPageChange={setCurrentPage}
+            onLimitChange={(newVal) => {
+              setPageSize(newVal);
+              setCurrentPage(1);
+            }}
+          />
         </div>
       </section>
 

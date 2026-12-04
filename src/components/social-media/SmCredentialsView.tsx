@@ -1,25 +1,37 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
-import {
-  SM_CHANNEL_CONNECTIONS,
-  SM_LOGIN_HISTORY,
-  SmChannelConnection,
-  SmLoginHistoryEntry,
-} from '@/constants/socialMediaData';
+import React, { useState, useMemo, useEffect } from 'react';
+import { SmLoginHistoryEntry } from '@/constants/socialMediaData';
 import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
 import { Check } from 'lucide-react';
+import { smmService, SmmChannelItem } from '@/services/smmService';
 
 interface SmCredentialsViewProps {
   onBack?: () => void;
 }
 
 export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) => {
-  const [channels, setChannels] = useState<SmChannelConnection[]>(SM_CHANNEL_CONNECTIONS);
-  const [history] = useState<SmLoginHistoryEntry[]>(SM_LOGIN_HISTORY);
+  const [channels, setChannels] = useState<SmmChannelItem[]>([]);
+  const [history, setHistory] = useState<SmLoginHistoryEntry[]>([]);
   const [requested, setRequested] = useState<boolean>(false);
   const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    smmService.getChannels().then(setChannels).catch(() => {});
+    smmService
+      .getLoginHistory()
+      .then((rows) => {
+        const mapped = (rows || []).map((r: any) => ({
+          dateTime: r.dateTime || r.loginAt || '-',
+          loginFrom: r.loginFrom || r.device || 'Web Browser',
+          location: r.location || r.ipAddress || '-',
+          status: (r.status === 'Active Now' || r.isActive ? 'Active Now' : 'Signed Out') as 'Active Now' | 'Signed Out',
+        }));
+        setHistory(mapped);
+      })
+      .catch(() => {});
+  }, []);
 
   const totalPages = Math.ceil(history.length / pageSize) || 1;
   const paginatedHistory = useMemo(() => {
@@ -27,14 +39,23 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
     return history.slice(start, start + pageSize);
   }, [history, currentPage, pageSize]);
 
-  const toggleConnection = (chan: string) => {
-    setChannels((prev) =>
-      prev.map((c) =>
-        c.channel === chan
-          ? { ...c, status: c.status === 'Connected' ? 'Pending' : 'Connected' }
-          : c
-      )
-    );
+  const toggleConnection = async (chan: string) => {
+    try {
+      await smmService.toggleChannel(chan);
+      const updated = await smmService.getChannels();
+      setChannels(updated);
+    } catch (err) {
+      console.error('Failed to toggle channel:', err);
+    }
+  };
+
+  const handleRequestPasswordChange = async () => {
+    try {
+      await smmService.requestPasswordChange('Permintaan perubahan password dari Social Media Command Center');
+      setRequested(true);
+    } catch (err) {
+      console.error('Failed to request password change:', err);
+    }
   };
 
   return (
@@ -63,10 +84,10 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
           <h2 className="text-sm font-bold text-gray-900">Connected channel access</h2>
           <p className="text-xs text-gray-500 mb-4">Account roles are assigned through the organization directory.</p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {channels.map((chan) => (
               <div
-                key={chan.channel}
+                key={chan.id || chan.channel}
                 className="bg-white border border-gray-200 rounded-xl p-3 flex flex-col justify-between hover:border-gray-300 transition-colors"
               >
                 <div>
@@ -102,8 +123,9 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
 
             <button
               type="button"
-              onClick={() => setRequested(true)}
-              className="px-3.5 py-2 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors shrink-0"
+              disabled={requested}
+              onClick={handleRequestPasswordChange}
+              className="px-3.5 py-2 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-70 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors shrink-0"
             >
               {requested ? (
                 <span className="inline-flex items-center gap-1.5">

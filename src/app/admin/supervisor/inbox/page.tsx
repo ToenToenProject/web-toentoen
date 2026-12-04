@@ -17,10 +17,10 @@ import {
 } from '@/lib/socket';
 import {
   FlagDotBadge,
-  FlagFilterChips,
   FlagSelectorPopover,
 } from '@/components/admin/common/PriorityFlagControl';
 import {
+  PRIORITY_FLAG_OPTIONS,
   getPriorityFlagMeta,
   normalizePriorityFlag,
   type PriorityFlag,
@@ -202,15 +202,10 @@ function SupervisorInboxContent() {
           : res.tickets.filter((t: any) => t.status === 'SOLVED');
 
         const mapped = rawList.map((t: any, idx: number) => {
-          const ticketId = t.ticket_id || t.id || `tkt-${idx + 1}`;
-          const rawCode = t.ticket_id || t.ticket_code || t.code || t.id || `TK-${idx + 1}`;
-          let sanitized = String(rawCode).replace(/^#+/, '').trim();
-          sanitized = sanitized.replace(/-+/g, '-');
+          const ticketId = t.ticket_id || t.id || `TKT-${idx + 1}`;
+          const rawCode = t.ticket_id || t.ticket_code || t.code || t.id || `TKT-${idx + 1}`;
+          let sanitized = String(rawCode).replace(/^#+/, '').trim().replace(/-+/g, '-');
           if (sanitized.startsWith('-')) sanitized = sanitized.slice(1);
-          const upper = sanitized.toUpperCase();
-          if (!upper.startsWith('TK-') && !upper.startsWith('TCK-') && !upper.startsWith('TKT-') && !upper.startsWith('RPT-') && !upper.startsWith('LCS-')) {
-            sanitized = `TK-${sanitized}`;
-          }
           const displayCode = `#${sanitized.toUpperCase()}`;
           const isVip = t.is_vip || t.priority === 'VIP' || t.customer?.is_vip || t.requester?.is_vip || false;
           const customerName = t.customer?.name || t.requester?.name || 'Pelanggan';
@@ -663,23 +658,45 @@ function SupervisorInboxContent() {
             </button>
           </div>
 
-          {/* Sub Filters */}
-          <div className="flex items-center space-x-1 text-xs pt-0.5">
-            {['All', 'VIP', 'Standard'].map((type) => (
-              <button
-                key={type}
-                onClick={() => setFilterType(type)}
-                className={`px-3 py-1 rounded-md text-[11px] font-medium transition-all ${
-                  filterType === type 
-                    ? 'bg-teal-600 text-white shadow-xs font-semibold' 
-                    : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+          {/* Clean 2-Column Filter Bar (Tipe & Prioritas) */}
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              aria-label="Filter Tipe Pelanggan"
+              className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 focus:border-teal-500 focus:outline-none cursor-pointer"
+            >
+              <option value="All">Tipe: Semua</option>
+              <option value="VIP">Tipe: VIP</option>
+              <option value="Standard">Tipe: Standard</option>
+            </select>
+
+            <div className="relative flex items-center">
+              {flagFilter !== 'all' && (
+                <span
+                  className="pointer-events-none absolute left-2.5 h-2 w-2 rounded-full"
+                  style={{ backgroundColor: getPriorityFlagMeta(flagFilter).hex }}
+                />
+              )}
+              <select
+                value={flagFilter}
+                onChange={(e) => setFlagFilter(e.target.value as 'all' | PriorityFlag)}
+                aria-label="Filter Prioritas Flag"
+                className={`w-full rounded-lg border border-gray-200 bg-white py-1.5 pr-2.5 text-xs font-medium text-gray-700 focus:border-teal-500 focus:outline-none cursor-pointer ${
+                  flagFilter !== 'all' ? 'pl-6' : 'pl-2.5'
                 }`}
               >
-                {type}
-              </button>
-            ))}
+                <option value="all">Prioritas: Semua</option>
+                {PRIORITY_FLAG_OPTIONS.slice()
+                  .reverse()
+                  .map((opt) => (
+                    <option key={opt.level} value={opt.level}>
+                      {opt.label}
+                    </option>
+                  ))}
+              </select>
+            </div>
           </div>
-          <FlagFilterChips value={flagFilter} onChange={setFlagFilter} />
         </div>
 
         {/* Ticket Items Scrollable */}

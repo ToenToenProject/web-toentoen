@@ -6,7 +6,7 @@ import { adminService } from '@/services/adminService';
 import { adminApi } from '@/constants/api/admin/report';
 import { KanbanCardSkeleton, KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { getOpsSocket } from '@/lib/socket';
 import {
   FlagDotBadge,
@@ -100,7 +100,6 @@ function parseBoardColumns(cols: any): BoardItem[] {
       const assignedName = item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || (idx % 2 === 0 ? 'Budi Santoso' : 'Citra Amelia');
       const reporterName = item.reporter?.name || item.customerName || item.reporterName || item.customer?.name || 'Pelanggan';
       const reporterAvatar = getSafeAvatar(item.reporter?.avatar_url || item.avatar || item.customer?.avatar);
-      const ticketCode = item.report_code || (item.id ? (String(item.id).startsWith('#') ? item.id : `#${item.id}`) : `#TK-${group.toUpperCase().slice(0, 2)}-${100 + idx}`);
       const rawIssueText = item.description || item.reason || item.issue || item.subject || 'Laporan Pengguna';
       const issueText =
         typeof rawIssueText === 'string' && rawIssueText.startsWith('enc::')
@@ -108,10 +107,14 @@ function parseBoardColumns(cols: any): BoardItem[] {
           : rawIssueText;
       const rawType = (item.type || (item.report_code ? 'report' : def.type)).toLowerCase();
       const finalType: 'report' | 'ticket' = rawType === 'support_ticket' || rawType === 'ticket' ? 'ticket' : 'report';
+      const rawApiId = item.ticket_id || item.report_id || item.report_code || item.id;
+      const ticketCode = rawApiId
+        ? (String(rawApiId).startsWith('#') ? String(rawApiId) : `#${rawApiId}`)
+        : `#${finalType === 'ticket' ? 'TCK' : 'RPT'}-${group.toUpperCase().slice(0, 2)}-${100 + idx}`;
 
       mapped.push({
         id: ticketCode,
-        rawId: String(item.report_id || item.id || ticketCode),
+        rawId: String(rawApiId || ticketCode),
         statusGroup: group,
         assignedTo: String(assignedId),
         assignedStaffName: String(assignedName),
@@ -143,6 +146,7 @@ function parseBoardColumns(cols: any): BoardItem[] {
 function SupervisorReportContent() {
   const searchParams = useSearchParams();
   const queryReportId = searchParams.get('id') || searchParams.get('reportId');
+  const queryTab = searchParams.get('tab');
 
   const [tickets, setTickets] = useState<BoardItem[]>([]);
   const [staffList, setStaffList] = useState<any[]>([]);
@@ -243,6 +247,12 @@ function SupervisorReportContent() {
           const mappedTickets = parseBoardColumns(boardRes.value.data.columns);
           setTickets(mappedTickets);
 
+          if (queryTab?.toLowerCase() === 'ticket' || (queryReportId && queryReportId.replace(/^#+/, '').toUpperCase().startsWith('TCK-'))) {
+            setHeaderTab('TICKET');
+          } else if (queryTab?.toLowerCase() === 'report') {
+            setHeaderTab('REPORT');
+          }
+
           if (queryReportId) {
             const cleanQ = queryReportId.replace(/^#+/, '').toLowerCase();
             const match = mappedTickets.find((t) => {
@@ -335,6 +345,35 @@ function SupervisorReportContent() {
     });
     return Array.from(map.values());
   }, [staffList, tickets]);
+
+  const reportCategoryBaseCount = useMemo(() => {
+    let result = tickets.filter((t) => t.type === 'report');
+    if (selectedStaff) {
+      result = result.filter(
+        (t) =>
+          t.assignedTo === selectedStaff.id ||
+          (t.assignedStaffName &&
+            selectedStaff.name &&
+            t.assignedStaffName.toLowerCase().includes(selectedStaff.name.toLowerCase()))
+      );
+    }
+    if (flagFilter !== 'all') {
+      result = result.filter((t) => t.flagMeta.level === flagFilter);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      result = result.filter(
+        (t) =>
+          t.id.toLowerCase().includes(q) ||
+          t.rawId.toLowerCase().includes(q) ||
+          t.name.toLowerCase().includes(q) ||
+          t.issue.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
+          (t.targetName && t.targetName.toLowerCase().includes(q))
+      );
+    }
+    return result.length;
+  }, [tickets, selectedStaff, flagFilter, searchQuery]);
 
   // Base filtered items (before statusTab)
   const filteredBase = useMemo(() => {
@@ -518,20 +557,23 @@ function SupervisorReportContent() {
   const renderStatusPill = (group: 'unsolved' | 'pending' | 'solved') => {
     if (group === 'solved') {
       return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
           Solved
         </span>
       );
     }
     if (group === 'pending') {
       return (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-amber-50 text-amber-700 border-amber-200">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+          <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
           In Progress
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-red-50 text-red-700 border-red-200">
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+        <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
         Pending
       </span>
     );
@@ -791,7 +833,7 @@ function SupervisorReportContent() {
               >
                 <span>Semua Laporan</span>
                 <span className="text-[11px] font-bold">
-                  {tickets.filter((t) => t.type === 'report').length}
+                  {reportCategoryBaseCount}
                 </span>
               </button>
 
@@ -918,153 +960,130 @@ function SupervisorReportContent() {
             </div>
 
             {/* High-Density Queue Table */}
-            <div className="flex-1 min-h-0 border border-gray-300 rounded-xl bg-white overflow-auto">
-              <table className="w-full text-left text-xs text-gray-900">
-                <thead className="sticky top-0 z-10 text-[11px] font-bold text-gray-700 bg-gray-100 uppercase border-b border-gray-200">
-                  <tr>
-                    <th className="px-3 py-3 w-9">
-                      <input
-                        type="checkbox"
-                        onChange={toggleCheckAllVisible}
-                        checked={
-                          paginatedTableItems.filter((t) => t.statusGroup !== 'solved').length > 0 &&
-                          paginatedTableItems
-                            .filter((t) => t.statusGroup !== 'solved')
-                            .every((t) => checkedIds.includes(t.rawId))
-                        }
-                        className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
-                      />
-                    </th>
-                    <th className="px-3 py-3">Flag &amp; ID</th>
-                    <th className="px-3 py-3">Pelapor</th>
-                    <th className="px-3 py-3">Deskripsi &amp; Kategori</th>
-                    <th className="px-3 py-3">Status</th>
-                    <th className="px-3 py-3">Admin</th>
-                    <th className="px-3 py-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {loading ? (
-                    <KycTableRowSkeleton count={8} />
-                  ) : paginatedTableItems.length === 0 ? (
+            <div className="flex-1 min-h-0 flex flex-col bg-white border border-gray-200/90 rounded-xl shadow-2xs overflow-hidden">
+              <div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+                <table className={ADMIN_TABLE_CLASSES.table}>
+                  <thead className={ADMIN_TABLE_CLASSES.thead}>
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-gray-400">
-                        Tidak ada {headerTab === 'TICKET' ? 'support ticket' : 'laporan'} yang sesuai filter.
-                      </td>
+                      <th className="px-3 py-3 w-9">
+                        <input
+                          type="checkbox"
+                          onChange={toggleCheckAllVisible}
+                          checked={
+                            paginatedTableItems.filter((t) => t.statusGroup !== 'solved').length > 0 &&
+                            paginatedTableItems
+                              .filter((t) => t.statusGroup !== 'solved')
+                              .every((t) => checkedIds.includes(t.rawId))
+                          }
+                          className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                        />
+                      </th>
+                      <th className="px-3 py-3">Pelapor</th>
+                      <th className="px-3 py-3">Deskripsi &amp; Kategori</th>
+                      <th className="px-3 py-3">Status</th>
+                      <th className="px-3 py-3">Admin</th>
+                      <th className="px-3 py-3 text-right">Aksi</th>
                     </tr>
-                  ) : (
-                    paginatedTableItems.map((item) => {
-                      const isSelected = selectedTicket?.id === item.id;
-                      return (
-                        <tr
-                          key={item.rawId || item.id}
-                          onClick={() => handleSelectTicket(item)}
-                          className={`cursor-pointer transition-colors ${
-                            isSelected ? 'bg-teal-50/70' : 'hover:bg-gray-50'
-                          }`}
-                        >
-                          <td
-                            className="px-3 py-2.5"
-                            onClick={(e) => e.stopPropagation()}
+                  </thead>
+                  <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+                    {loading ? (
+                      <KycTableRowSkeleton count={8} />
+                    ) : paginatedTableItems.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
+                          Tidak ada {headerTab === 'TICKET' ? 'support ticket' : 'laporan'} yang sesuai filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      paginatedTableItems.map((item) => {
+                        const isSelected = selectedTicket?.id === item.id;
+                        return (
+                          <tr
+                            key={item.rawId || item.id}
+                            onClick={() => handleSelectTicket(item)}
+                            className={`cursor-pointer transition-colors ${
+                              isSelected ? 'bg-teal-50/70' : 'hover:bg-teal-50/35'
+                            }`}
                           >
-                            {item.statusGroup !== 'solved' && (
-                              <input
-                                type="checkbox"
-                                checked={checkedIds.includes(item.rawId)}
-                                onChange={() => toggleCheck(item.rawId)}
-                                className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
-                              />
-                            )}
-                          </td>
-                          <td className="px-3 py-2.5 whitespace-nowrap">
-                            <div className="flex items-center gap-1.5">
-                              <FlagDotBadge meta={item.flagMeta} />
-                              <span className="font-mono font-semibold text-gray-800">{item.id}</span>
-                            </div>
-                            <span className="text-[10px] text-gray-400 block mt-0.5">{item.duration}</span>
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <img
-                                src={getSafeAvatar(item.avatar)}
-                                alt={item.name}
-                                onError={(e) => {
-                                  e.currentTarget.src = STARTER_AVATAR;
-                                }}
-                                className="w-7 h-7 rounded-full object-cover border border-gray-200 shrink-0"
-                              />
-                              <div className="min-w-0">
-                                <div className="font-semibold text-gray-900 truncate max-w-[140px]">
-                                  {item.name}
-                                </div>
-                                <div className="text-[10px] text-gray-500">{item.role}</div>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-3 py-2.5 max-w-[280px]">
-                            <p className="text-gray-800 font-medium line-clamp-1">{item.issue}</p>
-                            <p className="text-[10px] text-gray-500 truncate">
-                              {item.category}
-                              {item.subcategory ? ` • ${item.subcategory}` : ''}
-                            </p>
-                          </td>
-                          <td className="px-3 py-2.5 whitespace-nowrap">
-                            {renderStatusPill(item.statusGroup)}
-                          </td>
-                          <td className="px-3 py-2.5 whitespace-nowrap text-gray-600">
-                            {item.assignedStaffName}
-                          </td>
-                          <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSelectTicket(item);
-                              }}
-                              className="border border-gray-900 rounded-lg px-2.5 py-1 text-[11px] font-semibold hover:bg-gray-50 cursor-pointer"
+                            <td
+                              className="px-3 py-2.5"
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              Detail
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
+                              {item.statusGroup !== 'solved' && (
+                                <input
+                                  type="checkbox"
+                                  checked={checkedIds.includes(item.rawId)}
+                                  onChange={() => toggleCheck(item.rawId)}
+                                  className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
+                                />
+                              )}
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <img
+                                  src={getSafeAvatar(item.avatar)}
+                                  alt={item.name}
+                                  onError={(e) => {
+                                    e.currentTarget.src = STARTER_AVATAR;
+                                  }}
+                                  className="w-7 h-7 rounded-full object-cover border border-gray-200 shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-gray-900 truncate max-w-[140px]">
+                                    {item.name}
+                                  </div>
+                                  <div className="text-[10px] text-gray-500">{item.role}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2.5 max-w-[280px]">
+                              <p className="text-gray-800 font-medium line-clamp-1">{item.issue}</p>
+                              <p className="text-[10px] text-gray-500 truncate">
+                                {item.category}
+                                {item.subcategory ? ` • ${item.subcategory}` : ''}
+                              </p>
+                            </td>
+                            <td className="px-3 py-2.5 whitespace-nowrap">
+                              {renderStatusPill(item.statusGroup)}
+                            </td>
+                            <td className="px-3 py-2.5 whitespace-nowrap text-gray-600">
+                              {item.assignedStaffName}
+                            </td>
+                            <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSelectTicket(item);
+                                }}
+                                className={ADMIN_TABLE_CLASSES.actionBtn}
+                              >
+                                Detail
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
-            {/* Pagination Footer */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600 shrink-0">
-              <div className="flex items-center gap-3">
-                <ShowEntriesDropdown
-                  value={pageSize}
-                  onChange={(val) => {
+              {/* Pagination Footer */}
+              <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-200/80 shrink-0">
+                <AdminPagination
+                  page={page}
+                  limit={pageSize}
+                  total={tableItems.length}
+                  totalPages={totalPages}
+                  itemCount={paginatedTableItems.length}
+                  loading={loading}
+                  onPageChange={setPage}
+                  onLimitChange={(val) => {
                     setPageSize(val);
                     setPage(1);
                   }}
                 />
-                <span>
-                  Halaman {page} dari {totalPages} ({tableItems.length} data)
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="border border-gray-300 bg-white px-3 py-1.5 rounded-lg disabled:opacity-40 cursor-pointer"
-                >
-                  Sebelumnya
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="border border-gray-300 bg-white px-3 py-1.5 rounded-lg disabled:opacity-40 cursor-pointer"
-                >
-                  Berikutnya
-                </button>
               </div>
             </div>
           </div>

@@ -50,7 +50,7 @@ export function FlagFilterChips({
         onClick={() => onChange('all')}
         className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
           value === 'all'
-            ? 'bg-gray-900 text-white font-semibold'
+            ? 'bg-[#00A896] text-white font-semibold'
             : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
         }`}
       >
@@ -67,7 +67,7 @@ export function FlagFilterChips({
               onClick={() => onChange(opt.level)}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 active
-                  ? 'bg-gray-900 text-white font-semibold'
+                  ? 'bg-[#00A896] text-white font-semibold'
                   : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
               }`}
             >

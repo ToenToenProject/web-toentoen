@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { SmAuthGuard } from '@/components/social-media/SmAuthGuard';
 import { SmSidebar, SmViewType } from '@/components/social-media/SmSidebar';
 import { SmTopBar } from '@/components/social-media/SmTopBar';
@@ -10,55 +11,69 @@ import { SmPostView } from '@/components/social-media/SmPostView';
 import { SmChatView } from '@/components/social-media/SmChatView';
 import { SmCredentialsView } from '@/components/social-media/SmCredentialsView';
 import { SM_PROFILE } from '@/constants/socialMediaData';
+import { DashboardShellSkeleton } from '@/components/ui/Skeleton';
 
-export default function SocialMediaPage() {
-  const [currentView, setCurrentView] = useState<SmViewType>('dashboard');
+const VALID_VIEWS: SmViewType[] = ['dashboard', 'schedule', 'post', 'chat', 'account'];
+
+function SocialMediaContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const rawView = searchParams.get('view') as SmViewType | null;
+  const currentView: SmViewType =
+    rawView && VALID_VIEWS.includes(rawView) ? rawView : 'dashboard';
+
+  const handleNavigate = (view: SmViewType) => {
+    const nextUrl = view === 'dashboard' ? '/social-media' : `/social-media?view=${view}`;
+    router.replace(nextUrl, { scroll: false });
+  };
 
   return (
     <SmAuthGuard>
-      {({ onLogout }) => (
-                <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
-          {/* Left Minimal Sidebar (Terkunci permanen, tidak bisa ke-scroll) */}
+      {({ onLogout, user }) => (
+        <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
           <SmSidebar
             currentView={currentView}
-            onNavigate={(view) => setCurrentView(view)}
+            onNavigate={handleNavigate}
           />
 
-          {/* Main Scrollable Area (Hanya area ini yang bisa di-scroll) */}
           <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
             <main className="p-3 sm:p-5 md:p-7 max-w-7xl w-full mx-auto pb-24 md:pb-16">
-              {/* Header Box with Silvi (Command Center) & Log Out */}
               {currentView === 'dashboard' && (
                 <SmTopBar
-                  profile={SM_PROFILE}
+                  profile={{
+                    name: user?.name || SM_PROFILE.name,
+                    role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || SM_PROFILE.role,
+                    avatar: SM_PROFILE.avatar,
+                  }}
                   onLogout={onLogout}
                 />
               )}
 
-              {/* Views */}
               {currentView === 'dashboard' && (
-                <SmDashboardView onCreatePost={() => setCurrentView('schedule')} />
+                <SmDashboardView onCreatePost={() => handleNavigate('schedule')} />
               )}
 
-              {currentView === 'schedule' && (
-                <SmCreatePostView />
-              )}
+              {currentView === 'schedule' && <SmCreatePostView />}
 
-              {currentView === 'post' && (
-                <SmPostView />
-              )}
+              {currentView === 'post' && <SmPostView />}
 
-              {currentView === 'chat' && (
-                <SmChatView />
-              )}
+              {currentView === 'chat' && <SmChatView />}
 
               {currentView === 'account' && (
-                <SmCredentialsView onBack={() => setCurrentView('dashboard')} />
+                <SmCredentialsView onBack={() => handleNavigate('dashboard')} />
               )}
             </main>
           </div>
         </div>
       )}
     </SmAuthGuard>
+  );
+}
+
+export default function SocialMediaPage() {
+  return (
+    <Suspense fallback={<DashboardShellSkeleton />}>
+      <SocialMediaContent />
+    </Suspense>
   );
 }

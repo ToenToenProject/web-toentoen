@@ -6,7 +6,11 @@ import { kycApi, pick, type AnyRecord, type KycRole, type KycStatus } from '@/co
 import KycStatusBadge from '@/components/admin/kyc/KycStatusBadge';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { PERMISSIONS } from '@/types/auth';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import {
+  ADMIN_TABLE_CLASSES,
+  AdminPagination,
+  AdminTableContainer,
+} from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 
 const STATUS_OPTIONS: { value: KycStatus; label: string }[] = [
@@ -106,25 +110,29 @@ function SupervisorKycContent() {
   const hasNext = totalPages != null ? page < totalPages : items.length === limit;
 
   return (
-    <main className="w-full bg-white min-h-screen p-6 space-y-4">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900">Verifikasi KYC</h1>
-        <p className="text-sm text-gray-500">Daftar pengajuan verifikasi identitas (KTP, dll).</p>
+    <main className={ADMIN_TABLE_CLASSES.page}>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Verifikasi KYC</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Daftar pengajuan verifikasi identitas (KTP, dll) untuk Owner dan Business Admin.
+          </p>
+        </div>
       </div>
 
       {/* FILTER & REALTIME SEARCH */}
-      <div className="border border-gray-300 rounded-xl p-4 flex flex-wrap gap-3 items-center">
+      <div className={ADMIN_TABLE_CLASSES.filterBar}>
         <select
           value={status}
           onChange={(e) => { setStatus(e.target.value as KycStatus); setPage(1); }}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+          className={ADMIN_TABLE_CLASSES.select}
         >
           {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <select
           value={role}
           onChange={(e) => { setRole(e.target.value as KycRole); setPage(1); }}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+          className={ADMIN_TABLE_CLASSES.select}
         >
           {ROLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -141,7 +149,7 @@ function SupervisorKycContent() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Ketik untuk cari nama, email, NIK, toko..."
-            className="w-full border border-gray-300 rounded-lg pl-9 pr-8 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
+            className={ADMIN_TABLE_CLASSES.searchInput}
           />
           {searchInput && (
             <button
@@ -157,7 +165,7 @@ function SupervisorKycContent() {
           )}
         </div>
 
-        <button onClick={load} className="border border-gray-300 px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-1.5 cursor-pointer">
+        <button onClick={load} className={ADMIN_TABLE_CLASSES.refreshBtn}>
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
@@ -165,12 +173,28 @@ function SupervisorKycContent() {
         </button>
       </div>
 
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">{error}</div>}
+      {error && <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-3">{error}</div>}
 
       {/* TABLE */}
-      <div className="border border-gray-300 rounded-xl overflow-x-auto">
-        <table className="w-full text-left text-sm text-gray-900">
-          <thead className="text-xs font-bold text-gray-700 bg-gray-100 uppercase">
+      <AdminTableContainer
+        footer={
+          <AdminPagination
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            itemCount={displayedItems.length}
+            loading={loading}
+            onPageChange={setPage}
+            onLimitChange={(val) => {
+              setLimit(val);
+              setPage(1);
+            }}
+          />
+        }
+      >
+        <table className={ADMIN_TABLE_CLASSES.table}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-4 py-3">Nama</th>
               <th className="px-4 py-3">Email / Telepon</th>
@@ -180,11 +204,11 @@ function SupervisorKycContent() {
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {loading ? (
               <KycTableRowSkeleton count={Math.min(limit, 8)} />
             ) : displayedItems.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-8 text-center text-gray-400">Tidak ada data KYC yang sesuai.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-12 text-center text-gray-400">Tidak ada data KYC yang sesuai.</td></tr>
             ) : (
               displayedItems.map((item, idx) => {
                 const accountId = String(pick(item, ['accountId', 'account_id', 'account.id', 'userId', 'user_id', 'id']) ?? '');
@@ -197,15 +221,15 @@ function SupervisorKycContent() {
                   itemRole === 'owner' || itemRole === 'business_admin' ? `?role=${itemRole}` : ''
                 }`;
                 return (
-                  <tr key={`${accountId}-${idx}`} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 font-medium">{String(name ?? '-')}</td>
+                  <tr key={`${accountId}-${idx}`} className={ADMIN_TABLE_CLASSES.tr}>
+                    <td className="px-4 py-3 font-semibold text-gray-900">{String(name ?? '-')}</td>
                     <td className="px-4 py-3 text-gray-600">{String(contact ?? '-')}</td>
-                    <td className="px-4 py-3 text-gray-600">{String(itemRole ?? '-')}</td>
+                    <td className="px-4 py-3 text-gray-600 capitalize">{String(itemRole ?? '-').replace('_', ' ')}</td>
                     <td className="px-4 py-3"><KycStatusBadge status={st} /></td>
-                    <td className="px-4 py-3 text-gray-600">{formatDate(date)}</td>
+                    <td className="px-4 py-3 text-gray-500 whitespace-nowrap tabular-nums">{formatDate(date)}</td>
                     <td className="px-4 py-3 text-right">
                       {accountId ? (
-                        <Link href={href} className="border border-gray-900 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-gray-50">
+                        <Link href={href} className={ADMIN_TABLE_CLASSES.actionBtn}>
                           Lihat detail
                         </Link>
                       ) : (
@@ -218,39 +242,7 @@ function SupervisorKycContent() {
             )}
           </tbody>
         </table>
-      </div>
-
-      {/* PAGINATION */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-600">
-        <div className="flex items-center space-x-3">
-          <ShowEntriesDropdown
-            value={limit}
-            onChange={(val) => {
-              setLimit(val);
-              setPage(1);
-            }}
-          />
-          <span>
-            Halaman {page}{totalPages ? ` dari ${totalPages}` : ''}{total != null ? ` - ${total} data` : ''}
-          </span>
-        </div>
-        <div className="flex gap-2">
-          <button
-            disabled={page <= 1 || loading}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="border border-gray-300 px-3 py-1.5 rounded-lg disabled:opacity-40"
-          >
-            Sebelumnya
-          </button>
-          <button
-            disabled={!hasNext || loading}
-            onClick={() => setPage((p) => p + 1)}
-            className="border border-gray-300 px-3 py-1.5 rounded-lg disabled:opacity-40"
-          >
-            Berikutnya
-          </button>
-        </div>
-      </div>
+      </AdminTableContainer>
     </main>
   );
 }

@@ -6,7 +6,7 @@ import {
   STAFF_MERCHANT_INVITED_LIST,
   SupervisorSalesMember,
 } from '@/constants/salesSupervisorData';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import { AdminPagination, ADMIN_TABLE_CLASSES } from '@/components/admin/ui/AdminTable';
 
 interface SupervisorStaffDetailViewProps {
   staff: SupervisorSalesMember;
@@ -103,10 +103,10 @@ export const SupervisorStaffDetailView: React.FC<SupervisorStaffDetailViewProps>
             </span>
           </div>
 
-          <div className="overflow-x-auto border border-gray-200 rounded-xl">
+          <div className="overflow-auto max-h-[380px] border border-gray-200/90 rounded-xl shadow-2xs">
             <table className="w-full text-left border-collapse min-w-[500px]">
-              <thead>
-                <tr className="bg-[#E5E7EB] text-gray-800 text-[11px] font-bold tracking-wider uppercase border-b border-gray-200">
+              <thead className={ADMIN_TABLE_CLASSES.thead}>
+                <tr>
                   <th className="py-3 px-4">MERCHANT INVITED</th>
                   <th className="py-3 px-4">STORE NAME/S</th>
                   <th className="py-3 px-4">JOINING DATE</th>
@@ -133,69 +133,19 @@ export const SupervisorStaffDetailView: React.FC<SupervisorStaffDetailViewProps>
           </div>
 
           {/* Pagination Footer */}
-          <div className="mt-3 px-4 py-2.5 border border-gray-200 bg-gray-50/70 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <div className="flex items-center space-x-3">
-              <ShowEntriesDropdown
-                value={pageSize}
-                onChange={(val) => {
-                  setPageSize(val);
-                  setCurrentPage(1);
-                }}
-              />
-              <div className="text-gray-500 font-medium">
-                <span>Menampilkan </span>
-                <span className="font-bold text-gray-900">
-                  {STAFF_MERCHANT_INVITED_LIST.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
-                </span>
-                <span> - </span>
-                <span className="font-bold text-gray-900">
-                  {Math.min(currentPage * pageSize, STAFF_MERCHANT_INVITED_LIST.length)}
-                </span>
-                <span> dari </span>
-                <span className="font-bold text-gray-900">{STAFF_MERCHANT_INVITED_LIST.length}</span>
-                <span> merchant</span>
-              </div>
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center space-x-1.5">
-                <button
-                  type="button"
-                  disabled={currentPage === 1}
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
-                >
-                  Sebelumnya
-                </button>
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }).map((_, idx) => {
-                    const pNum = idx + 1;
-                    return (
-                      <button
-                        key={pNum}
-                        type="button"
-                        onClick={() => setCurrentPage(pNum)}
-                        className={`w-7 h-7 rounded-md text-xs font-semibold transition-colors ${
-                          currentPage === pNum
-                            ? 'bg-teal-600 text-white font-bold'
-                            : 'hover:bg-gray-200 text-gray-700'
-                        }`}
-                      >
-                        {pNum}
-                      </button>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  disabled={currentPage === totalPages}
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
-                >
-                  Selanjutnya
-                </button>
-              </div>
-            )}
+          <div className="mt-3 px-4 py-2.5 border border-gray-200/90 bg-gray-50/70 rounded-xl">
+            <AdminPagination
+              page={currentPage}
+              limit={pageSize}
+              total={STAFF_MERCHANT_INVITED_LIST.length}
+              totalPages={totalPages}
+              itemCount={paginatedList.length}
+              onPageChange={setCurrentPage}
+              onLimitChange={(val) => {
+                setPageSize(val);
+                setCurrentPage(1);
+              }}
+            />
           </div>
         </div>
       </div>

@@ -169,13 +169,23 @@ export const CmoPostView: React.FC = () => {
           >
             {/* Card Body */}
             <div className="p-3.5 flex gap-3">
-              {/* Thumbnail Image */}
+              {/* Thumbnail Image / Video */}
               <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg overflow-hidden bg-gray-100 border border-gray-100">
-                <img
-                  src={post.image}
-                  alt="Post thumbnail"
-                  className="w-full h-full object-cover"
-                />
+                {/\.(mp4|mov|webm|m4v)(\?|$)/i.test(post.image || "") ? (
+                  <video
+                    src={`${post.image}#t=0.1`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <img
+                    src={post.image}
+                    alt="Post thumbnail"
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
 
               {/* Text & Header */}

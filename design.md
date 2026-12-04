@@ -27,17 +27,21 @@ Dokumen ini menetapkan **satu format desain standar** untuk seluruh halaman publ
 | **Canvas Dashboard Ops** | `bg-gray-50` (shell) & `bg-white` (`<main>`) | Latar workspace operasional |
 | **Border Standar** | `border-gray-300` (ops) / `border-slate-200` (publik) | Konsisten di kartu, tabel, filter bar, dan header |
 
-### C. Warna Semantik & Priority Flag (3 Level)
+### C. Warna Semantik, Status Indicator & Priority Flag (3 Level)
 Didefinisikan di `src/constants/api/admin/priorityFlag.ts`:
 - **Hijau (`GREEN` — Biasa)**: `#22C55E`
 - **Kuning (`YELLOW` — Penting)**: `#F59E0B`
 - **Merah (`RED` — Terpenting)**: `#EF4444`
 
-Status Badge Umum:
-- **Sukses / Active / Solved / Replied**: `bg-emerald-50 text-emerald-700 border-emerald-200`
-- **Proses / Pending / In Progress / Suspended**: `bg-amber-50 text-amber-700 border-amber-200`
-- **Bahaya / Banned / Decline / Pending Queue**: `bg-red-50 text-red-700 border-red-200`
-- **Info / New / Customer**: `bg-blue-50 text-blue-700 border-blue-200`
+Status Indicator Tabel (Minimalis, Non-Pill):
+- **Dilarang memakai badge pill pastel ber-border (`rounded-full bg-*-50 border-*`) pada baris tabel** karena terlihat ramai saat data ratusan.
+- Gunakan **indikator titik berwarna (`w-2 h-2 rounded-full`) + teks netral (`text-xs font-medium text-gray-700`)**:
+  - **Sukses / Active / Solved / Replied / Verified**: titik `bg-emerald-500`
+  - **Proses / In Progress / Pending / Suspended**: titik `bg-amber-500`
+  - **Menunggu / Pending Queue / Rejected / Banned**: titik `bg-rose-500`
+  - **Info / New**: titik `bg-blue-500`
+  - **Netral / Inactive / Archived**: titik `bg-gray-400`
+- **Tag Role / Kategori Netral**: `inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-gray-100 text-gray-700`.
 
 ### D. Radius & Elevasi
 - **Header & Kartu Dashboard Ops**: `rounded-xl border border-gray-300 shadow-sm`
@@ -87,11 +91,18 @@ Berlaku untuk seluruh rute internal: `/admin/*`, `/sales/*`, `/cmo`, `/social-me
 
 ## 4. Standar Pola Halaman Operasional
 
-### A. Halaman Daftar / Manajemen Data (`kyc`, `users`, `contact`, `sales`)
-1. **Header Judul**: `text-xl font-bold text-gray-900` + deskripsi `text-sm text-gray-500`.
-2. **Filter Bar**: `border border-gray-300 rounded-xl p-4 flex flex-wrap gap-3 items-center` (dropdown filter, real-time search debounce 250ms, tombol `Refresh`).
-3. **Tabel Data**: `border border-gray-300 rounded-xl overflow-x-auto` dengan `thead className="text-xs font-bold text-gray-700 bg-gray-100 uppercase"`, `tbody className="divide-y divide-gray-100"`, tombol aksi `border border-gray-900 rounded-lg px-3 py-1.5 text-xs font-semibold hover:bg-gray-50`.
-4. **Paginasi**: `ShowEntriesDropdown` di kiri + informasi `Halaman X dari Y - Z data`, serta tombol `Sebelumnya` / `Berikutnya` di kanan.
+### A. Halaman Daftar / Manajemen Data (`kyc`, `users`, `contact` / `Pesan Website`, `report`, `sales`)
+Seluruh halaman tabel di Admin wajib menggunakan komponen dan token bersama di `src/components/admin/ui/AdminTable.tsx` (`ADMIN_TABLE_CLASSES`, `AdminTableContainer`, `AdminPagination`):
+1. **Canvas & Header Judul**: latar halaman `#F8FAFB` (`ADMIN_TABLE_CLASSES.page`), judul `text-xl font-bold text-gray-900 tracking-tight` + deskripsi `text-xs sm:text-sm text-gray-500`.
+2. **Filter Bar**: `ADMIN_TABLE_CLASSES.filterBar` (`bg-white border border-gray-200/90 rounded-xl p-3.5 shadow-2xs`) berisi dropdown filter (`ADMIN_TABLE_CLASSES.select`), real-time search debounce 250ms (`ADMIN_TABLE_CLASSES.searchInput` + tombol clear `×`), dan tombol `Refresh` (`ADMIN_TABLE_CLASSES.refreshBtn`).
+3. **Tabel Data Skala Besar (100+ baris)**:
+   - Kontainer: `AdminTableContainer` (`bg-white border border-gray-200/90 rounded-xl shadow-2xs overflow-hidden`) dengan area scroll vertikal (`max-h-[calc(100vh-310px)]`) dan **sticky header** (`sticky top-0 z-10 bg-gray-50/95 backdrop-blur-xs border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider`).
+   - Baris: `divide-y divide-gray-100`, hover `hover:bg-teal-50/35 transition-colors`, angka menggunakan `tabular-nums`.
+   - Tombol Aksi Baris (`Detail`, `Lihat detail`, `Buka Blokir`): tombol putih bersih `ADMIN_TABLE_CLASSES.actionBtn` (`px-2.5 py-1 rounded-md text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 shadow-2xs`).
+   - Status: wajib menggunakan format **dot + teks** (lihat Section 1.C), bukan badge pill pastel.
+4. **Paginasi (`AdminPagination`)**:
+   - Kiri: `ShowEntriesDropdown` (`10`, `25`, `50`, `100` baris) + rentang data (`Menampilkan X–Y dari Z data`).
+   - Kanan: tombol `Prev` / `Next`, nomor halaman dengan elipsis (`1 ... 4 [5] 6 ... N`), serta input lompat halaman (`Hal:`) ketika `totalPages > 4`.
 
 ### B. Halaman Kanban & Inbox (`admin/supervisor/report`, `admin/*/inbox`)
 - **Kolom Kanban 3 Status**:

@@ -36,11 +36,12 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
           <Link
             href="/cmo"
             title="Kembali ke CMO Hub"
-            className="p-2.5 rounded-xl transition-all text-teal-600 hover:bg-teal-50"
+            className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
+            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
             </svg>
+            <span className="text-[9px] font-bold">CMO</span>
           </Link>
         )}
 
