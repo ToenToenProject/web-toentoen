@@ -17,7 +17,7 @@ export const ShowEntriesDropdown: React.FC<ShowEntriesDropdownProps> = ({
 }) => {
   return (
     <div className={`flex items-center space-x-1.5 text-xs text-gray-600 font-medium ${className}`}>
-      <span>Show</span>
+      <span>Tampilkan</span>
       <select
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
@@ -29,7 +29,7 @@ export const ShowEntriesDropdown: React.FC<ShowEntriesDropdownProps> = ({
           </option>
         ))}
       </select>
-      <span>entries</span>
+      <span>data</span>
     </div>
   );
 };

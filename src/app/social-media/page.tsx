@@ -37,31 +37,31 @@ function SocialMediaContent() {
           />
 
           <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
-            <main className="w-full bg-[#F8FAFB] min-h-screen p-4 sm:p-6 pb-24 md:pb-10">
-              {currentView === 'dashboard' && (
-                <SmTopBar
-                  profile={{
-                    name: user?.name || SM_PROFILE.name,
-                    role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || SM_PROFILE.role,
-                    avatar: SM_PROFILE.avatar,
-                  }}
-                  onLogout={onLogout}
-                />
-              )}
+            <main className="w-full bg-[#F8FAFB] min-h-screen pb-24 md:pb-8">
+              <SmTopBar
+                profile={{
+                  name: user?.name || SM_PROFILE.name,
+                  role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || SM_PROFILE.role,
+                  avatar: SM_PROFILE.avatar,
+                }}
+                onLogout={onLogout}
+              />
 
-              {currentView === 'dashboard' && (
-                <SmDashboardView onCreatePost={() => handleNavigate('schedule')} />
-              )}
+              <div className="px-3 sm:px-6 pt-1 space-y-5">
+                {currentView === 'dashboard' && (
+                  <SmDashboardView onCreatePost={() => handleNavigate('schedule')} />
+                )}
 
-              {currentView === 'schedule' && <SmCreatePostView />}
+                {currentView === 'schedule' && <SmCreatePostView />}
 
-              {currentView === 'post' && <SmPostView />}
+                {currentView === 'post' && <SmPostView />}
 
-              {currentView === 'chat' && <SmChatView />}
+                {currentView === 'chat' && <SmChatView />}
 
-              {currentView === 'account' && (
-                <SmCredentialsView onBack={() => handleNavigate('dashboard')} />
-              )}
+                {currentView === 'account' && (
+                  <SmCredentialsView onBack={() => handleNavigate('dashboard')} />
+                )}
+              </div>
             </main>
           </div>
         </div>

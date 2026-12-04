@@ -137,7 +137,7 @@ export function AdminPagination({
           onClick={() => onPageChange(Math.max(1, page - 1))}
           className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
-          Prev
+          Sebelumnya
         </button>
 
         {computedTotalPages != null &&
@@ -169,7 +169,7 @@ export function AdminPagination({
           onClick={() => onPageChange(page + 1)}
           className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
-          Next
+          Berikutnya
         </button>
 
         {computedTotalPages != null && computedTotalPages > 4 && (

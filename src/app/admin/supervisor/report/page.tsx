@@ -1284,8 +1284,8 @@ function SupervisorReportContent() {
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1">
                       {selectedTicket.type === 'ticket'
-                        ? 'Pesan / Solusi untuk Pengguna (notes)'
-                        : 'Catatan Internal Moderator (notes)'}
+                        ? 'Pesan / Solusi untuk Pengguna'
+                        : 'Catatan Internal Moderator'}
                     </label>
                     <textarea
                       value={notesInput}
@@ -1295,7 +1295,7 @@ function SupervisorReportContent() {
                           ? 'Tulis pesan atau solusi untuk pengguna (opsional)...'
                           : 'Tulis catatan internal moderasi (opsional)...'
                       }
-                      className="w-full border border-gray-300 rounded-xl p-2.5 bg-gray-50 resize-none text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 text-gray-700 h-20"
+                      className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50/70 focus:bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-20 transition-colors"
                     />
                   </div>
 
@@ -1306,15 +1306,15 @@ function SupervisorReportContent() {
                           type="button"
                           disabled={submittingAction}
                           onClick={() => handleAction('InProgress')}
-                          className="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg flex-1 transition-colors cursor-pointer"
+                          className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
                         >
-                          {submittingAction ? 'Memproses...' : 'Tinjau / In Progress'}
+                          {submittingAction ? 'Memproses...' : 'Tinjau'}
                         </button>
                         <button
                           type="button"
                           disabled={submittingAction}
                           onClick={() => handleAction('Decline')}
-                          className="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg flex-1 transition-colors cursor-pointer"
+                          className="h-9 bg-white hover:bg-rose-50 disabled:opacity-50 text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
                         >
                           Tolak
                         </button>
@@ -1325,7 +1325,7 @@ function SupervisorReportContent() {
                         type="button"
                         disabled={submittingAction}
                         onClick={() => handleAction('Solve')}
-                        className="bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-bold px-3 py-2 rounded-lg flex-1 transition-colors cursor-pointer"
+                        className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
                       >
                         {submittingAction ? 'Memproses...' : 'Selesaikan'}
                       </button>

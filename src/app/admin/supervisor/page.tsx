@@ -572,7 +572,7 @@ function SupervisorDashboardContent() {
                 <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 shadow-2xs">
                     <div className="flex items-center gap-2.5">
                         <span className="w-1.5 h-5 rounded-full bg-[#00A896]" />
-                        <h3 className="font-semibold text-gray-900 text-sm">Support Operations Overview</h3>
+                        <h3 className="font-semibold text-gray-900 text-sm">Ringkasan Operasional Support</h3>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                         <button
@@ -597,7 +597,7 @@ function SupervisorDashboardContent() {
                             className="bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer"
                             title="Unduh laporan operasional admin format CSV"
                         >
-                            <span>Export report</span>
+                            <span>Ekspor Laporan</span>
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         </button>
                     </div>
@@ -652,8 +652,8 @@ function SupervisorDashboardContent() {
                         <div className="lg:absolute lg:inset-0 bg-white border border-gray-300 rounded-xl shadow-sm flex flex-col overflow-hidden">
                             <div className="p-5 border-b border-gray-200 shrink-0 flex items-center justify-between gap-3">
                                 <div>
-                                    <h3 className="font-bold text-gray-900 text-sm">Urgent alerts & SLA breaches</h3>
-                                    <p className="text-xs text-gray-500 mt-1">Requires action</p>
+                                    <h3 className="font-bold text-gray-900 text-sm">Peringatan Mendesak &amp; SLA</h3>
+                                    <p className="text-xs text-gray-500 mt-1">Perlu tindakan segera</p>
                                 </div>
                                 {!loading && (
                                     <span className="min-w-7 h-7 px-1.5 rounded-lg bg-[#E11D48] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
@@ -757,7 +757,7 @@ function SupervisorDashboardContent() {
                                                 onClick={() => handleTakeAction(alert)}
                                                 className={`w-full mt-4 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold text-white transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer ${buttonTheme}`}
                                             >
-                                                <span>Take Action</span>
+                                                <span>Tindak Lanjuti</span>
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                                 </svg>
@@ -777,8 +777,8 @@ function SupervisorDashboardContent() {
                         <div className="bg-white border border-gray-300 rounded-xl shadow-sm p-5">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
                                 <div>
-                                    <h3 className="font-bold text-gray-900 text-sm">Top Categories</h3>
-                                    <p className="text-xs text-gray-500 mt-0.5">Share of current active queue</p>
+                                    <h3 className="font-bold text-gray-900 text-sm">Kategori Teratas</h3>
+                                    <p className="text-xs text-gray-500 mt-0.5">Distribusi antrean aktif saat ini</p>
                                 </div>
                                 <div className="flex rounded-lg bg-gray-100 p-1 text-xs font-semibold">
                                     <button
@@ -833,17 +833,17 @@ function SupervisorDashboardContent() {
                         {/* TEAM CAPACITY */}
                         <div className="bg-white border border-gray-300 rounded-xl shadow-sm flex-1 overflow-hidden">
                             <div className="p-5 border-b border-gray-200">
-                                <h3 className="font-bold text-gray-900 text-sm">Team Capacity</h3>
-                                <p className="text-xs text-gray-500 mt-1">Live queue load and resolution contribution</p>
+                                <h3 className="font-bold text-gray-900 text-sm">Kapasitas Tim</h3>
+                                <p className="text-xs text-gray-500 mt-1">Beban antrean aktif dan kontribusi penyelesaian</p>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[520px] text-left text-sm text-gray-900">
                                     <thead className="text-xs font-bold text-gray-700 bg-gray-200 uppercase">
                                         <tr>
-                                            <th scope="col" className="px-6 py-3">AGENT</th>
+                                            <th scope="col" className="px-6 py-3">AGEN</th>
                                             <th scope="col" className="px-6 py-3">STATUS</th>
-                                            <th scope="col" className="px-6 py-3 text-center">LOAD</th>
-                                            <th scope="col" className="px-6 py-3 text-center">RESOLUTION SCORE</th>
+                                            <th scope="col" className="px-6 py-3 text-center">BEBAN</th>
+                                            <th scope="col" className="px-6 py-3 text-center">SKOR PENYELESAIAN</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">

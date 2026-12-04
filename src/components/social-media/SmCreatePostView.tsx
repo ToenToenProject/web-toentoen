@@ -108,7 +108,7 @@ export const SmCreatePostView: React.FC = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-gray-900 tracking-tight">Create &amp; schedule post</h1>
+        <h1 className="text-xl font-bold text-gray-900 tracking-tight">Buat &amp; Jadwalkan Post</h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
           Buat, jadwalkan, atau publikasikan konten ke Instagram, Facebook, dan TikTok.
         </p>
@@ -130,8 +130,8 @@ export const SmCreatePostView: React.FC = () => {
         {/* Left Form (8 cols) */}
         <div className="lg:col-span-8 bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-6">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Where should this go?</h2>
-            <p className="text-xs text-gray-500 mb-3">Choose active channels (Instagram, Facebook, TikTok).</p>
+            <h2 className="text-sm font-bold text-gray-900">Pilih Channel Tujuan</h2>
+            <p className="text-xs text-gray-500 mb-3">Pilih channel aktif (Instagram, Facebook, TikTok).</p>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {channels.map((chan) => {
@@ -162,7 +162,7 @@ export const SmCreatePostView: React.FC = () => {
 
           <div>
             <label htmlFor="post-title" className="block text-sm font-bold text-gray-900 mb-1.5">
-              Title (opsional)
+              Judul (opsional)
             </label>
             <input
               id="post-title"
@@ -184,7 +184,7 @@ export const SmCreatePostView: React.FC = () => {
                 rows={4}
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                placeholder="Type something..."
+                placeholder="Tulis caption postingan..."
                 className="w-full resize-none text-xs text-gray-800 placeholder-gray-400 focus:outline-none"
               />
 
@@ -195,7 +195,7 @@ export const SmCreatePostView: React.FC = () => {
                   onClick={() => setCaption((prev) => (prev ? `${prev} #Toentoen #UMKM` : '#Toentoen #UMKM'))}
                   className="text-xs text-gray-500 hover:text-gray-800 transition-colors"
                 >
-                  Suggest hashtags
+                  Sarankan hashtag
                 </button>
               </div>
             </div>
@@ -229,16 +229,16 @@ export const SmCreatePostView: React.FC = () => {
                 <polyline points="21 15 16 10 5 21" />
               </svg>
               <span className="text-xs text-gray-500">
-                {mediaFiles.length > 0 ? 'Klik untuk ganti file' : 'select file or drag & drop here'}
+                {mediaFiles.length > 0 ? 'Klik untuk ganti file' : 'Pilih file atau seret & lepas di sini'}
               </span>
             </div>
           </div>
 
           <div>
-            <h2 className="text-sm font-bold text-gray-900 mb-2">Publishing schedule</h2>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Jadwal Publikasi</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] text-gray-500 mb-1">Date</label>
+                <label className="block text-[11px] text-gray-500 mb-1">Tanggal</label>
                 <input
                   type="date"
                   value={date}
@@ -247,7 +247,7 @@ export const SmCreatePostView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-gray-500 mb-1">Time</label>
+                <label className="block text-[11px] text-gray-500 mb-1">Waktu</label>
                 <input
                   type="time"
                   value={time}
@@ -265,7 +265,7 @@ export const SmCreatePostView: React.FC = () => {
               onClick={() => handleSubmit('DRAFT')}
               className="px-5 py-2 bg-white border border-gray-300 text-gray-700 text-xs font-semibold rounded-lg hover:bg-gray-50 disabled:opacity-50 shadow-2xs transition-colors"
             >
-              Save draft
+              Simpan Draf
             </button>
             <button
               type="button"
@@ -273,7 +273,7 @@ export const SmCreatePostView: React.FC = () => {
               onClick={() => handleSubmit('SCHEDULED')}
               className="px-5 py-2 bg-white border border-[#00A896] text-[#00A896] text-xs font-semibold rounded-lg hover:bg-[#E8FAF5] disabled:opacity-50 shadow-2xs transition-colors"
             >
-              Schedule post
+              Jadwalkan
             </button>
             <button
               type="button"
@@ -284,10 +284,10 @@ export const SmCreatePostView: React.FC = () => {
               {submitting ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-white" />
-                  <span>Processing...</span>
+                  <span>Memproses...</span>
                 </span>
               ) : (
-                'Publish now'
+                'Publikasikan Sekarang'
               )}
             </button>
           </div>
@@ -296,7 +296,7 @@ export const SmCreatePostView: React.FC = () => {
         {/* Right Preview (4 cols) */}
         <div className="lg:col-span-4 lg:sticky lg:top-6 bg-white border border-gray-200/90 rounded-xl p-5 shadow-2xs space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Post Preview</h2>
+            <h2 className="text-sm font-bold text-gray-900">Pratinjau Post</h2>
             <p className="text-xs text-gray-500 mt-0.5">
               Target: {selectedChannels.join(', ') || '-'}
             </p>
@@ -325,9 +325,9 @@ export const SmCreatePostView: React.FC = () => {
                     <polyline points="21 15 16 10 5 21" />
                   </svg>
                 </div>
-                <span className="text-xs font-medium text-gray-500">See your preview</span>
+                <span className="text-xs font-medium text-gray-500">Lihat pratinjau</span>
                 <p className="text-[11px] text-gray-400 max-w-xs mt-1">
-                  {caption ? caption : 'Select channels and fill in caption or media to view live rendered card'}
+                  {caption ? caption : 'Pilih channel dan isi caption atau media untuk melihat pratinjau'}
                 </p>
               </div>
             )}

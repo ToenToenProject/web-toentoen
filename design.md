@@ -77,15 +77,14 @@ Berlaku untuk seluruh rute internal: `/admin/*`, `/sales/*`, `/cmo`, `/social-me
   - Wrapper: `flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0`
   - `<main className="w-full bg-white min-h-screen pb-24 md:pb-8">` *(dilarang membatasi `<main>` dengan `max-w-7xl mx-auto` agar lebar penuh konsisten di Sales, Admin, dan CMO)*.
 
-### B. TopBar Header (Seragam: Admin, Sales, CMO)
-```tsx
-<header className="bg-white border border-gray-300 px-3 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-sm">
-  {/* Kiri: Avatar w-10 h-10 rounded-full + Nama (text-sm font-bold) + Role (text-xs text-gray-500) */}
-  {/* Tengah (opsional): Cross-navigation pill (CMO Hub | Admin & CS | Sales) */}
-  {/* Kanan: Tombol Log Out (bg-teal-500 hover:bg-teal-600 text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium) */}
-</header>
-```
-- **Konten di Bawah Header**: `<div className="px-3 sm:px-6 pt-2 space-y-4">`.
+### B. TopBar Header & Spacing (Seragam: CMO, Admin, Sales, Social Media)
+Seluruh modul operasional wajib menggunakan satu komponen AppBar bersama: `OperationalTopBar` (`src/components/layout/OperationalTopBar.tsx`), dibungkus oleh `CmoTopBar`, `Header`, `SalesTopBar`, dan `SmTopBar`:
+- **Wrapper `<main>`**: `<main className="w-full bg-[#F8FAFB] min-h-screen pb-24 md:pb-8">`
+- **AppBar (`OperationalTopBar`)**: `bg-white border border-gray-200/90 px-4 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-2xs select-none`
+  - Kiri: Avatar `w-10 h-10` + Nama (`text-sm font-bold`) + Role (`text-xs text-[#007A74] font-medium`)
+  - Tengah: `<CmoRoleSwitcher active={activeTab} />` (otomatis tampil untuk akun `C_LEVEL` / CMO)
+  - Kanan: Slot opsional (mis. kartu Referral Code di Sales) + tombol `Log Out` (`bg-[#00A896] hover:bg-[#008f80]`)
+- **Konten di Bawah Header**: `<div className="px-3 sm:px-6 pt-1 space-y-5">` (seragam di seluruh portal internal).
 
 ---
 

@@ -85,7 +85,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
             onClick={handleExportReport}
             className="flex items-center gap-2 px-3.5 py-2 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-60 text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
-            <span>{exporting ? 'Exporting...' : 'Export report'}</span>
+            <span>{exporting ? 'Mengekspor...' : 'Ekspor Laporan'}</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -118,7 +118,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
             {/* Header with Switch & Button */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <div>
-                <h3 className="text-sm font-bold text-gray-900">Content Schedule</h3>
+                <h3 className="text-sm font-bold text-gray-900">Jadwal Konten</h3>
                 <p className="text-xs text-gray-500 mt-0.5">Jadwal konten pada channel yang terhubung</p>
               </div>
 
@@ -134,7 +134,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
-                    Weekly
+                    Mingguan
                   </button>
                   <button
                     type="button"
@@ -145,7 +145,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
-                    Monthly
+                    Bulanan
                   </button>
                 </div>
 
@@ -155,7 +155,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
                   onClick={onCreatePost}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
                 >
-                  <span>+ Create &amp; schedule post</span>
+                  <span>+ Buat &amp; Jadwalkan Post</span>
                 </button>
               </div>
             </div>
@@ -200,15 +200,15 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
           <div className="flex items-center gap-4 text-xs text-gray-500 pt-4">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span>Scheduled</span>
+              <span>Terjadwal</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#00A896]" />
-              <span>Published</span>
+              <span>Dipublikasikan</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-gray-400" />
-              <span>Draft</span>
+              <span>Draf</span>
             </div>
           </div>
         </div>
@@ -216,7 +216,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         {/* Team Capacity (4 cols) */}
         <div className="lg:col-span-4 bg-white rounded-xl border border-gray-200/90 p-5 shadow-2xs flex flex-col">
           <div className="mb-4">
-            <h3 className="text-sm font-bold text-gray-900">Team Capacity</h3>
+            <h3 className="text-sm font-bold text-gray-900">Kapasitas Tim</h3>
             <p className="text-xs text-gray-500 mt-0.5">
               {teamMembers.filter((m) => m.status === 'Online').length} online
             </p>

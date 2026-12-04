@@ -516,19 +516,19 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
 
         {/* Table Container */}
         <div className="overflow-auto max-h-[calc(100vh-300px)] custom-scrollbar">
-          <table className="w-full text-left border-collapse min-w-[950px]">
-            <thead className="sticky top-0 z-10 bg-gray-50/95 backdrop-blur-xs text-gray-500 text-[11px] font-bold uppercase tracking-wider border-b border-gray-200">
+          <table className={`${ADMIN_TABLE_CLASSES.table} min-w-[950px]`}>
+            <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
-                <th className="py-3.5 px-4">Merchant Invited</th>
-                <th className="py-3.5 px-4">Store Name / Category</th>
-                <th className="py-3.5 px-4 text-center">Status</th>
-                <th className="py-3.5 px-4 text-center">Monthly Goals</th>
-                <th className="py-3.5 px-4 text-center">Weekly Goals</th>
-                <th className="py-3.5 px-4 text-center">Daily Goals</th>
-                <th className="py-3.5 px-4 text-right">Aksi</th>
+                <th className="py-3 px-4">Pemilik / Merchant</th>
+                <th className="py-3 px-4">Nama Toko &amp; Kategori</th>
+                <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4 text-center">Target Bulanan</th>
+                <th className="py-3 px-4 text-center">Target Mingguan</th>
+                <th className="py-3 px-4 text-center">Target Harian</th>
+                <th className="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-xs">
+            <tbody className={ADMIN_TABLE_CLASSES.tbody}>
               {loading ? (
                 <SalesTableRowSkeleton count={Math.min(pageSize, 8)} />
               ) : displayedMerchants.length === 0 ? (
@@ -639,7 +639,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                               href={m.whatsappReminderUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="px-2.5 py-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg inline-flex items-center space-x-1 shadow-2xs transition-colors"
+                              className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-2xs transition-colors"
                               title="Kirim pesan pengingat ke pemilik via WhatsApp"
                             >
                               <span>WA</span>
@@ -648,7 +648,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                           <button
                             type="button"
                             onClick={() => setSelectedReassignMerchant(m)}
-                            className="px-2.5 py-1 text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg transition-colors border border-teal-200 shadow-2xs"
+                            className={ADMIN_TABLE_CLASSES.actionBtn}
                             title="Pindahkan binaan toko ke sales lain"
                           >
                             Pindahkan

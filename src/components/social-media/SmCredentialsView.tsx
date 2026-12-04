@@ -75,7 +75,7 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
           </button>
         )}
         <div>
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Account &amp; Credentials</h1>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Akun &amp; Kredensial</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             Kelola koneksi channel, keamanan password, dan riwayat login akun Social Media.
           </p>
@@ -86,8 +86,8 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Connected channel access (7 cols) */}
         <div className="lg:col-span-7 bg-white rounded-xl border border-gray-200/90 p-5 shadow-2xs">
-          <h2 className="text-sm font-bold text-gray-900">Connected channel access</h2>
-          <p className="text-xs text-gray-500 mb-4">Account roles are assigned through the organization directory.</p>
+          <h2 className="text-sm font-bold text-gray-900">Akses Channel Terhubung</h2>
+          <p className="text-xs text-gray-500 mb-4">Hak akses akun diatur melalui direktori organisasi.</p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {channels.map((chan) => (
@@ -123,8 +123,8 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
         <div className="lg:col-span-5 bg-white rounded-xl border border-gray-200 p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-gray-900">Password &amp; access</h2>
-              <p className="text-xs text-gray-500 mt-0.5">Password changes require approval from CTO / Tech Lead.</p>
+              <h2 className="text-sm font-bold text-gray-900">Kata Sandi &amp; Akses</h2>
+              <p className="text-xs text-gray-500 mt-0.5">Perubahan kata sandi memerlukan persetujuan C-Level / Tech Lead.</p>
             </div>
 
             <button
@@ -136,10 +136,10 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
               {requested ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-white" />
-                  <span>Requested</span>
+                  <span>Diajukan</span>
                 </span>
               ) : (
-                'Request password change'
+                'Ajukan Ganti Kata Sandi'
               )}
             </button>
           </div>
@@ -148,7 +148,7 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
             <svg className="w-4 h-4 text-gray-500 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
-            <span>Two-factor device verification is enabled for this account.</span>
+            <span>Verifikasi perangkat dua faktor aktif untuk akun ini.</span>
           </div>
         </div>
       </div>
@@ -156,17 +156,17 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
       {/* Login History */}
       <div className="bg-white rounded-xl border border-gray-200/90 shadow-2xs overflow-hidden">
         <div className="p-5 pb-3">
-          <h2 className="text-sm font-bold text-gray-900">Login History</h2>
-          <p className="text-xs text-gray-500 mt-0.5">Recent sessions and device verifications.</p>
+          <h2 className="text-sm font-bold text-gray-900">Riwayat Login</h2>
+          <p className="text-xs text-gray-500 mt-0.5">Sesi login terbaru dan verifikasi perangkat.</p>
         </div>
 
         <div className="overflow-auto max-h-[380px] custom-scrollbar border-t border-gray-200/80">
           <table className={ADMIN_TABLE_CLASSES.table}>
             <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
-                <th className="py-3 px-4">DATE &amp; TIME</th>
-                <th className="py-3 px-4">LOGIN FROM</th>
-                <th className="py-3 px-4">LOCATION</th>
+                <th className="py-3 px-4">TANGGAL &amp; WAKTU</th>
+                <th className="py-3 px-4">PERANGKAT</th>
+                <th className="py-3 px-4">LOKASI</th>
                 <th className="py-3 px-4">STATUS</th>
               </tr>
             </thead>

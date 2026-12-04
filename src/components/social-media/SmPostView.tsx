@@ -153,7 +153,7 @@ export const SmPostView: React.FC = () => {
           <svg className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          <span>{syncing ? 'Syncing...' : 'Sync Metrics'}</span>
+          <span>{syncing ? 'Menyinkronkan...' : 'Sinkronkan Metrik'}</span>
         </button>
       </div>
 
@@ -161,13 +161,13 @@ export const SmPostView: React.FC = () => {
       <div className="bg-white border border-gray-200/90 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         {/* Sort Popover Dropdown */}
         <div className="flex items-center gap-2 relative" ref={sortRef}>
-          <span className="text-xs font-semibold text-gray-500">Sort</span>
+          <span className="text-xs font-semibold text-gray-500">Urutkan</span>
           <button
             type="button"
             onClick={() => setIsSortOpen(!isSortOpen)}
             className="flex items-center gap-2 px-3 py-1.5 bg-gray-50/70 hover:bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 transition-colors cursor-pointer"
           >
-            <span>Sort by...</span>
+            <span>Urutkan...</span>
             <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>

@@ -32,15 +32,9 @@ export default function CmoPage() {
             ? rawAvatar
             : '/assets/avatars/starter-photo-profile.jpg';
 
-        const formatRoleLabel = (role?: string) => {
-          if (!role) return INITIAL_CMO_PROFILE.role;
-          if (role.toUpperCase() === 'C_LEVEL') return 'Chief Technology Officer';
-          return role;
-        };
-
         const dynamicProfile: CmoProfile = {
           name: user?.name || INITIAL_CMO_PROFILE.name,
-          role: formatRoleLabel(user?.role),
+          role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || INITIAL_CMO_PROFILE.role,
           avatar: cleanAvatar,
         };
 
@@ -54,14 +48,14 @@ export default function CmoPage() {
 
             {/* Main Scrollable Area (Hanya area ini yang bisa di-scroll) */}
             <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
-              <main className="w-full bg-white min-h-screen pb-24 md:pb-8">
+              <main className="w-full bg-[#F8FAFB] min-h-screen pb-24 md:pb-8">
                 {/* Header Box with User Profile & Log Out */}
                 <CmoTopBar
                   profile={dynamicProfile}
                   onLogout={onLogout}
                 />
 
-                <div className="px-3 sm:px-6 pt-2 space-y-4">
+                <div className="px-3 sm:px-6 pt-1 space-y-5">
                   {/* View: Dashboard */}
                   {currentView === 'dashboard' && (
                     <div className="space-y-4">

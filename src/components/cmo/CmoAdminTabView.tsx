@@ -153,7 +153,7 @@ export const CmoAdminTabView: React.FC = () => {
       {/* Overview Header row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-gray-900">Support Operations Overview</h2>
+          <h2 className="text-base font-bold text-gray-900">Ringkasan Operasional Support</h2>
         </div>
 
         <div className="flex items-center gap-3 self-end sm:self-auto">
@@ -177,7 +177,7 @@ export const CmoAdminTabView: React.FC = () => {
             onClick={handleExportReport}
             className="flex items-center gap-2 px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
           >
-            <span>Export report</span>
+            <span>Ekspor Laporan</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -196,7 +196,7 @@ export const CmoAdminTabView: React.FC = () => {
           </div>
         )}
 
-        <h3 className="text-sm font-bold text-gray-900 mb-5">Performance overview</h3>
+        <h3 className="text-sm font-bold text-gray-900 mb-5">Ringkasan Performa</h3>
 
         {loading && divisions.length === 0 ? (
           <CmoDivisionSkeleton count={3} />
@@ -319,7 +319,7 @@ export const CmoAdminTabView: React.FC = () => {
                 {/* Team Members List (Accordion content) */}
                 {isExpanded && Array.isArray(division.members) && division.members.length > 0 && (
                   <div className="mt-3 pl-4 sm:pl-7 border-l-2 border-gray-100 space-y-3">
-                    <span className="block text-xs font-bold text-gray-600 mb-2">Team Member</span>
+                    <span className="block text-xs font-bold text-gray-600 mb-2">Anggota Tim</span>
                     
                     {division.members.map((member) => {
                       const memberAvatar = getSafeAvatar(member.avatar);
