@@ -250,7 +250,7 @@ function SupervisorKycContent() {
 export default function SupervisorKycPage() {
   return (
     <RoleGuard
-      allowedRoles={['ADMIN_SPV', 'SUPERVISOR_ADMIN', 'C_LEVEL', 'CMO']}
+      allowedRoles={['ADMIN_SPV', 'C_LEVEL', 'CMO']}
       requiredPermission={PERMISSIONS.KYC_VIEW_ALL}
     >
       <SupervisorKycContent />

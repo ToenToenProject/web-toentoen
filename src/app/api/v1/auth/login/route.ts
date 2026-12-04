@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
         name = 'Chief Marketing Officer';
         permissions = ['*'];
       } else if (lowerIdentifier.includes('sales')) {
-        role = 'SALES_MARKETING_SPV';
+        role = 'SALES_SPV';
         name = 'Budi Santoso (Sales SPV)';
         permissions = ['*'];
       } else if (lowerIdentifier.includes('staff') || lowerIdentifier.includes('cs')) {

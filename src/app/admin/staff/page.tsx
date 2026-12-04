@@ -269,7 +269,7 @@ function AdminStaffDashboardContent() {
 
 export default function AdminStaffDashboard() {
   return (
-    <RoleGuard allowedRoles={['ADMIN', 'ADMIN_SPV', 'SUPERVISOR_ADMIN', 'STAFF']}>
+    <RoleGuard allowedRoles={['ADMIN', 'ADMIN_SPV', 'STAFF']}>
       <AdminStaffDashboardContent />
     </RoleGuard>
   );

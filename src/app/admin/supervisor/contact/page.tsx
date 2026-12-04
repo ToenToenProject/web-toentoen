@@ -6,7 +6,7 @@ import { ContactInboxManager } from '@/components/admin/contact/ContactInboxMana
 
 export default function SupervisorContactPage() {
   return (
-    <RoleGuard allowedRoles={['ADMIN_SPV', 'SUPERVISOR_ADMIN', 'MANAGERIAL', 'C_LEVEL', 'CMO']}>
+    <RoleGuard allowedRoles={['ADMIN_SPV', 'C_LEVEL', 'CMO']}>
       <ContactInboxManager />
     </RoleGuard>
   );

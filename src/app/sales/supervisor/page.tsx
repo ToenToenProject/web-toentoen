@@ -24,7 +24,7 @@ export default function SalesSupervisorPage() {
   };
 
   return (
-    <SalesAuthGuard allowedRoles={['SALES_MARKETING_SPV', 'SUPER_ADMIN', 'C_LEVEL']}>
+    <SalesAuthGuard allowedRoles={['SALES_SPV', 'SUPER_ADMIN', 'C_LEVEL']}>
       {({ onLogout, user }) => {
         const userAvatar = (user as any)?.avatar || (user as any)?.avatarUrl || SUPERVISOR_PROFILE.avatar;
         const cleanAvatar = (userAvatar && !userAvatar.includes('unsplash.com') && !userAvatar.includes('pravatar.cc'))
@@ -34,7 +34,7 @@ export default function SalesSupervisorPage() {
         const dynamicProfile: SalesProfile = {
           ...SUPERVISOR_PROFILE,
           name: user?.name || SUPERVISOR_PROFILE.name,
-          role: 'Supervisor Sales',
+          role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || 'Supervisor Sales',
           avatar: cleanAvatar,
           registeredEmail: user?.email || SUPERVISOR_PROFILE.registeredEmail,
         };
@@ -49,7 +49,7 @@ export default function SalesSupervisorPage() {
 
             {/* Main Scrollable Area */}
             <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
-              <main className="w-full bg-white min-h-screen pb-8">
+              <main className="w-full bg-[#F8FAFB] min-h-screen pb-24 md:pb-8">
                 {/* Top Bar with user pill & logout */}
                 <SalesTopBar
                   profile={dynamicProfile}
@@ -58,7 +58,7 @@ export default function SalesSupervisorPage() {
                   onLogout={onLogout}
                 />
 
-                <div className="px-3 sm:px-6 pt-2 space-y-4">
+                <div className="px-3 sm:px-6 pt-1 space-y-5">
                   {/* View Switcher */}
                   {currentView === 'dashboard' && (
                     <SupervisorDashboardView onSelectStaff={handleSelectStaff} />

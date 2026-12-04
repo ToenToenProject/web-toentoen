@@ -1319,7 +1319,7 @@ function SupervisorReportContent() {
 
 export default function SupervisorReportPage() {
   return (
-    <RoleGuard allowedRoles={['ADMIN_SPV', 'SUPERVISOR_ADMIN', 'C_LEVEL', 'CMO']}>
+    <RoleGuard allowedRoles={['ADMIN_SPV', 'C_LEVEL', 'CMO']}>
       <Suspense fallback={<div className="p-6 text-sm text-gray-400">Memuat...</div>}>
         <SupervisorReportContent />
       </Suspense>

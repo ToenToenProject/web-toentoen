@@ -13,12 +13,12 @@ export default function SalesStaffPage() {
   const [profile] = useState<SalesProfile>(INITIAL_SALES_PROFILE);
 
   return (
-    <SalesAuthGuard allowedRoles={['SALES', 'SALES_MARKETING_SPV', 'SUPER_ADMIN', 'C_LEVEL']}>
+    <SalesAuthGuard allowedRoles={['SALES', 'SALES_SPV', 'SUPER_ADMIN', 'C_LEVEL']}>
       {({ onLogout, user }) => {
         const dynamicProfile: SalesProfile = {
           ...profile,
           name: user?.name || profile.name,
-          role: user?.role === 'SALES_MARKETING_SPV' ? 'Supervisor Sales' : (user?.role || 'Sales'),
+          role: user?.role === 'SALES_SPV' ? 'Supervisor Sales' : (user?.role || 'Sales'),
           registeredEmail: user?.email || profile.registeredEmail,
         };
 
@@ -32,7 +32,7 @@ export default function SalesStaffPage() {
 
             {/* Main Scrollable Area */}
             <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
-              <main className="w-full bg-white min-h-screen pb-8">
+              <main className="w-full bg-[#F8FAFB] min-h-screen pb-24 md:pb-8">
                 {/* Top Bar with user pill & logout */}
                 <SalesTopBar
                   profile={dynamicProfile}
@@ -41,7 +41,7 @@ export default function SalesStaffPage() {
                   onLogout={onLogout}
                 />
 
-                <div className="px-3 sm:px-6 pt-2 space-y-4">
+                <div className="px-3 sm:px-6 pt-1 space-y-5">
                   {/* View Switcher */}
                   {currentView === 'dashboard' ? (
                     <SalesDashboardView />

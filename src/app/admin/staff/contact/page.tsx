@@ -6,7 +6,7 @@ import { ContactInboxManager } from '@/components/admin/contact/ContactInboxMana
 
 export default function StaffContactPage() {
   return (
-    <RoleGuard allowedRoles={['ADMIN', 'STAFF_ADMIN', 'STAFF', 'ADMIN_SPV', 'SUPERVISOR_ADMIN', 'C_LEVEL']}>
+    <RoleGuard allowedRoles={['ADMIN', 'STAFF_ADMIN', 'STAFF', 'ADMIN_SPV', 'C_LEVEL']}>
       <ContactInboxManager />
     </RoleGuard>
   );

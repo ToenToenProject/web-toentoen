@@ -1212,7 +1212,7 @@ function SupervisorInboxContent() {
 
 export default function SupervisorInboxPage() {
   return (
-    <RoleGuard allowedRoles={['ADMIN_SPV', 'SUPERVISOR_ADMIN', 'C_LEVEL', 'CMO']}>
+    <RoleGuard allowedRoles={['ADMIN_SPV', 'C_LEVEL', 'CMO']}>
       <Suspense fallback={<div className="p-8 text-center text-xs text-gray-400">Memuat Inbox...</div>}>
         <SupervisorInboxContent />
       </Suspense>

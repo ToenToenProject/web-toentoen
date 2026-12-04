@@ -77,7 +77,7 @@ export const CmoAuthGuard: React.FC<CmoAuthGuardProps> = ({ children }) => {
         roleUpper === 'C_LEVEL' ||
         roleUpper.includes('CMO') ||
         roleUpper.includes('MARKETING') ||
-        roleUpper === 'MANAGERIAL';
+        false;
 
       if (!hasCmoAccess) {
         setIsAuthorized(false);

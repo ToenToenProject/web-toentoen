@@ -359,7 +359,7 @@ function InboxPageContent() {
 
 export default function InboxPage() {
   return (
-    <RoleGuard allowedRoles={['ADMIN', 'ADMIN_SPV', 'SUPERVISOR_ADMIN', 'STAFF']}>
+    <RoleGuard allowedRoles={['ADMIN', 'ADMIN_SPV', 'STAFF']}>
       <InboxPageContent />
     </RoleGuard>
   );

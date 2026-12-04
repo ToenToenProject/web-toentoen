@@ -66,7 +66,7 @@ export const SmAuthGuard: React.FC<SmAuthGuardProps> = ({ children }) => {
         roleUpper === 'CONTENT_CREATOR' ||
         roleUpper === 'SMM' ||
         roleUpper === 'SOCIAL_MEDIA' ||
-        roleUpper === 'SOCIAL-MEDIA' ||
+        roleUpper === 'CONTENT_CREATOR' ||
         roleUpper.includes('SOCIAL') ||
         roleUpper.includes('MARKETING') ||
         roleUpper === 'C_LEVEL' ||

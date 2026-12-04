@@ -37,7 +37,7 @@ export function usePermission() {
     if (isCLevel()) return true;
     const userRole = (user.role || "").toUpperCase();
     return (
-      hasRole(["ADMIN_SPV", "SUPERVISOR_ADMIN", "SALES_MARKETING_SPV"]) ||
+      hasRole(["ADMIN_SPV", "SALES_SPV"]) ||
       userRole.includes("SUPERVISOR") ||
       userRole.includes("SPV")
     );

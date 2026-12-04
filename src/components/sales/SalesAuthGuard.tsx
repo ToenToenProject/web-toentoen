@@ -76,7 +76,7 @@ export const SalesAuthGuard: React.FC<SalesAuthGuardProps> = ({ allowedRoles, ch
 
       // Enforce role requirements for sales access
       const userRole = (activeUser.role || '').toUpperCase();
-      const isSupervisor = userRole.includes('SUPERVISOR') || userRole.includes('SPV') || userRole === 'SALES_MARKETING_SPV';
+      const isSupervisor = userRole.includes('SUPERVISOR') || userRole.includes('SPV') || userRole === 'SALES_SPV';
       const isSalesStaff = userRole === 'SALES' || userRole.includes('SALES');
       const isSuperAdmin =
         userRole === 'SUPER_ADMIN' ||

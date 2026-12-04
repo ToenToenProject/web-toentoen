@@ -1,9 +1,9 @@
 export type UserRole =
   | 'ADMIN'
   | 'ADMIN_SPV'
-  | 'SUPERVISOR_ADMIN'
+  | 'ADMIN_SPV'
   | 'SALES'
-  | 'SALES_MARKETING_SPV'
+  | 'SALES_SPV'
   | 'CONTENT_CREATOR'
   | 'CMO'
   | string;

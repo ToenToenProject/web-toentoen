@@ -2,7 +2,7 @@ export function getDashboardPathByRole(role?: string | null): string {
   const roleUpper = (role || '').toUpperCase();
 
   if (
-    roleUpper === 'SALES_MARKETING_SPV' ||
+    roleUpper === 'SALES_SPV' ||
     roleUpper.includes('SALES_SUPERVISOR') ||
     (roleUpper.includes('SALES') && (roleUpper.includes('SPV') || roleUpper.includes('SUPERVISOR')))
   ) {
@@ -32,7 +32,7 @@ export function getDashboardPathByRole(role?: string | null): string {
 
   if (
     roleUpper === 'ADMIN_SPV' ||
-    roleUpper === 'SUPERVISOR_ADMIN' ||
+    roleUpper === 'ADMIN_SPV' ||
     (roleUpper.includes('ADMIN') && (roleUpper.includes('SPV') || roleUpper.includes('SUPERVISOR')))
   ) {
     return '/admin/supervisor';
