@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { SmLoginHistoryEntry } from '@/constants/socialMediaData';
-import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { Check } from 'lucide-react';
 import { smmService, SmmChannelItem } from '@/services/smmService';
 
@@ -59,14 +59,14 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Title with back button */}
       <div className="flex items-center gap-3">
         {onBack && (
           <button
             type="button"
             onClick={onBack}
-            className="p-1 rounded-lg hover:bg-gray-100 text-gray-500 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-gray-200/60 text-gray-500 transition-colors cursor-pointer"
             title="Back to dashboard"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
@@ -74,13 +74,18 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
             </svg>
           </button>
         )}
-        <h1 className="text-xl font-bold text-gray-900">credentials managed</h1>
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Account &amp; Credentials</h1>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Kelola koneksi channel, keamanan password, dan riwayat login akun Social Media.
+          </p>
+        </div>
       </div>
 
       {/* Top Split: Connected channel access + Password & access */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Connected channel access (7 cols) */}
-        <div className="lg:col-span-7 bg-white rounded-xl border border-gray-200 p-5 shadow-xs">
+        <div className="lg:col-span-7 bg-white rounded-xl border border-gray-200/90 p-5 shadow-2xs">
           <h2 className="text-sm font-bold text-gray-900">Connected channel access</h2>
           <p className="text-xs text-gray-500 mb-4">Account roles are assigned through the organization directory.</p>
 
@@ -88,24 +93,25 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
             {channels.map((chan) => (
               <div
                 key={chan.id || chan.channel}
-                className="bg-white border border-gray-200 rounded-xl p-3 flex flex-col justify-between hover:border-gray-300 transition-colors"
+                className="bg-white border border-gray-200/90 rounded-xl p-3 flex flex-col justify-between hover:border-gray-300 transition-colors"
               >
                 <div>
                   <span className="text-xs font-bold text-gray-900 block">{chan.channel}</span>
-                  <span className="text-[11px] text-gray-400 block">{chan.handle}</span>
+                  <span className="text-[11px] text-gray-400 block truncate">{chan.handle}</span>
                 </div>
 
                 <div className="mt-3">
                   <button
                     type="button"
                     onClick={() => toggleConnection(chan.channel)}
-                    className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full transition-colors ${
-                      chan.status === 'Connected'
-                        ? 'bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200'
-                    }`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
                   >
-                    {chan.status}
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        chan.status === 'Connected' ? 'bg-emerald-500' : 'bg-gray-400'
+                      }`}
+                    />
+                    <span>{chan.status}</span>
                   </button>
                 </div>
               </div>
@@ -148,107 +154,66 @@ export const SmCredentialsView: React.FC<SmCredentialsViewProps> = ({ onBack }) 
       </div>
 
       {/* Login History */}
-      <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-xs">
-        <h2 className="text-sm font-bold text-gray-900">Login History</h2>
-        <p className="text-xs text-gray-500 mb-4">Recent sessions and device verifications.</p>
+      <div className="bg-white rounded-xl border border-gray-200/90 shadow-2xs overflow-hidden">
+        <div className="p-5 pb-3">
+          <h2 className="text-sm font-bold text-gray-900">Login History</h2>
+          <p className="text-xs text-gray-500 mt-0.5">Recent sessions and device verifications.</p>
+        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-gray-100/70 text-[11px] font-bold text-gray-600 uppercase tracking-wider">
-                <th className="py-2.5 px-4 rounded-l-lg">DATE &amp; TIME</th>
-                <th className="py-2.5 px-4">LOGIN FROM</th>
-                <th className="py-2.5 px-4">LOCATION</th>
-                <th className="py-2.5 px-4 rounded-r-lg">STATUS</th>
+        <div className="overflow-auto max-h-[380px] custom-scrollbar border-t border-gray-200/80">
+          <table className={ADMIN_TABLE_CLASSES.table}>
+            <thead className={ADMIN_TABLE_CLASSES.thead}>
+              <tr>
+                <th className="py-3 px-4">DATE &amp; TIME</th>
+                <th className="py-3 px-4">LOGIN FROM</th>
+                <th className="py-3 px-4">LOCATION</th>
+                <th className="py-3 px-4">STATUS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-xs">
-              {paginatedHistory.map((item, idx) => (
-                <tr key={idx} className="hover:bg-gray-50/60 transition-colors">
-                  <td className="py-3 px-4 font-medium text-gray-900">{item.dateTime}</td>
-                  <td className="py-3 px-4 text-gray-600">{item.loginFrom}</td>
-                  <td className="py-3 px-4 text-gray-600">{item.location}</td>
-                  <td className="py-3 px-4">
-                    <span
-                      className={`inline-block text-[11px] font-semibold px-3 py-0.5 rounded-full ${
-                        item.status === 'Active Now'
-                          ? 'bg-emerald-500 text-white'
-                          : 'bg-rose-600 text-white'
-                      }`}
-                    >
-                      {item.status}
-                    </span>
+            <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+              {paginatedHistory.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-10 text-center text-gray-400">
+                    Belum ada riwayat login.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                paginatedHistory.map((item, idx) => (
+                  <tr key={idx} className={ADMIN_TABLE_CLASSES.tr}>
+                    <td className="py-3 px-4 font-medium text-gray-900 tabular-nums">{item.dateTime}</td>
+                    <td className="py-3 px-4 text-gray-600">{item.loginFrom}</td>
+                    <td className="py-3 px-4 text-gray-600">{item.location}</td>
+                    <td className="py-3 px-4">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            item.status === 'Active Now' ? 'bg-emerald-500' : 'bg-gray-400'
+                          }`}
+                        />
+                        {item.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
         {/* Pagination Footer */}
-        <div className="mt-3 px-4 py-2.5 border border-gray-200 bg-gray-50/70 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center space-x-3">
-            <ShowEntriesDropdown
-              value={pageSize}
-              onChange={(val) => {
-                setPageSize(val);
-                setCurrentPage(1);
-              }}
-            />
-            <div className="text-gray-500 font-medium">
-              <span>Menampilkan </span>
-              <span className="font-bold text-gray-900">
-                {history.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
-              </span>
-              <span> - </span>
-              <span className="font-bold text-gray-900">
-                {Math.min(currentPage * pageSize, history.length)}
-              </span>
-              <span> dari </span>
-              <span className="font-bold text-gray-900">{history.length}</span>
-              <span> riwayat</span>
-            </div>
-          </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center space-x-1.5">
-              <button
-                type="button"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
-              >
-                Sebelumnya
-              </button>
-              <div className="flex items-center gap-1">
-                {Array.from({ length: totalPages }).map((_, idx) => {
-                  const pNum = idx + 1;
-                  return (
-                    <button
-                      key={pNum}
-                      type="button"
-                      onClick={() => setCurrentPage(pNum)}
-                      className={`w-7 h-7 rounded-md text-xs font-semibold transition-colors ${
-                        currentPage === pNum
-                          ? 'bg-teal-600 text-white font-bold'
-                          : 'hover:bg-gray-200 text-gray-700'
-                      }`}
-                    >
-                      {pNum}
-                    </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
-              >
-                Selanjutnya
-              </button>
-            </div>
-          )}
+        <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-200/80">
+          <AdminPagination
+            page={currentPage}
+            limit={pageSize}
+            total={history.length}
+            totalPages={totalPages}
+            itemCount={paginatedHistory.length}
+            onPageChange={setCurrentPage}
+            onLimitChange={(val) => {
+              setPageSize(val);
+              setCurrentPage(1);
+            }}
+          />
         </div>
       </div>
     </div>

@@ -1,4 +1,7 @@
+"use client";
+
 import React from 'react';
+import { CmoRoleSwitcher } from '@/components/cmo/CmoRoleSwitcher';
 
 interface HeaderProps {
   onLogout: () => void;
@@ -23,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ onLogout, userName, userRole, av
         <span className="text-xs text-[#007A74] font-medium block mt-1">{userRole}</span>
       </div>
     </div>
+    <CmoRoleSwitcher active="admin" />
     <button 
       onClick={onLogout} 
       className="shrink-0 bg-[#00A896] hover:bg-[#008f80] text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium flex items-center space-x-2 transition-colors cursor-pointer"

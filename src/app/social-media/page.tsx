@@ -37,7 +37,7 @@ function SocialMediaContent() {
           />
 
           <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
-            <main className="p-3 sm:p-5 md:p-7 max-w-7xl w-full mx-auto pb-24 md:pb-16">
+            <main className="w-full bg-[#F8FAFB] min-h-screen p-4 sm:p-6 pb-24 md:pb-10">
               {currentView === 'dashboard' && (
                 <SmTopBar
                   profile={{

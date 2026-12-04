@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/Skeleton';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
+import { CmoRoleSwitcher } from '@/components/cmo/CmoRoleSwitcher';
 
 const getInitialTodayString = () => {
   const now = new Date();
@@ -570,6 +571,7 @@ function SupervisorDashboardContent() {
                         <span className="text-xs text-[#007A74] font-medium block mt-1">{profile.role}</span>
                     </div>
                 </div>
+                <CmoRoleSwitcher active="admin" />
                 <button 
                     onClick={async () => {
                       await logout();

@@ -13,6 +13,7 @@ export const SmPostView: React.FC = () => {
   const [isSortOpen, setIsSortOpen] = useState<boolean>(false);
   const [selectedSortOptions, setSelectedSortOptions] = useState<string[]>(['Like']);
   const [activeModalPost, setActiveModalPost] = useState<SmmPostItem | null>(null);
+  const [brokenMedia, setBrokenMedia] = useState<Record<string, boolean>>({});
   const sortRef = useRef<HTMLDivElement>(null);
 
   const channels = ['All', 'Tiktok', 'Facebook', 'Instagram'];
@@ -134,18 +135,37 @@ export const SmPostView: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Title */}
-      <h2 className="text-xl font-bold text-gray-900">Post</h2>
+      {/* Title & Sync */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900 tracking-tight">Post</h2>
+          <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Pantau performa &amp; analitik postingan di seluruh channel.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={syncing}
+          onClick={handleSyncMetrics}
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 border border-gray-200 px-3.5 py-2 rounded-lg text-xs font-semibold text-gray-700 transition-colors cursor-pointer shadow-2xs disabled:opacity-60"
+        >
+          <svg className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>{syncing ? 'Syncing...' : 'Sync Metrics'}</span>
+        </button>
+      </div>
 
       {/* Filter and Sort Bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="bg-white border border-gray-200/90 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         {/* Sort Popover Dropdown */}
         <div className="flex items-center gap-2 relative" ref={sortRef}>
-          <span className="text-xs font-semibold text-gray-600">Sort</span>
+          <span className="text-xs font-semibold text-gray-500">Sort</span>
           <button
             type="button"
             onClick={() => setIsSortOpen(!isSortOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs"
+            className="flex items-center gap-2 px-3 py-1.5 bg-gray-50/70 hover:bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 transition-colors cursor-pointer"
           >
             <span>Sort by...</span>
             <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -189,16 +209,16 @@ export const SmPostView: React.FC = () => {
         </div>
 
         {/* Channel Pills */}
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="inline-flex items-center gap-1 bg-gray-100/90 p-1 rounded-xl border border-gray-200/80 flex-wrap">
           {channels.map((chan) => (
             <button
               key={chan}
               type="button"
               onClick={() => setSelectedChannel(chan)}
-              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 selectedChannel === chan
-                  ? 'bg-[#00A896] text-white shadow-xs'
-                  : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
+                  ? 'bg-white text-teal-700 shadow-2xs border border-gray-200/60'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {chan}
@@ -208,29 +228,51 @@ export const SmPostView: React.FC = () => {
       </div>
 
       {/* 3x2 Grid Post Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-44 rounded-xl border border-gray-200/90 bg-white animate-pulse" />
+          ))}
+        </div>
+      ) : sortedPosts.length === 0 ? (
+        <div className="bg-white border border-gray-200/90 rounded-xl p-12 text-center text-xs text-gray-400 shadow-2xs">
+          Belum ada postingan untuk channel ini.
+        </div>
+      ) : (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {sortedPosts.map((post: SmmPostItem) => (
           <div
             key={post.id}
             onClick={() => setActiveModalPost(post)}
-            className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between cursor-pointer group"
+            className="bg-white rounded-xl border border-gray-200/90 overflow-hidden shadow-2xs hover:border-gray-300 hover:shadow-xs transition-all flex flex-col justify-between cursor-pointer group"
           >
             {/* Card Body */}
             <div className="p-3.5 flex gap-3">
               {/* Thumbnail Image / Video */}
-              <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-lg overflow-hidden bg-gray-100 border border-gray-100">
-                {/\.(mp4|mov|webm|m4v)(\?|$)/i.test(post.image || "") ? (
+              <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-lg overflow-hidden bg-gray-50 border border-gray-200/70 flex items-center justify-center">
+                {!post.image || brokenMedia[post.id] ? (
+                  <div className="flex flex-col items-center justify-center text-gray-400 p-2 text-center">
+                    <svg className="w-6 h-6 mb-1 opacity-60" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span className="text-[10px] font-medium">{post.channel}</span>
+                  </div>
+                ) : /\.(mp4|mov|webm|m4v)(\?|$)/i.test(post.image || "") ? (
                   <video
                     src={`${post.image}#t=0.1`}
                     muted
                     playsInline
                     preload="metadata"
+                    onError={() => setBrokenMedia((prev) => ({ ...prev, [post.id]: true }))}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                   />
                 ) : (
                   <img
                     src={post.image}
-                    alt="Post thumbnail"
+                    alt={post.caption || 'Post thumbnail'}
+                    onError={() => setBrokenMedia((prev) => ({ ...prev, [post.id]: true }))}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                   />
                 )}
@@ -304,22 +346,22 @@ export const SmPostView: React.FC = () => {
                 </div>
               </div>
 
-              {/* CTA Go to post */}
+              {/* CTA Detail */}
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setActiveModalPost(post);
                 }}
-                className="flex items-center gap-1 px-2.5 py-1 bg-[#00A896] hover:bg-[#008f80] text-white text-[11px] font-semibold rounded-lg shadow-xs transition-colors shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 shadow-2xs transition-colors cursor-pointer shrink-0"
               >
-                <span>Go to post</span>
-                <span className="font-bold leading-none">&#8629;</span>
+                <span>Detail</span>
               </button>
             </div>
           </div>
         ))}
       </div>
+      )}
 
       {/* Modal Popup (Screenshot 5) */}
       {activeModalPost && (

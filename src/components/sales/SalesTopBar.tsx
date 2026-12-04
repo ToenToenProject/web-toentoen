@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { SalesProfile } from '@/constants/salesData';
 import { Check, Copy } from 'lucide-react';
+import { CmoRoleSwitcher } from '@/components/cmo/CmoRoleSwitcher';
 
 interface SalesTopBarProps {
   profile: SalesProfile;
@@ -56,8 +57,11 @@ export const SalesTopBar: React.FC<SalesTopBarProps> = ({
         </div>
       </div>
 
+      {/* Cross-Navigation untuk CMO */}
+      <CmoRoleSwitcher active="sales" />
+
       {/* Bagian Kanan: Kartu Referral Code & Tombol Logout */}
-      <div className="flex items-center gap-2 sm:gap-3 ml-auto">
+      <div className="flex items-center gap-2 sm:gap-3">
         {/* Kartu Kode Referral */}
         <div className="flex items-center space-x-2 bg-teal-50/70 border border-teal-200 rounded-lg px-2.5 py-1.5 shadow-2xs">
           <div className="leading-tight">

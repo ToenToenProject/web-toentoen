@@ -106,8 +106,13 @@ export const SmCreatePostView: React.FC = () => {
   const isVideoPreview = mediaFiles[0]?.type.startsWith('video/');
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold text-gray-900">Create &amp; schedule post</h1>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl font-bold text-gray-900 tracking-tight">Create &amp; schedule post</h1>
+        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+          Buat, jadwalkan, atau publikasikan konten ke Instagram, Facebook, dan TikTok.
+        </p>
+      </div>
 
       {feedback && (
         <div
@@ -121,9 +126,9 @@ export const SmCreatePostView: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Form (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-6">
           <div>
             <h2 className="text-sm font-bold text-gray-900">Where should this go?</h2>
             <p className="text-xs text-gray-500 mb-3">Choose active channels (Instagram, Facebook, TikTok).</p>
@@ -289,13 +294,15 @@ export const SmCreatePostView: React.FC = () => {
         </div>
 
         {/* Right Preview (4 cols) */}
-        <div className="lg:col-span-4 space-y-2">
-          <h2 className="text-sm font-bold text-gray-900">Post Preview</h2>
-          <p className="text-xs text-gray-500 mb-3">
-            Target: {selectedChannels.join(', ') || '-'}
-          </p>
+        <div className="lg:col-span-4 lg:sticky lg:top-6 bg-white border border-gray-200/90 rounded-xl p-5 shadow-2xs space-y-3">
+          <div>
+            <h2 className="text-sm font-bold text-gray-900">Post Preview</h2>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Target: {selectedChannels.join(', ') || '-'}
+            </p>
+          </div>
 
-          <div className="bg-white rounded-2xl min-h-[420px] border border-gray-200 p-4 flex flex-col justify-between shadow-2xs">
+          <div className="bg-gray-50/50 rounded-xl min-h-[380px] border border-gray-200/80 p-4 flex flex-col justify-between">
             {previewUrl ? (
               <div className="space-y-3">
                 <div className="rounded-xl overflow-hidden bg-gray-100 aspect-square flex items-center justify-center">

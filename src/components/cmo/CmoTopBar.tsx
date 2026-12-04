@@ -1,8 +1,8 @@
 "use client";
 
 import React from 'react';
-import Link from 'next/link';
 import { CmoProfile } from '@/constants/cmoData';
+import { CmoRoleSwitcher } from './CmoRoleSwitcher';
 
 interface CmoTopBarProps {
   profile: CmoProfile;
@@ -37,42 +37,7 @@ export const CmoTopBar: React.FC<CmoTopBarProps> = ({ profile, onLogout }) => {
       </div>
 
       {/* Cross-Navigation: Akses Cepat Admin, Sales & Social Media untuk CMO */}
-      <div className="hidden md:flex items-center gap-1.5 bg-gray-100/90 p-1 rounded-xl border border-gray-200 text-xs font-semibold">
-        <span className="px-3 py-1 bg-white text-teal-800 rounded-lg shadow-2xs font-bold flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-teal-500"></span>
-          <span>CMO Hub</span>
-        </span>
-        <Link
-          href="/admin/supervisor"
-          className="px-3 py-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded-lg transition-all flex items-center gap-1 cursor-pointer"
-          title="Buka Dashboard Operasional Admin & CS"
-        >
-          <span>Admin &amp; CS</span>
-          <svg className="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </Link>
-        <Link
-          href="/sales/supervisor"
-          className="px-3 py-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded-lg transition-all flex items-center gap-1 cursor-pointer"
-          title="Buka Dashboard Monitoring Tim Sales"
-        >
-          <span>Sales</span>
-          <svg className="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </Link>
-        <Link
-          href="/social-media"
-          className="px-3 py-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded-lg transition-all flex items-center gap-1 cursor-pointer"
-          title="Buka Dashboard Tim Social Media"
-        >
-          <span>Social Media</span>
-          <svg className="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </Link>
-      </div>
+      <CmoRoleSwitcher active="cmo" />
 
       {/* Log Out Button */}
       <button

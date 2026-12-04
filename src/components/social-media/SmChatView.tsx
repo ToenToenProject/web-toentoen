@@ -106,7 +106,7 @@ export const SmChatView: React.FC = () => {
   const filteredContacts = contacts;
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs flex h-[calc(100vh-120px)] sm:h-[calc(100vh-140px)] min-h-[500px]">
+    <div className="bg-white rounded-xl border border-gray-200/90 overflow-hidden shadow-2xs flex h-[calc(100vh-96px)] sm:h-[calc(100vh-56px)] min-h-[520px]">
       {/* Left Contact List (Full width on mobile if mobileView === 'list', w-80 on desktop) */}
       <div
         className={`w-full md:w-80 border-r border-gray-200 flex flex-col shrink-0 bg-[#FBFBFC] ${

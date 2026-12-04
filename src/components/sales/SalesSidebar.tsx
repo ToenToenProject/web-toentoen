@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePermission } from '@/hooks/usePermission';
+import { LayoutGrid, ArrowLeft } from 'lucide-react';
 
 interface SalesSidebarProps {
   currentView: string;
@@ -38,9 +39,7 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
             title="Kembali ke CMO Hub"
             className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
           >
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
-            </svg>
+            <ArrowLeft className="h-5 w-5" />
             <span className="text-[9px] font-bold">CMO</span>
           </Link>
         )}
@@ -49,19 +48,16 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
         <button
           type="button"
           aria-label="Dashboard"
+          title="Sales Dashboard"
           onClick={() => onNavigate('dashboard')}
-          className={`p-2.5 rounded-xl transition-all ${
+          className={`flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors cursor-pointer ${
             currentView === 'dashboard'
-              ? 'bg-gray-100 text-gray-900 shadow-xs'
-              : 'text-gray-400 hover:text-gray-700 hover:bg-gray-50'
+              ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
+              : 'text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74]'
           }`}
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
+          <LayoutGrid className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Dashboard</span>
         </button>
       </nav>
     </aside>
