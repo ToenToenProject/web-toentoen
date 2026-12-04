@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getBackendBaseUrl, isStrictTlsRequired } from '@/config/apiConfig';
+import { getBackendBaseUrl, isStrictTlsRequired, resolveCurrentStage } from '@/config/apiConfig';
 
 // Configure TLS verification based on deployment stage or explicit settings
 if (!isStrictTlsRequired() || process.env.ALLOW_INSECURE_DEV_TLS === 'true') {
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
 
       backendRes = await fetch(BACKEND_LOGIN_URL, {
         method: 'POST',
@@ -59,43 +59,58 @@ export async function POST(req: NextRequest) {
 
       data = await backendRes.json().catch(() => null);
     } catch {
-      // Backend is unreachable, timed out, or not yet initialized in this stage
+      // Backend is unreachable or timed out
     }
 
-    // If upstream backend answered successfully, use upstream session
-    if (backendRes && backendRes.ok && data?.success) {
-      const setCookieHeader = backendRes.headers.getSetCookie?.() || [];
-      let jwtToken = '';
+    // If upstream backend responded, always honor its response (never fall back to fake session on 4xx/5xx)
+    if (backendRes) {
+      if (backendRes.ok && data?.success) {
+        const setCookieHeader = backendRes.headers.getSetCookie?.() || [];
+        let jwtToken = '';
 
-      for (const c of setCookieHeader) {
-        const match = c.match(/(?:auth_token|token)=([^;]+)/);
-        if (match) {
-          jwtToken = match[1];
-          break;
+        for (const c of setCookieHeader) {
+          const match = c.match(/(?:auth_token|token)=([^;]+)/);
+          if (match) {
+            jwtToken = match[1];
+            break;
+          }
         }
-      }
 
-      if (!jwtToken) {
-        const rawCookie = backendRes.headers.get('set-cookie') || '';
-        const match = rawCookie.match(/(?:auth_token|token)=([^;]+)/);
-        if (match) {
-          jwtToken = match[1];
+        if (!jwtToken) {
+          const rawCookie = backendRes.headers.get('set-cookie') || '';
+          const match = rawCookie.match(/(?:auth_token|token)=([^;]+)/);
+          if (match) {
+            jwtToken = match[1];
+          }
         }
-      }
 
-      if (jwtToken && data.data) {
-        data.data.token = jwtToken;
-      }
-
-      const res = NextResponse.json(data);
-      if (jwtToken) {
-        res.cookies.set('auth_token', jwtToken, { path: '/', maxAge: 86400, sameSite: 'lax' });
-        res.cookies.set('token', jwtToken, { path: '/', maxAge: 86400, sameSite: 'lax' });
-        if (data.data?.user?.role) {
-          res.cookies.set('toentoen_session', data.data.user.role, { path: '/', maxAge: 86400, sameSite: 'lax' });
+        if (jwtToken && data.data) {
+          data.data.token = jwtToken;
         }
+
+        const res = NextResponse.json(data);
+        if (jwtToken) {
+          res.cookies.set('auth_token', jwtToken, { path: '/', maxAge: 86400, sameSite: 'lax' });
+          res.cookies.set('token', jwtToken, { path: '/', maxAge: 86400, sameSite: 'lax' });
+          if (data.data?.user?.role) {
+            res.cookies.set('toentoen_session', data.data.user.role, { path: '/', maxAge: 86400, sameSite: 'lax' });
+          }
+        }
+        return res;
       }
-      return res;
+
+      return NextResponse.json(
+        data || { success: false, message: 'Email atau kata sandi yang Anda masukkan salah.' },
+        { status: backendRes.status || 401 }
+      );
+    }
+
+    // Never allow fake presentation fallback in production when backend is unreachable
+    if (resolveCurrentStage() === 'prod') {
+      return NextResponse.json(
+        { success: false, message: 'Server autentikasi tidak dapat dihubungi. Silakan coba lagi.' },
+        { status: 503 }
+      );
     }
 
     // Executive presentation fallback: ensure seamless login even when backend is offline
