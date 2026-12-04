@@ -1,0 +1,99 @@
+"use client";
+
+import React from 'react';
+import { LogOut } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { CmoRoleSwitcher, type CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
+
+const STARTER_AVATAR = '/assets/avatars/starter-photo-profile.jpg';
+
+interface OperationalTopBarProps {
+  name: string;
+  role: string;
+  avatarUrl?: string | null;
+  activeTab: CmoRoleTab;
+  onLogout: () => void;
+  onProfileClick?: () => void;
+  profileTitle?: string;
+  rightSlot?: React.ReactNode;
+}
+
+export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
+  name,
+  role,
+  avatarUrl,
+  activeTab,
+  onLogout,
+  onProfileClick,
+  profileTitle,
+  rightSlot,
+}) => {
+  const { user } = useAuth();
+  const displayName = user?.name || name;
+  const displayRole =
+    user?.jobTitle ||
+    user?.roleLabel ||
+    user?.role ||
+    role;
+
+  const cleanAvatar =
+    avatarUrl && !avatarUrl.includes('unsplash.com') && !avatarUrl.includes('pravatar.cc')
+      ? avatarUrl
+      : STARTER_AVATAR;
+
+  return (
+    <header className="bg-white border border-gray-200/90 px-4 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-2xs select-none">
+      {/* Left: User Profile */}
+      <div
+        onClick={onProfileClick}
+        title={profileTitle}
+        className={`flex items-center gap-3 min-w-0 ${
+          onProfileClick ? 'cursor-pointer group' : ''
+        }`}
+      >
+        <div className="w-10 h-10 shrink-0 rounded-full bg-teal-50 overflow-hidden border border-teal-200/80">
+          <img
+            src={cleanAvatar}
+            alt={displayName}
+            onError={(e) => {
+              e.currentTarget.src = STARTER_AVATAR;
+            }}
+            className={`w-full h-full object-cover ${
+              onProfileClick ? 'group-hover:scale-105 transition-transform' : ''
+            }`}
+          />
+        </div>
+        <div className="min-w-0">
+          <h2
+            className={`text-sm font-bold text-gray-900 leading-none truncate ${
+              onProfileClick ? 'group-hover:text-teal-700 transition-colors' : ''
+            }`}
+          >
+            {displayName}
+          </h2>
+          <span className="text-xs text-[#007A74] font-medium block mt-1 truncate">
+            {displayRole}
+          </span>
+        </div>
+      </div>
+
+      {/* Center: CMO Cross-Role Switcher (only shown for C_LEVEL / CMO) */}
+      <CmoRoleSwitcher active={activeTab} />
+
+      {/* Right: Optional Slot + Log Out */}
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {rightSlot}
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Log Out"
+          title="Keluar dari akun"
+          className="shrink-0 bg-[#00A896] hover:bg-[#008f80] text-white px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
+        >
+          <span className="hidden sm:inline">Log Out</span>
+          <LogOut className="w-4 h-4" />
+        </button>
+      </div>
+    </header>
+  );
+};

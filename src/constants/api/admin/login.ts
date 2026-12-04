@@ -17,6 +17,8 @@ export interface UserData {
   email: string;
   name?: string;
   role: string;
+  jobTitle?: string | null;
+  roleLabel?: string;
   permissions?: string[];
   passwordChangeCount?: number;
   ktpUploaded?: boolean;

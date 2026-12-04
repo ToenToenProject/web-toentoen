@@ -1,11 +1,10 @@
 export type UserRole =
+  | 'C_LEVEL'
   | 'ADMIN'
-  | 'ADMIN_SPV'
   | 'ADMIN_SPV'
   | 'SALES'
   | 'SALES_SPV'
   | 'CONTENT_CREATOR'
-  | 'CMO'
   | string;
 
 export interface UserSession {
@@ -14,6 +13,8 @@ export interface UserSession {
   email: string;
   name: string;
   role: UserRole;
+  jobTitle?: string | null;
+  roleLabel?: string;
   permissions: string[];
   passwordChangeCount: number;
   ktpUploaded: boolean;
