@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { formatSidebarBadgeCount, useSidebarCounts } from '@/hooks/useSidebarCounts';
 import {
   LayoutGrid,
   MessageSquare,
@@ -18,11 +19,13 @@ const ITEMS = [
   {
     href: '/admin/staff/inbox',
     label: 'Inbox',
+    badgeKey: 'inboxCount' as const,
     icon: <MessageSquare className="h-5 w-5" />,
   },
   {
     href: '/admin/staff/report',
     label: 'Report',
+    badgeKey: 'reportCount' as const,
     icon: <ClipboardList className="h-5 w-5" />,
   },
   {
@@ -44,6 +47,7 @@ const ITEMS = [
 
 export default function AdminSidebar() {
   const pathname = usePathname() ?? '';
+  const counts = useSidebarCounts();
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -62,12 +66,13 @@ export default function AdminSidebar() {
       <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-6">
         {ITEMS.map((item) => {
           const active = isActive(item.href, item.exact);
+          const badgeText = item.badgeKey ? formatSidebarBadgeCount(counts[item.badgeKey]) : null;
           return (
             <Link
               key={item.href}
               href={item.href}
-              title={item.label}
-              aria-label={item.label}
+              title={badgeText ? `${item.label} (${badgeText})` : item.label}
+              aria-label={badgeText ? `${item.label} (${badgeText})` : item.label}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
                 active
@@ -75,7 +80,14 @@ export default function AdminSidebar() {
                   : 'hover:bg-teal-50/40 hover:text-[#007A74]'
               }`}
             >
-              {item.icon}
+              <span className="relative inline-flex items-center justify-center">
+                {item.icon}
+                {badgeText && (
+                  <span className="absolute -top-2 -right-2.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white shadow-xs">
+                    {badgeText}
+                  </span>
+                )}
+              </span>
               <span className="text-[10px] font-medium leading-none md:hidden">{item.label}</span>
             </Link>
           );

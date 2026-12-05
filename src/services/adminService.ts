@@ -245,6 +245,14 @@ export const adminService = {
   },
 
   /**
+   * Fetch active inbox (chat) and report counts for sidebar badges.
+   * GET /dashboard/sidebar-counts
+   */
+  getSidebarCounts: async (): Promise<{ inboxCount: number; reportCount: number }> => {
+    return fetchApi<{ inboxCount: number; reportCount: number }>("/dashboard/sidebar-counts");
+  },
+
+  /**
    * Fetch tickets with query filters and pagination.
    * GET /tickets
    */
