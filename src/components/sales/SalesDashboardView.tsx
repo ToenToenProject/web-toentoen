@@ -12,6 +12,7 @@ import { MerchantHistoryModal } from './MerchantHistoryModal';
 import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { SalesTableRowSkeleton } from '@/components/ui/Skeleton';
+import { usePermission } from '@/hooks/usePermission';
 import {
   Check,
   X,
@@ -65,6 +66,8 @@ const DEFAULT_OVERVIEW: SalesOverviewCards = {
 };
 
 export const SalesDashboardView: React.FC = () => {
+  const { isSupervisor, isCLevel } = usePermission();
+  const canToggleStoreStatus = isSupervisor() || isCLevel();
   const [overview, setOverview] = useState<SalesOverviewCards>(DEFAULT_OVERVIEW);
   const [merchants, setMerchants] = useState<SalesMerchantItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -174,6 +177,7 @@ export const SalesDashboardView: React.FC = () => {
   };
 
   const handleToggleStoreStatus = async (merchantId: string, currentStatus: string) => {
+    if (!canToggleStoreStatus) return;
     const nextStatus = currentStatus === 'Online' || currentStatus === 'OPEN' ? 'CLOSED' : 'OPEN';
     try {
       await salesService.updateStoreStatus(merchantId, nextStatus);
@@ -437,17 +441,27 @@ export const SalesDashboardView: React.FC = () => {
                           <div className="text-[11px] text-gray-500 font-medium">({m.store?.category || 'Umum'})</div>
                         </td>
 
-                        {/* Store Status with Toggle */}
+                        {/* Store Status with Toggle (only COO / Supervisor / Manager) */}
                         <td className="py-3.5 px-4 text-center">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleStoreStatus(m.id, m.status)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
-                            title="Klik untuk mengubah status Buka / Tutup toko"
-                          >
-                            <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
-                            <span>{isOnline ? 'Online' : 'Tutup'}</span>
-                          </button>
+                          {canToggleStoreStatus ? (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStoreStatus(m.id, m.status)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
+                              title="Klik untuk mengubah status Buka / Tutup toko"
+                            >
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
+                              <span>{isOnline ? 'Online' : 'Tutup'}</span>
+                            </button>
+                          ) : (
+                            <span
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200"
+                              title="Hanya COO / Supervisor / Manager yang dapat mengubah status Buka / Tutup toko"
+                            >
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
+                              <span>{isOnline ? 'Online' : 'Tutup'}</span>
+                            </span>
+                          )}
                         </td>
 
                         {/* Monthly Goals */}

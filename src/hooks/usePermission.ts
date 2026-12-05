@@ -11,6 +11,7 @@ export function usePermission() {
     return (
       userRole === "C_LEVEL" ||
       userRole === "CMO" ||
+      userRole === "COO" ||
       userRole === "SUPER_ADMIN" ||
       Boolean(user.permissions?.includes("*"))
     );
@@ -39,7 +40,8 @@ export function usePermission() {
     return (
       hasRole(["ADMIN_SPV", "SALES_SPV"]) ||
       userRole.includes("SUPERVISOR") ||
-      userRole.includes("SPV")
+      userRole.includes("SPV") ||
+      userRole.includes("MANAGER")
     );
   };
 
