@@ -30,11 +30,27 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
 }) => {
   const { user } = useAuth();
   const displayName = user?.name || name;
-  const displayRole =
+  const rawRole =
     user?.jobTitle ||
     user?.roleLabel ||
     user?.role ||
     role;
+
+  const ROLE_FALLBACK_MAP: Record<string, string> = {
+    C_LEVEL: 'C-Level',
+    CEO: 'Chief Executive Officer',
+    COO: 'Chief Operating Officer',
+    CMO: 'Chief Marketing Officer',
+    ADMIN_SPV: 'Admin Supervisor',
+    SUPERVISOR_ADMIN: 'Supervisor Admin',
+    ADMIN: 'Staff Admin',
+    STAFF_ADMIN: 'Staff Admin',
+    SALES_MARKETING_SPV: 'Sales Supervisor',
+    SALES_SPV: 'Sales Supervisor',
+    SALES: 'Sales Staff',
+    CONTENT_CREATOR: 'Social Media Specialist',
+  };
+  const displayRole = ROLE_FALLBACK_MAP[String(rawRole).toUpperCase()] || rawRole;
 
   const cleanAvatar =
     avatarUrl && !avatarUrl.includes('unsplash.com') && !avatarUrl.includes('pravatar.cc')
