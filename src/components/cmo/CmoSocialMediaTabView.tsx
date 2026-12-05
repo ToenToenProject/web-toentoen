@@ -45,6 +45,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
   const [calendar, setCalendar] = useState<CalendarDay[]>([]);
   const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
   const [divisionChannels, setDivisionChannels] = useState<DivisionChannelRow[]>([]);
+  const [selectedCalendarPost, setSelectedCalendarPost] = useState<CalendarPostItem | null>(null);
 
   const loadSocialOverview = useCallback(async () => {
     const data = await cmoService.getSocialOverview(calendarView, selectedDate);
@@ -220,8 +221,9 @@ export const CmoSocialMediaTabView: React.FC = () => {
                     <div className="space-y-2 flex-1">
                       {day.posts.map((evt: CalendarPostItem, idx: number) => (
                         <div
-                          key={idx}
-                          className="bg-white border border-gray-200 rounded-lg p-2 shadow-2xs hover:border-gray-300 transition-colors cursor-pointer"
+                          key={evt.id || idx}
+                          onClick={() => setSelectedCalendarPost(evt)}
+                          className="bg-white border border-gray-200 rounded-lg p-2 shadow-2xs hover:border-[#00A896] transition-colors cursor-pointer"
                         >
                           <div className="text-[11px] font-bold text-gray-900">{evt.channel}</div>
                           <div className="text-[10px] text-gray-600 leading-tight mt-0.5 line-clamp-2">
@@ -408,6 +410,93 @@ export const CmoSocialMediaTabView: React.FC = () => {
         selectedDate={selectedDateObj}
         onApply={handleApplyDate}
       />
+
+      {/* Calendar Post Detail Modal */}
+      {selectedCalendarPost && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          onClick={() => setSelectedCalendarPost(null)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl border border-gray-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-gray-900">{selectedCalendarPost.channel}</span>
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                    selectedCalendarPost.status === 'Published'
+                      ? 'bg-teal-50 text-teal-700 border border-teal-200'
+                      : selectedCalendarPost.status === 'Scheduled'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-gray-100 text-gray-600 border border-gray-200'
+                  }`}
+                >
+                  {selectedCalendarPost.status}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedCalendarPost(null)}
+                className="text-gray-400 hover:text-gray-700 text-sm font-bold px-1.5 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3.5">
+              {selectedCalendarPost.mediaUrl && (
+                <div className="w-full max-h-64 rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
+                  {/\.(mp4|mov|webm|m4v)(\?|$)/i.test(selectedCalendarPost.mediaUrl) ? (
+                    <video
+                      src={selectedCalendarPost.mediaUrl}
+                      controls
+                      playsInline
+                      className="w-full max-h-64 object-contain bg-black"
+                    />
+                  ) : (
+                    <img
+                      src={selectedCalendarPost.mediaUrl}
+                      alt={selectedCalendarPost.title}
+                      className="w-full max-h-64 object-cover"
+                    />
+                  )}
+                </div>
+              )}
+
+              <div>
+                <h4 className="text-sm font-bold text-gray-900">{selectedCalendarPost.title}</h4>
+                <p className="text-[11px] text-gray-400 font-mono mt-0.5">
+                  {selectedCalendarPost.scheduledAt
+                    ? new Date(selectedCalendarPost.scheduledAt).toLocaleString('id-ID', {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })
+                    : selectedCalendarPost.time}
+                </p>
+              </div>
+
+              <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 text-xs text-gray-700 whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto">
+                {selectedCalendarPost.content || 'Tidak ada caption.'}
+              </div>
+
+              {selectedCalendarPost.postUrl && (
+                <div className="flex justify-end pt-1">
+                  <a
+                    href={selectedCalendarPost.postUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg transition-colors"
+                  >
+                    Buka Postingan ↗
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

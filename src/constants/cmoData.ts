@@ -225,8 +225,13 @@ export const CMO_SOCIAL_METRICS: SocialMetric[] = [
 ];
 
 export interface CalendarPostItem {
-  channel: 'IG' | 'FB' | 'TikTok' | 'LinkedIn';
+  id?: string;
+  channel: 'IG' | 'FB' | 'TikTok' | 'LinkedIn' | string;
   title: string;
+  content?: string;
+  mediaUrl?: string | null;
+  postUrl?: string | null;
+  scheduledAt?: string;
   time: string;
   status: 'Scheduled' | 'Published' | 'Draft';
 }
