@@ -182,7 +182,7 @@ function SupervisorInboxContent() {
       if (append) setLoadingMore(true);
       else if (!silent) setLoading(true);
       // Retrieve all active unassigned and in-progress tickets for supervisor queue
-      const statusParam = activeTab === 'queue' ? 'all' : 'SOLVED';
+      const statusParam = activeTab === 'queue' ? 'QUEUE' : 'SOLVED';
       const res = await adminService.getTickets({
         status: statusParam,
         search: searchQuery.trim() || undefined,
