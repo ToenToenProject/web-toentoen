@@ -79,6 +79,17 @@ export const SmCreatePostView: React.FC = () => {
       setFeedback({ type: 'error', text: 'TikTok mewajibkan file video untuk dipublish.' });
       return;
     }
+    if (status === 'SCHEDULED') {
+      if (!date || date < todayDate) {
+        setFeedback({ type: 'error', text: 'Tanggal jadwal tidak boleh di masa lalu.' });
+        return;
+      }
+      const scheduledCandidate = new Date(`${date}T${time || '00:00'}:00`);
+      if (Number.isNaN(scheduledCandidate.getTime()) || scheduledCandidate <= new Date()) {
+        setFeedback({ type: 'error', text: 'Waktu jadwal harus lebih besar dari waktu sekarang.' });
+        return;
+      }
+    }
 
     try {
       setSubmitting(true);
@@ -223,24 +234,80 @@ export const SmCreatePostView: React.FC = () => {
               className="hidden"
               onChange={(e) => handleFilesSelected(e.target.files)}
             />
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                handleFilesSelected(e.dataTransfer.files);
-              }}
-              className="bg-gray-100/70 border border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-gray-100 transition-colors"
-            >
-              <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
-              <span className="text-xs text-gray-500">
-                {mediaFiles.length > 0 ? 'Klik untuk ganti file' : 'Pilih file atau seret & lepas di sini'}
-              </span>
-            </div>
+            {previewUrl && mediaFiles.length > 0 ? (
+              <div className="bg-gray-50/70 border border-gray-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
+                    {isVideoPreview ? (
+                      <video
+                        src={previewUrl}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={previewUrl}
+                        alt={mediaFiles[0].name}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-gray-800 truncate">
+                      {mediaFiles[0].name}
+                    </p>
+                    <p className="text-[11px] text-gray-500 mt-0.5 tabular-nums">
+                      {isVideoPreview ? 'Video' : 'Gambar'} · {(mediaFiles[0].size / (1024 * 1024) >= 1
+                        ? `${(mediaFiles[0].size / (1024 * 1024)).toFixed(1)} MB`
+                        : `${Math.max(1, Math.round(mediaFiles[0].size / 1024))} KB`)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-2.5 py-1.5 rounded-md text-xs font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    Ganti
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMediaFiles([]);
+                      if (previewUrl) URL.revokeObjectURL(previewUrl);
+                      setPreviewUrl(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}
+                    className="px-2.5 py-1.5 rounded-md text-xs font-medium text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleFilesSelected(e.dataTransfer.files);
+                }}
+                className="bg-gray-100/70 border border-dashed border-gray-300 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-gray-100 transition-colors"
+              >
+                <svg className="w-8 h-8 text-gray-400 mb-2" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                <span className="text-xs text-gray-500">
+                  Pilih file atau seret &amp; lepas di sini
+                </span>
+              </div>
+            )}
           </div>
 
           <div>
