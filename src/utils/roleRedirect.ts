@@ -25,7 +25,9 @@ export function getDashboardPathByRole(role?: string | null): string {
   if (
     roleUpper.includes('CMO') ||
     (roleUpper.includes('MARKETING') && !roleUpper.includes('SALES')) ||
-    roleUpper.includes('C_LEVEL')
+    roleUpper.includes('C_LEVEL') ||
+    roleUpper === 'COO' ||
+    roleUpper === 'CEO'
   ) {
     return '/cmo';
   }

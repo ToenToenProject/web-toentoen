@@ -70,6 +70,8 @@ export const SmAuthGuard: React.FC<SmAuthGuardProps> = ({ children }) => {
         roleUpper.includes('SOCIAL') ||
         roleUpper.includes('MARKETING') ||
         roleUpper === 'C_LEVEL' ||
+        roleUpper === 'COO' ||
+        roleUpper === 'CEO' ||
         roleUpper.includes('CMO') ||
         roleUpper === 'SUPER_ADMIN' ||
         Boolean(activeUser.permissions?.includes('*'));

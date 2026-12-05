@@ -75,6 +75,8 @@ export const CmoAuthGuard: React.FC<CmoAuthGuardProps> = ({ children }) => {
       const roleUpper = (activeUser.role || '').toUpperCase();
       const hasCmoAccess =
         roleUpper === 'C_LEVEL' ||
+        roleUpper === 'COO' ||
+        roleUpper === 'CEO' ||
         roleUpper.includes('CMO') ||
         roleUpper.includes('MARKETING') ||
         false;

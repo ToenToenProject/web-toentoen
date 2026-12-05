@@ -12,6 +12,7 @@ export function usePermission() {
       userRole === "C_LEVEL" ||
       userRole === "CMO" ||
       userRole === "COO" ||
+      userRole === "CEO" ||
       userRole === "SUPER_ADMIN" ||
       Boolean(user.permissions?.includes("*"))
     );
