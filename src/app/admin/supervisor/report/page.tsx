@@ -1058,6 +1058,7 @@ function SupervisorReportContent() {
                                     >
                                       {item.isVip ? 'VIP' : 'Standard'}
                                     </span>
+                                    <FlagDotBadge meta={item.flagMeta} />
                                   </div>
                                 </div>
                               </div>
