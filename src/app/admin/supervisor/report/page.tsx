@@ -152,11 +152,14 @@ function SupervisorReportContent() {
   const [staffList, setStaffList] = useState<any[]>([]);
   const [sidebarMenus, setSidebarMenus] = useState(fallbackSidebarMenus);
   const [loading, setLoading] = useState(true);
+  const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
+  const [previewLoadError, setPreviewLoadError] = useState(false);
+  const [failedThumbnails, setFailedThumbnails] = useState<Record<string, boolean>>({});
 
   // Navigation & View Mode (Default: Table Queue for high-volume 100+ scaling)
   const [headerTab, setHeaderTab] = useState<'REPORT' | 'TICKET'>('REPORT');
   const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
-  const [statusTab, setStatusTab] = useState<'all' | 'unsolved' | 'pending' | 'solved'>('all');
+  const [statusTab, setStatusTab] = useState<'all' | 'unsolved' | 'pending' | 'solved'>('unsolved');
 
   // Filters, Search, Sort & Pagination
   const [searchQuery, setSearchQuery] = useState('');
@@ -263,6 +266,7 @@ function SupervisorReportContent() {
             if (match) {
               setSelectedTicket(match);
               setHeaderTab(match.type === 'ticket' ? 'TICKET' : 'REPORT');
+              setStatusTab(match.statusGroup);
             }
           }
         } else {
@@ -1243,17 +1247,37 @@ function SupervisorReportContent() {
                         Bukti Lampiran ({selectedTicket.evidence.length})
                       </span>
                       <div className="grid grid-cols-2 gap-2">
-                        {selectedTicket.evidence.map((url, i) => (
-                          <a
-                            key={i}
-                            href={url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="block border border-gray-200 rounded-lg overflow-hidden hover:opacity-90"
-                          >
-                            <img src={url} alt={`Bukti ${i + 1}`} className="w-full h-24 object-cover" />
-                          </a>
-                        ))}
+                        {selectedTicket.evidence.map((url, i) => {
+                          const isBroken = Boolean(failedThumbnails[url]);
+                          return (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() => {
+                                setPreviewLoadError(false);
+                                setPreviewAttachmentUrl(url);
+                              }}
+                              className="group relative block w-full text-left border border-gray-200 rounded-lg overflow-hidden bg-gray-50 hover:border-teal-400 hover:shadow-xs transition-all cursor-pointer"
+                              title="Klik untuk memperbesar lampiran"
+                            >
+                              {isBroken ? (
+                                <div className="flex flex-col items-center justify-center h-24 px-2 text-center bg-gray-50 text-gray-400">
+                                  <span className="text-[11px] font-semibold text-gray-600">Bukti {i + 1}</span>
+                                  <span className="text-[10px] text-gray-400 mt-0.5">Klik untuk lihat detail</span>
+                                </div>
+                              ) : (
+                                <img
+                                  src={url}
+                                  alt={`Bukti ${i + 1}`}
+                                  onError={() =>
+                                    setFailedThumbnails((prev) => ({ ...prev, [url]: true }))
+                                  }
+                                  className="w-full h-24 object-cover group-hover:scale-[1.02] transition-transform"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -1342,6 +1366,52 @@ function SupervisorReportContent() {
               )}
             </div>
           </>
+        )}
+
+        {/* In-App Attachment Preview Pop-up Modal */}
+        {previewAttachmentUrl && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
+            onClick={() => setPreviewAttachmentUrl(null)}
+          >
+            <div
+              className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+                <h3 className="text-sm font-bold text-gray-900">Pratinjau Bukti Lampiran</h3>
+                <button
+                  type="button"
+                  onClick={() => setPreviewAttachmentUrl(null)}
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
+                >
+                  Tutup
+                </button>
+              </div>
+              <div className="p-4 flex flex-col items-center justify-center bg-gray-900/5 min-h-[260px] max-h-[75vh] overflow-auto">
+                {previewLoadError ? (
+                  <div className="text-center py-10 px-4 max-w-md">
+                    <p className="text-sm font-semibold text-gray-800 mb-1">
+                      Gambar tidak dapat dimuat
+                    </p>
+                    <p className="text-xs text-gray-500 mb-3">
+                      Server media tidak dapat dijangkau atau file belum tersedia di storage.
+                    </p>
+                    <p className="text-[11px] font-mono text-gray-500 bg-white border border-gray-200 rounded-lg px-3 py-2 break-all">
+                      {previewAttachmentUrl}
+                    </p>
+                  </div>
+                ) : (
+                  <img
+                    src={previewAttachmentUrl}
+                    alt="Pratinjau Bukti Lampiran"
+                    onError={() => setPreviewLoadError(true)}
+                    className="max-h-[68vh] w-auto rounded-lg object-contain shadow-sm"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>
