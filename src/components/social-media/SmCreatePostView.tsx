@@ -4,7 +4,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { smmService, SmmChannelItem } from '@/services/smmService';
 
+const getTodayLocalDate = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+};
+
 export const SmCreatePostView: React.FC = () => {
+  const todayDate = getTodayLocalDate();
   const [channels, setChannels] = useState<SmmChannelItem[]>([
     { id: 'Instagram', channel: 'Instagram', handle: '@toentoen.app', status: 'Connected' },
     { id: 'Facebook', channel: 'Facebook', handle: 'Toentoen', status: 'Connected' },
@@ -15,7 +24,7 @@ export const SmCreatePostView: React.FC = () => {
   const [caption, setCaption] = useState<string>('');
   const [mediaFiles, setMediaFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [date, setDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState<string>(() => getTodayLocalDate());
   const [time, setTime] = useState<string>('09:30');
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -241,8 +250,12 @@ export const SmCreatePostView: React.FC = () => {
                 <label className="block text-[11px] text-gray-500 mb-1">Tanggal</label>
                 <input
                   type="date"
+                  min={todayDate}
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setDate(val && val < todayDate ? todayDate : val);
+                  }}
                   className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:border-[#00A896]"
                 />
               </div>
