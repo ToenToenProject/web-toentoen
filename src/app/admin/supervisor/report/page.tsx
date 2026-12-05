@@ -74,6 +74,7 @@ interface BoardItem {
   subcategory: string;
   type: 'report' | 'ticket';
   evidence: string[];
+  adminNote?: string | null;
   time: string;
   avatar: string;
   duration: string;
@@ -128,6 +129,7 @@ function parseBoardColumns(cols: any): BoardItem[] {
         subcategory: String(item.subcategory || item.sub_category || item.reason || def.sub),
         type: finalType,
         evidence: Array.isArray(item.evidence) ? item.evidence : [],
+        adminNote: item.admin_note || item.resolution_note || null,
         time: item.elapsed_time || item.time || (item.created_at || item.createdAt ? new Date(item.created_at || item.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '10.00'),
         avatar: reporterAvatar,
         duration: String(item.elapsed_time || item.duration || '10m'),
@@ -1278,6 +1280,16 @@ function SupervisorReportContent() {
                             </button>
                           );
                         })}
+                      </div>
+                    </div>
+                  )}
+                  {selectedTicket.adminNote && (
+                    <div className="pt-2 border-t border-gray-100">
+                      <span className="text-xs font-semibold text-gray-600 block mb-1.5">
+                        Catatan Admin
+                      </span>
+                      <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3 text-xs sm:text-sm text-gray-800 whitespace-pre-wrap">
+                        {selectedTicket.adminNote}
                       </div>
                     </div>
                   )}
