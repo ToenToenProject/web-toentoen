@@ -4,6 +4,7 @@ import React from 'react';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CmoRoleSwitcher, type CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 
 const STARTER_AVATAR = '/assets/avatars/starter-photo-profile.jpg';
 
@@ -96,9 +97,10 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
       {/* Center: CMO Cross-Role Switcher (only shown for C_LEVEL / CMO) */}
       <CmoRoleSwitcher active={activeTab} />
 
-      {/* Right: Optional Slot + Log Out */}
+      {/* Right: Optional Slot + Notification Bell + Log Out */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {rightSlot}
+        <NotificationBell />
         <button
           type="button"
           onClick={onLogout}

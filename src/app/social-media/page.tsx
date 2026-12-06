@@ -36,8 +36,20 @@ function SocialMediaContent() {
             onNavigate={handleNavigate}
           />
 
-          <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0">
-            <main className="w-full bg-[#F8FAFB] min-h-screen pb-24 md:pb-8">
+          <div
+            className={`flex-1 h-[100dvh] min-w-0 flex flex-col ${
+              currentView === 'chat'
+                ? 'overflow-hidden'
+                : 'overflow-y-auto overflow-x-hidden'
+            }`}
+          >
+            <main
+              className={`w-full bg-[#F8FAFB] flex flex-col ${
+                currentView === 'chat'
+                  ? 'h-full overflow-hidden pb-16 md:pb-0'
+                  : 'min-h-screen pb-24 md:pb-8'
+              }`}
+            >
               <SmTopBar
                 profile={{
                   name: user?.name || SM_PROFILE.name,
@@ -47,7 +59,13 @@ function SocialMediaContent() {
                 onLogout={onLogout}
               />
 
-              <div className="px-3 sm:px-6 pt-1 space-y-5">
+              <div
+                className={
+                  currentView === 'chat'
+                    ? 'px-3 sm:px-6 pt-1 pb-4 flex-1 min-h-0 flex flex-col'
+                    : 'px-3 sm:px-6 pt-1 space-y-5'
+                }
+              >
                 {currentView === 'dashboard' && (
                   <SmDashboardView onCreatePost={() => handleNavigate('schedule')} />
                 )}

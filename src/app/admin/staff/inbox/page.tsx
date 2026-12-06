@@ -30,7 +30,8 @@ function InboxPageContent() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-    const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
+  const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
+  const [assignmentById, setAssignmentById] = useState<Record<string, any>>({});
 
     const fetchTickets = useCallback(async (silent = false) => {
     try {
@@ -71,6 +72,24 @@ function InboxPageContent() {
       });
 
       setChatList(mappedList);
+      const nextMap: Record<string, any> = {};
+      for (const rawItem of ticketsArray) {
+        const item = rawItem as any;
+        const key = String(item.id || item.ticket_id || "");
+        if (key) {
+          nextMap[key] = {
+            assignment: item.assignment || null,
+            pending_transfer: item.pending_transfer || null,
+            is_taken_over_readonly: Boolean(item.is_taken_over_readonly),
+            taken_over_badge: item.taken_over_badge || null,
+            can_reply: item.can_reply !== false,
+            can_claim: Boolean(item.can_claim),
+            can_transfer: Boolean(item.can_transfer),
+            can_take_over: Boolean(item.can_take_over),
+          };
+        }
+      }
+      setAssignmentById(nextMap);
       if (mappedList.length > 0 && !selectedChatId) {
         setSelectedChatId(mappedList[0].id);
       }
@@ -337,6 +356,8 @@ function InboxPageContent() {
           onUpdateStatus={handleUpdateStatus} 
           onSendMessage={handleSendMessage}
           onBack={() => setMobileView('list')}
+          assignmentMeta={selectedChatId ? assignmentById[selectedChatId] : undefined}
+          onAssignmentUpdated={() => fetchTickets(true)}
         />
       ) : isLoadingDetail ? (
                 <section className="flex-1 flex flex-col bg-gray-50/50">

@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/context/AuthContext";
+import { NotificationProvider } from "@/context/NotificationContext";
 import { EarlyAccessProvider } from "@/context/EarlyAccessContext";
 import { EarlyAccessModal } from "@/components/common/EarlyAccessModal";
+import { NotificationPopupModal } from "@/components/layout/NotificationPopupModal";
 
 const INTERNAL_PREFIXES = ["/admin", "/sales", "/cmo", "/social-media"];
 
@@ -21,7 +23,10 @@ export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {
     <AuthProvider>
       <EarlyAccessProvider>
         {hideChrome ? (
-          <main className="min-h-screen bg-white">{children}</main>
+          <NotificationProvider>
+            <main className="min-h-screen bg-white">{children}</main>
+            <NotificationPopupModal />
+          </NotificationProvider>
         ) : (
           <div className="flex min-h-screen flex-col bg-white">
             <Header />

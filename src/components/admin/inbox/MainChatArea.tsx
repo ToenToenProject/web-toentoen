@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChatSession } from '@/constants/api/admin/types';
 import { StatusBadge } from './StatusBadge';
+import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 
 interface MainChatAreaProps {
   activeChat: ChatSession;
@@ -8,7 +9,9 @@ interface MainChatAreaProps {
   isUpdatingStatus: boolean;
   onUpdateStatus: () => void;
   onSendMessage: (text: string) => Promise<void>;
-    onBack?: () => void;
+  onBack?: () => void;
+  assignmentMeta?: any;
+  onAssignmentUpdated?: () => void;
 }
 
 export const MainChatArea: React.FC<MainChatAreaProps> = ({ 
@@ -17,7 +20,9 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
   isUpdatingStatus, 
   onUpdateStatus, 
   onSendMessage,
-  onBack
+  onBack,
+  assignmentMeta,
+  onAssignmentUpdated
 }) => {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -77,6 +82,21 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
             </span>
             {!isUpdatingStatus && <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>}
           </button>
+        </div>
+
+        <div className="px-3 sm:px-4 mb-1">
+          <CaseAssignmentBar
+            caseType={String(activeChat.id).startsWith('LCS-') ? 'CHAT' : 'TICKET'}
+            caseId={String(activeChat.id).replace(/^#/, '')}
+            assignment={assignmentMeta?.assignment}
+            pendingTransfer={assignmentMeta?.pending_transfer}
+            isTakenOverReadOnly={assignmentMeta?.is_taken_over_readonly}
+            takenOverBadge={assignmentMeta?.taken_over_badge}
+            canClaim={assignmentMeta?.can_claim}
+            canTransfer={assignmentMeta?.can_transfer}
+            canTakeOver={assignmentMeta?.can_take_over}
+            onUpdated={onAssignmentUpdated}
+          />
         </div>
 
         {/* Chat Messages — skeleton saat loading, pesan saat sudah ada data */}
@@ -173,8 +193,8 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
-              disabled={isSending}
-              placeholder="Write a reply..." 
+              disabled={isSending || assignmentMeta?.can_reply === false}
+              placeholder={assignmentMeta?.can_reply === false ? "Mode baca (Take Over / bukan pemegang case)" : "Write a reply..."} 
               className="w-full bg-gray-50 rounded-xl p-3 sm:p-4 pb-14 sm:pb-4 sm:pr-32 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-28 sm:h-24 text-sm disabled:opacity-50"
             ></textarea>
             
@@ -187,7 +207,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
             <div className="absolute bottom-4 right-4">
               <button 
                 onClick={handleSend}
-                disabled={isSending || !message.trim()}
+                disabled={isSending || !message.trim() || assignmentMeta?.can_reply === false}
                 className="bg-black hover:bg-gray-800 disabled:bg-gray-400 text-white px-4 sm:px-6 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 transition-colors">
                 <span>{isSending ? 'Sending...' : 'Send'}</span>
                 {!isSending && <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>}

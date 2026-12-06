@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/constants/api/admin/report';
+import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import { Flag } from 'lucide-react';
 import { KanbanCardSkeleton, Skeleton } from '@/components/ui/Skeleton';
 type TicketStatus = 'Unsolved' | 'Pending' | 'Solved';
@@ -66,8 +67,17 @@ export default function ReportTicketComponent() {
               message: item.description,
               avatar: (item.reporter?.avatar_url && !item.reporter.avatar_url.includes('pravatar.cc') && !item.reporter.avatar_url.includes('unsplash.com'))
                 ? item.reporter.avatar_url
-                : '/assets/avatars/starter-photo-profile.jpg'
-            };
+                : '/assets/avatars/starter-photo-profile.jpg',
+              caseType: item.type === 'SUPPORT_TICKET' ? 'SUPPORT_TICKET' : 'REPORT',
+              assignment: item.assignment || null,
+              pending_transfer: item.pending_transfer || null,
+              is_taken_over_readonly: Boolean(item.is_taken_over_readonly),
+              taken_over_badge: item.taken_over_badge || null,
+              can_reply: item.can_reply !== false,
+              can_claim: Boolean(item.can_claim),
+              can_transfer: Boolean(item.can_transfer),
+              can_take_over: Boolean(item.can_take_over),
+            } as any;
           };
 
           const allTickets = [
@@ -234,29 +244,47 @@ export default function ReportTicketComponent() {
             </div>
 
             <div className="flex-1 p-4 overflow-y-auto flex flex-col">
+               <div className="mb-3">
+                 <CaseAssignmentBar
+                   caseType={(activeTicket as any).caseType || (String(activeTicket.ticketId).includes('TCK') ? 'SUPPORT_TICKET' : 'REPORT')}
+                   caseId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
+                   assignment={(activeTicket as any).assignment}
+                   pendingTransfer={(activeTicket as any).pending_transfer}
+                   isTakenOverReadOnly={(activeTicket as any).is_taken_over_readonly}
+                   takenOverBadge={(activeTicket as any).taken_over_badge}
+                   canClaim={(activeTicket as any).can_claim}
+                   canTransfer={(activeTicket as any).can_transfer}
+                   canTakeOver={(activeTicket as any).can_take_over}
+                   onUpdated={() => window.location.reload()}
+                 />
+               </div>
                <div className="bg-white border border-gray-300 p-3 rounded-xl shadow-sm mb-4">
                   <p className="text-sm text-gray-700">{activeTicket.message}</p>
                </div>
             </div>
 
-            <div className="px-4 py-3 flex space-x-2 items-center border-t border-gray-100">
-              <button onClick={() => handleActionClick('Agree')} className="flex-1 bg-green-600 text-white font-semibold py-2 rounded-lg text-sm">Agree</button>
-              <button onClick={() => handleActionClick('Pending')} className="flex-1 border border-gray-300 text-gray-600 font-semibold py-2 rounded-lg text-sm">Pending</button>
-              <button onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Decline</button>
-            </div>
+            {(activeTicket as any).can_reply !== false && (
+              <>
+                <div className="px-4 py-3 flex space-x-2 items-center border-t border-gray-100">
+                  <button onClick={() => handleActionClick('Agree')} className="flex-1 bg-green-600 text-white font-semibold py-2 rounded-lg text-sm">Agree</button>
+                  <button onClick={() => handleActionClick('Pending')} className="flex-1 border border-gray-300 text-gray-600 font-semibold py-2 rounded-lg text-sm">Pending</button>
+                  <button onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Decline</button>
+                </div>
 
-            <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gray-50 border-t border-gray-200 xl:rounded-b-xl">
-              <div className="relative">
-                <textarea 
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Write a reply..."
-                  spellCheck={false}
-                  className="w-full bg-gray-100 rounded-xl p-3 pb-12 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-sm text-gray-900 overflow-y-auto break-words"
-                ></textarea>
-                <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-black text-white px-4 py-1.5 rounded-md text-sm font-bold">Send</button>
-              </div>
-            </div>
+                <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gray-50 border-t border-gray-200 xl:rounded-b-xl">
+                  <div className="relative">
+                    <textarea 
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      placeholder="Write a reply..."
+                      spellCheck={false}
+                      className="w-full bg-gray-100 rounded-xl p-3 pb-12 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-sm text-gray-900 overflow-y-auto break-words"
+                    ></textarea>
+                    <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-black text-white px-4 py-1.5 rounded-md text-sm font-bold">Send</button>
+                  </div>
+                </div>
+              </>
+            )}
           </aside>
         )}
 

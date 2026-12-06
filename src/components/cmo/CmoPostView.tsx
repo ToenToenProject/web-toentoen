@@ -145,14 +145,13 @@ export const CmoPostView: React.FC = () => {
                 {sortOptions.map((opt) => (
                   <label
                     key={opt}
-                    onClick={() => toggleSortOption(opt)}
-                    className="flex items-center gap-2 text-xs text-gray-700 hover:bg-gray-50 p-1 rounded cursor-pointer select-none"
+                    className="flex items-center gap-2.5 text-xs text-gray-700 hover:bg-gray-50 px-2 py-1.5 rounded-lg cursor-pointer select-none w-full"
                   >
                     <input
                       type="checkbox"
                       checked={selectedSortOptions.includes(opt)}
-                      onChange={() => {}}
-                      className="rounded border-gray-300 text-[#00A896] focus:ring-[#00A896]"
+                      onChange={() => toggleSortOption(opt)}
+                      className="rounded border-gray-300 text-[#00A896] focus:ring-[#00A896] cursor-pointer"
                     />
                     <span>{opt}</span>
                   </label>

@@ -6,13 +6,16 @@ import { adminService } from '@/services/adminService';
 import { adminApi } from '@/constants/api/admin/report';
 import { KanbanCardSkeleton, KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
+import { useAuth } from '@/context/AuthContext';
 import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { getOpsSocket } from '@/lib/socket';
+import { CLevelCategoryManagerModal } from '@/components/admin/report/CLevelCategoryManagerModal';
 import {
   FlagDotBadge,
   FlagFilterChips,
   FlagSelectorPopover,
 } from '@/components/admin/common/PriorityFlagControl';
+import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import {
   getPriorityFlagMeta,
   normalizePriorityFlag,
@@ -135,7 +138,15 @@ function parseBoardColumns(cols: any): BoardItem[] {
         duration: String(item.elapsed_time || item.duration || '10m'),
         flag: item.flag,
         flagMeta: normalizePriorityFlag(item.flag, item.flag_meta),
-      });
+        assignment: item.assignment || null,
+        pending_transfer: item.pending_transfer || null,
+        is_taken_over_readonly: Boolean(item.is_taken_over_readonly),
+        taken_over_badge: item.taken_over_badge || null,
+        can_reply: item.can_reply !== false,
+        can_claim: Boolean(item.can_claim),
+        can_transfer: Boolean(item.can_transfer),
+        can_take_over: Boolean(item.can_take_over),
+      } as any);
     });
   };
 
@@ -147,6 +158,9 @@ function parseBoardColumns(cols: any): BoardItem[] {
 
 function SupervisorReportContent() {
   const searchParams = useSearchParams();
+  const { user } = useAuth();
+  const isCLevel = ['C_LEVEL', 'CEO', 'COO'].includes(String(user?.role || '').toUpperCase());
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const queryReportId = searchParams.get('id') || searchParams.get('reportId');
   const queryTab = searchParams.get('tab');
 
@@ -320,9 +334,11 @@ function SupervisorReportContent() {
 
     socket.on('reports:board_updated', handleBoardUpdated);
     socket.on('reports:updated', handleReportFlagUpdated);
+    socket.on('case:assignment_changed', refetchBoard);
     return () => {
       socket.off('reports:board_updated', handleBoardUpdated);
       socket.off('reports:updated', handleReportFlagUpdated);
+      socket.off('case:assignment_changed', refetchBoard);
     };
   }, [refetchBoard]);
 
@@ -710,6 +726,16 @@ function SupervisorReportContent() {
             </button>
           </div>
 
+          {isCLevel && (
+            <button
+              type="button"
+              onClick={() => setShowCategoryModal(true)}
+              className="border border-teal-600 bg-teal-50 text-teal-800 hover:bg-teal-100 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+            >
+              Kelola Kategori
+            </button>
+          )}
+
           <button
             type="button"
             onClick={refetchBoard}
@@ -719,6 +745,11 @@ function SupervisorReportContent() {
           </button>
         </div>
       </header>
+      <CLevelCategoryManagerModal
+        open={showCategoryModal}
+        onClose={() => setShowCategoryModal(false)}
+        onChanged={refetchBoard}
+      />
 
       {/* 2. FILTER & SEARCH BAR (High-volume operational bar per design.md) */}
       <div className="bg-white border-b border-gray-200 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
@@ -1203,6 +1234,18 @@ function SupervisorReportContent() {
 
               {/* Body */}
               <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/50">
+                <CaseAssignmentBar
+                  caseType={selectedTicket.type === 'ticket' ? 'SUPPORT_TICKET' : 'REPORT'}
+                  caseId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
+                  assignment={(selectedTicket as any).assignment}
+                  pendingTransfer={(selectedTicket as any).pending_transfer}
+                  isTakenOverReadOnly={(selectedTicket as any).is_taken_over_readonly}
+                  takenOverBadge={(selectedTicket as any).taken_over_badge}
+                  canClaim={(selectedTicket as any).can_claim}
+                  canTransfer={(selectedTicket as any).can_transfer}
+                  canTakeOver={(selectedTicket as any).can_take_over}
+                  onUpdated={refetchBoard}
+                />
                 <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -1298,7 +1341,7 @@ function SupervisorReportContent() {
               </div>
 
               {/* Footer: Resolution Note & Action Buttons */}
-              {selectedTicket.statusGroup !== 'solved' && (
+              {selectedTicket.statusGroup !== 'solved' && (selectedTicket as any).can_reply !== false && (
                 <div className="p-3 sm:p-4 bg-white shrink-0 border-t border-gray-100 space-y-3">
                   {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
                     <div>

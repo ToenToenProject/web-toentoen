@@ -19,6 +19,7 @@ import {
   FlagDotBadge,
   FlagSelectorPopover,
 } from '@/components/admin/common/PriorityFlagControl';
+import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import {
   PRIORITY_FLAG_OPTIONS,
   getPriorityFlagMeta,
@@ -491,6 +492,7 @@ function SupervisorInboxContent() {
     socket.on('ticket:status_changed', handleStatusChanged);
     socket.on('ticket:flag_changed', handleFlagChanged);
     socket.on('tickets:updated', handleFlagChanged);
+    socket.on('case:assignment_changed', handleInboxRefresh);
 
     return () => {
       if (activeTicketId) {
@@ -503,6 +505,7 @@ function SupervisorInboxContent() {
       socket.off('ticket:status_changed', handleStatusChanged);
       socket.off('ticket:flag_changed', handleFlagChanged);
       socket.off('tickets:updated', handleFlagChanged);
+      socket.off('case:assignment_changed', handleInboxRefresh);
     };
   }, [selectedTicket?.ticketId, selectedTicket?.rawId, selectedTicket?.id, fetchSupervisorTickets]);
 
@@ -830,6 +833,23 @@ function SupervisorInboxContent() {
           <div className="p-4 text-gray-400 text-sm">Pilih tiket untuk melihat percakapan</div>
         )}
 
+        {selectedTicket && (
+          <div className="px-3.5 sm:px-4 pt-2.5 bg-white border-b border-gray-100 pb-2.5">
+            <CaseAssignmentBar
+              caseType={String(selectedTicket.ticketId || selectedTicket.rawId || selectedTicket.id).startsWith('LCS-') ? 'CHAT' : 'TICKET'}
+              caseId={String(selectedTicket.ticketId || selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
+              assignment={selectedTicket.assignment}
+              pendingTransfer={selectedTicket.pending_transfer}
+              isTakenOverReadOnly={selectedTicket.is_taken_over_readonly}
+              takenOverBadge={selectedTicket.taken_over_badge}
+              canClaim={selectedTicket.can_claim}
+              canTransfer={selectedTicket.can_transfer}
+              canTakeOver={selectedTicket.can_take_over}
+              onUpdated={() => fetchSupervisorTickets(true)}
+            />
+          </div>
+        )}
+
         {/* Conversation Stream */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs">
           {/* Date Separator Pill */}
@@ -1021,13 +1041,14 @@ function SupervisorInboxContent() {
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                placeholder="Tulis instruksi supervisor atau balasan tiket..."
-                className="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40"
+                disabled={selectedTicket?.can_reply === false}
+                placeholder={selectedTicket?.can_reply === false ? "Mode baca (Take Over case terlebih dahulu untuk membalas)" : "Tulis instruksi supervisor atau balasan tiket..."}
+                className="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40 disabled:opacity-60"
               />
 
               <button
                 type="submit"
-                disabled={sendingReply || !replyText.trim()}
+                disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false}
                 className="bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors shadow-2xs"
               >
                 {sendingReply ? 'Mengirim...' : 'Kirim'}
@@ -1037,7 +1058,7 @@ function SupervisorInboxContent() {
                 <button
                   type="button"
                   onClick={() => handleSendMessage(undefined, true)}
-                  disabled={sendingReply || !replyText.trim()}
+                  disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false}
                   className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap flex items-center space-x-1 shadow-2xs"
                   title="Kirim pesan balasan sekaligus tandai tiket SOLVED"
                 >

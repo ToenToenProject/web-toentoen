@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { RotateCcw, Search, Trash2, RefreshCw, X } from 'lucide-react';
 import {
   trashApi,
   type TrashEntityType,
@@ -11,7 +12,6 @@ import {
   AdminPagination,
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
-import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 
 const TYPE_BADGE: Record<string, string> = {
   MERCHANT: 'bg-teal-50 text-teal-700 border-teal-200',
@@ -19,6 +19,14 @@ const TYPE_BADGE: Record<string, string> = {
   REPORT: 'bg-amber-50 text-amber-700 border-amber-200',
   SOCIAL_POST: 'bg-pink-50 text-pink-700 border-pink-200',
   USER: 'bg-purple-50 text-purple-700 border-purple-200',
+};
+
+const TYPE_LABEL: Record<string, string> = {
+  MERCHANT: 'Merchant',
+  TICKET: 'Tiket',
+  REPORT: 'Laporan',
+  SOCIAL_POST: 'Post Sosmed',
+  USER: 'User',
 };
 
 function formatDate(v?: string) {
@@ -97,25 +105,41 @@ export function TrashManager() {
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className={ADMIN_TABLE_CLASSES.filterBar}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setSearch(searchInput.trim());
           }}
-          className="flex items-center gap-2 flex-1 min-w-[240px] max-w-md"
+          className="relative flex-1 min-w-[240px] flex items-center gap-2"
         >
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Cari nama, ID, atau keterangan item..."
-            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-          />
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Cari nama, ID, atau keterangan item..."
+              className={ADMIN_TABLE_CLASSES.searchInput}
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchInput('');
+                  setSearch('');
+                  setPage(1);
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
           <button
             type="submit"
-            className="px-3.5 py-2 bg-[#007A74] hover:bg-[#00615c] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
+            className="px-3.5 py-2 bg-[#007A74] hover:bg-[#00615c] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
           >
             Cari
           </button>
@@ -127,7 +151,7 @@ export function TrashManager() {
             setEntityType(e.target.value as TrashEntityType);
             setPage(1);
           }}
-          className="px-3 py-2 text-xs font-medium bg-white border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:border-teal-500"
+          className={ADMIN_TABLE_CLASSES.select}
         >
           <option value="ALL">Semua Tipe</option>
           <option value="MERCHANT">Merchant</option>
@@ -136,6 +160,16 @@ export function TrashManager() {
           <option value="SOCIAL_POST">Post Sosmed</option>
           <option value="USER">User</option>
         </select>
+
+        <button
+          type="button"
+          onClick={loadTrash}
+          disabled={loading}
+          className={ADMIN_TABLE_CLASSES.refreshBtn}
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
       </div>
 
       {error && (
@@ -145,93 +179,124 @@ export function TrashManager() {
       )}
 
       {/* Trash Table */}
-      <AdminTableContainer>
-        <div className="overflow-x-auto">
-          <table className={ADMIN_TABLE_CLASSES.table}>
-            <thead className={ADMIN_TABLE_CLASSES.thead}>
-              <tr>
-                <th className="px-4 py-3">Item</th>
-                <th className="px-3 py-3">Tipe</th>
-                <th className="px-3 py-3">Dihapus Oleh</th>
-                <th className="px-3 py-3">Waktu Hapus</th>
-                <th className="px-3 py-3">Sisa Waktu</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className={ADMIN_TABLE_CLASSES.tbody}>
-              {loading ? (
-                <KycTableRowSkeleton count={6} />
-              ) : items.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
-                    Trash kosong. Item yang dihapus akan disimpan sementara selama 30 hari di sini.
+      <AdminTableContainer
+        footer={
+          <AdminPagination
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            itemCount={items.length}
+            loading={loading}
+            onPageChange={setPage}
+            onLimitChange={(sz: number) => {
+              setLimit(sz);
+              setPage(1);
+            }}
+          />
+        }
+      >
+        <table className={ADMIN_TABLE_CLASSES.table}>
+          <thead className={ADMIN_TABLE_CLASSES.thead}>
+            <tr>
+              <th className="px-4 py-3">Item</th>
+              <th className="px-3 py-3 whitespace-nowrap">Tipe</th>
+              <th className="px-3 py-3 whitespace-nowrap">Dihapus Oleh</th>
+              <th className="px-3 py-3 whitespace-nowrap">Waktu Hapus</th>
+              <th className="px-3 py-3 whitespace-nowrap">Sisa Waktu</th>
+              <th className="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
+            </tr>
+          </thead>
+          <tbody className={ADMIN_TABLE_CLASSES.tbody}>
+            {loading ? (
+              Array.from({ length: 5 }).map((_, idx) => (
+                <tr key={idx} className="animate-pulse">
+                  <td className="px-4 py-3.5">
+                    <div className="h-3.5 w-40 bg-gray-200 rounded mb-1.5" />
+                    <div className="h-2.5 w-28 bg-gray-100 rounded" />
+                  </td>
+                  <td className="px-3 py-3.5"><div className="h-5 w-20 bg-gray-200 rounded-full" /></td>
+                  <td className="px-3 py-3.5"><div className="h-3.5 w-24 bg-gray-200 rounded" /></td>
+                  <td className="px-3 py-3.5"><div className="h-3.5 w-28 bg-gray-200 rounded" /></td>
+                  <td className="px-3 py-3.5"><div className="h-5 w-20 bg-gray-200 rounded-full" /></td>
+                  <td className="px-4 py-3.5 text-right">
+                    <div className="inline-flex gap-2">
+                      <div className="h-7 w-20 bg-gray-200 rounded-lg" />
+                      <div className="h-7 w-28 bg-gray-100 rounded-lg" />
+                    </div>
                   </td>
                 </tr>
-              ) : (
-                items.map((item) => (
-                  <tr key={item.id} className="hover:bg-teal-50/30 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-gray-900 text-xs">{item.title}</div>
-                      <div className="text-[10px] text-gray-500">
-                        {item.subtitle || item.entityId}
-                      </div>
-                    </td>
-                    <td className="px-3 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                          TYPE_BADGE[item.entityType] || 'bg-gray-100 text-gray-600 border-gray-200'
-                        }`}
-                      >
-                        {item.entityType}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3 text-xs text-gray-700">{item.deletedByName}</td>
-                    <td className="px-3 py-3 text-xs text-gray-500 whitespace-nowrap">
-                      {formatDate(item.deletedAt)}
-                    </td>
-                    <td className="px-3 py-3">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                        {item.daysRemaining} hari lagi
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
+              ))
+            ) : items.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-14 text-center text-gray-400 text-xs sm:text-sm">
+                  Trash kosong. Item yang dihapus akan disimpan sementara selama 30 hari di sini.
+                </td>
+              </tr>
+            ) : (
+              items.map((item) => (
+                <tr key={item.id} className={ADMIN_TABLE_CLASSES.tr}>
+                  <td className="px-4 py-3 max-w-[280px]">
+                    <div className="font-semibold text-gray-900 text-xs sm:text-[13px] truncate" title={item.title}>
+                      {item.title}
+                    </div>
+                    <div className="text-[11px] text-gray-500 truncate mt-0.5" title={item.subtitle || item.entityId}>
+                      {item.subtitle || item.entityId}
+                    </div>
+                  </td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        TYPE_BADGE[item.entityType] || 'bg-gray-100 text-gray-600 border-gray-200'
+                      }`}
+                    >
+                      {TYPE_LABEL[item.entityType] || item.entityType}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-xs text-gray-700 whitespace-nowrap">
+                    {item.deletedByName || '-'}
+                  </td>
+                  <td className="px-3 py-3 text-xs text-gray-500 whitespace-nowrap tabular-nums">
+                    {formatDate(item.deletedAt)}
+                  </td>
+                  <td className="px-3 py-3 whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        item.daysRemaining <= 3
+                          ? 'bg-red-50 text-red-700 border-red-200'
+                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                      }`}
+                    >
+                      {item.daysRemaining} hari lagi
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-2">
                       <button
                         type="button"
                         disabled={busyId === item.id}
                         onClick={() => handleRestore(item)}
-                        className="px-2.5 py-1 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                       >
+                        <RotateCcw className="w-3.5 h-3.5" />
                         Pulihkan
                       </button>
                       <button
                         type="button"
                         disabled={busyId === item.id}
                         onClick={() => handlePermanentDelete(item)}
-                        className="px-2.5 py-1 text-[11px] font-semibold bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                       >
+                        <Trash2 className="w-3.5 h-3.5" />
                         Hapus Permanen
                       </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <AdminPagination
-          page={page}
-          limit={limit}
-          total={total}
-          totalPages={totalPages}
-          itemCount={items.length}
-          loading={loading}
-          onPageChange={setPage}
-          onLimitChange={(sz: number) => {
-            setLimit(sz);
-            setPage(1);
-          }}
-        />
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </AdminTableContainer>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCheck } from 'lucide-react';
 import { smmService, SmmConversationItem, SmmChatMessageItem } from '@/services/smmService';
 
@@ -30,6 +30,14 @@ export const SmChatView: React.FC = () => {
   const [syncing, setSyncing] = useState<boolean>(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = messagesContainerRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
+  }, [messages, selectedContact?.id]);
 
   const channels = ['All', 'Instagram', 'Facebook'];
 
@@ -103,10 +111,20 @@ export const SmChatView: React.FC = () => {
     setMobileView('chat');
   };
 
-  const filteredContacts = contacts;
+  const filteredContacts = contacts.filter((c) => {
+    const channelMatch =
+      selectedChannel === 'All' ||
+      (c.channel || '').toLowerCase() === selectedChannel.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    const searchMatch =
+      !q ||
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.lastMessage || '').toLowerCase().includes(q);
+    return channelMatch && searchMatch;
+  });
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200/90 overflow-hidden shadow-2xs flex h-[calc(100vh-96px)] sm:h-[calc(100vh-56px)] min-h-[520px]">
+    <div className="bg-white rounded-xl border border-gray-200/90 overflow-hidden shadow-2xs flex flex-1 min-h-0 h-full">
       {/* Left Contact List (Full width on mobile if mobileView === 'list', w-80 on desktop) */}
       <div
         className={`w-full md:w-80 border-r border-gray-200 flex flex-col shrink-0 bg-[#FBFBFC] ${
@@ -260,7 +278,10 @@ export const SmChatView: React.FC = () => {
         </div>
 
         {/* Message Area */}
-        <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-gray-50/30">
+        <div
+          ref={messagesContainerRef}
+          className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-gray-50/30"
+        >
           {messages.map((msg) => {
             const isMe = msg.sender === 'you';
 
