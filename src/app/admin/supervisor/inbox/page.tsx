@@ -100,6 +100,7 @@ function SupervisorInboxContent() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<any | null>(null);
   const [messages, setMessages] = useState<TicketMessage[]>([]);
+  const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
   const [customerDetail, setCustomerDetail] = useState<CustomerProfileDetail | null>(null);
   const [activeTab, setActiveTab] = useState<'queue' | 'solved'>('queue');
   const [filterType, setFilterType] = useState('All');
@@ -412,6 +413,7 @@ function SupervisorInboxContent() {
         sender: msg.sender_type || 'CUSTOMER',
         senderName: msg.sender_name || (msg.sender_type === 'AGENT' ? 'Admin' : 'Pelanggan'),
         message: msg.message || '',
+        attachments: Array.isArray(msg.attachments) ? msg.attachments : [],
         createdAt: msg.created_at || new Date().toISOString(),
         timestamp: msg.timestamp,
       };
@@ -857,7 +859,26 @@ function SupervisorInboxContent() {
                 />
                 <div className="bg-white border border-gray-200/90 rounded-2xl rounded-tl-sm p-4 shadow-2xs text-gray-800 space-y-1">
                   <h5 className="font-bold text-gray-900 text-xs">{msg.senderName || customerDetail?.name || 'Pelanggan'}</h5>
-                  <p className="leading-relaxed whitespace-pre-wrap">{msg.message}</p>
+                  {msg.attachments && msg.attachments.length > 0 && (
+                    <div className="pt-1 flex flex-wrap gap-2">
+                      {msg.attachments.map((url, attIdx) => (
+                        <button
+                          key={attIdx}
+                          type="button"
+                          onClick={() => setPreviewAttachmentUrl(url)}
+                          className="block rounded-lg overflow-hidden border border-gray-200 hover:opacity-90 cursor-pointer"
+                          title="Klik untuk memperbesar lampiran"
+                        >
+                          <img
+                            src={url}
+                            alt={`Lampiran ${attIdx + 1}`}
+                            className="max-h-48 max-w-[240px] object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {msg.message && <p className="leading-relaxed whitespace-pre-wrap">{msg.message}</p>}
                   <span className="text-[10px] text-gray-400 block text-right pt-1">
                     {timeStr} <span className="text-[9px] text-gray-400 font-medium">{adminTimezone}</span>
                   </span>
@@ -876,7 +897,26 @@ function SupervisorInboxContent() {
                       </span>
                     )}
                   </div>
-                  <p className="leading-relaxed whitespace-pre-wrap">{msg.message}</p>
+                  {msg.attachments && msg.attachments.length > 0 && (
+                    <div className="pt-1 flex flex-wrap gap-2">
+                      {msg.attachments.map((url, attIdx) => (
+                        <button
+                          key={attIdx}
+                          type="button"
+                          onClick={() => setPreviewAttachmentUrl(url)}
+                          className="block rounded-lg overflow-hidden border border-teal-200 hover:opacity-90 cursor-pointer"
+                          title="Klik untuk memperbesar lampiran"
+                        >
+                          <img
+                            src={url}
+                            alt={`Lampiran ${attIdx + 1}`}
+                            className="max-h-48 max-w-[240px] object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {msg.message && <p className="leading-relaxed whitespace-pre-wrap">{msg.message}</p>}
                   <div className="flex justify-end items-center space-x-1 text-[10px] text-teal-800 pt-1 font-medium">
                     <span>{timeStr} {adminTimezone}</span>
                     <CheckCheck className="w-3.5 h-3.5 text-teal-600 inline" />
@@ -1198,6 +1238,35 @@ function SupervisorInboxContent() {
         </div>
       )}
 
+      {previewAttachmentUrl && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
+          onClick={() => setPreviewAttachmentUrl(null)}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+              <h3 className="text-sm font-bold text-gray-900">Pratinjau Lampiran</h3>
+              <button
+                type="button"
+                onClick={() => setPreviewAttachmentUrl(null)}
+                className="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
+              >
+                Tutup
+              </button>
+            </div>
+            <div className="p-4 flex items-center justify-center bg-gray-900/5 max-h-[75vh] overflow-auto">
+              <img
+                src={previewAttachmentUrl}
+                alt="Pratinjau Lampiran"
+                className="max-h-[68vh] w-auto rounded-lg object-contain shadow-sm"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

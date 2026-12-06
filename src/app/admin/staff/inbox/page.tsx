@@ -111,6 +111,7 @@ function InboxPageContent() {
               id: m.id ? String(m.id) : undefined,
               sender: isSystem ? 'system' : (isAdmin ? 'admin' : 'user'),
               text: m.message || m.text || "",
+              attachments: Array.isArray(m.attachments) ? m.attachments : (m.attachmentUrl ? [m.attachmentUrl] : []),
               time: m.timestamp || (m.createdAt ? new Date(m.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : "00:00"),
               senderName: m.senderName || m.sender_name,
             };
@@ -190,6 +191,7 @@ function InboxPageContent() {
         id: msg.id,
         sender: isSystem ? 'system' : isAdmin ? 'admin' : 'user',
         text: msg.message || '',
+        attachments: Array.isArray(msg.attachments) ? msg.attachments : [],
         time:
           msg.timestamp ||
           (msg.created_at

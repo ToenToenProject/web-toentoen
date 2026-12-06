@@ -137,6 +137,7 @@ export interface TicketMessage {
   sender_name?: string;
   message: string;
   attachmentUrl?: string | null;
+  attachments?: string[];
   timestamp?: string;
   createdAt: string;
   created_at?: string;
@@ -305,6 +306,13 @@ export const adminService = {
         senderName: m.sender_name || (isSystem ? 'ToenToen Auto-Responder' : (isAgent ? 'CS Agent' : 'Pelanggan')),
         sender_name: m.sender_name,
         message: m.message,
+        attachments: Array.isArray(m.attachments)
+          ? m.attachments.filter(Boolean)
+          : m.attachmentUrl
+            ? [m.attachmentUrl]
+            : [],
+        attachmentUrl:
+          (Array.isArray(m.attachments) && m.attachments[0]) || m.attachmentUrl || null,
         timestamp: m.timestamp,
         createdAt: m.created_at || m.createdAt || new Date().toISOString(),
         created_at: m.created_at,

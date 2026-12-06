@@ -21,6 +21,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
 }) => {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
   const handleSend = async () => {
     if (!message.trim()) return;
     
@@ -117,7 +118,26 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
                         {msg.senderName || 'You'}
                       </p>
                     )}
-                    <p className="text-sm text-gray-700 leading-relaxed">{msg.text}</p>
+                    {msg.attachments && msg.attachments.length > 0 && (
+                      <div className="mb-2 flex flex-wrap gap-2">
+                        {msg.attachments.map((url, attIdx) => (
+                          <button
+                            key={attIdx}
+                            type="button"
+                            onClick={() => setPreviewAttachmentUrl(url)}
+                            className="block rounded-lg overflow-hidden border border-gray-200 hover:opacity-90 cursor-pointer"
+                            title="Klik untuk memperbesar gambar"
+                          >
+                            <img
+                              src={url}
+                              alt={`Lampiran ${attIdx + 1}`}
+                              className="max-h-48 max-w-[240px] object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {msg.text && <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{msg.text}</p>}
                     <div className="text-[10px] text-gray-400 mt-2 flex items-center justify-end">
                       {msg.time}
                       {!isUser && <svg className="w-3 h-3 ml-1 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>}
@@ -213,6 +233,35 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
           <StatusBadge status={activeChat.status} />
         </div>
       </aside>
+      {previewAttachmentUrl && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
+          onClick={() => setPreviewAttachmentUrl(null)}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+              <h3 className="text-sm font-bold text-gray-900">Pratinjau Lampiran</h3>
+              <button
+                type="button"
+                onClick={() => setPreviewAttachmentUrl(null)}
+                className="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
+              >
+                Tutup
+              </button>
+            </div>
+            <div className="p-4 flex items-center justify-center bg-gray-900/5 max-h-[75vh] overflow-auto">
+              <img
+                src={previewAttachmentUrl}
+                alt="Pratinjau Lampiran"
+                className="max-h-[68vh] w-auto rounded-lg object-contain shadow-sm"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

@@ -4,6 +4,7 @@ export interface Message {
     id?: string;
     sender: 'user' | 'admin' | 'system';
     text: string;
+    attachments?: string[];
     time: string;
     senderName?: string;
 }
