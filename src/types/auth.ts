@@ -5,6 +5,10 @@ export type UserRole =
   | 'SALES'
   | 'SALES_SPV'
   | 'CONTENT_CREATOR'
+  | 'BUSINESS_TEAM'
+  | 'IT_TEAM'
+  | 'DESIGN_TEAM'
+  | 'QA_TEAM'
   | string;
 
 export interface UserSession {

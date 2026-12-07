@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { DIVISIONS, TEAM_DATA, type Division, type TeamMember } from "@/constants/team";
+import { BASE_URL } from "@/constants/api/admin/login";
 
 const LinkedInIcon = () => (
   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
@@ -26,11 +27,59 @@ const CrownIcon = () => (
 );
 
 export const InteractiveTeam = () => {
+  const [members, setMembers] = useState<TeamMember[]>(TEAM_DATA);
   const [activeDivision, setActiveDivision] = useState<Division>("Leadership");
 
+  useEffect(() => {
+    let active = true;
+    fetch(`${BASE_URL}/users/public-team`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json.data) || json.data.length === 0) {
+          return;
+        }
+        const liveList = json.data as TeamMember[];
+        setMembers(() => {
+          const merged = [...TEAM_DATA];
+          for (const live of liveList) {
+            const idx = merged.findIndex(
+              (m) =>
+                m.id === live.id ||
+                m.name.trim().toLowerCase() === live.name.trim().toLowerCase()
+            );
+            if (idx >= 0) {
+              merged[idx] = {
+                ...merged[idx],
+                ...live,
+                quoteHighlight: live.quoteHighlight || merged[idx].quoteHighlight,
+                quoteRest: live.quoteRest || merged[idx].quoteRest,
+                bio: live.bio || merged[idx].bio,
+                linkedinUrl: live.linkedinUrl || merged[idx].linkedinUrl,
+                imageThumbnail:
+                  live.imageThumbnail && !live.imageThumbnail.includes("starter-photo-profile")
+                    ? live.imageThumbnail
+                    : merged[idx].imageThumbnail,
+                imageLarge:
+                  live.imageLarge && !live.imageLarge.includes("starter-photo-profile")
+                    ? live.imageLarge
+                    : merged[idx].imageLarge,
+              };
+            } else {
+              merged.push(live);
+            }
+          }
+          return merged;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const divisionMembers = useMemo(
-    () => TEAM_DATA.filter((m) => m.division === activeDivision),
-    [activeDivision]
+    () => members.filter((m) => m.division === activeDivision),
+    [members, activeDivision]
   );
 
   const [selectedId, setSelectedId] = useState<string>(() => {
@@ -38,12 +87,12 @@ export const InteractiveTeam = () => {
   });
 
   const selectedMember: TeamMember = useMemo(() => {
-    return divisionMembers.find((m) => m.id === selectedId) || divisionMembers[0] || TEAM_DATA[0];
-  }, [divisionMembers, selectedId]);
+    return divisionMembers.find((m) => m.id === selectedId) || divisionMembers[0] || members[0];
+  }, [divisionMembers, selectedId, members]);
 
   const handleDivisionChange = (div: Division) => {
     setActiveDivision(div);
-    const firstMember = TEAM_DATA.find((m) => m.division === div);
+    const firstMember = members.find((m) => m.division === div);
     if (firstMember) {
       setSelectedId(firstMember.id);
     }

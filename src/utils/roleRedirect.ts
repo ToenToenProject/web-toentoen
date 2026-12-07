@@ -10,7 +10,19 @@ export function getDashboardPathByRole(role?: string | null): string {
   }
 
   if (roleUpper === 'SALES' || roleUpper.includes('SALES')) {
-    return '/sales/staff';
+    if (
+    roleUpper === 'BUSINESS_TEAM' ||
+    roleUpper === 'IT_TEAM' ||
+    roleUpper === 'DESIGN_TEAM' ||
+    roleUpper === 'QA_TEAM' ||
+    roleUpper === 'QA' ||
+    roleUpper.includes('BUSINESS') ||
+    roleUpper.includes('DESIGN')
+  ) {
+    return '/profile';
+  }
+
+  return '/sales/staff';
   }
 
   if (
@@ -48,6 +60,18 @@ export function getDashboardPathByRole(role?: string | null): string {
     roleUpper.includes('SUPPORT')
   ) {
     return '/admin/staff';
+  }
+
+  if (
+    roleUpper === 'BUSINESS_TEAM' ||
+    roleUpper === 'IT_TEAM' ||
+    roleUpper === 'DESIGN_TEAM' ||
+    roleUpper === 'QA_TEAM' ||
+    roleUpper === 'QA' ||
+    roleUpper.includes('BUSINESS') ||
+    roleUpper.includes('DESIGN')
+  ) {
+    return '/profile';
   }
 
   return '/sales/staff';

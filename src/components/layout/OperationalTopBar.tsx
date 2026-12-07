@@ -50,6 +50,10 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
     SALES_SPV: 'Sales Supervisor',
     SALES: 'Sales Staff',
     CONTENT_CREATOR: 'Social Media Specialist',
+    BUSINESS_TEAM: 'Business Team',
+    IT_TEAM: 'IT Team',
+    DESIGN_TEAM: 'Design Team',
+    QA_TEAM: 'QA Team',
   };
   const displayRole = ROLE_FALLBACK_MAP[String(rawRole).toUpperCase()] || rawRole;
 
