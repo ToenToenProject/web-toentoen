@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from 'react';
 import { CMO_DIVISIONS_DATA, DivisionData } from '@/constants/cmoData';
@@ -143,7 +143,7 @@ export const CmoAdminTabView: React.FC = () => {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `cmo_support_overview_${selectedDate}.csv`);
+    link.setAttribute("download", `coo_support_overview_${selectedDate}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

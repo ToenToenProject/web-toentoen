@@ -48,7 +48,7 @@ export const CmoAuthGuard: React.FC<CmoAuthGuardProps> = ({ children }) => {
               id: sessionUser.id,
               workerId: sessionUser.workerId || '',
               email: sessionUser.email,
-              name: sessionUser.name || 'CMO',
+              name: sessionUser.name || 'COO',
               role: sessionUser.role,
               permissions: sessionUser.permissions || [],
               passwordChangeCount: sessionUser.passwordChangeCount || 0,

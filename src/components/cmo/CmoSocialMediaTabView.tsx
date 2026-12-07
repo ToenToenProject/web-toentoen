@@ -92,7 +92,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `cmo_social_operations_${selectedDate}.csv`);
+    link.setAttribute("download", `coo_social_operations_${selectedDate}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
