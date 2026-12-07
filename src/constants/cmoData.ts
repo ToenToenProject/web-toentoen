@@ -5,8 +5,8 @@ export interface CmoProfile {
 }
 
 export const INITIAL_CMO_PROFILE: CmoProfile = {
-  name: 'Silvi',
-  role: 'CMO',
+  name: 'Ferdy Gunardi',
+  role: 'COO',
   avatar: '/assets/avatars/starter-photo-profile.jpg',
 };
 

@@ -3,8 +3,9 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { usePermission } from '@/hooks/usePermission';
-import { LayoutGrid, ArrowLeft } from 'lucide-react';
+import { LayoutGrid, ArrowLeft, UserCircle } from 'lucide-react';
 
 interface SalesSidebarProps {
   currentView: string;
@@ -12,10 +13,12 @@ interface SalesSidebarProps {
 }
 
 export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavigate }) => {
+  const pathname = usePathname() ?? '';
   const { isCLevel } = usePermission();
+  const isProfile = pathname === '/profile';
 
   return (
-    <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:overflow-hidden md:border-r md:border-t-0 md:py-4">
+    <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
       {/* Brand Icon */}
       <div 
         onClick={() => onNavigate('dashboard')}
@@ -32,15 +35,15 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
 
       {/* Navigation Icons */}
       <nav className="flex w-full flex-row items-center justify-around md:w-auto md:flex-col md:justify-start md:gap-4">
-        {/* Tombol kembali ke CMO Hub jika akun adalah CMO / C_LEVEL */}
+        {/* Tombol kembali ke COO Hub jika akun adalah C_LEVEL */}
         {isCLevel() && (
           <Link
-            href="/cmo"
-            title="Kembali ke CMO Hub"
+            href="/coo"
+            title="Kembali ke COO Hub"
             className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
           >
             <ArrowLeft className="h-5 w-5" />
-            <span className="text-[9px] font-bold">CMO</span>
+            <span className="text-[9px] font-bold">COO</span>
           </Link>
         )}
 
@@ -48,17 +51,36 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
         <button
           type="button"
           aria-label="Dashboard"
-          title="Sales Dashboard"
           onClick={() => onNavigate('dashboard')}
-          className={`flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors cursor-pointer ${
-            currentView === 'dashboard'
+          className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors cursor-pointer ${
+            !isProfile && currentView === 'dashboard'
               ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
               : 'text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74]'
           }`}
         >
           <LayoutGrid className="h-5 w-5" />
           <span className="text-[10px] font-medium leading-none md:hidden">Dashboard</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            Sales Dashboard
+          </span>
         </button>
+
+        {/* Profile Link */}
+        <Link
+          href="/profile"
+          aria-label="Profil"
+          className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
+            isProfile
+              ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
+              : 'text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74]'
+          }`}
+        >
+          <UserCircle className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            Profil Saya
+          </span>
+        </Link>
       </nav>
     </aside>
   );

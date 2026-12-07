@@ -82,6 +82,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 if (
                   p.startsWith("/admin") ||
                   p.startsWith("/sales") ||
+                  p.startsWith("/coo") ||
                   p.startsWith("/cmo") ||
                   p.startsWith("/social-media")
                 ) {
@@ -108,6 +109,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const isProtected =
         p.startsWith("/admin") ||
         p.startsWith("/sales") ||
+        p.startsWith("/coo") ||
         p.startsWith("/cmo") ||
         p.startsWith("/social-media");
       if (!isProtected) return;

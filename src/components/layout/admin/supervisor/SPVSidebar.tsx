@@ -15,6 +15,7 @@ import {
   Store,
   Trash2,
   Mail,
+  UserCircle,
 } from 'lucide-react';
 
 const ITEMS = [
@@ -63,6 +64,11 @@ const ITEMS = [
     label: 'Trash (30 Hari)',
     icon: Trash2,
   },
+  {
+    href: '/profile',
+    label: 'Profil',
+    icon: UserCircle,
+  },
 ];
 
 export default function AdminSidebar() {
@@ -89,17 +95,17 @@ export default function AdminSidebar() {
         />
       </Link>
       <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-6">
-        {/* Tombol kembali ke CMO Hub jika akun adalah CMO / C_LEVEL */}
+        {/* Tombol kembali ke COO Hub jika akun adalah C_LEVEL */}
         {isCLevel() && (
           <Link
-            href="/cmo"
-            title="Kembali ke CMO Hub"
+            href="/coo"
+            title="Kembali ke COO Hub"
             className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
           >
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 17l-5-5m0 0l5-5m-5 5h12" />
             </svg>
-            <span className="text-[9px] font-bold">CMO</span>
+            <span className="text-[9px] font-bold">COO</span>
           </Link>
         )}
         {visibleItems.map((item) => {
@@ -110,10 +116,9 @@ export default function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
-              title={badgeText ? `${item.label} (${badgeText})` : item.label}
               aria-label={badgeText ? `${item.label} (${badgeText})` : item.label}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
+              className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
                 active
                   ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
                   : 'hover:bg-teal-50/40 hover:text-[#007A74]'
@@ -128,6 +133,9 @@ export default function AdminSidebar() {
                 )}
               </span>
               <span className="text-[10px] font-medium leading-none md:hidden">{item.label}</span>
+              <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+                {badgeText ? `${item.label} (${badgeText})` : item.label}
+              </span>
             </Link>
           );
         })}

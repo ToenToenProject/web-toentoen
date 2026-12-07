@@ -41,7 +41,7 @@ export function getDashboardPathByRole(role?: string | null): string {
     roleUpper === 'COO' ||
     roleUpper === 'CEO'
   ) {
-    return '/cmo';
+    return '/coo';
   }
 
   if (

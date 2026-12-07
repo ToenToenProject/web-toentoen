@@ -12,7 +12,7 @@ interface CmoRoleSwitcherProps {
 }
 
 const ROLE_LINKS: { id: CmoRoleTab; label: string; href: string; title: string }[] = [
-  { id: 'cmo', label: 'CMO Hub', href: '/cmo', title: 'Kembali ke CMO Hub' },
+  { id: 'cmo', label: 'COO Hub', href: '/coo', title: 'Kembali ke COO Hub' },
   { id: 'admin', label: 'Admin & CS', href: '/admin/supervisor', title: 'Buka Dashboard Operasional Admin & CS' },
   { id: 'sales', label: 'Sales', href: '/sales/supervisor', title: 'Buka Dashboard Monitoring Tim Sales' },
   { id: 'social-media', label: 'Social Media', href: '/social-media', title: 'Buka Dashboard Tim Social Media' },
