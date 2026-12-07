@@ -175,18 +175,14 @@ export const InteractiveTeam = () => {
                 {selectedMember.role}
               </p>
 
-              {selectedMember.bio && (
-                <p className="text-sm sm:text-base text-gray-200 leading-relaxed mb-6">
-                  {selectedMember.bio}
-                </p>
+              {(selectedMember.bio || selectedMember.quoteHighlight || selectedMember.quoteRest) && (
+                <blockquote className="rounded-2xl bg-white/10 p-4 sm:p-5 border-l-4 border-[#00c2a8] mb-6 backdrop-blur-xs text-left">
+                  <p className="text-xs sm:text-sm italic text-teal-100 leading-relaxed whitespace-pre-line">
+                    {selectedMember.bio ||
+                      `${selectedMember.quoteHighlight || ""}${selectedMember.quoteRest || ""}`}
+                  </p>
+                </blockquote>
               )}
-
-              <blockquote className="rounded-2xl bg-white/10 p-4 sm:p-5 border-l-4 border-[#00c2a8] mb-6 backdrop-blur-xs text-left">
-                <p className="text-xs sm:text-sm italic text-teal-100 leading-relaxed">
-                  <span className="font-bold text-white">{selectedMember.quoteHighlight}</span>
-                  {selectedMember.quoteRest}
-                </p>
-              </blockquote>
 
               {selectedMember.linkedinUrl && (
                 <div className="flex items-center justify-center lg:justify-start pt-1 pb-2">

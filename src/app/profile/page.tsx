@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { BASE_URL } from "@/constants/api/admin/login";
 import { logoutUser, checkSession } from "@/services/authService";
 import { OperationalTopBar } from "@/components/layout/OperationalTopBar";
+import { ImageCropModal } from "@/components/ui/ImageCropModal";
 import { DIVISIONS } from "@/constants/team";
 import { getDashboardPathByRole } from "@/utils/roleRedirect";
 import {
@@ -15,7 +17,7 @@ import {
   Loader2,
   Save,
   User as UserIcon,
-  Quote,
+  UserCircle,
   Briefcase,
   Eye,
   Phone,
@@ -28,6 +30,22 @@ import {
 const LinkedInIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={`${className} fill-current`} aria-hidden="true">
     <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+  </svg>
+);
+
+const CrownIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="h-4 w-4"
+    aria-hidden="true"
+  >
+    <path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z" />
+    <path d="M5 19h14" />
   </svg>
 );
 
@@ -45,8 +63,6 @@ interface TeamProfileData {
   division: string;
   avatarUrl: string;
   teamPhotoUrl: string;
-  quoteHighlight: string;
-  quoteRest: string;
   bio: string;
   linkedinUrl: string;
   showOnTeamPage: boolean;
@@ -75,6 +91,17 @@ export default function TeamProfilePage() {
   const [uploadingTeamPhoto, setUploadingTeamPhoto] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
+  // Crop modal state
+  const [cropState, setCropState] = useState<{
+    isOpen: boolean;
+    target: "avatar" | "teamPhoto";
+    imageSrc: string | null;
+  }>({
+    isOpen: false,
+    target: "teamPhoto",
+    imageSrc: null,
+  });
+
   const [profile, setProfile] = useState<TeamProfileData>({
     id: "",
     workerId: "",
@@ -89,8 +116,6 @@ export default function TeamProfilePage() {
     division: "Business Team",
     avatarUrl: "",
     teamPhotoUrl: "",
-    quoteHighlight: "",
-    quoteRest: "",
     bio: "",
     linkedinUrl: "",
     showOnTeamPage: false,
@@ -141,7 +166,10 @@ export default function TeamProfilePage() {
         });
         const json = await res.json().catch(() => ({}));
         if (active && res.ok && json.success && json.data) {
-          setProfile(json.data);
+          setProfile({
+            ...json.data,
+            bio: json.data.bio || "",
+          });
         } else if (active) {
           const roleUpper = String(sessionUser.role || "").toUpperCase();
           setProfile((prev) => ({
@@ -171,52 +199,44 @@ export default function TeamProfilePage() {
     };
   }, [router]);
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const openCropForFile = (e: React.ChangeEvent<HTMLInputElement>, target: "avatar" | "teamPhoto") => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    setUploadingAvatar(true);
-    setFeedback(null);
-    try {
-      const formData = new FormData();
-      formData.append("avatar", file);
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-
-      const res = await fetch(`${BASE_URL}/users/me/avatar`, {
-        method: "POST",
-        credentials: "include",
-        headers: token && token.startsWith("ey") ? { Authorization: `Bearer ${token}` } : {},
-        body: formData,
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.success === false) {
-        throw new Error(json.message || "Gagal mengunggah foto profil.");
-      }
-      if (json.data) {
-        setProfile(json.data);
-        syncCachedUser(json.data);
-      }
-      setFeedback({ type: "success", text: "Foto profil internal berhasil diunggah ke S3!" });
-    } catch (err: any) {
-      setFeedback({ type: "error", text: err?.message || "Gagal mengunggah foto profil." });
-    } finally {
-      setUploadingAvatar(false);
-      if (avatarInputRef.current) avatarInputRef.current.value = "";
-    }
+    const objectUrl = URL.createObjectURL(file);
+    setCropState({
+      isOpen: true,
+      target,
+      imageSrc: objectUrl,
+    });
+    e.target.value = "";
   };
 
-  const handleTeamPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const closeCropModal = () => {
+    if (cropState.imageSrc) {
+      URL.revokeObjectURL(cropState.imageSrc);
+    }
+    setCropState({ isOpen: false, target: "teamPhoto", imageSrc: null });
+  };
 
-    setUploadingTeamPhoto(true);
+  const handleCroppedUpload = async (blob: Blob) => {
+    const target = cropState.target;
+    closeCropModal();
+
+    const isAvatar = target === "avatar";
+    if (isAvatar) setUploadingAvatar(true);
+    else setUploadingTeamPhoto(true);
     setFeedback(null);
+
     try {
       const formData = new FormData();
-      formData.append("teamPhoto", file);
-      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const fieldName = isAvatar ? "avatar" : "teamPhoto";
+      const fileName = isAvatar ? "avatar-cropped.jpg" : "team-photo-cropped.jpg";
+      formData.append(fieldName, blob, fileName);
 
-      const res = await fetch(`${BASE_URL}/users/me/team-photo`, {
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const endpoint = isAvatar ? `${BASE_URL}/users/me/avatar` : `${BASE_URL}/users/me/team-photo`;
+
+      const res = await fetch(endpoint, {
         method: "POST",
         credentials: "include",
         headers: token && token.startsWith("ey") ? { Authorization: `Bearer ${token}` } : {},
@@ -224,17 +244,23 @@ export default function TeamProfilePage() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) {
-        throw new Error(json.message || "Gagal mengunggah gambar tampilan web.");
+        throw new Error(json.message || "Gagal mengunggah gambar.");
       }
       if (json.data) {
-        setProfile(json.data);
+        setProfile((prev) => ({ ...prev, ...json.data }));
+        if (isAvatar) syncCachedUser(json.data);
       }
-      setFeedback({ type: "success", text: "Gambar tampilan web (/team) berhasil diunggah ke S3!" });
+      setFeedback({
+        type: "success",
+        text: isAvatar
+          ? "Foto profil internal berhasil dipotong dan diunggah!"
+          : "Gambar tampilan web (/team) berhasil dipotong (4:5) dan diunggah!",
+      });
     } catch (err: any) {
-      setFeedback({ type: "error", text: err?.message || "Gagal mengunggah gambar tampilan web." });
+      setFeedback({ type: "error", text: err?.message || "Gagal mengunggah gambar." });
     } finally {
-      setUploadingTeamPhoto(false);
-      if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = "";
+      if (isAvatar) setUploadingAvatar(false);
+      else setUploadingTeamPhoto(false);
     }
   };
 
@@ -249,14 +275,10 @@ export default function TeamProfilePage() {
         jobTitle: profile.jobTitle,
         phone: profile.phone,
         address: profile.address,
-        avatarUrl: profile.avatarUrl,
       };
 
       if (canPublishToTeam) {
         payload.division = profile.division;
-        payload.teamPhotoUrl = profile.teamPhotoUrl;
-        payload.quoteHighlight = profile.quoteHighlight;
-        payload.quoteRest = profile.quoteRest;
         payload.bio = profile.bio;
         payload.linkedinUrl = profile.linkedinUrl;
         payload.showOnTeamPage = profile.showOnTeamPage;
@@ -273,13 +295,13 @@ export default function TeamProfilePage() {
         throw new Error(json.message || "Gagal menyimpan profil.");
       }
       if (json.data) {
-        setProfile(json.data);
+        setProfile((prev) => ({ ...prev, ...json.data }));
         syncCachedUser(json.data);
       }
       setFeedback({
         type: "success",
         text: canPublishToTeam
-          ? "Data profil tim berhasil disimpan dan akan tampil di halaman /team!"
+          ? "Data profil berhasil disimpan dan disinkronkan ke halaman /team!"
           : "Data profil internal Anda berhasil disimpan.",
       });
     } catch (err: any) {
@@ -308,454 +330,485 @@ export default function TeamProfilePage() {
   const previewTeamPhoto = profile.teamPhotoUrl || profile.avatarUrl || STARTER_AVATAR;
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] pb-12">
-      <div className="max-w-7xl mx-auto">
-        <OperationalTopBar
-          activeTab="cmo"
-          name={profile.name || "Anggota Tim"}
-          role={profile.jobTitle || profile.roleLabel || profile.role}
-          avatarUrl={profile.avatarUrl}
-          onLogout={() => logoutUser()}
-          rightSlot={
-            <div className="flex items-center gap-2">
-              {hasSeparateDashboard && (
-                <Link
-                  href={dashboardPath}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-3 py-2 rounded-lg transition-colors"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Kembali ke Dashboard</span>
-                </Link>
-              )}
-              {canPublishToTeam && (
-                <Link
-                  href="/team"
-                  target="_blank"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-lg transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Lihat Halaman Team</span>
-                </Link>
-              )}
-            </div>
-          }
-        />
+    <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
+      {/* Sidebar kiri (konsisten dengan dashboard role lain, berisi menu Profile) */}
+      <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:overflow-hidden md:border-r md:border-t-0 md:py-4">
+        <div className="w-10 h-10 hidden md:flex items-center justify-center">
+          <Image
+            src="/assets/logo/toentoen-logo.png"
+            alt="ToenToen Logo"
+            width={40}
+            height={40}
+            className="w-10 h-10 rounded-xl object-contain shadow-xs"
+          />
+        </div>
 
-        <div
-          className={`px-3 sm:px-4 mt-2 ${
-            canPublishToTeam
-              ? "grid grid-cols-1 lg:grid-cols-12 gap-6"
-              : "max-w-3xl mx-auto"
-          }`}
-        >
-          {/* Form Manajemen Data Diri */}
-          <form
-            onSubmit={handleSave}
-            className={`${
-              canPublishToTeam ? "lg:col-span-7" : ""
-            } bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5`}
+        <nav className="flex w-full flex-row items-center justify-around md:w-auto md:flex-col md:justify-start md:gap-4">
+          <Link
+            href="/profile"
+            title="Profile"
+            className="flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
-              <div>
-                <h1 className="text-lg sm:text-xl font-bold text-gray-900">
-                  {canPublishToTeam ? "Manajemen Profil Web Tim" : "Profil Saya (Internal)"}
-                </h1>
-                <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                  {canPublishToTeam ? (
-                    <>
-                      Kelola foto profil akun internal dan data diri Anda yang akan ditampilkan pada halaman publik{" "}
-                      <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
-                        /team
-                      </Link>{" "}
-                      ToenToen.
-                    </>
-                  ) : (
-                    "Kelola data diri internal akun Anda. Informasi ini tersimpan khusus untuk sistem internal dan tidak dipublikasikan ke halaman /team."
-                  )}
-                </p>
-              </div>
-              <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md shrink-0">
-                {profile.workerId || profile.role}
-              </span>
-            </div>
+            <UserCircle className="h-5 w-5" />
+            <span className="text-[9px] font-bold">Profile</span>
+          </Link>
 
-            {feedback && (
-              <div
-                className={`p-3 rounded-xl text-xs sm:text-sm flex items-center gap-2 border ${
-                  feedback.type === "success"
-                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                    : "bg-red-50 border-red-200 text-red-700"
-                }`}
-              >
-                {feedback.type === "success" && <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />}
-                <span>{feedback.text}</span>
-              </div>
-            )}
+          {hasSeparateDashboard && (
+            <Link
+              href={dashboardPath}
+              title="Kembali ke Dashboard"
+              className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span className="text-[9px] font-semibold">Dashboard</span>
+            </Link>
+          )}
+        </nav>
+      </aside>
 
-            {/* Foto Profil Akun (Internal / Topbar) */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-gray-50 border border-gray-200/80">
-              <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
-                <img
-                  src={previewAvatar}
-                  alt={profile.name || "Foto Profil"}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="space-y-2 flex-1">
-                <div>
-                  <p className="text-xs font-semibold text-gray-800">
-                    Foto Profil Akun (Internal / Topbar)
-                  </p>
-                  <p className="text-[11px] text-gray-500">
-                    Digunakan sebagai avatar akun di dashboard internal (maks 5MB).
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handleAvatarUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    disabled={uploadingAvatar}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-gray-100 border border-gray-300 text-xs font-semibold text-gray-800 cursor-pointer disabled:opacity-50"
+      {/* Main Content */}
+      <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0 pb-24 md:pb-12">
+        <div className="max-w-7xl mx-auto">
+          <OperationalTopBar
+            activeTab="cmo"
+            name={profile.name || "Anggota Tim"}
+            role={profile.jobTitle || profile.roleLabel || profile.role}
+            avatarUrl={profile.avatarUrl}
+            onLogout={() => logoutUser()}
+            rightSlot={
+              <div className="flex items-center gap-2">
+                {hasSeparateDashboard && (
+                  <Link
+                    href={dashboardPath}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-3 py-2 rounded-lg transition-colors"
                   >
-                    {uploadingAvatar ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Camera className="w-3.5 h-3.5 text-teal-600" />
-                    )}
-                    <span>{uploadingAvatar ? "Mengunggah..." : "Upload Foto Profil"}</span>
-                  </button>
-                </div>
-                <input
-                  type="url"
-                  value={profile.avatarUrl}
-                  onChange={(e) => setProfile({ ...profile, avatarUrl: e.target.value })}
-                  placeholder="URL foto profil (otomatis terisi setelah upload S3)"
-                  className="w-full text-xs px-3 py-1.5 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Kembali ke Dashboard</span>
+                  </Link>
+                )}
+                {canPublishToTeam && (
+                  <Link
+                    href="/team"
+                    target="_blank"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-lg transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Lihat Halaman Team</span>
+                  </Link>
+                )}
               </div>
-            </div>
+            }
+          />
 
-            {/* Info Dasar (Semua Role) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Nama Lengkap *
-                </label>
-                <div className="relative">
-                  <UserIcon className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    required
-                    value={profile.name}
-                    onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                    placeholder="Contoh: Budi Santoso"
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  {canPublishToTeam ? "Jabatan / Role di Web *" : "Jabatan / Title"}
-                </label>
-                <div className="relative">
-                  <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    required={canPublishToTeam}
-                    value={profile.jobTitle}
-                    onChange={(e) => setProfile({ ...profile, jobTitle: e.target.value })}
-                    placeholder={
-                      canPublishToTeam
-                        ? "Contoh: Fullstack Developer / UI/UX Designer / QA Engineer"
-                        : profile.roleLabel || "Contoh: Customer Support Specialist"
-                    }
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Nomor HP / WhatsApp (Internal)
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={profile.phone}
-                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-                    placeholder="0812xxxxxxxx"
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Alamat / Domisili (Internal)
-                </label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={profile.address}
-                    onChange={(e) => setProfile({ ...profile, address: e.target.value })}
-                    placeholder="Jakarta Selatan"
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {!canPublishToTeam && (
-              <div className="rounded-xl bg-gray-50 border border-gray-200/80 p-3.5 flex items-center gap-3 text-xs text-gray-600">
-                <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+          <div
+            className={`px-3 sm:px-4 mt-2 ${
+              canPublishToTeam
+                ? "grid grid-cols-1 xl:grid-cols-12 gap-6"
+                : "max-w-3xl mx-auto"
+            }`}
+          >
+            {/* Form Manajemen Data Diri */}
+            <form
+              onSubmit={handleSave}
+              className={`${
+                canPublishToTeam ? "xl:col-span-6" : ""
+              } bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5`}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
                 <div>
-                  <span className="font-semibold text-gray-800">Akun Internal:</span>{" "}
-                  Email <span className="font-mono">{profile.email || "-"}</span> • Role{" "}
-                  <span className="font-semibold">{profile.roleLabel || profile.role}</span>
+                  <h1 className="text-lg sm:text-xl font-bold text-gray-900">
+                    {canPublishToTeam ? "Manajemen Profil Web Tim" : "Profil Saya (Internal)"}
+                  </h1>
+                  <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+                    {canPublishToTeam ? (
+                      <>
+                        Kelola foto profil akun internal dan data diri Anda yang akan ditampilkan pada halaman publik{" "}
+                        <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
+                          /team
+                        </Link>
+                        .
+                      </>
+                    ) : (
+                      "Kelola data diri internal akun Anda. Informasi ini tersimpan khusus untuk sistem internal dan tidak dipublikasikan ke halaman /team."
+                    )}
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md shrink-0">
+                  {profile.workerId || profile.role}
+                </span>
+              </div>
+
+              {feedback && (
+                <div
+                  className={`p-3 rounded-xl text-xs sm:text-sm flex items-center gap-2 border ${
+                    feedback.type === "success"
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-red-50 border-red-200 text-red-700"
+                  }`}
+                >
+                  {feedback.type === "success" && <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />}
+                  <span>{feedback.text}</span>
+                </div>
+              )}
+
+              {/* Foto Profil Akun (Internal / Topbar) - 1:1 Crop */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-gray-50 border border-gray-200/80">
+                <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
+                  <img
+                    src={previewAvatar}
+                    alt={profile.name || "Foto Profil"}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2 flex-1">
+                  <div>
+                    <p className="text-xs font-semibold text-gray-800">
+                      Foto Profil Akun (Internal / Topbar)
+                    </p>
+                    <p className="text-[11px] text-gray-500">
+                      Ukuran persegi 1:1 (400×400 px). Digunakan sebagai avatar akun di dashboard internal.
+                    </p>
+                  </div>
+                  <div>
+                    <input
+                      ref={avatarInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => openCropForFile(e, "avatar")}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => avatarInputRef.current?.click()}
+                      disabled={uploadingAvatar}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-gray-100 border border-gray-300 text-xs font-semibold text-gray-800 cursor-pointer disabled:opacity-50"
+                    >
+                      {uploadingAvatar ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Camera className="w-3.5 h-3.5 text-teal-600" />
+                      )}
+                      <span>{uploadingAvatar ? "Mengunggah..." : "Pilih & Potong Foto Profil"}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            )}
 
-            {/* Bagian Khusus Halaman /team (Hanya untuk Business/IT/Design/QA/Leadership) */}
-            {canPublishToTeam && (
-              <div className="border-t border-gray-100 pt-5 space-y-4">
-                <div className="flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-teal-600" />
-                  <h2 className="text-sm font-bold text-gray-900">
-                    Tampilan Publik Website (/team)
-                  </h2>
-                </div>
-
-                {/* Gambar Tampilan Web (/team) terpisah dari Foto Profil */}
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-teal-50/40 border border-teal-200/70">
-                  <div className="relative w-24 h-30 rounded-xl overflow-hidden bg-gray-200 border border-teal-200 shrink-0">
-                    <img
-                      src={previewTeamPhoto}
-                      alt={profile.name || "Foto Team"}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="space-y-2 flex-1">
-                    <div>
-                      <p className="text-xs font-semibold text-gray-800">
-                        Gambar Tampilan di Web (/team) — Rasio 4:5 Portrait
-                      </p>
-                      <p className="text-[11px] text-gray-500">
-                        Terpisah dari foto profil akun. Diunggah langsung ke S3 untuk halaman publik /team.
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        ref={teamPhotoInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleTeamPhotoUpload}
-                        className="hidden"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => teamPhotoInputRef.current?.click()}
-                        disabled={uploadingTeamPhoto}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-teal-50 border border-teal-300 text-xs font-semibold text-teal-800 cursor-pointer disabled:opacity-50"
-                      >
-                        {uploadingTeamPhoto ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <Camera className="w-3.5 h-3.5 text-teal-600" />
-                        )}
-                        <span>{uploadingTeamPhoto ? "Mengunggah..." : "Upload Gambar Web (/team)"}</span>
-                      </button>
-                    </div>
-                    <input
-                      type="url"
-                      value={profile.teamPhotoUrl}
-                      onChange={(e) => setProfile({ ...profile, teamPhotoUrl: e.target.value })}
-                      placeholder="URL gambar tampilan web (otomatis terisi setelah upload S3)"
-                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-teal-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                      Divisi di Halaman Team
-                    </label>
-                    <select
-                      value={profile.division}
-                      onChange={(e) => setProfile({ ...profile, division: e.target.value })}
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    >
-                      {DIVISIONS.map((div) => (
-                        <option key={div} value={div}>
-                          {div}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                      URL Profil LinkedIn
-                    </label>
-                    <div className="relative">
-                      <LinkedInIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-                      <input
-                        type="url"
-                        value={profile.linkedinUrl}
-                        onChange={(e) => setProfile({ ...profile, linkedinUrl: e.target.value })}
-                        placeholder="https://www.linkedin.com/in/username"
-                        className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                      Kutipan Utama (Highlight)
-                    </label>
-                    <div className="relative">
-                      <Quote className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                      <input
-                        type="text"
-                        value={profile.quoteHighlight}
-                        onChange={(e) => setProfile({ ...profile, quoteHighlight: e.target.value })}
-                        placeholder='Contoh: "Win Together"'
-                        className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                      Lanjutan Kutipan (Opsional)
-                    </label>
+              {/* Info Dasar (Semua Role) */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Nama Lengkap *
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
                     <input
                       type="text"
-                      value={profile.quoteRest}
-                      onChange={(e) => setProfile({ ...profile, quoteRest: e.target.value })}
-                      placeholder=": Kolaborasi membuka peluang tanpa batas."
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      required
+                      value={profile.name}
+                      onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                      placeholder="Contoh: Budi Santoso"
+                      className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Bio Singkat
+                    {canPublishToTeam ? "Jabatan / Role di Web *" : "Jabatan / Title"}
                   </label>
-                  <textarea
-                    rows={3}
-                    value={profile.bio}
-                    onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                    placeholder="Ceritakan peran dan kontribusi Anda di ToenToen..."
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  <div className="relative">
+                    <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      required={canPublishToTeam}
+                      value={profile.jobTitle}
+                      onChange={(e) => setProfile({ ...profile, jobTitle: e.target.value })}
+                      placeholder={
+                        canPublishToTeam
+                          ? "Contoh: Fullstack Developer / UI/UX Designer / QA Engineer"
+                          : profile.roleLabel || "Contoh: Customer Support Specialist"
+                      }
+                      className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Nomor HP / WhatsApp (Internal)
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={profile.phone}
+                      onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                      placeholder="0812xxxxxxxx"
+                      className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Alamat / Domisili (Internal)
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={profile.address}
+                      onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                      placeholder="Jakarta Selatan"
+                      className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {!canPublishToTeam && (
+                <div className="rounded-xl bg-gray-50 border border-gray-200/80 p-3.5 flex items-center gap-3 text-xs text-gray-600">
+                  <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+                  <div>
+                    <span className="font-semibold text-gray-800">Akun Internal:</span>{" "}
+                    Email <span className="font-mono">{profile.email || "-"}</span> • Role{" "}
+                    <span className="font-semibold">{profile.roleLabel || profile.role}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Bagian Khusus Halaman /team (Hanya untuk Business/IT/Design/QA/Leadership) */}
+              {canPublishToTeam && (
+                <div className="border-t border-gray-100 pt-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4 text-teal-600" />
+                    <h2 className="text-sm font-bold text-gray-900">
+                      Tampilan Publik Website (/team)
+                    </h2>
+                  </div>
+
+                  {/* Gambar Tampilan Web (/team) - Fixed 4:5 (600x750) Crop */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-teal-50/40 border border-teal-200/70">
+                    <div
+                      className="rounded-xl overflow-hidden bg-gray-200 border border-teal-200 shrink-0"
+                      style={{ width: "96px", height: "120px" }}
+                    >
+                      <img
+                        src={previewTeamPhoto}
+                        alt={profile.name || "Foto Team"}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="space-y-2 flex-1">
+                      <div>
+                        <p className="text-xs font-semibold text-gray-800">
+                          Gambar Tampilan di Web (/team) — Terkunci 4:5 (600×750 px)
+                        </p>
+                        <p className="text-[11px] text-gray-500">
+                          Sesuaikan posisi & zoom gambar saat upload agar pas dengan bingkai halaman /team.
+                        </p>
+                      </div>
+                      <div>
+                        <input
+                          ref={teamPhotoInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={(e) => openCropForFile(e, "teamPhoto")}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => teamPhotoInputRef.current?.click()}
+                          disabled={uploadingTeamPhoto}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-teal-50 border border-teal-300 text-xs font-semibold text-teal-800 cursor-pointer disabled:opacity-50"
+                        >
+                          {uploadingTeamPhoto ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Camera className="w-3.5 h-3.5 text-teal-600" />
+                          )}
+                          <span>{uploadingTeamPhoto ? "Mengunggah..." : "Pilih & Potong Gambar Web (/team)"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Divisi di Halaman Team
+                      </label>
+                      <select
+                        value={profile.division}
+                        onChange={(e) => setProfile({ ...profile, division: e.target.value })}
+                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      >
+                        {DIVISIONS.map((div) => (
+                          <option key={div} value={div}>
+                            {div}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        URL Profil LinkedIn
+                      </label>
+                      <div className="relative">
+                        <LinkedInIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                        <input
+                          type="url"
+                          value={profile.linkedinUrl}
+                          onChange={(e) => setProfile({ ...profile, linkedinUrl: e.target.value })}
+                          placeholder="https://www.linkedin.com/in/username"
+                          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Bio / Kutipan Bebas
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={profile.bio}
+                      onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+                      placeholder="Tulis bio atau kutipan singkat yang ingin ditampilkan pada profil Anda di /team..."
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                {canPublishToTeam ? (
+                  <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={profile.showOnTeamPage}
+                      onChange={(e) => setProfile({ ...profile, showOnTeamPage: e.target.checked })}
+                      className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-gray-300"
+                    />
+                    <span className="text-xs sm:text-sm font-medium text-gray-700">
+                      Tampilkan profil saya di halaman publik <strong>/team</strong>
+                    </span>
+                  </label>
+                ) : (
+                  <span className="text-xs text-gray-400">
+                    Data tersimpan aman untuk sistem internal ToenToen.
+                  </span>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 bg-[#00c2a8] hover:bg-[#00aa93] disabled:opacity-60 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  <span>{saving ? "Menyimpan..." : "Simpan Profil"}</span>
+                </button>
+              </div>
+            </form>
+
+            {/* Live Preview Identik dengan Tampilan /team */}
+            {canPublishToTeam && (
+              <div className="xl:col-span-6 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 px-1">
+                  <Eye className="w-4 h-4 text-teal-600" />
+                  <span>Preview Asli Tampilan di /team</span>
+                </div>
+
+                <div className="relative overflow-hidden rounded-3xl bg-[#0d4f47] p-6 sm:p-8 text-white shadow-2xl border border-white/10">
+                  <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      backgroundImage:
+                        "repeating-linear-gradient(115deg, transparent 0 140px, rgba(255, 255, 255, 0.07) 140px 220px)",
+                    }}
                   />
+
+                  <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6">
+                    {/* Foto Anggota 4:5 (persis seperti /team) */}
+                    <div className="shrink-0 flex justify-center">
+                      <div
+                        className="rounded-2xl overflow-hidden shadow-2xl ring-4 ring-[#00c2a8]/35 bg-gray-900 relative"
+                        style={{
+                          width: "220px",
+                          height: "275px",
+                          aspectRatio: "4 / 5",
+                        }}
+                      >
+                        <img
+                          src={previewTeamPhoto}
+                          alt={profile.name || "Preview"}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Panel Bio & Profil (persis seperti /team) */}
+                    <div className="w-full flex-1 min-w-0 flex flex-col justify-center text-center sm:text-left">
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00c2a8]/20 px-3 py-1 text-xs font-bold text-[#5fd9c4] ring-1 ring-[#00c2a8]/40">
+                          <CrownIcon />
+                          <span>{profile.division || "Business Team"}</span>
+                        </span>
+                      </div>
+
+                      <h3 className="text-2xl font-extrabold text-white mb-1 tracking-tight">
+                        {profile.name || "Nama Lengkap"}
+                      </h3>
+                      <p className="text-sm sm:text-base font-semibold text-[#5fd9c4] mb-4">
+                        {profile.jobTitle || profile.roleLabel || "Jabatan"}
+                      </p>
+
+                      <blockquote className="rounded-2xl bg-white/10 p-4 border-l-4 border-[#00c2a8] mb-5 backdrop-blur-xs text-left">
+                        <p className="text-xs sm:text-sm italic text-teal-100 leading-relaxed whitespace-pre-line">
+                          {profile.bio || "Bio / kutipan Anda akan tampil di sini."}
+                        </p>
+                      </blockquote>
+
+                      {profile.linkedinUrl && (
+                        <div className="flex items-center justify-center sm:justify-start">
+                          <a
+                            href={profile.linkedinUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-full bg-[#00c2a8] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#00a892] transition-colors"
+                          >
+                            <LinkedInIcon className="w-4 h-4" />
+                            <span>Profil LinkedIn</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
-              {canPublishToTeam ? (
-                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={profile.showOnTeamPage}
-                    onChange={(e) => setProfile({ ...profile, showOnTeamPage: e.target.checked })}
-                    className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-gray-300"
-                  />
-                  <span className="text-xs sm:text-sm font-medium text-gray-700">
-                    Tampilkan profil saya di halaman publik <strong>/team</strong>
-                  </span>
-                </label>
-              ) : (
-                <span className="text-xs text-gray-400">
-                  Data tersimpan aman untuk sistem internal ToenToen.
-                </span>
-              )}
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="inline-flex items-center gap-2 bg-[#00c2a8] hover:bg-[#00aa93] disabled:opacity-60 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
-              >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                <span>{saving ? "Menyimpan..." : "Simpan Profil"}</span>
-              </button>
-            </div>
-          </form>
-
-          {/* Live Preview Kartu di /team (Hanya untuk Public Team Roles) */}
-          {canPublishToTeam && (
-            <div className="lg:col-span-5 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 px-1">
-                <Eye className="w-4 h-4 text-teal-600" />
-                <span>Preview Tampilan di Halaman /team</span>
-              </div>
-
-              <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-2xs">
-                <div className="aspect-[4/5] w-full max-h-[360px] bg-gray-100 relative overflow-hidden">
-                  <img
-                    src={previewTeamPhoto}
-                    alt={profile.name || "Preview"}
-                    className="w-full h-full object-cover"
-                  />
-                  <span className="absolute top-3 left-3 text-[11px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-xs text-teal-700 px-3 py-1 rounded-full shadow-2xs">
-                    {profile.division || "Business Team"}
-                  </span>
-                </div>
-
-                <div className="p-5 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-extrabold text-gray-900">
-                        {profile.name || "Nama Lengkap"}
-                      </h3>
-                      <p className="text-xs font-semibold text-teal-600 uppercase tracking-wide mt-0.5">
-                        {profile.jobTitle || profile.roleLabel || "Jabatan"}
-                      </p>
-                    </div>
-                    {profile.linkedinUrl && (
-                      <a
-                        href={profile.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 rounded-lg bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white transition-colors"
-                        title="LinkedIn"
-                      >
-                        <LinkedInIcon className="w-4 h-4" />
-                      </a>
-                    )}
-                  </div>
-
-                  {(profile.quoteHighlight || profile.quoteRest) && (
-                    <blockquote className="text-xs sm:text-sm italic text-gray-700 bg-teal-50/60 border-l-4 border-[#00c2a8] px-3 py-2 rounded-r-lg">
-                      <span className="font-bold text-gray-900">{profile.quoteHighlight}</span>
-                      {profile.quoteRest}
-                    </blockquote>
-                  )}
-
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                    {profile.bio || "Bio singkat Anda akan muncul di sini setelah diisi."}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </div>
+
+      {/* Modal Crop Gambar Ukuran Terkunci */}
+      <ImageCropModal
+        isOpen={cropState.isOpen}
+        imageSrc={cropState.imageSrc}
+        aspectRatio={cropState.target === "avatar" ? 1 : 4 / 5}
+        outputWidth={cropState.target === "avatar" ? 400 : 600}
+        outputHeight={cropState.target === "avatar" ? 400 : 750}
+        title={
+          cropState.target === "avatar"
+            ? "Potong Foto Profil (1:1)"
+            : "Potong Gambar Tampilan Web /team (4:5)"
+        }
+        onClose={closeCropModal}
+        onCropComplete={handleCroppedUpload}
+      />
     </div>
   );
 }
