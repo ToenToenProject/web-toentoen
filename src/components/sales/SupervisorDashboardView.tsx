@@ -12,6 +12,7 @@ import { SupervisorSalesMember } from '@/constants/salesSupervisorData';
 import { RegisterMerchantModal } from './RegisterMerchantModal';
 import { MerchantHistoryModal } from './MerchantHistoryModal';
 import { ReassignMerchantModal } from './ReassignMerchantModal';
+import { ReferralCodesModal } from './ReferralCodesModal';
 import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { SalesTableRowSkeleton } from '@/components/ui/Skeleton';
@@ -23,6 +24,7 @@ import {
   MessageSquare,
   Calendar,
   ChevronDown,
+  Tag,
 } from 'lucide-react';
 
 interface SupervisorDashboardViewProps {
@@ -98,6 +100,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
   const [pageSize, setPageSize] = useState(10);
   const [serverPagination, setServerPagination] = useState<SalesPaginationMeta | null>(null);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isReferralModalOpen, setIsReferralModalOpen] = useState(false);
   const [selectedHistoryMerchant, setSelectedHistoryMerchant] = useState<{ id: string; name: string } | null>(null);
   const [selectedReassignMerchant, setSelectedReassignMerchant] = useState<SalesMerchantItem | null>(null);
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
@@ -312,16 +315,26 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
 
-        <button
-          type="button"
-          onClick={() => setIsRegisterOpen(true)}
-          className="flex items-center gap-1.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors cursor-pointer"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Daftarkan Toko Baru</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsReferralModalOpen(true)}
+            className="flex items-center gap-1.5 bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 text-xs font-semibold px-3.5 py-2 rounded-lg shadow-2xs transition-colors cursor-pointer"
+          >
+            <Tag className="w-3.5 h-3.5 text-teal-600" />
+            <span>Kode Referral & Tracking</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsRegisterOpen(true)}
+            className="flex items-center gap-1.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Daftarkan Toko Baru</span>
+          </button>
+        </div>
       </div>
 
       {/* SUPPORT OPERATIONS OVERVIEW (Single Combined Card) */}
@@ -784,6 +797,17 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
         salesOptions={salesOptions}
         onClose={() => setSelectedReassignMerchant(null)}
         onSuccess={fetchDashboard}
+      />
+
+      {/* Modal Kode Referral & Tracking */}
+      <ReferralCodesModal
+        open={isReferralModalOpen}
+        onClose={() => setIsReferralModalOpen(false)}
+        salesReps={salesOptions.map((s) => ({
+          id: s.id,
+          name: s.name,
+          workerId: (s as any).workerId,
+        }))}
       />
 
       {/* Modal Popup Kalender (DatePickerModal) */}
