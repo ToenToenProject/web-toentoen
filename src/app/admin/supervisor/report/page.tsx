@@ -101,8 +101,8 @@ function parseBoardColumns(cols: any): BoardItem[] {
     if (!Array.isArray(items)) return;
     items.forEach((item: any, idx: number) => {
       const def = DEFAULT_CATEGORIES[(idx + (group === 'pending' ? 1 : group === 'solved' ? 2 : 0)) % DEFAULT_CATEGORIES.length];
-      const assignedId = item.assigned_staff?.id || item.assignedTo || item.assigned_to || (idx % 2 === 0 ? 'ADM-101' : 'ADM-102');
-      const assignedName = item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || (idx % 2 === 0 ? 'Budi Santoso' : 'Citra Amelia');
+      const assignedId = item.assignment?.owner_user_id || item.assigned_staff?.id || item.assignedTo || item.assigned_to || 'UNASSIGNED';
+      const assignedName = item.assignment?.owner_name || item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || 'Belum ditangani';
       const reporterName = item.reporter?.name || item.customerName || item.reporterName || item.customer?.name || 'Pelanggan';
       const reporterAvatar = getSafeAvatar(item.reporter?.avatar_url || item.avatar || item.customer?.avatar);
       const rawIssueText = item.description || item.reason || item.issue || item.subject || 'Laporan Pengguna';
