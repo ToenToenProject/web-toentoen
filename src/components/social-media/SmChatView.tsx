@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { CheckCheck } from 'lucide-react';
 import { smmService, SmmConversationItem, SmmChatMessageItem } from '@/services/smmService';
+import { getOpsSocket } from '@/lib/socket';
 
 function formatMessageTime(createdAt?: string, fallbackTime?: string): string {
   if (createdAt) {
@@ -85,6 +86,26 @@ export const SmChatView: React.FC = () => {
       .then((msgs) => setMessages(msgs))
       .catch(() => setMessages([]));
   }, [selectedContact?.id]);
+
+  useEffect(() => {
+    const socket = getOpsSocket();
+    if (!socket.connected) socket.connect();
+    const onDmUpdated = () => {
+      loadConversations();
+      if (selectedContact?.id) {
+        smmService
+          .getConversationMessages(selectedContact.id)
+          .then((msgs) => setMessages(msgs))
+          .catch(() => {});
+      }
+    };
+    socket.on('smm:new_message', onDmUpdated);
+    socket.on('inbox:dm_updated', onDmUpdated);
+    return () => {
+      socket.off('smm:new_message', onDmUpdated);
+      socket.off('inbox:dm_updated', onDmUpdated);
+    };
+  }, [loadConversations, selectedContact?.id]);
 
   const handleSendMessage = async () => {
     if (!replyText.trim() || !selectedContact?.id) return;

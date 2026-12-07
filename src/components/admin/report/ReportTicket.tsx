@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/constants/api/admin/report';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
+import { getOpsSocket } from '@/lib/socket';
 import { Flag } from 'lucide-react';
 import { KanbanCardSkeleton, Skeleton } from '@/components/ui/Skeleton';
 type TicketStatus = 'Unsolved' | 'Pending' | 'Solved';
@@ -96,6 +97,20 @@ export default function ReportTicketComponent() {
       }
     };
     fetchInitialData();
+
+    const socket = getOpsSocket();
+    if (!socket.connected) socket.connect();
+    const handleRefresh = () => {
+      fetchInitialData();
+    };
+    socket.on('reports:board_updated', handleRefresh);
+    socket.on('reports:updated', handleRefresh);
+    socket.on('case:assignment_changed', handleRefresh);
+    return () => {
+      socket.off('reports:board_updated', handleRefresh);
+      socket.off('reports:updated', handleRefresh);
+      socket.off('case:assignment_changed', handleRefresh);
+    };
   }, []);
   useEffect(() => {
     if (!selectedTicketId) return;

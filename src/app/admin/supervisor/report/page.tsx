@@ -466,15 +466,21 @@ function SupervisorReportContent() {
       );
     };
 
+    const handleCategoriesUpdated = () => {
+      refreshCategories().catch(() => {});
+    };
+
     socket.on('reports:board_updated', handleBoardUpdated);
     socket.on('reports:updated', handleReportFlagUpdated);
     socket.on('case:assignment_changed', refetchBoard);
+    socket.on('categories:updated', handleCategoriesUpdated);
     return () => {
       socket.off('reports:board_updated', handleBoardUpdated);
       socket.off('reports:updated', handleReportFlagUpdated);
       socket.off('case:assignment_changed', refetchBoard);
+      socket.off('categories:updated', handleCategoriesUpdated);
     };
-  }, [refetchBoard]);
+  }, [refetchBoard, refreshCategories]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

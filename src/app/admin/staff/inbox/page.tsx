@@ -271,6 +271,7 @@ function InboxPageContent() {
     socket.on('inbox:new_message', handleInboxRefresh);
     socket.on('inbox:session_updated', handleInboxRefresh);
     socket.on('ticket:status_changed', handleStatusChanged);
+    socket.on('case:assignment_changed', handleInboxRefresh);
 
     return () => {
       if (selectedChatId) {
@@ -281,6 +282,7 @@ function InboxPageContent() {
       socket.off('inbox:new_message', handleInboxRefresh);
       socket.off('inbox:session_updated', handleInboxRefresh);
       socket.off('ticket:status_changed', handleStatusChanged);
+      socket.off('case:assignment_changed', handleInboxRefresh);
     };
   }, [selectedChatId, fetchTickets]);
 

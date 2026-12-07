@@ -10,6 +10,7 @@ import { PerformanceGrid } from '@/components/admin/dashboard/PerformanceGrid';
 import { UrgentAlerts } from '@/components/admin/dashboard/UrgentAlerts';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { MetricCardSkeleton, AlertCardSkeleton, Skeleton } from '@/components/ui/Skeleton';
+import { getOpsSocket } from '@/lib/socket';
 
 function AdminStaffDashboardContent() {
   const router = useRouter();
@@ -198,6 +199,22 @@ function AdminStaffDashboardContent() {
     };
 
     fetchDashboardData();
+
+    const socket = getOpsSocket();
+    if (!socket.connected) socket.connect();
+    const onDashboardRefresh = () => {
+      fetchDashboardData();
+    };
+    socket.on('dashboard:updated', onDashboardRefresh);
+    socket.on('reports:board_updated', onDashboardRefresh);
+    socket.on('inbox:session_updated', onDashboardRefresh);
+    socket.on('case:assignment_changed', onDashboardRefresh);
+    return () => {
+      socket.off('dashboard:updated', onDashboardRefresh);
+      socket.off('reports:board_updated', onDashboardRefresh);
+      socket.off('inbox:session_updated', onDashboardRefresh);
+      socket.off('case:assignment_changed', onDashboardRefresh);
+    };
   }, [router]);
 
   const handleLogout = async () => {

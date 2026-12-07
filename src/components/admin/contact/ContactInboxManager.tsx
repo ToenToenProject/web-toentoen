@@ -13,6 +13,7 @@ import {
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { getOpsSocket } from '@/lib/socket';
 
 const STATUS_OPTIONS: { value: ContactStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'Semua Status' },
@@ -101,6 +102,18 @@ export function ContactInboxManager() {
 
   useEffect(() => {
     loadContacts();
+  }, [loadContacts]);
+
+  useEffect(() => {
+    const socket = getOpsSocket();
+    if (!socket.connected) socket.connect();
+    const onUpdated = () => {
+      loadContacts();
+    };
+    socket.on('contact:updated', onUpdated);
+    return () => {
+      socket.off('contact:updated', onUpdated);
+    };
   }, [loadContacts]);
 
   useEffect(() => {

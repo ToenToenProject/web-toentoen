@@ -15,6 +15,7 @@ import {
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
 import { Header } from '@/components/admin/dashboard/Header';
+import { getOpsSocket } from '@/lib/socket';
 
 const getInitialTodayString = () => {
   const now = new Date();
@@ -483,8 +484,23 @@ function SupervisorDashboardContent() {
     useEffect(() => {
       isMountedRef.current = true;
       loadSupervisorData('today');
+
+      const socket = getOpsSocket();
+      if (!socket.connected) socket.connect();
+      const onDashboardRefresh = () => {
+        loadSupervisorData('today');
+      };
+      socket.on('dashboard:updated', onDashboardRefresh);
+      socket.on('reports:board_updated', onDashboardRefresh);
+      socket.on('inbox:session_updated', onDashboardRefresh);
+      socket.on('case:assignment_changed', onDashboardRefresh);
+
       return () => {
         isMountedRef.current = false;
+        socket.off('dashboard:updated', onDashboardRefresh);
+        socket.off('reports:board_updated', onDashboardRefresh);
+        socket.off('inbox:session_updated', onDashboardRefresh);
+        socket.off('case:assignment_changed', onDashboardRefresh);
       };
     }, [user]);
 

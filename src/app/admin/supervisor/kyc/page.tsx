@@ -12,6 +12,7 @@ import {
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { getOpsSocket } from '@/lib/socket';
 
 const STATUS_OPTIONS: { value: KycStatus; label: string }[] = [
   { value: 'all', label: 'Semua status' },
@@ -70,6 +71,18 @@ function SupervisorKycContent() {
     });
     return () => {
       active = false;
+    };
+  }, [load]);
+
+  useEffect(() => {
+    const socket = getOpsSocket();
+    if (!socket.connected) socket.connect();
+    const onKycUpdated = () => {
+      load();
+    };
+    socket.on('kyc:updated', onKycUpdated);
+    return () => {
+      socket.off('kyc:updated', onKycUpdated);
     };
   }, [load]);
 

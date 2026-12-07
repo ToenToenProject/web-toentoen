@@ -9,7 +9,15 @@ import {
   CustomerProfileSkeleton 
 } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
-import { Lightbulb, CheckCheck, Check } from 'lucide-react';
+import {
+  Lightbulb,
+  CheckCheck,
+  Check,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+} from 'lucide-react';
 import {
   getOpsSocket,
   type LiveChatMessagePayload,
@@ -111,6 +119,52 @@ function SupervisorInboxContent() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
+  const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(true);
+  const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(true);
+  const [leftWidth, setLeftWidth] = useState<number>(300);
+  const [rightWidth, setRightWidth] = useState<number>(320);
+
+  const startResizeLeft = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = leftWidth;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+
+    const onMove = (ev: PointerEvent) => {
+      const next = Math.max(240, Math.min(480, startW + (ev.clientX - startX)));
+      setLeftWidth(next);
+    };
+    const onUp = () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  const startResizeRight = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = rightWidth;
+    document.body.style.userSelect = 'none';
+    document.body.style.cursor = 'col-resize';
+
+    const onMove = (ev: PointerEvent) => {
+      const next = Math.max(260, Math.min(480, startW - (ev.clientX - startX)));
+      setRightWidth(next);
+    };
+    const onUp = () => {
+      document.body.style.userSelect = '';
+      document.body.style.cursor = '';
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
   const [loading, setLoading] = useState(false);
   const [loadingChat, setLoadingChat] = useState(false);
   const [replyText, setReplyText] = useState('');
@@ -607,14 +661,30 @@ function SupervisorInboxContent() {
     <div className="flex h-full min-h-0 bg-white text-gray-800 font-sans overflow-hidden">
       
       {/* ================= COLUMN 1: TICKET LIST ================= */}
-      <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-72 lg:w-80 border-r border-gray-200 flex-col h-full bg-white shrink-0`}>
-        <div className="p-4 border-b border-gray-100 space-y-3">
-          <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold text-gray-900">Inbox</h1>
-            <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200/60 px-2 py-0.5 rounded-full">
-              Supervisor View
-            </span>
-          </div>
+      {leftSidebarOpen && (
+        <>
+          <div
+            style={{ '--left-sidebar-w': `${leftWidth}px` } as React.CSSProperties}
+            className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-[var(--left-sidebar-w)] md:min-w-[240px] border-r border-gray-200 flex-col h-full bg-white shrink-0`}
+          >
+            <div className="p-4 border-b border-gray-100 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h1 className="text-xl font-bold text-gray-900">Inbox</h1>
+                  <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200/60 px-2 py-0.5 rounded-full whitespace-nowrap">
+                    Supervisor View
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLeftSidebarOpen(false)}
+                  className="hidden md:inline-flex p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
+                  title="Tutup sidebar tiket"
+                  aria-label="Tutup sidebar tiket"
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                </button>
+              </div>
           
           {/* Search Box */}
           <div className="relative">
@@ -795,7 +865,18 @@ function SupervisorInboxContent() {
             </button>
           )}
         </div>
-      </div>
+          </div>
+
+          {/* Resize Handle: Left Sidebar */}
+          <div
+            onPointerDown={startResizeLeft}
+            title="Geser untuk mengubah lebar sidebar kiri"
+            className="hidden md:flex w-1.5 cursor-col-resize bg-transparent hover:bg-teal-400/50 active:bg-teal-500 transition-colors shrink-0 items-center justify-center group"
+          >
+            <div className="w-px h-8 bg-gray-200 group-hover:bg-teal-500 rounded-full" />
+          </div>
+        </>
+      )}
 
       {/* ================= COLUMN 2: CHAT CONVERSATION ================= */}
       <div className={`${mobileView === 'list' ? 'hidden md:flex' : 'flex'} flex-1 min-w-0 flex-col h-full bg-gray-50/40 xl:border-r border-gray-200`}>
@@ -811,6 +892,15 @@ function SupervisorInboxContent() {
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
+            <button
+              type="button"
+              onClick={() => setLeftSidebarOpen((prev) => !prev)}
+              className="hidden md:inline-flex p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-gray-200/80 transition-colors shrink-0 cursor-pointer"
+              title={leftSidebarOpen ? 'Tutup sidebar kiri' : 'Buka sidebar kiri'}
+              aria-label={leftSidebarOpen ? 'Tutup sidebar kiri' : 'Buka sidebar kiri'}
+            >
+              {leftSidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+            </button>
             <div className="min-w-0 flex-1">
               <div className="flex items-center space-x-2">
                 <h2 className="text-sm sm:text-base font-bold text-gray-900 truncate">{selectedTicket.subject}</h2>
@@ -822,15 +912,38 @@ function SupervisorInboxContent() {
                 <span className="font-semibold text-gray-700">{selectedTicket.id}</span> • Pelanggan: <span className="font-semibold text-gray-800">{selectedTicket.customer?.name || 'Customer'}</span>
               </p>
             </div>
-            <FlagSelectorPopover
-              currentMeta={selectedTicket.flagMeta || getPriorityFlagMeta('GREEN')}
-              onSelect={handleChangeTicketFlag}
-              direction="down"
-              align="right"
-            />
+            <div className="flex items-center gap-2 shrink-0">
+              <FlagSelectorPopover
+                currentMeta={selectedTicket.flagMeta || getPriorityFlagMeta('GREEN')}
+                onSelect={handleChangeTicketFlag}
+                direction="down"
+                align="right"
+              />
+              <button
+                type="button"
+                onClick={() => setRightSidebarOpen((prev) => !prev)}
+                className="hidden md:inline-flex p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-gray-200/80 transition-colors cursor-pointer"
+                title={rightSidebarOpen ? 'Tutup sidebar kanan (Profil)' : 'Buka sidebar kanan (Profil)'}
+                aria-label={rightSidebarOpen ? 'Tutup sidebar kanan (Profil)' : 'Buka sidebar kanan (Profil)'}
+              >
+                {rightSidebarOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         ) : (
-          <div className="p-4 text-gray-400 text-sm">Pilih tiket untuk melihat percakapan</div>
+          <div className="p-4 border-b border-gray-200 bg-white flex items-center justify-between gap-2 text-gray-400 text-sm">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLeftSidebarOpen((prev) => !prev)}
+                className="hidden md:inline-flex p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-gray-200/80 transition-colors cursor-pointer"
+                title={leftSidebarOpen ? 'Tutup sidebar kiri' : 'Buka sidebar kiri'}
+              >
+                {leftSidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
+              </button>
+              <span>Pilih tiket untuk melihat percakapan</span>
+            </div>
+          </div>
         )}
 
         {selectedTicket && (
@@ -1074,23 +1187,34 @@ function SupervisorInboxContent() {
       </div>
 
       {/* ================= COLUMN 3: CUSTOMER PROFILE SIDEBAR (LIVE BACKEND) ================= */}
-      {selectedTicket && (
-        <div className="animate-slide-in-right w-80 p-4 border-l border-gray-200 h-full overflow-y-auto space-y-4 shrink-0 bg-white">
-          
-          {/* Header Panel Profil dengan Tombol Tutup */}
-          <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Profil Pelanggan</span>
-            <button
-              type="button"
-              onClick={() => setSelectedTicket(null)}
-              className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
-              title="Tutup panel profil"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+      {selectedTicket && rightSidebarOpen && (
+        <>
+          {/* Resize Handle: Right Sidebar */}
+          <div
+            onPointerDown={startResizeRight}
+            title="Geser untuk mengubah lebar sidebar kanan"
+            className="hidden md:flex w-1.5 cursor-col-resize bg-transparent hover:bg-teal-400/50 active:bg-teal-500 transition-colors shrink-0 items-center justify-center group"
+          >
+            <div className="w-px h-8 bg-gray-200 group-hover:bg-teal-500 rounded-full" />
           </div>
+
+          <div
+            style={{ '--right-sidebar-w': `${rightWidth}px` } as React.CSSProperties}
+            className="animate-slide-in-right w-full md:w-[var(--right-sidebar-w)] md:min-w-[260px] p-4 border-l border-gray-200 h-full overflow-y-auto space-y-4 shrink-0 bg-white"
+          >
+            
+            {/* Header Panel Profil dengan Tombol Tutup */}
+            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Profil Pelanggan</span>
+              <button
+                type="button"
+                onClick={() => setRightSidebarOpen(false)}
+                className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+                title="Tutup panel profil"
+              >
+                <PanelRightClose className="w-4 h-4" />
+              </button>
+            </div>
 
           {loadingChat && !customerDetail ? (
             <CustomerProfileSkeleton />
@@ -1257,6 +1381,7 @@ function SupervisorInboxContent() {
           )}
 
         </div>
+        </>
       )}
 
       {previewAttachmentUrl && (
