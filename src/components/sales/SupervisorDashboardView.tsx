@@ -277,6 +277,12 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
 
   const overviewCards = [
     {
+      label: overview.merchantAcquisition?.label || 'MERCHANT ACQUISITION',
+      value: overview.merchantAcquisition?.value ?? overview.managedMerchants?.value ?? 0,
+      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchant diundang`,
+      isHighlight: false,
+    },
+    {
       label: overview.managedMerchants?.label || 'MANAGED MERCHANTS',
       value: overview.managedMerchants?.value ?? 0,
       subtitle: overview.managedMerchants?.subtitle || '+2 added this week',
@@ -376,8 +382,8 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
           </div>
         </div>
 
-        {/* 5 Cards Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+        {/* 6 Cards Overview */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
           {overviewCards.map((metric, idx) => (
             <div
               key={idx}

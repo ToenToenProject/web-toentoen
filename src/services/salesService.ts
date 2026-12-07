@@ -16,6 +16,13 @@ export interface SalesOverviewCards {
     subtitle: string;
     trend: string;
   };
+  merchantAcquisition?: {
+    value: number;
+    totalInvited?: number;
+    label: string;
+    subtitle: string;
+    trend?: string;
+  };
   openStores: {
     value: number;
     label: string;
