@@ -551,7 +551,7 @@ function SupervisorReportContent() {
       );
     }
 
-    if (headerTab === 'REPORT' && activeCategory && activeCategory !== 'ALL' && activeCategory !== 'All Reports') {
+    if (activeCategory && activeCategory !== 'ALL' && activeCategory !== 'All Reports') {
       const target = activeCategory.toLowerCase();
       result = result.filter(
         (t) =>

@@ -161,13 +161,22 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
               </div>
             </div>
 
-            {/* 7-Day Calendar Grid */}
+            {/* 7-Day / Monthly Calendar Grid */}
             <div className="overflow-x-auto pb-2 -mx-1 px-1 sm:mx-0 sm:px-0">
-              <div className="grid grid-cols-7 border-t border-b border-gray-200 divide-x divide-gray-200 min-h-[220px] min-w-[620px]">
-                {calendar.map((day: CalendarDay) => (
-                  <div key={day.dayName + day.dateNumber} className="p-2 flex flex-col">
+              <div className="grid grid-cols-7 border-t border-l border-gray-200 min-w-[620px]">
+                {calendar.map((day: CalendarDay, dayIdx: number) => (
+                  <div
+                    key={day.dateString || `${day.dayName}-${day.dateNumber}-${dayIdx}`}
+                    className={`p-2 flex flex-col border-r border-b border-gray-200 ${
+                      calendarView === 'monthly' ? 'min-h-[115px]' : 'min-h-[220px]'
+                    } ${
+                      calendarView === 'monthly' && day.isCurrentMonth === false
+                        ? 'bg-gray-50/70 opacity-60'
+                        : 'bg-white'
+                    }`}
+                  >
                     {/* Day header */}
-                    <div className="flex items-center justify-center gap-1 mb-2.5 text-center">
+                    <div className="flex items-center justify-center gap-1 mb-2 text-center">
                       <span className="text-xs font-bold text-gray-700">
                         {day.dayName} {day.dateNumber}
                       </span>

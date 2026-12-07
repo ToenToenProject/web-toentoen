@@ -218,12 +218,31 @@ export const smmService = {
     return json.data || [];
   },
 
-  sendConversationMessage: async (convId: string, text: string): Promise<SmmChatMessageItem> => {
+  sendConversationMessage: async (
+    convId: string,
+    text: string,
+    attachments?: File[]
+  ): Promise<SmmChatMessageItem> => {
+    const hasFiles = Boolean(attachments && attachments.length > 0);
+    let body: BodyInit;
+    let headers: HeadersInit;
+
+    if (hasFiles && attachments) {
+      const formData = new FormData();
+      formData.append("text", text);
+      attachments.forEach((file) => formData.append("attachments", file));
+      body = formData;
+      headers = getAuthHeaders(true);
+    } else {
+      body = JSON.stringify({ text });
+      headers = getAuthHeaders();
+    }
+
     const res = await fetch(`${BASE_URL}/smm/chat/conversations/${encodeURIComponent(convId)}/messages`, {
       method: "POST",
-      headers: getAuthHeaders(),
+      headers,
       credentials: "include",
-      body: JSON.stringify({ text }),
+      body,
     });
     const json = await res.json();
     if (!res.ok || !json.success) throw new Error(json.message || "Gagal mengirim pesan");

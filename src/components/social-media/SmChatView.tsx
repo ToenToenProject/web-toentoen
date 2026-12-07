@@ -1,9 +1,34 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { CheckCheck } from 'lucide-react';
+import { CheckCheck, X } from 'lucide-react';
 import { smmService, SmmConversationItem, SmmChatMessageItem } from '@/services/smmService';
 import { getOpsSocket } from '@/lib/socket';
+
+const QUICK_EMOJIS = ['😊', '🙏', '👍', '❤️', '🔥', '🎉', '✅', '📦', '🛒', '💬', '👋', '😍', '🙌', '✨'];
+
+const DM_TEMPLATES = [
+  {
+    title: 'Salam Pembuka',
+    text: 'Halo Kak! Terima kasih sudah menghubungi Toentoen. Ada yang bisa kami bantu hari ini? 😊',
+  },
+  {
+    title: 'Info Aplikasi Customer',
+    text: 'Kakak bisa download aplikasi Toentoen Customer di Google Play Store: https://play.google.com/store/apps/details?id=com.toentoen.customer',
+  },
+  {
+    title: 'Info Aplikasi Merchant',
+    text: 'Untuk pendaftaran mitra UMKM / Merchant Toentoen, silakan unduh Toentoen Merchant di Play Store: https://play.google.com/store/apps/details?id=com.toentoen.merchant',
+  },
+  {
+    title: 'Follow-up Kendala',
+    text: 'Mohon maaf atas ketidaknyamanannya ya Kak. Boleh dibantu info nomor pesanan / email akunnya agar kami bantu cek? 🙏',
+  },
+  {
+    title: 'Penutup',
+    text: 'Terima kasih sudah menghubungi Toentoen! Jika ada kendala lain, jangan ragu chat kami kembali ya Kak. ✨',
+  },
+];
 
 function formatMessageTime(createdAt?: string, fallbackTime?: string): string {
   if (createdAt) {
@@ -31,7 +56,11 @@ export const SmChatView: React.FC = () => {
   const [syncing, setSyncing] = useState<boolean>(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [showEmojiPicker, setShowEmojiPicker] = useState<boolean>(false);
+  const [showTemplatePicker, setShowTemplatePicker] = useState<boolean>(false);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const attachmentInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const el = messagesContainerRef.current;
@@ -108,12 +137,20 @@ export const SmChatView: React.FC = () => {
   }, [loadConversations, selectedContact?.id]);
 
   const handleSendMessage = async () => {
-    if (!replyText.trim() || !selectedContact?.id) return;
+    if ((!replyText.trim() && selectedFiles.length === 0) || !selectedContact?.id) return;
     const textToSend = replyText.trim();
+    const filesToSend = [...selectedFiles];
     setSendError(null);
     setReplyText('');
+    setSelectedFiles([]);
+    setShowEmojiPicker(false);
+    setShowTemplatePicker(false);
     try {
-      const sent = await smmService.sendConversationMessage(selectedContact.id, textToSend);
+      const sent = await smmService.sendConversationMessage(
+        selectedContact.id,
+        textToSend,
+        filesToSend
+      );
       setMessages((prev) => [...prev, sent]);
     } catch (err) {
       const rawMsg = err instanceof Error ? err.message : 'Gagal mengirim pesan';
@@ -122,6 +159,7 @@ export const SmChatView: React.FC = () => {
         : rawMsg;
       setSendError(friendlyMsg);
       setReplyText(textToSend);
+      setSelectedFiles(filesToSend);
       console.warn('Failed to send Meta DM:', rawMsg);
     }
   };
@@ -360,7 +398,106 @@ export const SmChatView: React.FC = () => {
               </button>
             </div>
           )}
-          <div className="border border-gray-200 rounded-xl p-2.5 bg-gray-50/60 focus-within:bg-white focus-within:border-[#00A896] transition-colors">
+          <div className="relative border border-gray-200 rounded-xl p-2.5 bg-gray-50/60 focus-within:bg-white focus-within:border-[#00A896] transition-colors">
+            {/* Emoji Picker Popover */}
+            {showEmojiPicker && (
+              <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2.5 z-30 w-64">
+                <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-gray-100">
+                  <span className="text-[11px] font-bold text-gray-600">Pilih Emoji</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowEmojiPicker(false)}
+                    className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-7 gap-1">
+                  {QUICK_EMOJIS.map((em) => (
+                    <button
+                      key={em}
+                      type="button"
+                      onClick={() => {
+                        setReplyText((prev) => prev + em);
+                        setShowEmojiPicker(false);
+                      }}
+                      className="p-1.5 text-base rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+                    >
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Template / Quick Reply Popover */}
+            {showTemplatePicker && (
+              <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2.5 z-30 w-80 max-w-[90vw]">
+                <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-gray-100">
+                  <span className="text-[11px] font-bold text-gray-600">Template Balasan Cepat</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowTemplatePicker(false)}
+                    className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="space-y-1 max-h-52 overflow-y-auto">
+                  {DM_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.title}
+                      type="button"
+                      onClick={() => {
+                        setReplyText(tpl.text);
+                        setShowTemplatePicker(false);
+                      }}
+                      className="w-full text-left p-2 rounded-lg hover:bg-teal-50/70 border border-transparent hover:border-teal-200 transition-colors cursor-pointer"
+                    >
+                      <div className="text-[11px] font-bold text-gray-800">{tpl.title}</div>
+                      <div className="text-[10px] text-gray-500 line-clamp-2 mt-0.5">{tpl.text}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Selected Attachment Chips */}
+            {selectedFiles.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pb-1.5">
+                {selectedFiles.map((file, idx) => (
+                  <span
+                    key={`${file.name}-${idx}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[11px] font-medium text-gray-700"
+                  >
+                    <span className="truncate max-w-[160px]">{file.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedFiles((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-gray-400 hover:text-rose-600 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <input
+              ref={attachmentInputRef}
+              type="file"
+              multiple
+              accept="image/*,video/*"
+              className="hidden"
+              onChange={(e) => {
+                const files = e.target.files ? Array.from(e.target.files) : [];
+                if (files.length > 0) {
+                  setSelectedFiles((prev) => [...prev, ...files].slice(0, 5));
+                }
+                if (attachmentInputRef.current) attachmentInputRef.current.value = '';
+              }}
+            />
+
             <textarea
               rows={2}
               value={replyText}
@@ -378,17 +515,46 @@ export const SmChatView: React.FC = () => {
             <div className="flex items-center justify-between pt-1 border-t border-gray-100/80">
               {/* Action Icons */}
               <div className="flex items-center gap-1.5 sm:gap-2 text-gray-400">
-                <button type="button" className="hover:text-gray-600 p-1" title="Attachment">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEmojiPicker(false);
+                    setShowTemplatePicker(false);
+                    attachmentInputRef.current?.click();
+                  }}
+                  className="hover:text-gray-700 p-1 rounded-md hover:bg-gray-200/60 transition-colors cursor-pointer"
+                  title="Lampirkan Gambar/Video"
+                >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                   </svg>
                 </button>
-                <button type="button" className="hover:text-gray-600 p-1" title="Emoji">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTemplatePicker(false);
+                    setShowEmojiPicker((prev) => !prev);
+                  }}
+                  className={`p-1 rounded-md transition-colors cursor-pointer ${
+                    showEmojiPicker ? 'text-[#00A896] bg-teal-50' : 'hover:text-gray-700 hover:bg-gray-200/60'
+                  }`}
+                  title="Sisipkan Emoji"
+                >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </button>
-                <button type="button" className="hover:text-gray-600 p-1" title="Document">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEmojiPicker(false);
+                    setShowTemplatePicker((prev) => !prev);
+                  }}
+                  className={`p-1 rounded-md transition-colors cursor-pointer ${
+                    showTemplatePicker ? 'text-[#00A896] bg-teal-50' : 'hover:text-gray-700 hover:bg-gray-200/60'
+                  }`}
+                  title="Template Balasan Cepat"
+                >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>

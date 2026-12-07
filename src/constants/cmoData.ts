@@ -239,7 +239,9 @@ export interface CalendarPostItem {
 export interface CalendarDay {
   dayName: string;
   dateNumber: number;
+  dateString?: string;
   isToday?: boolean;
+  isCurrentMonth?: boolean;
   posts: CalendarPostItem[];
 }
 
