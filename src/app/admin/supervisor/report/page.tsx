@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { getOpsSocket } from '@/lib/socket';
 import { CLevelCategoryManagerModal } from '@/components/admin/report/CLevelCategoryManagerModal';
+import { Folder, FolderOpen, FilePlus2, Trash2, Settings2 } from 'lucide-react';
 import {
   FlagDotBadge,
   FlagFilterChips,
@@ -161,6 +162,17 @@ function SupervisorReportContent() {
   const { user } = useAuth();
   const isCLevel = ['C_LEVEL', 'CEO', 'COO'].includes(String(user?.role || '').toUpperCase());
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [inlineAddTarget, setInlineAddTarget] = useState<string | null>(null);
+  const [inlineAddName, setInlineAddName] = useState('');
+  const [inlineAddFlag, setInlineAddFlag] = useState<'GREEN' | 'YELLOW' | 'RED'>('GREEN');
+  const [inlineSaving, setInlineSaving] = useState(false);
+  const [ticketCategories, setTicketCategories] = useState<Array<{ id: string; name: string; isCustom?: boolean }>>([
+    { id: 'tck_cat_1', name: 'Kendala Transaksi' },
+    { id: 'tck_cat_2', name: 'Pesanan & Layanan' },
+    { id: 'tck_cat_3', name: 'Akun & Keamanan' },
+    { id: 'tck_cat_4', name: 'Lainnya' },
+  ]);
+  const [customCategoryMap, setCustomCategoryMap] = useState<Record<string, string>>({});
   const queryReportId = searchParams.get('id') || searchParams.get('reportId');
   const queryTab = searchParams.get('tab');
 
@@ -200,6 +212,124 @@ function SupervisorReportContent() {
   const [submittingAction, setSubmittingAction] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const refreshCategories = useCallback(async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      ...(token && token.startsWith('ey') ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    const [catRes, masterRes] = await Promise.allSettled([
+      adminApi.getReportCategories(),
+      fetch('/api/v1/master-categories', { credentials: 'include', headers }).then((r) => r.json()),
+    ]);
+
+    if (catRes.status === 'fulfilled' && Array.isArray(catRes.value?.data)) {
+      const cats = catRes.value.data.filter((c: any) => c.key !== 'all');
+      if (cats.length > 0) {
+        setSidebarMenus(
+          cats.map((c: any) => ({
+            title: c.label || c.key,
+            items: Array.isArray(c.subcategories) ? c.subcategories : [c.label],
+          }))
+        );
+      }
+    }
+
+    if (masterRes.status === 'fulfilled' && Array.isArray(masterRes.value?.data)) {
+      const customRows = masterRes.value.data;
+      const map: Record<string, string> = {};
+      const customTicketItems: Array<{ id: string; name: string; isCustom?: boolean }> = [];
+      for (const row of customRows) {
+        if (row.type === 'REPORT' && row.target_type && row.name) {
+          map[`${String(row.target_type).toLowerCase()}:${String(row.name).toLowerCase()}`] = row.id;
+        } else if (row.type === 'SUPPORT_TICKET' && row.name) {
+          map[`ticket:${String(row.name).toLowerCase()}`] = row.id;
+          customTicketItems.push({ id: row.id, name: row.name, isCustom: true });
+        }
+      }
+      setCustomCategoryMap(map);
+      setTicketCategories((prev) => {
+        const defaults = [
+          { id: 'tck_cat_1', name: 'Kendala Transaksi' },
+          { id: 'tck_cat_2', name: 'Pesanan & Layanan' },
+          { id: 'tck_cat_3', name: 'Akun & Keamanan' },
+          { id: 'tck_cat_4', name: 'Lainnya' },
+        ];
+        const seen = new Set(defaults.map((d) => d.name.toLowerCase()));
+        const merged = [...defaults];
+        for (const c of customTicketItems) {
+          if (!seen.has(c.name.toLowerCase())) {
+            seen.add(c.name.toLowerCase());
+            merged.push(c);
+          }
+        }
+        return merged.length > 0 ? merged : prev;
+      });
+    }
+  }, []);
+
+  const getTargetTypeFromMenuTitle = (title: string): 'business' | 'product' | 'post' | 'review' | 'comment' => {
+    const t = title.toLowerCase();
+    if (t.includes('product')) return 'product';
+    if (t.includes('post') && !t.includes('comment')) return 'post';
+    if (t.includes('review')) return 'review';
+    if (t.includes('comment')) return 'comment';
+    return 'business';
+  };
+
+  const handleInlineCreateCategory = async (
+    kind: 'REPORT' | 'SUPPORT_TICKET',
+    targetType?: 'business' | 'product' | 'post' | 'review' | 'comment'
+  ) => {
+    const trimmed = inlineAddName.trim();
+    if (trimmed.length < 2 || inlineSaving) return;
+    setInlineSaving(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      const res = await fetch('/api/v1/master-categories', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && token.startsWith('ey') ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          type: kind,
+          ...(kind === 'REPORT' ? { target_type: targetType } : {}),
+          name: trimmed,
+          default_priority_flag: inlineAddFlag,
+        }),
+      });
+      if (res.ok) {
+        setInlineAddName('');
+        setInlineAddTarget(null);
+        await refreshCategories();
+      }
+    } finally {
+      setInlineSaving(false);
+    }
+  };
+
+  const handleInlineDeleteCategory = async (catId: string) => {
+    if (!catId || inlineSaving) return;
+    setInlineSaving(true);
+    try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+      await fetch(`/api/v1/master-categories/${encodeURIComponent(catId)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token && token.startsWith('ey') ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      await refreshCategories();
+    } finally {
+      setInlineSaving(false);
+    }
+  };
 
   const refetchBoard = useCallback(async () => {
     const boardRes = await adminApi.getKanbanBoard().catch(() => null);
@@ -261,6 +391,7 @@ function SupervisorReportContent() {
             if (mappedMenus[0]) setExpandedMenu(mappedMenus[0].title);
           }
         }
+        refreshCategories().catch(() => {});
 
         if (boardRes.status === 'fulfilled' && boardRes.value?.data?.columns) {
           const mappedTickets = parseBoardColumns(boardRes.value.data.columns);
@@ -748,7 +879,10 @@ function SupervisorReportContent() {
       <CLevelCategoryManagerModal
         open={showCategoryModal}
         onClose={() => setShowCategoryModal(false)}
-        onChanged={refetchBoard}
+        onChanged={() => {
+          refreshCategories();
+          refetchBoard();
+        }}
       />
 
       {/* 2. FILTER & SEARCH BAR (High-volume operational bar per design.md) */}
@@ -863,10 +997,25 @@ function SupervisorReportContent() {
 
       {/* 3. MAIN CONTENT AREA */}
       <div className="flex flex-1 min-h-0 overflow-hidden p-3 sm:p-4 gap-4">
-        {/* LEFT CATEGORY SIDEBAR (Only for Report tab) */}
-        {headerTab === 'REPORT' && (
-          <div className="hidden lg:flex w-52 xl:w-56 flex-col shrink-0 bg-white border border-gray-300 rounded-xl p-3 overflow-y-auto">
-            <h2 className="font-bold text-gray-900 text-sm mb-2.5">Kategori Laporan</h2>
+        {/* LEFT CATEGORY SIDEBAR (VS Code-style Folders & Inline Add for C-Level) */}
+        <div className="hidden lg:flex w-56 xl:w-60 flex-col shrink-0 bg-white border border-gray-300 rounded-xl p-3 overflow-y-auto">
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="font-bold text-gray-900 text-sm">
+              {headerTab === 'REPORT' ? 'Kategori Laporan' : 'Kategori Ticket'}
+            </h2>
+            {isCLevel && (
+              <button
+                type="button"
+                onClick={() => setShowCategoryModal(true)}
+                title="Pengaturan Lengkap Kategori (C-Level)"
+                className="p-1 rounded-md text-gray-400 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
+              >
+                <Settings2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {headerTab === 'REPORT' ? (
             <div className="space-y-1 text-xs">
               <button
                 type="button"
@@ -885,52 +1034,286 @@ function SupervisorReportContent() {
 
               {sidebarMenus.map((menu, idx) => {
                 const isExpanded = expandedMenu === menu.title;
+                const folderTargetType = getTargetTypeFromMenuTitle(menu.title);
+                const isAddingHere = inlineAddTarget === `REPORT:${menu.title}`;
                 return (
                   <div key={idx}>
-                    <button
-                      type="button"
+                    <div
                       onClick={() => setExpandedMenu(isExpanded ? '' : menu.title)}
-                      className={`w-full flex justify-between items-center py-2 px-2 rounded-lg text-left transition-colors cursor-pointer ${
+                      className={`group w-full flex justify-between items-center py-1.5 px-2 rounded-lg text-left transition-colors cursor-pointer select-none ${
                         isExpanded ? 'text-teal-700 font-bold bg-teal-50/50' : 'text-gray-700 hover:bg-gray-50'
                       }`}
                     >
-                      <span className="truncate">{menu.title}</span>
-                      <svg
-                        className={`w-3.5 h-3.5 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </button>
+                      <span className="flex items-center gap-1.5 min-w-0 truncate">
+                        {isExpanded ? (
+                          <FolderOpen className="w-3.5 h-3.5 shrink-0 text-teal-600" />
+                        ) : (
+                          <Folder className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+                        )}
+                        <span className="truncate">{menu.title}</span>
+                      </span>
+                      <span className="flex items-center gap-1 shrink-0">
+                        {isCLevel && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedMenu(menu.title);
+                              setInlineAddTarget(`REPORT:${menu.title}`);
+                              setInlineAddName('');
+                              setInlineAddFlag('GREEN');
+                            }}
+                            title={`Tambah kategori di ${menu.title}`}
+                            className="p-0.5 rounded text-gray-400 hover:text-teal-700 hover:bg-teal-100/70 opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
+                          >
+                            <FilePlus2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        <svg
+                          className={`w-3.5 h-3.5 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}`}
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </span>
+                    </div>
                     {isExpanded && (
                       <div className="ml-2 mt-1 space-y-0.5 border-l-2 border-teal-200 pl-2">
                         {menu.items.map((item, subIdx) => {
                           const isSubActive = activeCategory.toLowerCase() === item.toLowerCase();
+                          const customId = customCategoryMap[`${folderTargetType}:${item.toLowerCase()}`];
                           return (
-                            <button
-                              type="button"
+                            <div
                               key={subIdx}
-                              onClick={() => setActiveCategory(item)}
-                              className={`w-full text-left py-1.5 px-2 rounded-md text-xs truncate cursor-pointer ${
-                                isSubActive
-                                  ? 'bg-teal-100 text-teal-800 font-bold'
-                                  : 'text-gray-600 hover:bg-gray-100'
+                              className={`group/item flex items-center justify-between gap-1 rounded-md ${
+                                isSubActive ? 'bg-teal-100 text-teal-800 font-bold' : 'text-gray-600 hover:bg-gray-100'
                               }`}
                             >
-                              {item}
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => setActiveCategory(item)}
+                                className="flex-1 text-left py-1.5 px-2 text-xs truncate cursor-pointer"
+                              >
+                                {item}
+                              </button>
+                              {isCLevel && customId && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleInlineDeleteCategory(customId)}
+                                  title="Nonaktifkan kategori"
+                                  className="p-1 mr-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
                           );
                         })}
+
+                        {isCLevel && isAddingHere && (
+                          <div className="pt-1 pb-0.5 space-y-1">
+                            <input
+                              type="text"
+                              autoFocus
+                              value={inlineAddName}
+                              disabled={inlineSaving}
+                              onChange={(e) => setInlineAddName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleInlineCreateCategory('REPORT', folderTargetType);
+                                } else if (e.key === 'Escape') {
+                                  setInlineAddTarget(null);
+                                  setInlineAddName('');
+                                }
+                              }}
+                              placeholder="Nama kategori + Enter..."
+                              className="w-full px-2 py-1 text-xs border border-teal-400 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
+                            />
+                            <div className="flex items-center justify-between gap-1">
+                              <div className="flex items-center gap-1">
+                                {(['GREEN', 'YELLOW', 'RED'] as const).map((flg) => (
+                                  <button
+                                    key={flg}
+                                    type="button"
+                                    onClick={() => setInlineAddFlag(flg)}
+                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
+                                      inlineAddFlag === flg
+                                        ? flg === 'RED'
+                                          ? 'bg-red-600 text-white'
+                                          : flg === 'YELLOW'
+                                            ? 'bg-amber-400 text-gray-900'
+                                            : 'bg-emerald-600 text-white'
+                                        : 'bg-gray-100 text-gray-500'
+                                    }`}
+                                  >
+                                    {flg[0]}
+                                  </button>
+                                ))}
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setInlineAddTarget(null)}
+                                  className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
+                                >
+                                  Batal
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={inlineSaving || inlineAddName.trim().length < 2}
+                                  onClick={() => handleInlineCreateCategory('REPORT', folderTargetType)}
+                                  className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
+                                >
+                                  Simpan
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
                 );
               })}
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="space-y-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setActiveCategory('ALL')}
+                className={`w-full text-left font-semibold py-2 px-3 rounded-lg flex justify-between items-center transition-colors cursor-pointer ${
+                  activeCategory === 'ALL'
+                    ? 'bg-[#00A896] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                <span>Semua Ticket</span>
+                <span className="text-[11px] font-bold">{tickets.filter((t) => t.type === 'ticket').length}</span>
+              </button>
+
+              <div>
+                <div className="group w-full flex justify-between items-center py-1.5 px-2 rounded-lg text-teal-700 font-bold bg-teal-50/50">
+                  <span className="flex items-center gap-1.5 truncate">
+                    <FolderOpen className="w-3.5 h-3.5 shrink-0 text-teal-600" />
+                    <span>Support Ticket</span>
+                  </span>
+                  {isCLevel && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setInlineAddTarget('TICKET');
+                        setInlineAddName('');
+                        setInlineAddFlag('GREEN');
+                      }}
+                      title="Tambah kategori Support Ticket"
+                      className="p-0.5 rounded text-gray-500 hover:text-teal-700 hover:bg-teal-100 cursor-pointer"
+                    >
+                      <FilePlus2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="ml-2 mt-1 space-y-0.5 border-l-2 border-teal-200 pl-2">
+                  {ticketCategories.map((tc) => {
+                    const isSubActive = activeCategory.toLowerCase() === tc.name.toLowerCase();
+                    const customId = customCategoryMap[`ticket:${tc.name.toLowerCase()}`];
+                    return (
+                      <div
+                        key={tc.id}
+                        className={`group/item flex items-center justify-between gap-1 rounded-md ${
+                          isSubActive ? 'bg-teal-100 text-teal-800 font-bold' : 'text-gray-600 hover:bg-gray-100'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActiveCategory(tc.name)}
+                          className="flex-1 text-left py-1.5 px-2 text-xs truncate cursor-pointer"
+                        >
+                          {tc.name}
+                        </button>
+                        {isCLevel && customId && (
+                          <button
+                            type="button"
+                            onClick={() => handleInlineDeleteCategory(customId)}
+                            title="Nonaktifkan kategori"
+                            className="p-1 mr-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {isCLevel && inlineAddTarget === 'TICKET' && (
+                    <div className="pt-1 pb-0.5 space-y-1">
+                      <input
+                        type="text"
+                        autoFocus
+                        value={inlineAddName}
+                        disabled={inlineSaving}
+                        onChange={(e) => setInlineAddName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleInlineCreateCategory('SUPPORT_TICKET');
+                          } else if (e.key === 'Escape') {
+                            setInlineAddTarget(null);
+                            setInlineAddName('');
+                          }
+                        }}
+                        placeholder="Kategori ticket + Enter..."
+                        className="w-full px-2 py-1 text-xs border border-teal-400 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
+                      />
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center gap-1">
+                          {(['GREEN', 'YELLOW', 'RED'] as const).map((flg) => (
+                            <button
+                              key={flg}
+                              type="button"
+                              onClick={() => setInlineAddFlag(flg)}
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
+                                inlineAddFlag === flg
+                                  ? flg === 'RED'
+                                    ? 'bg-red-600 text-white'
+                                    : flg === 'YELLOW'
+                                      ? 'bg-amber-400 text-gray-900'
+                                      : 'bg-emerald-600 text-white'
+                                  : 'bg-gray-100 text-gray-500'
+                              }`}
+                            >
+                              {flg[0]}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setInlineAddTarget(null)}
+                            className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
+                          >
+                            Batal
+                          </button>
+                          <button
+                            type="button"
+                            disabled={inlineSaving || inlineAddName.trim().length < 2}
+                            onClick={() => handleInlineCreateCategory('SUPPORT_TICKET')}
+                            className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
+                          >
+                            Simpan
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* CENTER WORKSPACE: TABLE QUEUE (DEFAULT) OR KANBAN */}
         {viewMode === 'table' ? (
