@@ -39,37 +39,7 @@ export const InteractiveTeam = () => {
           return;
         }
         const liveList = json.data as TeamMember[];
-        setMembers(() => {
-          const merged = [...TEAM_DATA];
-          for (const live of liveList) {
-            const idx = merged.findIndex(
-              (m) =>
-                m.id === live.id ||
-                m.name.trim().toLowerCase() === live.name.trim().toLowerCase()
-            );
-            if (idx >= 0) {
-              merged[idx] = {
-                ...merged[idx],
-                ...live,
-                quoteHighlight: live.quoteHighlight || merged[idx].quoteHighlight,
-                quoteRest: live.quoteRest || merged[idx].quoteRest,
-                bio: live.bio || merged[idx].bio,
-                linkedinUrl: live.linkedinUrl || merged[idx].linkedinUrl,
-                imageThumbnail:
-                  live.imageThumbnail && !live.imageThumbnail.includes("starter-photo-profile")
-                    ? live.imageThumbnail
-                    : merged[idx].imageThumbnail,
-                imageLarge:
-                  live.imageLarge && !live.imageLarge.includes("starter-photo-profile")
-                    ? live.imageLarge
-                    : merged[idx].imageLarge,
-              };
-            } else {
-              merged.push(live);
-            }
-          }
-          return merged;
-        });
+        setMembers(liveList);
       })
       .catch(() => {});
     return () => {

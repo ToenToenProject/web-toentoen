@@ -22,6 +22,7 @@ import {
   MapPin,
   ArrowLeft,
   ShieldCheck,
+  Image as ImageIcon,
 } from "lucide-react";
 
 const LinkedInIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
@@ -43,6 +44,7 @@ interface TeamProfileData {
   canPublishToTeam: boolean;
   division: string;
   avatarUrl: string;
+  teamPhotoUrl: string;
   quoteHighlight: string;
   quoteRest: string;
   bio: string;
@@ -64,11 +66,13 @@ const STARTER_AVATAR = "/assets/avatars/starter-photo-profile.jpg";
 
 export default function TeamProfilePage() {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const teamPhotoInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingTeamPhoto, setUploadingTeamPhoto] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const [profile, setProfile] = useState<TeamProfileData>({
@@ -84,6 +88,7 @@ export default function TeamProfilePage() {
     canPublishToTeam: false,
     division: "Business Team",
     avatarUrl: "",
+    teamPhotoUrl: "",
     quoteHighlight: "",
     quoteRest: "",
     bio: "",
@@ -97,6 +102,26 @@ export default function TeamProfilePage() {
       "Content-Type": "application/json",
       ...(token && token.startsWith("ey") ? { Authorization: `Bearer ${token}` } : {}),
     };
+  };
+
+  const syncCachedUser = (data: TeamProfileData) => {
+    try {
+      const cached = localStorage.getItem("user");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            ...parsed,
+            name: data.name,
+            jobTitle: data.jobTitle,
+            phone: data.phone,
+            address: data.address,
+            avatarUrl: data.avatarUrl,
+          })
+        );
+      }
+    } catch {}
   };
 
   useEffect(() => {
@@ -146,11 +171,11 @@ export default function TeamProfilePage() {
     };
   }, [router]);
 
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingPhoto(true);
+    setUploadingAvatar(true);
     setFeedback(null);
     try {
       const formData = new FormData();
@@ -169,13 +194,47 @@ export default function TeamProfilePage() {
       }
       if (json.data) {
         setProfile(json.data);
+        syncCachedUser(json.data);
       }
-      setFeedback({ type: "success", text: "Foto profil berhasil diperbarui!" });
+      setFeedback({ type: "success", text: "Foto profil internal berhasil diunggah ke S3!" });
     } catch (err: any) {
       setFeedback({ type: "error", text: err?.message || "Gagal mengunggah foto profil." });
     } finally {
-      setUploadingPhoto(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+      setUploadingAvatar(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = "";
+    }
+  };
+
+  const handleTeamPhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingTeamPhoto(true);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append("teamPhoto", file);
+      const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+      const res = await fetch(`${BASE_URL}/users/me/team-photo`, {
+        method: "POST",
+        credentials: "include",
+        headers: token && token.startsWith("ey") ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || "Gagal mengunggah gambar tampilan web.");
+      }
+      if (json.data) {
+        setProfile(json.data);
+      }
+      setFeedback({ type: "success", text: "Gambar tampilan web (/team) berhasil diunggah ke S3!" });
+    } catch (err: any) {
+      setFeedback({ type: "error", text: err?.message || "Gagal mengunggah gambar tampilan web." });
+    } finally {
+      setUploadingTeamPhoto(false);
+      if (teamPhotoInputRef.current) teamPhotoInputRef.current.value = "";
     }
   };
 
@@ -195,6 +254,7 @@ export default function TeamProfilePage() {
 
       if (canPublishToTeam) {
         payload.division = profile.division;
+        payload.teamPhotoUrl = profile.teamPhotoUrl;
         payload.quoteHighlight = profile.quoteHighlight;
         payload.quoteRest = profile.quoteRest;
         payload.bio = profile.bio;
@@ -214,22 +274,7 @@ export default function TeamProfilePage() {
       }
       if (json.data) {
         setProfile(json.data);
-        try {
-          const cached = localStorage.getItem("user");
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            localStorage.setItem(
-              "user",
-              JSON.stringify({
-                ...parsed,
-                name: json.data.name,
-                jobTitle: json.data.jobTitle,
-                phone: json.data.phone,
-                address: json.data.address,
-              })
-            );
-          }
-        } catch {}
+        syncCachedUser(json.data);
       }
       setFeedback({
         type: "success",
@@ -260,6 +305,7 @@ export default function TeamProfilePage() {
   const dashboardPath = getDashboardPathByRole(profile.role);
   const hasSeparateDashboard = dashboardPath !== "/profile";
   const previewAvatar = profile.avatarUrl || STARTER_AVATAR;
+  const previewTeamPhoto = profile.teamPhotoUrl || profile.avatarUrl || STARTER_AVATAR;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] pb-12">
@@ -317,7 +363,7 @@ export default function TeamProfilePage() {
                 <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                   {canPublishToTeam ? (
                     <>
-                      Data di bawah ini akan ditampilkan pada halaman publik{" "}
+                      Kelola foto profil akun internal dan data diri Anda yang akan ditampilkan pada halaman publik{" "}
                       <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
                         /team
                       </Link>{" "}
@@ -346,9 +392,9 @@ export default function TeamProfilePage() {
               </div>
             )}
 
-            {/* Foto Profil Upload */}
+            {/* Foto Profil Akun (Internal / Topbar) */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-gray-50 border border-gray-200/80">
-              <div className="relative w-24 h-28 rounded-xl overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
+              <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
                 <img
                   src={previewAvatar}
                   alt={profile.name || "Foto Profil"}
@@ -356,36 +402,41 @@ export default function TeamProfilePage() {
                 />
               </div>
               <div className="space-y-2 flex-1">
-                <p className="text-xs font-semibold text-gray-800">
-                  Foto Profil (Disarankan rasio 4:5 portrait, maks 5MB)
-                </p>
+                <div>
+                  <p className="text-xs font-semibold text-gray-800">
+                    Foto Profil Akun (Internal / Topbar)
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    Digunakan sebagai avatar akun di dashboard internal (maks 5MB).
+                  </p>
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
-                    ref={fileInputRef}
+                    ref={avatarInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={handlePhotoUpload}
+                    onChange={handleAvatarUpload}
                     className="hidden"
                   />
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploadingPhoto}
+                    onClick={() => avatarInputRef.current?.click()}
+                    disabled={uploadingAvatar}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-gray-100 border border-gray-300 text-xs font-semibold text-gray-800 cursor-pointer disabled:opacity-50"
                   >
-                    {uploadingPhoto ? (
+                    {uploadingAvatar ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Camera className="w-3.5 h-3.5 text-teal-600" />
                     )}
-                    <span>{uploadingPhoto ? "Mengunggah..." : "Upload Foto Baru"}</span>
+                    <span>{uploadingAvatar ? "Mengunggah..." : "Upload Foto Profil"}</span>
                   </button>
                 </div>
                 <input
                   type="url"
                   value={profile.avatarUrl}
                   onChange={(e) => setProfile({ ...profile, avatarUrl: e.target.value })}
-                  placeholder="Atau tempel URL foto langsung (https://...)"
+                  placeholder="URL foto profil (otomatis terisi setelah upload S3)"
                   className="w-full text-xs px-3 py-1.5 rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
@@ -477,8 +528,65 @@ export default function TeamProfilePage() {
 
             {/* Bagian Khusus Halaman /team (Hanya untuk Business/IT/Design/QA/Leadership) */}
             {canPublishToTeam && (
-              <>
-                <div className="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="border-t border-gray-100 pt-5 space-y-4">
+                <div className="flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-teal-600" />
+                  <h2 className="text-sm font-bold text-gray-900">
+                    Tampilan Publik Website (/team)
+                  </h2>
+                </div>
+
+                {/* Gambar Tampilan Web (/team) terpisah dari Foto Profil */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-teal-50/40 border border-teal-200/70">
+                  <div className="relative w-24 h-30 rounded-xl overflow-hidden bg-gray-200 border border-teal-200 shrink-0">
+                    <img
+                      src={previewTeamPhoto}
+                      alt={profile.name || "Foto Team"}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="space-y-2 flex-1">
+                    <div>
+                      <p className="text-xs font-semibold text-gray-800">
+                        Gambar Tampilan di Web (/team) — Rasio 4:5 Portrait
+                      </p>
+                      <p className="text-[11px] text-gray-500">
+                        Terpisah dari foto profil akun. Diunggah langsung ke S3 untuk halaman publik /team.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={teamPhotoInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleTeamPhotoUpload}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => teamPhotoInputRef.current?.click()}
+                        disabled={uploadingTeamPhoto}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-teal-50 border border-teal-300 text-xs font-semibold text-teal-800 cursor-pointer disabled:opacity-50"
+                      >
+                        {uploadingTeamPhoto ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Camera className="w-3.5 h-3.5 text-teal-600" />
+                        )}
+                        <span>{uploadingTeamPhoto ? "Mengunggah..." : "Upload Gambar Web (/team)"}</span>
+                      </button>
+                    </div>
+                    <input
+                      type="url"
+                      value={profile.teamPhotoUrl}
+                      onChange={(e) => setProfile({ ...profile, teamPhotoUrl: e.target.value })}
+                      placeholder="URL gambar tampilan web (otomatis terisi setelah upload S3)"
+                      className="w-full text-xs px-3 py-1.5 rounded-lg border border-teal-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                       Divisi di Halaman Team
@@ -556,7 +664,7 @@ export default function TeamProfilePage() {
                     className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
-              </>
+              </div>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
@@ -600,7 +708,7 @@ export default function TeamProfilePage() {
               <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-2xs">
                 <div className="aspect-[4/5] w-full max-h-[360px] bg-gray-100 relative overflow-hidden">
                   <img
-                    src={previewAvatar}
+                    src={previewTeamPhoto}
                     alt={profile.name || "Preview"}
                     className="w-full h-full object-cover"
                   />
