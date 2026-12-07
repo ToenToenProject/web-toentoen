@@ -127,7 +127,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     // Design team
     {
         id: "des-1",
-        name: "Yanuar Rizki",
+        name: "Mahendra Raihan",
         division: "Design Team",
         role: "UX/UI Designer",
         quoteHighlight: '"Design with Empathy"',
@@ -135,7 +135,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
         bio: "Merancang alur pengalaman pengguna yang sederhana bagi konsumen dan pedagang dari berbagai kalangan.",
         imageThumbnail: "/assets/team/yanuar.jpg",
         imageLarge: "/assets/team/yanuar.jpg",
-        linkedinUrl: "https://www.linkedin.com/in/yanuar-rizki-94805b23b/",
+        linkedinUrl: "https://www.linkedin.com/in/mahendra-raihan-1ab716199/",
     },
     {
         id: "des-2",
@@ -159,7 +159,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
         bio: "Merancang aset visual dan elemen antarmuka yang komunikatif untuk mendukung pengalaman pengguna Toentoen.",
         imageThumbnail: "/assets/team/yanuar-setiawan.jpg",
         imageLarge: "/assets/team/yanuar-setiawan.jpg",
-        linkedinUrl: "#",
+        linkedinUrl: "https://www.linkedin.com/in/yanuar-rizki-94805b23b/",
     },
 
     // Quality assurance team
