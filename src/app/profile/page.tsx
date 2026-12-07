@@ -63,6 +63,7 @@ interface TeamProfileData {
   role: string;
   roleLabel: string;
   jobTitle: string;
+  teamJobTitle: string;
   phone: string;
   address: string;
   canPublishToTeam: boolean;
@@ -116,6 +117,7 @@ export default function TeamProfilePage() {
     role: "",
     roleLabel: "",
     jobTitle: "",
+    teamJobTitle: "",
     phone: "",
     address: "",
     canPublishToTeam: false,
@@ -187,6 +189,7 @@ export default function TeamProfilePage() {
             role: sessionUser.role || "",
             roleLabel: sessionUser.roleLabel || sessionUser.role || "",
             jobTitle: sessionUser.jobTitle || "",
+            teamJobTitle: sessionUser.jobTitle || "",
             phone: sessionUser.phone || "",
             address: sessionUser.address || "",
             canPublishToTeam: PUBLIC_TEAM_ROLES.includes(roleUpper),
@@ -278,16 +281,18 @@ export default function TeamProfilePage() {
     try {
       const payload: Record<string, any> = {
         name: profile.name,
-        jobTitle: profile.jobTitle,
         phone: profile.phone,
         address: profile.address,
       };
 
       if (canPublishToTeam) {
         payload.division = profile.division;
+        payload.teamJobTitle = profile.teamJobTitle;
         payload.bio = profile.bio;
         payload.linkedinUrl = profile.linkedinUrl;
         payload.showOnTeamPage = profile.showOnTeamPage;
+      } else {
+        payload.jobTitle = profile.jobTitle;
       }
 
       const res = await fetch(`${BASE_URL}/users/me/profile`, {
@@ -380,7 +385,7 @@ export default function TeamProfilePage() {
             >
               <LayoutGrid className="h-5 w-5" />
               <span className="text-[10px] font-medium leading-none md:hidden">Dashboard</span>
-              <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-500 z-50">
+              <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
                 Dashboard
               </span>
             </Link>
@@ -392,7 +397,7 @@ export default function TeamProfilePage() {
           >
             <UserCircle className="h-5 w-5" />
             <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
-            <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-500 z-50">
+            <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
               Profil Saya
             </span>
           </Link>
@@ -452,9 +457,6 @@ export default function TeamProfilePage() {
                       <span>Lihat Halaman Team</span>
                     </Link>
                   )}
-                  <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-600 px-2.5 py-1.5 rounded-md">
-                    {profile.workerId || profile.role}
-                  </span>
                 </div>
               </div>
 
@@ -535,21 +537,19 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    {canPublishToTeam ? "Peran di ToenToen *" : "Peran di ToenToen"}
+                    {canPublishToTeam ? "Jabatan Akun (Internal)" : "Peran di ToenToen"}
                   </label>
                   <div className="relative">
                     <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
                     <input
                       type="text"
-                      required={canPublishToTeam}
-                      value={profile.jobTitle}
+                      disabled={canPublishToTeam}
+                      value={canPublishToTeam ? (profile.jobTitle || profile.roleLabel) : profile.jobTitle}
                       onChange={(e) => setProfile({ ...profile, jobTitle: e.target.value })}
-                      placeholder={
-                        canPublishToTeam
-                          ? "Contoh: Fullstack Developer / UI/UX Designer / QA Engineer"
-                          : profile.roleLabel || "Contoh: Customer Support Specialist"
-                      }
-                      className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      placeholder={profile.roleLabel || "Contoh: Customer Support Specialist"}
+                      className={`w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500 ${
+                        canPublishToTeam ? "bg-gray-100 text-gray-500 cursor-not-allowed" : ""
+                      }`}
                     />
                   </div>
                 </div>
@@ -654,7 +654,7 @@ export default function TeamProfilePage() {
                             {profile.name || "Nama Lengkap"}
                           </h3>
                           <p className="text-sm font-semibold text-[#5fd9c4] mb-3">
-                            {profile.jobTitle || profile.roleLabel || "Jabatan"}
+                            {profile.teamJobTitle || profile.jobTitle || profile.roleLabel || "Jabatan"}
                           </p>
 
                           <blockquote className="rounded-xl bg-white/10 p-3.5 border-l-4 border-[#00c2a8] mb-4 backdrop-blur-xs text-left">
@@ -728,6 +728,23 @@ export default function TeamProfilePage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                        Jabatan / Role di Web (/team) *
+                      </label>
+                      <div className="relative">
+                        <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                        <input
+                          type="text"
+                          required
+                          value={profile.teamJobTitle}
+                          onChange={(e) => setProfile({ ...profile, teamJobTitle: e.target.value })}
+                          placeholder="Contoh: Founder & CEO / Partnership Lead / Fullstack Developer"
+                          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        />
+                      </div>
+                    </div>
+
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                         Divisi di Halaman Team
