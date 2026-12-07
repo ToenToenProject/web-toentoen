@@ -40,7 +40,7 @@ export interface SubMetric {
       ]
     },
     {
-      title: "RESPONSE TIME",
+      title: "AVG RESPONSE TIME",
       mainValue: "8m 12s",
       trend: "↗ 12% faster",
       trendText: "than yesterday",

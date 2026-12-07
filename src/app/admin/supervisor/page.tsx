@@ -48,7 +48,7 @@ const initialPerformanceMetrics: MetricItem[] = [
     ]
   },
   {
-    title: "RESPONSE TIME",
+    title: "AVG RESPONSE TIME",
     mainValue: "-",
     trend: "-",
     trendText: "waktu respon rata-rata",
@@ -217,7 +217,7 @@ function SupervisorDashboardContent() {
                   ]
                 },
                 {
-                  title: "RESPONSE TIME",
+                  title: "AVG RESPONSE TIME",
                   mainValue: perf.response_time?.value || "-",
                   trend: perf.response_time?.trend?.percentage ? `↗ ${perf.response_time.trend.percentage}%` : "-",
                   trendText: perf.response_time?.trend?.description || "waktu respon",
@@ -259,7 +259,7 @@ function SupervisorDashboardContent() {
                   ]
                 },
                 {
-                  title: "RESPONSE TIME",
+                  title: "AVG RESPONSE TIME",
                   mainValue: "8m 12s",
                   trend: "Normal",
                   trendText: "waktu respon",
@@ -374,7 +374,7 @@ function SupervisorDashboardContent() {
                   ]
                 },
                 {
-                  title: "RESPONSE TIME",
+                  title: "AVG RESPONSE TIME",
                   mainValue: totalActive > 0 ? "5m 20s" : "-",
                   trend: totalActive > 0 ? "Normal" : "-",
                   trendText: "waktu respon rata-rata",

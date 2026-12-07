@@ -35,7 +35,7 @@ function AdminStaffDashboardContent() {
       ]
     },
     {
-      title: "RESPONSE TIME",
+      title: "AVG RESPONSE TIME",
       mainValue: "8m 12s",
       trend: "↗ 12% faster",
       trendText: "than yesterday",
@@ -113,7 +113,7 @@ function AdminStaffDashboardContent() {
               ]
             },
             {
-              title: "RESPONSE TIME",
+              title: "AVG RESPONSE TIME",
               mainValue: "24s",
               trend: "↗ 95% faster",
               trendText: "dalam batas SLA",
@@ -163,7 +163,7 @@ function AdminStaffDashboardContent() {
               ]
             },
             {
-              title: "RESPONSE TIME",
+              title: "AVG RESPONSE TIME",
               mainValue: perf.response_time?.value || "-",
               trend: `↗ ${perf.response_time?.trend?.percentage || 0}%`,
               trendText: perf.response_time?.trend?.description || "",
