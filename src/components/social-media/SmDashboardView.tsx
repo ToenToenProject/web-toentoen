@@ -17,7 +17,9 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   const [calendarView, setCalendarView] = useState<'weekly' | 'monthly'>('weekly');
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [kpis, setKpis] = useState<SocialMetric[]>([
-    { title: 'TOTAL ENGAGEMENT', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL ENGAGEMENT RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL IMPRESSION RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL FOLLOWERS GROWTH RATE', value: '+0%', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'SCHEDULED POSTS', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'OPEN INBOX', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'CHANNEL HEALTH', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
@@ -94,8 +96,8 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         </div>
       </div>
 
-      {/* 4 Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {kpis.map((metric: SocialMetric, idx: number) => (
           <div key={idx} className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">

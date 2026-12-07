@@ -37,7 +37,9 @@ export const CmoSocialMediaTabView: React.FC = () => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
   const [kpis, setKpis] = useState<SocialMetric[]>([
-    { title: 'TOTAL ENGAGEMENT', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL ENGAGEMENT RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL IMPRESSION RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL FOLLOWERS GROWTH RATE', value: '+0%', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'SCHEDULED POSTS', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'OPEN INBOX', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'CHANNEL HEALTH', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
@@ -135,8 +137,8 @@ export const CmoSocialMediaTabView: React.FC = () => {
         </div>
       </div>
 
-      {/* 4 Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {kpis.map((metric: SocialMetric, idx: number) => (
           <div key={idx} className="bg-white rounded-xl border border-gray-200 p-4 shadow-xs">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
