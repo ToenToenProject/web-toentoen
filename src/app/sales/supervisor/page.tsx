@@ -53,7 +53,7 @@ export default function SalesSupervisorPage() {
                 {/* Top Bar with user pill & logout */}
                 <SalesTopBar
                   profile={dynamicProfile}
-                  referralCode="SS01"
+                  referralCode={(user as any)?.referralCode}
                   onOpenAccount={() => setCurrentView('account')}
                   onLogout={onLogout}
                 />

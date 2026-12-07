@@ -329,4 +329,13 @@ export const salesService = {
     document.body.removeChild(link);
     window.URL.revokeObjectURL(blobUrl);
   },
+
+  async getMyReferral(): Promise<string | null> {
+    try {
+      const res = await fetchSalesApi<{ referralCode?: string }>("/sales/my-referral");
+      return res?.referralCode || null;
+    } catch {
+      return null;
+    }
+  },
 };

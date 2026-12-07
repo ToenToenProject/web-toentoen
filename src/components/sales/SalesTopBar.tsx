@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SalesProfile } from '@/constants/salesData';
 import { Check, Copy } from 'lucide-react';
 import { OperationalTopBar } from '@/components/layout/OperationalTopBar';
+import { salesService } from '@/services/salesService';
 
 interface SalesTopBarProps {
   profile: SalesProfile;
@@ -19,7 +20,19 @@ export const SalesTopBar: React.FC<SalesTopBarProps> = ({
   referralCode,
 }) => {
   const [copied, setCopied] = useState(false);
-  const activeReferral = referralCode || profile.referralCode || 'SL01';
+  const [liveReferral, setLiveReferral] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    salesService.getMyReferral().then((code) => {
+      if (active && code) setLiveReferral(code);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const activeReferral = liveReferral || referralCode || (profile.referralCode !== 'A12345' ? profile.referralCode : '') || '-';
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
