@@ -1642,30 +1642,34 @@ function SupervisorReportContent() {
             />
             <div
               key={`detail-${selectedTicket.id}`}
-              className="fixed inset-y-0 right-0 z-50 w-full sm:w-[400px] xl:static xl:z-auto xl:w-[370px] 2xl:w-[410px] h-full border border-gray-300 xl:rounded-xl bg-white flex flex-col shrink-0 shadow-2xl xl:shadow-sm overflow-hidden animate-slide-in-right"
+              className="fixed inset-y-0 right-0 z-50 w-full sm:w-[410px] xl:static xl:z-auto xl:w-[390px] 2xl:w-[420px] h-full border border-gray-200/90 xl:rounded-xl bg-white flex flex-col shrink-0 shadow-2xl xl:shadow-2xs overflow-hidden animate-slide-in-right"
             >
               {/* Header */}
-              <div className="p-4 border-b border-gray-100 flex items-start justify-between gap-2 shrink-0 bg-white">
-                <div className="flex items-start space-x-3 min-w-0 flex-1">
+              <div className="px-4 py-3.5 border-b border-gray-100 flex items-start justify-between gap-2.5 shrink-0 bg-white">
+                <div className="flex items-start gap-3 min-w-0 flex-1">
                   <img
                     src={getSafeAvatar(selectedTicket.avatar)}
                     onError={(e) => {
                       e.currentTarget.src = STARTER_AVATAR;
                     }}
                     alt="Profile"
-                    className="w-10 h-10 rounded-full object-cover border border-gray-200 shrink-0"
+                    className="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shrink-0"
                   />
-                  <div className="flex-1 text-sm min-w-0">
-                    <div className="flex items-center space-x-1.5 min-w-0">
-                      <span className="font-bold text-gray-900 truncate">{selectedTicket.name}</span>
-                      <span className="text-gray-500 text-xs shrink-0">{selectedTicket.role}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-bold text-sm text-gray-900 truncate">{selectedTicket.name}</span>
+                      <span className="text-gray-400 text-xs font-medium shrink-0">{selectedTicket.role}</span>
                     </div>
-                    <p className="text-gray-500 text-[11px] font-mono mt-0.5">
-                      {selectedTicket.id} • {selectedTicket.duration}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span className="text-[11px] font-mono font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
+                        {selectedTicket.id}
+                      </span>
+                      <span className="text-[11px] text-gray-400 font-medium">&bull; {selectedTicket.duration}</span>
+                    </div>
                     {selectedTicket.targetName && (
-                      <div className="mt-1 text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 truncate">
-                        Target: <span className="font-bold">{selectedTicket.targetName}</span>
+                      <div className="mt-1.5 inline-flex items-center gap-1 max-w-full text-[11px] text-amber-800 bg-amber-50/90 px-2 py-0.5 rounded-md border border-amber-200/80 truncate">
+                        <span className="text-amber-600 font-medium shrink-0">Target:</span>
+                        <span className="font-semibold truncate">{selectedTicket.targetName}</span>
                       </div>
                     )}
                   </div>
@@ -1673,17 +1677,17 @@ function SupervisorReportContent() {
                 <button
                   type="button"
                   onClick={() => setSelectedTicket(null)}
-                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg cursor-pointer"
+                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer shrink-0"
                   title="Tutup Detail"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
 
               {/* Body */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50/50">
+              <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3 bg-[#F9FAFB] custom-scrollbar">
                 <CaseAssignmentBar
                   caseType={selectedTicket.type === 'ticket' ? 'SUPPORT_TICKET' : 'REPORT'}
                   caseId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
@@ -1696,8 +1700,8 @@ function SupervisorReportContent() {
                   canTakeOver={(selectedTicket as any).can_take_over}
                   onUpdated={refetchBoard}
                 />
-                <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-3.5 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
                         Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
@@ -1715,9 +1719,11 @@ function SupervisorReportContent() {
                     {renderStatusPill(selectedTicket.statusGroup)}
                   </div>
 
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-3 text-xs">
                     <div>
-                      <span className="text-gray-400 block">Kategori</span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                        Kategori
+                      </span>
                       <span className="font-semibold text-gray-800">
                         {selectedTicket.category}
                         {selectedTicket.subcategory ? ` • ${selectedTicket.subcategory}` : ''}
@@ -1725,13 +1731,17 @@ function SupervisorReportContent() {
                     </div>
                     {selectedTicket.email && (
                       <div>
-                        <span className="text-gray-400 block">Email Pelapor</span>
-                        <span className="font-medium text-gray-700">{selectedTicket.email}</span>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                          Email Pelapor
+                        </span>
+                        <span className="font-medium text-gray-700 break-all">{selectedTicket.email}</span>
                       </div>
                     )}
                     <div>
-                      <span className="text-gray-400 block mb-1">Deskripsi</span>
-                      <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50 border border-gray-100 rounded-lg p-3">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1">
+                        Deskripsi
+                      </span>
+                      <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 border border-gray-100 rounded-lg p-3 min-h-[56px]">
                         {selectedTicket.issue || '-'}
                       </p>
                     </div>
@@ -1792,16 +1802,16 @@ function SupervisorReportContent() {
 
               {/* Footer: Resolution Note & Action Buttons */}
               {selectedTicket.statusGroup !== 'solved' && (selectedTicket as any).can_reply !== false && (
-                <div className="p-3 sm:p-4 bg-white shrink-0 border-t border-gray-100 space-y-3">
+                <div className="px-4 py-3 bg-white shrink-0 border-t border-gray-200/80 space-y-2.5 shadow-[0_-4px_12px_-6px_rgba(0,0,0,0.05)]">
                   {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
                     <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                         Tindakan Moderasi (action_taken)
                       </label>
                       <select
                         value={actionTaken}
                         onChange={(e) => setActionTaken(e.target.value)}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white text-gray-800"
+                        className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-gray-50/70 focus:bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                       >
                         <option value="resolved">Selesaikan Laporan (resolved)</option>
                         <option value="warning">Peringatan Merchant/User (warning)</option>
@@ -1812,7 +1822,7 @@ function SupervisorReportContent() {
                   )}
 
                   <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                       {selectedTicket.type === 'ticket'
                         ? 'Pesan / Solusi untuk Pengguna'
                         : 'Catatan Internal Moderator'}
@@ -1825,7 +1835,7 @@ function SupervisorReportContent() {
                           ? 'Tulis pesan atau solusi untuk pengguna (opsional)...'
                           : 'Tulis catatan internal moderasi (opsional)...'
                       }
-                      className="w-full border border-gray-200 rounded-xl p-3 bg-gray-50/70 focus:bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-20 transition-colors"
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 bg-gray-50/70 focus:bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-16 transition-colors"
                     />
                   </div>
 
