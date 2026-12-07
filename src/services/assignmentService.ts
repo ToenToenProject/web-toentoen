@@ -1,3 +1,5 @@
+import { BASE_URL } from "@/constants/api/admin/login";
+
 export type CaseType = "CHAT" | "TICKET" | "REPORT" | "SUPPORT_TICKET";
 
 export interface CaseAssignmentInfo {
@@ -34,7 +36,8 @@ function getHeaders(): Record<string, string> {
   };
 }
 
-async function apiPost(url: string, body: Record<string, any> = {}) {
+async function apiPost(endpoint: string, body: Record<string, any> = {}) {
+  const url = endpoint.startsWith("http") ? endpoint : `${BASE_URL}${endpoint}`;
   const res = await fetch(url, {
     method: "POST",
     credentials: "include",
@@ -50,28 +53,28 @@ async function apiPost(url: string, body: Record<string, any> = {}) {
 
 export const assignmentService = {
   claim: (caseType: CaseType, caseId: string) =>
-    apiPost("/api/v1/assignments/claim", { caseType, caseId }),
+    apiPost("/assignments/claim", { caseType, caseId }),
 
   requestTransfer: (caseType: CaseType, caseId: string, toUserId: string, reason: string) =>
-    apiPost("/api/v1/assignments/transfer", { caseType, caseId, toUserId, reason }),
+    apiPost("/assignments/transfer", { caseType, caseId, toUserId, reason }),
 
   cancelTransfer: (transferId: string) =>
-    apiPost(`/api/v1/assignments/transfers/${encodeURIComponent(transferId)}/cancel`),
+    apiPost(`/assignments/transfers/${encodeURIComponent(transferId)}/cancel`),
 
   approveTransfer: (transferId: string, note?: string) =>
-    apiPost(`/api/v1/assignments/transfers/${encodeURIComponent(transferId)}/approve`, { note }),
+    apiPost(`/assignments/transfers/${encodeURIComponent(transferId)}/approve`, { note }),
 
   declineTransfer: (transferId: string, note?: string) =>
-    apiPost(`/api/v1/assignments/transfers/${encodeURIComponent(transferId)}/decline`, { note }),
+    apiPost(`/assignments/transfers/${encodeURIComponent(transferId)}/decline`, { note }),
 
   takeOver: (caseType: CaseType, caseId: string) =>
-    apiPost("/api/v1/assignments/take-over", { caseType, caseId }),
+    apiPost("/assignments/take-over", { caseType, caseId }),
 
   forceReassign: (caseType: CaseType, caseId: string, toUserId: string, reason?: string) =>
-    apiPost("/api/v1/assignments/force-reassign", { caseType, caseId, toUserId, reason }),
+    apiPost("/assignments/force-reassign", { caseType, caseId, toUserId, reason }),
 
   listStaff: async () => {
-    const res = await fetch("/api/v1/users/staff?role=ALL", {
+    const res = await fetch(`${BASE_URL}/users/staff?role=ALL`, {
       credentials: "include",
       headers: getHeaders(),
     });
