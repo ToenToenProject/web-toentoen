@@ -5,6 +5,7 @@ import { getDashboardPathByRole } from '@/utils/roleRedirect';
 const PROTECTED_PREFIXES = [
   '/admin',
   '/sales',
+  '/ceo',
   '/coo',
   '/cmo',
   '/social-media',
@@ -70,6 +71,7 @@ export const config = {
     '/login/social-media/:path*',
     '/admin/:path*',
     '/sales/:path*',
+    '/ceo/:path*',
     '/coo/:path*',
     '/cmo/:path*',
     '/social-media/:path*',

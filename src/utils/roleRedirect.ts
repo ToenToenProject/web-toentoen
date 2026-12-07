@@ -34,12 +34,15 @@ export function getDashboardPathByRole(role?: string | null): string {
     return '/social-media';
   }
 
+  if (roleUpper === 'CEO') {
+    return '/ceo';
+  }
+
   if (
     roleUpper.includes('CMO') ||
     (roleUpper.includes('MARKETING') && !roleUpper.includes('SALES')) ||
     roleUpper.includes('C_LEVEL') ||
-    roleUpper === 'COO' ||
-    roleUpper === 'CEO'
+    roleUpper === 'COO'
   ) {
     return '/coo';
   }

@@ -3,15 +3,17 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePermission } from '@/hooks/usePermission';
+import { useAuth } from '@/context/AuthContext';
 import { ExternalLink } from 'lucide-react';
 
-export type CmoRoleTab = 'cmo' | 'admin' | 'sales' | 'social-media';
+export type CmoRoleTab = 'ceo' | 'cmo' | 'admin' | 'sales' | 'social-media';
 
 interface CmoRoleSwitcherProps {
   active: CmoRoleTab;
 }
 
-const ROLE_LINKS: { id: CmoRoleTab; label: string; href: string; title: string }[] = [
+const ROLE_LINKS: { id: CmoRoleTab; label: string; href: string; title: string; ceoOnly?: boolean }[] = [
+  { id: 'ceo', label: 'CEO Hub', href: '/ceo', title: 'Dashboard Eksekutif CEO', ceoOnly: true },
   { id: 'cmo', label: 'COO Hub', href: '/coo', title: 'Kembali ke COO Hub' },
   { id: 'admin', label: 'Admin & CS', href: '/admin/supervisor', title: 'Buka Dashboard Operasional Admin & CS' },
   { id: 'sales', label: 'Sales', href: '/sales/supervisor', title: 'Buka Dashboard Monitoring Tim Sales' },
@@ -20,12 +22,17 @@ const ROLE_LINKS: { id: CmoRoleTab; label: string; href: string; title: string }
 
 export const CmoRoleSwitcher: React.FC<CmoRoleSwitcherProps> = ({ active }) => {
   const { isCLevel } = usePermission();
+  const { user } = useAuth();
+  const roleUpper = String(user?.role || '').toUpperCase();
+  const canSeeCeo = roleUpper === 'CEO' || roleUpper === 'C_LEVEL';
 
   if (!isCLevel()) return null;
 
+  const visibleLinks = ROLE_LINKS.filter((item) => !item.ceoOnly || canSeeCeo);
+
   return (
     <div className="hidden md:flex items-center gap-1 bg-gray-100/90 p-1 rounded-xl border border-gray-200 text-xs font-semibold">
-      {ROLE_LINKS.map((item) => {
+      {visibleLinks.map((item) => {
         const isCurrent = item.id === active;
         if (isCurrent) {
           return (
