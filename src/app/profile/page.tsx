@@ -7,6 +7,7 @@ import { BASE_URL } from "@/constants/api/admin/login";
 import { logoutUser, checkSession } from "@/services/authService";
 import { OperationalTopBar } from "@/components/layout/OperationalTopBar";
 import { DIVISIONS } from "@/constants/team";
+import { getDashboardPathByRole } from "@/utils/roleRedirect";
 import {
   Camera,
   CheckCircle2,
@@ -17,6 +18,10 @@ import {
   Quote,
   Briefcase,
   Eye,
+  Phone,
+  MapPin,
+  ArrowLeft,
+  ShieldCheck,
 } from "lucide-react";
 
 const LinkedInIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
@@ -33,6 +38,9 @@ interface TeamProfileData {
   role: string;
   roleLabel: string;
   jobTitle: string;
+  phone: string;
+  address: string;
+  canPublishToTeam: boolean;
   division: string;
   avatarUrl: string;
   quoteHighlight: string;
@@ -41,6 +49,16 @@ interface TeamProfileData {
   linkedinUrl: string;
   showOnTeamPage: boolean;
 }
+
+const PUBLIC_TEAM_ROLES = [
+  "C_LEVEL",
+  "CEO",
+  "COO",
+  "BUSINESS_TEAM",
+  "IT_TEAM",
+  "DESIGN_TEAM",
+  "QA_TEAM",
+];
 
 const STARTER_AVATAR = "/assets/avatars/starter-photo-profile.jpg";
 
@@ -61,13 +79,16 @@ export default function TeamProfilePage() {
     role: "",
     roleLabel: "",
     jobTitle: "",
+    phone: "",
+    address: "",
+    canPublishToTeam: false,
     division: "Business Team",
     avatarUrl: "",
     quoteHighlight: "",
     quoteRest: "",
     bio: "",
     linkedinUrl: "",
-    showOnTeamPage: true,
+    showOnTeamPage: false,
   });
 
   const getAuthHeaders = (): Record<string, string> => {
@@ -97,6 +118,7 @@ export default function TeamProfilePage() {
         if (active && res.ok && json.success && json.data) {
           setProfile(json.data);
         } else if (active) {
+          const roleUpper = String(sessionUser.role || "").toUpperCase();
           setProfile((prev) => ({
             ...prev,
             id: sessionUser.id || "",
@@ -106,6 +128,9 @@ export default function TeamProfilePage() {
             role: sessionUser.role || "",
             roleLabel: sessionUser.roleLabel || sessionUser.role || "",
             jobTitle: sessionUser.jobTitle || "",
+            phone: sessionUser.phone || "",
+            address: sessionUser.address || "",
+            canPublishToTeam: PUBLIC_TEAM_ROLES.includes(roleUpper),
           }));
         }
       } catch {
@@ -160,21 +185,28 @@ export default function TeamProfilePage() {
     setFeedback(null);
 
     try {
+      const payload: Record<string, any> = {
+        name: profile.name,
+        jobTitle: profile.jobTitle,
+        phone: profile.phone,
+        address: profile.address,
+        avatarUrl: profile.avatarUrl,
+      };
+
+      if (canPublishToTeam) {
+        payload.division = profile.division;
+        payload.quoteHighlight = profile.quoteHighlight;
+        payload.quoteRest = profile.quoteRest;
+        payload.bio = profile.bio;
+        payload.linkedinUrl = profile.linkedinUrl;
+        payload.showOnTeamPage = profile.showOnTeamPage;
+      }
+
       const res = await fetch(`${BASE_URL}/users/me/profile`, {
         method: "PUT",
         credentials: "include",
         headers: getAuthHeaders(),
-        body: JSON.stringify({
-          name: profile.name,
-          jobTitle: profile.jobTitle,
-          division: profile.division,
-          avatarUrl: profile.avatarUrl,
-          quoteHighlight: profile.quoteHighlight,
-          quoteRest: profile.quoteRest,
-          bio: profile.bio,
-          linkedinUrl: profile.linkedinUrl,
-          showOnTeamPage: profile.showOnTeamPage,
-        }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) {
@@ -182,16 +214,29 @@ export default function TeamProfilePage() {
       }
       if (json.data) {
         setProfile(json.data);
-        // Sync cached name in localStorage if present
         try {
           const cached = localStorage.getItem("user");
           if (cached) {
             const parsed = JSON.parse(cached);
-            localStorage.setItem("user", JSON.stringify({ ...parsed, name: json.data.name, jobTitle: json.data.jobTitle }));
+            localStorage.setItem(
+              "user",
+              JSON.stringify({
+                ...parsed,
+                name: json.data.name,
+                jobTitle: json.data.jobTitle,
+                phone: json.data.phone,
+                address: json.data.address,
+              })
+            );
           }
         } catch {}
       }
-      setFeedback({ type: "success", text: "Data profil tim berhasil disimpan dan akan tampil di halaman /team!" });
+      setFeedback({
+        type: "success",
+        text: canPublishToTeam
+          ? "Data profil tim berhasil disimpan dan akan tampil di halaman /team!"
+          : "Data profil internal Anda berhasil disimpan.",
+      });
     } catch (err: any) {
       setFeedback({ type: "error", text: err?.message || "Terjadi kesalahan saat menyimpan profil." });
     } finally {
@@ -210,6 +255,10 @@ export default function TeamProfilePage() {
     );
   }
 
+  const canPublishToTeam =
+    profile.canPublishToTeam || PUBLIC_TEAM_ROLES.includes(String(profile.role || "").toUpperCase());
+  const dashboardPath = getDashboardPathByRole(profile.role);
+  const hasSeparateDashboard = dashboardPath !== "/profile";
   const previewAvatar = profile.avatarUrl || STARTER_AVATAR;
 
   return (
@@ -222,34 +271,61 @@ export default function TeamProfilePage() {
           avatarUrl={profile.avatarUrl}
           onLogout={() => logoutUser()}
           rightSlot={
-            <Link
-              href="/team"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-lg transition-colors"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Lihat Halaman Team</span>
-            </Link>
+            <div className="flex items-center gap-2">
+              {hasSeparateDashboard && (
+                <Link
+                  href={dashboardPath}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-3 py-2 rounded-lg transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Kembali ke Dashboard</span>
+                </Link>
+              )}
+              {canPublishToTeam && (
+                <Link
+                  href="/team"
+                  target="_blank"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-lg transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Lihat Halaman Team</span>
+                </Link>
+              )}
+            </div>
           }
         />
 
-        <div className="px-3 sm:px-4 mt-2 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div
+          className={`px-3 sm:px-4 mt-2 ${
+            canPublishToTeam
+              ? "grid grid-cols-1 lg:grid-cols-12 gap-6"
+              : "max-w-3xl mx-auto"
+          }`}
+        >
           {/* Form Manajemen Data Diri */}
           <form
             onSubmit={handleSave}
-            className="lg:col-span-7 bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5"
+            className={`${
+              canPublishToTeam ? "lg:col-span-7" : ""
+            } bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5`}
           >
             <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
               <div>
                 <h1 className="text-lg sm:text-xl font-bold text-gray-900">
-                  Manajemen Profil Web Tim
+                  {canPublishToTeam ? "Manajemen Profil Web Tim" : "Profil Saya (Internal)"}
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                  Data di bawah ini akan ditampilkan pada halaman publik{" "}
-                  <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
-                    /team
-                  </Link>{" "}
-                  ToenToen.
+                  {canPublishToTeam ? (
+                    <>
+                      Data di bawah ini akan ditampilkan pada halaman publik{" "}
+                      <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
+                        /team
+                      </Link>{" "}
+                      ToenToen.
+                    </>
+                  ) : (
+                    "Kelola data diri internal akun Anda. Informasi ini tersimpan khusus untuk sistem internal dan tidak dipublikasikan ke halaman /team."
+                  )}
                 </p>
               </div>
               <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md shrink-0">
@@ -315,6 +391,7 @@ export default function TeamProfilePage() {
               </div>
             </div>
 
+            {/* Info Dasar (Semua Role) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
@@ -327,7 +404,7 @@ export default function TeamProfilePage() {
                     required
                     value={profile.name}
                     onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                    placeholder="Contoh: Ignatius Ricky Jonathan"
+                    placeholder="Contoh: Budi Santoso"
                     className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
@@ -335,33 +412,20 @@ export default function TeamProfilePage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Divisi di Halaman Team
-                </label>
-                <select
-                  value={profile.division}
-                  onChange={(e) => setProfile({ ...profile, division: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                >
-                  {DIVISIONS.map((div) => (
-                    <option key={div} value={div}>
-                      {div}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Jabatan / Role di Web *
+                  {canPublishToTeam ? "Jabatan / Role di Web *" : "Jabatan / Title"}
                 </label>
                 <div className="relative">
                   <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
-                    required
+                    required={canPublishToTeam}
                     value={profile.jobTitle}
                     onChange={(e) => setProfile({ ...profile, jobTitle: e.target.value })}
-                    placeholder="Contoh: Fullstack Developer / UI/UX Designer / QA Engineer"
+                    placeholder={
+                      canPublishToTeam
+                        ? "Contoh: Fullstack Developer / UI/UX Designer / QA Engineer"
+                        : profile.roleLabel || "Contoh: Customer Support Specialist"
+                    }
                     className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
@@ -369,33 +433,15 @@ export default function TeamProfilePage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  URL Profil LinkedIn
+                  Nomor HP / WhatsApp (Internal)
                 </label>
                 <div className="relative">
-                  <LinkedInIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-                  <input
-                    type="url"
-                    value={profile.linkedinUrl}
-                    onChange={(e) => setProfile({ ...profile, linkedinUrl: e.target.value })}
-                    placeholder="https://www.linkedin.com/in/username"
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Kutipan Utama (Highlight)
-                </label>
-                <div className="relative">
-                  <Quote className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                  <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
                   <input
                     type="text"
-                    value={profile.quoteHighlight}
-                    onChange={(e) => setProfile({ ...profile, quoteHighlight: e.target.value })}
-                    placeholder='Contoh: "Win Together"'
+                    value={profile.phone}
+                    onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                    placeholder="0812xxxxxxxx"
                     className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
@@ -403,43 +449,134 @@ export default function TeamProfilePage() {
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  Lanjutan Kutipan (Opsional)
+                  Alamat / Domisili (Internal)
                 </label>
-                <input
-                  type="text"
-                  value={profile.quoteRest}
-                  onChange={(e) => setProfile({ ...profile, quoteRest: e.target.value })}
-                  placeholder=": Kolaborasi membuka peluang tanpa batas."
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                />
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={profile.address}
+                    onChange={(e) => setProfile({ ...profile, address: e.target.value })}
+                    placeholder="Jakarta Selatan"
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                Bio Singkat
-              </label>
-              <textarea
-                rows={3}
-                value={profile.bio}
-                onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                placeholder="Ceritakan peran dan kontribusi Anda di ToenToen..."
-                className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
-              />
-            </div>
+            {!canPublishToTeam && (
+              <div className="rounded-xl bg-gray-50 border border-gray-200/80 p-3.5 flex items-center gap-3 text-xs text-gray-600">
+                <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+                <div>
+                  <span className="font-semibold text-gray-800">Akun Internal:</span>{" "}
+                  Email <span className="font-mono">{profile.email || "-"}</span> • Role{" "}
+                  <span className="font-semibold">{profile.roleLabel || profile.role}</span>
+                </div>
+              </div>
+            )}
 
-            <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={profile.showOnTeamPage}
-                  onChange={(e) => setProfile({ ...profile, showOnTeamPage: e.target.checked })}
-                  className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-gray-300"
-                />
-                <span className="text-xs sm:text-sm font-medium text-gray-700">
-                  Tampilkan profil saya di halaman publik <strong>/team</strong>
+            {/* Bagian Khusus Halaman /team (Hanya untuk Business/IT/Design/QA/Leadership) */}
+            {canPublishToTeam && (
+              <>
+                <div className="border-t border-gray-100 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Divisi di Halaman Team
+                    </label>
+                    <select
+                      value={profile.division}
+                      onChange={(e) => setProfile({ ...profile, division: e.target.value })}
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    >
+                      {DIVISIONS.map((div) => (
+                        <option key={div} value={div}>
+                          {div}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      URL Profil LinkedIn
+                    </label>
+                    <div className="relative">
+                      <LinkedInIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                      <input
+                        type="url"
+                        value={profile.linkedinUrl}
+                        onChange={(e) => setProfile({ ...profile, linkedinUrl: e.target.value })}
+                        placeholder="https://www.linkedin.com/in/username"
+                        className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Kutipan Utama (Highlight)
+                    </label>
+                    <div className="relative">
+                      <Quote className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        value={profile.quoteHighlight}
+                        onChange={(e) => setProfile({ ...profile, quoteHighlight: e.target.value })}
+                        placeholder='Contoh: "Win Together"'
+                        className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                      Lanjutan Kutipan (Opsional)
+                    </label>
+                    <input
+                      type="text"
+                      value={profile.quoteRest}
+                      onChange={(e) => setProfile({ ...profile, quoteRest: e.target.value })}
+                      placeholder=": Kolaborasi membuka peluang tanpa batas."
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+                    Bio Singkat
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={profile.bio}
+                    onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+                    placeholder="Ceritakan peran dan kontribusi Anda di ToenToen..."
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+              {canPublishToTeam ? (
+                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={profile.showOnTeamPage}
+                    onChange={(e) => setProfile({ ...profile, showOnTeamPage: e.target.checked })}
+                    className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-gray-300"
+                  />
+                  <span className="text-xs sm:text-sm font-medium text-gray-700">
+                    Tampilkan profil saya di halaman publik <strong>/team</strong>
+                  </span>
+                </label>
+              ) : (
+                <span className="text-xs text-gray-400">
+                  Data tersimpan aman untuk sistem internal ToenToen.
                 </span>
-              </label>
+              )}
 
               <button
                 type="submit"
@@ -452,61 +589,63 @@ export default function TeamProfilePage() {
             </div>
           </form>
 
-          {/* Live Preview Kartu di /team */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 px-1">
-              <Eye className="w-4 h-4 text-teal-600" />
-              <span>Preview Tampilan di Halaman /team</span>
-            </div>
-
-            <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-2xs">
-              <div className="aspect-[4/5] w-full max-h-[360px] bg-gray-100 relative overflow-hidden">
-                <img
-                  src={previewAvatar}
-                  alt={profile.name || "Preview"}
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute top-3 left-3 text-[11px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-xs text-teal-700 px-3 py-1 rounded-full shadow-2xs">
-                  {profile.division || "Business Team"}
-                </span>
+          {/* Live Preview Kartu di /team (Hanya untuk Public Team Roles) */}
+          {canPublishToTeam && (
+            <div className="lg:col-span-5 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 px-1">
+                <Eye className="w-4 h-4 text-teal-600" />
+                <span>Preview Tampilan di Halaman /team</span>
               </div>
 
-              <div className="p-5 space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="text-lg font-extrabold text-gray-900">
-                      {profile.name || "Nama Lengkap"}
-                    </h3>
-                    <p className="text-xs font-semibold text-teal-600 uppercase tracking-wide mt-0.5">
-                      {profile.jobTitle || profile.roleLabel || "Jabatan"}
-                    </p>
-                  </div>
-                  {profile.linkedinUrl && (
-                    <a
-                      href={profile.linkedinUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 rounded-lg bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white transition-colors"
-                      title="LinkedIn"
-                    >
-                      <LinkedInIcon className="w-4 h-4" />
-                    </a>
-                  )}
+              <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-2xs">
+                <div className="aspect-[4/5] w-full max-h-[360px] bg-gray-100 relative overflow-hidden">
+                  <img
+                    src={previewAvatar}
+                    alt={profile.name || "Preview"}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute top-3 left-3 text-[11px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-xs text-teal-700 px-3 py-1 rounded-full shadow-2xs">
+                    {profile.division || "Business Team"}
+                  </span>
                 </div>
 
-                {(profile.quoteHighlight || profile.quoteRest) && (
-                  <blockquote className="text-xs sm:text-sm italic text-gray-700 bg-teal-50/60 border-l-4 border-[#00c2a8] px-3 py-2 rounded-r-lg">
-                    <span className="font-bold text-gray-900">{profile.quoteHighlight}</span>
-                    {profile.quoteRest}
-                  </blockquote>
-                )}
+                <div className="p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-lg font-extrabold text-gray-900">
+                        {profile.name || "Nama Lengkap"}
+                      </h3>
+                      <p className="text-xs font-semibold text-teal-600 uppercase tracking-wide mt-0.5">
+                        {profile.jobTitle || profile.roleLabel || "Jabatan"}
+                      </p>
+                    </div>
+                    {profile.linkedinUrl && (
+                      <a
+                        href={profile.linkedinUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-lg bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white transition-colors"
+                        title="LinkedIn"
+                      >
+                        <LinkedInIcon className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
 
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                  {profile.bio || "Bio singkat Anda akan muncul di sini setelah diisi."}
-                </p>
+                  {(profile.quoteHighlight || profile.quoteRest) && (
+                    <blockquote className="text-xs sm:text-sm italic text-gray-700 bg-teal-50/60 border-l-4 border-[#00c2a8] px-3 py-2 rounded-r-lg">
+                      <span className="font-bold text-gray-900">{profile.quoteHighlight}</span>
+                      {profile.quoteRest}
+                    </blockquote>
+                  )}
+
+                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    {profile.bio || "Bio singkat Anda akan muncul di sini setelah diisi."}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CmoRoleSwitcher, type CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
@@ -29,7 +30,10 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
   profileTitle,
   rightSlot,
 }) => {
+  const router = useRouter();
   const { user } = useAuth();
+  const handleProfileClick = onProfileClick || (() => router.push('/profile'));
+  const resolvedProfileTitle = profileTitle || 'Kelola Profil Saya';
   const displayName = user?.name || name;
   const rawRole =
     user?.jobTitle ||
@@ -66,11 +70,9 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
     <header className="bg-white border border-gray-200/90 px-4 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-2xs select-none">
       {/* Left: User Profile */}
       <div
-        onClick={onProfileClick}
-        title={profileTitle}
-        className={`flex items-center gap-3 min-w-0 ${
-          onProfileClick ? 'cursor-pointer group' : ''
-        }`}
+        onClick={handleProfileClick}
+        title={resolvedProfileTitle}
+        className="flex items-center gap-3 min-w-0 cursor-pointer group"
       >
         <div className="w-10 h-10 shrink-0 rounded-full bg-teal-50 overflow-hidden border border-teal-200/80">
           <img
@@ -79,17 +81,11 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
             onError={(e) => {
               e.currentTarget.src = STARTER_AVATAR;
             }}
-            className={`w-full h-full object-cover ${
-              onProfileClick ? 'group-hover:scale-105 transition-transform' : ''
-            }`}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
           />
         </div>
         <div className="min-w-0">
-          <h2
-            className={`text-sm font-bold text-gray-900 leading-none truncate ${
-              onProfileClick ? 'group-hover:text-teal-700 transition-colors' : ''
-            }`}
-          >
+          <h2 className="text-sm font-bold text-gray-900 leading-none truncate group-hover:text-teal-700 transition-colors">
             {displayName}
           </h2>
           <span className="text-xs text-[#007A74] font-medium block mt-1 truncate">
