@@ -415,43 +415,65 @@ export function TeamShowcaseSkeleton() {
 export function ProfilePageSkeleton() {
   return (
     <div className="flex h-[100dvh] w-full bg-[#F9FAFB] overflow-hidden animate-pulse">
-      <div className="hidden md:flex w-16 shrink-0 border-r border-gray-200 bg-white flex-col items-center py-4 gap-6">
+      <div className="hidden md:flex w-16 shrink-0 border-r border-gray-200 bg-white flex-col items-center py-4 gap-5">
         <Skeleton className="w-10 h-10 rounded-xl" />
-        <Skeleton className="w-10 h-12 rounded-lg" />
+        <Skeleton className="w-9 h-9 rounded-lg" />
+        <Skeleton className="w-9 h-9 rounded-lg" />
       </div>
-      <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-5 max-w-7xl mx-auto">
-        <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Skeleton className="w-10 h-10 rounded-full" />
-            <div className="space-y-1.5">
-              <Skeleton className="h-4 w-36 rounded" />
-              <Skeleton className="h-3 w-24 rounded" />
+      <div className="flex-1 overflow-y-auto pb-12">
+        <div className="max-w-7xl mx-auto">
+          <div className="px-3 sm:px-4 pt-3 pb-2">
+            <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Skeleton className="w-10 h-10 rounded-full" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-4 w-36 rounded" />
+                  <Skeleton className="h-3 w-24 rounded" />
+                </div>
+              </div>
+              <Skeleton className="h-9 w-24 rounded-lg" />
             </div>
           </div>
-          <Skeleton className="h-9 w-24 rounded-lg" />
-        </div>
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div className="xl:col-span-6 bg-white border border-gray-200 rounded-2xl p-6 space-y-5">
-            <Skeleton className="h-6 w-52 rounded" />
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Skeleton className="h-10 w-full rounded-lg" />
-              <Skeleton className="h-10 w-full rounded-lg" />
-              <Skeleton className="h-10 w-full rounded-lg" />
-              <Skeleton className="h-10 w-full rounded-lg" />
-            </div>
-            <Skeleton className="h-28 w-full rounded-xl" />
-            <Skeleton className="h-24 w-full rounded-lg" />
-          </div>
-          <div className="xl:col-span-6 space-y-3">
-            <Skeleton className="h-4 w-48 rounded" />
-            <div className="rounded-3xl bg-[#0d4f47]/90 p-6 sm:p-8 flex flex-col sm:flex-row gap-6">
-              <div className="w-[220px] h-[275px] rounded-2xl bg-white/15 shrink-0" />
-              <div className="flex-1 space-y-4">
-                <Skeleton className="h-6 w-28 rounded-full bg-white/15" />
-                <Skeleton className="h-8 w-48 rounded bg-white/20" />
-                <Skeleton className="h-5 w-32 rounded bg-white/15" />
-                <Skeleton className="h-24 w-full rounded-2xl bg-white/10" />
+
+          <div className="px-3 sm:px-4 mt-2 max-w-4xl mx-auto">
+            <div className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 space-y-5">
+              {/* Header Title + Lihat Halaman Team + Badge */}
+              <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+                <div className="space-y-2">
+                  <Skeleton className="h-6 w-56 rounded" />
+                  <Skeleton className="h-4 w-72 rounded" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-8 w-36 rounded-lg" />
+                </div>
+              </div>
+
+              {/* Avatar Card */}
+              <Skeleton className="h-24 w-full rounded-xl" />
+
+              {/* Basic Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-full rounded-lg" />
+                <Skeleton className="h-10 w-full rounded-lg" />
+              </div>
+
+              {/* Tampilan Publik Website (/team) + Preview Card */}
+              <div className="border-t border-gray-100 pt-5 space-y-4">
+                <Skeleton className="h-5 w-52 rounded" />
+                <Skeleton className="h-3.5 w-40 rounded" />
+                <div className="rounded-2xl bg-[#0d4f47]/90 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
+                  <div className="w-[180px] h-[225px] rounded-2xl bg-white/15 shrink-0" />
+                  <div className="flex-1 w-full space-y-3">
+                    <Skeleton className="h-6 w-28 rounded-full bg-white/15" />
+                    <Skeleton className="h-7 w-48 rounded bg-white/20" />
+                    <Skeleton className="h-4 w-32 rounded bg-white/15" />
+                    <Skeleton className="h-20 w-full rounded-xl bg-white/10" />
+                    <Skeleton className="h-8 w-32 rounded-full bg-white/20" />
+                  </div>
+                </div>
+                <Skeleton className="h-28 w-full rounded-xl" />
               </div>
             </div>
           </div>

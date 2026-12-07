@@ -133,9 +133,9 @@ export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
           })}
         </div>
 
-        {/* MAIN UNIFIED SHOWCASE CARD (FRAME TERKUNCI PERSIS 300x375 PX - BEBAS BUG DI SEMUA LAYAR) */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#0d4f47] p-6 sm:p-10 lg:p-12 text-white shadow-2xl border border-white/10">
-          {/* Efek silau diagonal (seperti pada Gambar 2) */}
+        {/* MAIN UNIFIED SHOWCASE CARD */}
+        <div className="max-w-5xl mx-auto relative overflow-hidden rounded-3xl bg-[#0d4f47] p-5 sm:p-7 lg:p-8 text-white shadow-xl border border-white/10">
+          {/* Efek silau diagonal */}
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -145,51 +145,49 @@ export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
           />
 
           {/* Top Showcase: Foto Kiri + Bio Kanan */}
-          <div className="relative z-10 flex flex-col lg:flex-row items-center lg:items-center gap-8 lg:gap-12 pb-12 sm:pb-16 border-b border-white/10">
-            {/* Foto Anggota: Terkunci pada Frame 300px x 375px (4:5) */}
-            <div className="shrink-0 flex justify-center w-[300px] max-w-full mx-auto lg:mx-0">
+          <div
+            className={`relative z-10 flex flex-col md:flex-row items-center gap-6 lg:gap-8 ${
+              divisionMembers.length > 1 ? "pb-6 border-b border-white/10" : ""
+            }`}
+          >
+            {/* Foto Anggota: Frame 240px x 300px (4:5) */}
+            <div className="shrink-0 flex justify-center w-[220px] sm:w-[240px] max-w-full mx-auto md:mx-0">
               <div
-                className="rounded-2xl overflow-hidden shadow-2xl ring-4 ring-[#00c2a8]/35 bg-gray-900 relative"
-                style={{
-                  width: "300px",
-                  height: "375px",
-                  maxWidth: "100%",
-                  aspectRatio: "4 / 5",
-                }}
+                className="rounded-2xl overflow-hidden shadow-xl ring-3 ring-[#00c2a8]/35 bg-gray-900 relative w-[220px] h-[275px] sm:w-[240px] sm:h-[300px]"
+                style={{ aspectRatio: "4 / 5" }}
               >
                 <img
                   key={selectedMember.id}
                   src={selectedMember.imageLarge}
                   alt={selectedMember.name}
                   className="w-full h-full object-cover object-center transition-all duration-300"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               </div>
             </div>
 
-            {/* Panel Bio & Profil (Mengisi sisa ruang secara fleksibel) */}
-            <div className="w-full flex-1 min-w-0 flex flex-col justify-center text-center lg:text-left">
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-3">
+            {/* Panel Bio & Profil */}
+            <div className="w-full flex-1 min-w-0 flex flex-col justify-center text-center md:text-left">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00c2a8]/20 px-3 py-1 text-xs font-bold text-[#5fd9c4] ring-1 ring-[#00c2a8]/40">
                   <CrownIcon />
                   <span>{selectedMember.division}</span>
                 </span>
                 {divisionMembers.length > 1 && (
-                  <span className="text-[11px] text-teal-200/70 font-medium">
+                  <span className="text-[11px] text-teal-200/75 font-medium">
                     Anggota {currentIndex + 1} dari {divisionMembers.length}
                   </span>
                 )}
               </div>
 
-              <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mb-1 tracking-tight">
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white mb-0.5 tracking-tight">
                 {selectedMember.name}
               </h3>
-              <p className="text-base sm:text-lg font-semibold text-[#5fd9c4] mb-4">
+              <p className="text-sm sm:text-base font-semibold text-[#5fd9c4] mb-3.5">
                 {selectedMember.role}
               </p>
 
               {(selectedMember.bio || selectedMember.quoteHighlight || selectedMember.quoteRest) && (
-                <blockquote className="rounded-2xl bg-white/10 p-4 sm:p-5 border-l-4 border-[#00c2a8] mb-6 backdrop-blur-xs text-left">
+                <blockquote className="rounded-xl bg-white/10 p-3.5 sm:p-4 border-l-4 border-[#00c2a8] mb-4 backdrop-blur-xs text-left">
                   <p className="text-xs sm:text-sm italic text-teal-100 leading-relaxed whitespace-pre-line">
                     {selectedMember.bio ||
                       `${selectedMember.quoteHighlight || ""}${selectedMember.quoteRest || ""}`}
@@ -198,12 +196,12 @@ export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
               )}
 
               {selectedMember.linkedinUrl && (
-                <div className="flex items-center justify-center lg:justify-start pt-1 pb-2">
+                <div className="flex items-center justify-center md:justify-start">
                   <a
                     href={selectedMember.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#00c2a8] px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-[#00a892] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#00c2a8] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#00a892] transition-colors"
                   >
                     <LinkedInIcon />
                     <span>Profil LinkedIn</span>
@@ -215,10 +213,10 @@ export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
 
           {/* Bottom Selector: Strip Thumbnail Terpadu (Hanya jika > 1 anggota) */}
           {divisionMembers.length > 1 && (
-            <div className="relative z-10 pt-8">
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-teal-200/80">
-                  Pilih Anggota {activeDivision}:
+            <div className="relative z-10 pt-5">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-200/80">
+                  Anggota {activeDivision}:
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -239,8 +237,8 @@ export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
                 </div>
               </div>
 
-              {/* Thumbnail Strip Seragam (Terkunci 56px x 70px) */}
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              {/* Thumbnail Strip Seragam */}
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 {divisionMembers.map((member) => {
                   const isSelected = member.id === selectedMember.id;
                   return (
@@ -248,16 +246,15 @@ export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
                       key={member.id}
                       type="button"
                       onClick={() => setSelectedId(member.id)}
-                      className={`group flex items-center gap-2.5 rounded-2xl p-2 transition-all cursor-pointer text-left ${
+                      className={`group flex items-center gap-2.5 rounded-xl p-1.5 pr-3 transition-all cursor-pointer text-left ${
                         isSelected
-                          ? "bg-white/15 ring-2 ring-[#00c2a8] shadow-lg scale-105"
-                          : "bg-white/5 hover:bg-white/10 opacity-70 hover:opacity-100"
+                          ? "bg-white/15 ring-2 ring-[#00c2a8] shadow-md"
+                          : "bg-white/5 hover:bg-white/10 opacity-75 hover:opacity-100"
                       }`}
                     >
-                      {/* Thumbnail Frame Seragam */}
                       <div
-                        className="rounded-xl overflow-hidden shrink-0 bg-gray-900 border border-white/20 shadow-xs"
-                        style={{ width: "52px", height: "65px" }}
+                        className="rounded-lg overflow-hidden shrink-0 bg-gray-900 border border-white/20 shadow-xs"
+                        style={{ width: "44px", height: "55px" }}
                       >
                         <img
                           src={member.imageLarge}

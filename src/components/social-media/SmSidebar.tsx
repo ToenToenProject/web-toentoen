@@ -56,17 +56,6 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
       </div>
 
       <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-4">
-        {isCLevel() && (
-          <Link
-            href="/coo"
-            title="Kembali ke COO Hub"
-            className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-[9px] font-bold">COO</span>
-          </Link>
-        )}
-
         {NAV_ITEMS.map(({ id, label, title, Icon }) => {
           const active = !isProfile && currentView === id;
           return (

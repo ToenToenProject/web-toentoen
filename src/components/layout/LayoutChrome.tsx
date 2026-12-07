@@ -9,7 +9,16 @@ import { EarlyAccessProvider } from "@/context/EarlyAccessContext";
 import { EarlyAccessModal } from "@/components/common/EarlyAccessModal";
 import { NotificationPopupModal } from "@/components/layout/NotificationPopupModal";
 
-const INTERNAL_PREFIXES = ["/admin", "/sales", "/cmo", "/social-media"];
+const INTERNAL_PREFIXES = [
+  "/admin",
+  "/sales",
+  "/cmo",
+  "/coo",
+  "/ceo",
+  "/social-media",
+  "/customer-service",
+  "/profile",
+];
 
 export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();

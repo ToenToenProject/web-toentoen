@@ -24,7 +24,14 @@ export const CmoRoleSwitcher: React.FC<CmoRoleSwitcherProps> = ({ active }) => {
   const { isCLevel } = usePermission();
   const { user } = useAuth();
   const roleUpper = String(user?.role || '').toUpperCase();
-  const canSeeCeo = roleUpper === 'CEO' || roleUpper === 'C_LEVEL';
+  const jobTitleLower = String(user?.jobTitle || '').toLowerCase();
+  const emailLower = String(user?.email || '').toLowerCase();
+  const canSeeCeo =
+    roleUpper === 'CEO' ||
+    (roleUpper === 'C_LEVEL' &&
+      (jobTitleLower.includes('ceo') ||
+        jobTitleLower.includes('chief executive') ||
+        emailLower === 'ig.ricky.jo@gmail.com'));
 
   if (!isCLevel()) return null;
 

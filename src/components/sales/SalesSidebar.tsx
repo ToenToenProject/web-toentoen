@@ -35,18 +35,6 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
 
       {/* Navigation Icons */}
       <nav className="flex w-full flex-row items-center justify-around md:w-auto md:flex-col md:justify-start md:gap-4">
-        {/* Tombol kembali ke COO Hub jika akun adalah C_LEVEL */}
-        {isCLevel() && (
-          <Link
-            href="/coo"
-            title="Kembali ke COO Hub"
-            className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-teal-600 hover:bg-teal-50 transition-colors"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="text-[9px] font-bold">COO</span>
-          </Link>
-        )}
-
         {/* Dashboard Grid Icon */}
         <button
           type="button"

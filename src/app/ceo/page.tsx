@@ -136,7 +136,15 @@ export default function CeoPage() {
           return;
         }
         const roleUpper = String(sessionUser.role || "").toUpperCase();
-        if (roleUpper !== "CEO" && roleUpper !== "C_LEVEL") {
+        const jobTitleLower = String((sessionUser as any).jobTitle || "").toLowerCase();
+        const emailLower = String(sessionUser.email || "").toLowerCase();
+        const isCeo =
+          roleUpper === "CEO" ||
+          (roleUpper === "C_LEVEL" &&
+            (jobTitleLower.includes("ceo") ||
+              jobTitleLower.includes("chief executive") ||
+              emailLower === "ig.ricky.jo@gmail.com"));
+        if (!isCeo) {
           router.replace(getDashboardPathByRole(sessionUser.role));
           return;
         }
@@ -235,7 +243,7 @@ export default function CeoPage() {
   return (
     <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
       {/* Left Sidebar */}
-      <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:overflow-hidden md:border-r md:border-t-0 md:py-4">
+      <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
         <div className="w-10 h-10 hidden md:flex items-center justify-center">
           <Image
             src="/assets/logo/toentoen-logo.png"
@@ -248,19 +256,25 @@ export default function CeoPage() {
         <nav className="flex w-full flex-row items-center justify-around md:w-auto md:flex-col md:justify-start md:gap-4">
           <Link
             href="/ceo"
-            className="flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70"
-            title="CEO Organization Directory"
+            aria-label="CEO Organization Directory"
+            className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
           >
             <LayoutGrid className="h-5 w-5" />
-            <span className="text-[9px] font-bold">CEO</span>
+            <span className="text-[10px] font-medium leading-none md:hidden">CEO</span>
+            <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+              CEO Organization Directory
+            </span>
           </Link>
           <Link
             href="/profile"
-            className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
-            title="Profil Saya"
+            aria-label="Profil Saya"
+            className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
           >
             <UserCircle className="h-5 w-5" />
-            <span className="text-[9px] font-semibold">Profile</span>
+            <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+            <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+              Profil Saya
+            </span>
           </Link>
         </nav>
       </aside>
@@ -278,14 +292,14 @@ export default function CeoPage() {
 
           <div className="px-3 sm:px-6 pt-1 space-y-5 max-w-7xl mx-auto">
             {/* Page Title & Search */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <h1 className="text-xl font-bold text-gray-900">
-                  Struktur Organisasi & Daftar Pegawai (CEO)
-                </h1>
-                <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                  Pantau seluruh divisi di bawah COO maupun tim langsung di bawah CEO.
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#007A74]">
+                  Executive Directory
                 </p>
+                <h1 className="text-xl font-bold text-gray-900 tracking-tight mt-0.5">
+                  Struktur Organisasi &amp; Performa Tim
+                </h1>
               </div>
               <div className="relative w-full sm:w-72">
                 <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -294,12 +308,12 @@ export default function CeoPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari nama, Worker ID, jabatan..."
-                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-2xs"
+                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
             </div>
 
-            {/* 4 KPI Cards */}
+            {/* 4-Column Executive Summary Strip */}
             {loading || !orgData ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -307,64 +321,48 @@ export default function CeoPage() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Total Pegawai Aktif
-                    </span>
-                    <Users className="w-4 h-4 text-[#00A896]" />
-                  </div>
-                  <p className="text-2xl font-extrabold text-gray-900">
+              <div className="bg-white border border-gray-200/90 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-100 shadow-2xs">
+                <div className="p-4 sm:px-5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Pegawai Aktif
+                  </span>
+                  <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.totalActiveEmployees}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">Personel internal terdaftar</p>
                 </div>
 
-                <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Skor Operasional COO
-                    </span>
-                    <Award className="w-4 h-4 text-emerald-600" />
-                  </div>
-                  <p className="text-2xl font-extrabold text-gray-900">
+                <div className="p-4 sm:px-5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Skor Operasional COO
+                  </span>
+                  <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.cooOperationalAvgScore}
-                    <span className="text-sm font-semibold text-gray-400"> / 100</span>
+                    <span className="text-xs font-medium text-gray-400 ml-1">/ 100</span>
                   </p>
-                  <p className="text-xs text-emerald-600 mt-1">Rata-rata Support, Sales & SMM</p>
                 </div>
 
-                <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Tim Operasional (COO)
-                    </span>
-                    <Briefcase className="w-4 h-4 text-teal-600" />
-                  </div>
-                  <p className="text-2xl font-extrabold text-gray-900">
+                <div className="p-4 sm:px-5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Divisi Operasional
+                  </span>
+                  <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.operationalCount}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">COO, CS, Sales & Social Media</p>
                 </div>
 
-                <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                      Product, Tech & Business
-                    </span>
-                    <Cpu className="w-4 h-4 text-cyan-600" />
-                  </div>
-                  <p className="text-2xl font-extrabold text-gray-900">
+                <div className="p-4 sm:px-5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+                    Product, Tech &amp; Business
+                  </span>
+                  <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.productTechBusinessCount}
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">Business, IT, Design & QA Team</p>
                 </div>
               </div>
             )}
 
-            {/* Division Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Division Filter Tabs */}
+            <div className="flex flex-wrap items-center gap-1.5">
               {filterTabs.map((tab) => {
                 const active = divisionFilter === tab.id;
                 return (
@@ -372,10 +370,10 @@ export default function CeoPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setDivisionFilter(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                       active
-                        ? "bg-[#00A896] text-white shadow-xs"
-                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                        ? "bg-gray-900 text-white"
+                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:text-gray-900"
                     }`}
                   >
                     {tab.label}
@@ -387,36 +385,36 @@ export default function CeoPage() {
             {loading || !orgData ? (
               <CmoDivisionSkeleton count={3} />
             ) : (
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {/* BLOK A: OPERASIONAL DI BAWAH COO */}
                 {filteredOperational.length > 0 && (
-                  <section className="bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                  <section className="bg-white border border-gray-200/90 rounded-xl overflow-hidden shadow-2xs">
+                    <div className="px-5 py-3.5 bg-gray-50/70 border-b border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#00A896] bg-teal-50 px-2.5 py-1 rounded-full">
-                          Jalur Operasional
-                        </span>
-                        <h2 className="text-base font-bold text-gray-900 mt-1.5">
-                          Divisi di Bawah COO
+                        <h2 className="text-sm font-bold text-gray-900">
+                          Divisi Operasional (COO)
                         </h2>
+                        <p className="text-[11px] text-gray-500">
+                          Customer Support, Sales &amp; Partnership, serta Social Media
+                        </p>
                       </div>
 
                       {orgData.cooHead && (
                         <button
                           type="button"
                           onClick={() => setSelectedMember(orgData.cooHead)}
-                          className="flex items-center gap-3 bg-gray-50 hover:bg-teal-50/50 border border-gray-200 rounded-xl px-3.5 py-2 transition-colors text-left cursor-pointer"
+                          className="flex items-center gap-2.5 bg-white hover:border-teal-400 border border-gray-200 rounded-lg px-3 py-1.5 transition-colors text-left cursor-pointer"
                         >
                           <img
                             src={safeAvatar(orgData.cooHead.avatarUrl || orgData.cooHead.teamPhotoUrl)}
                             alt={orgData.cooHead.name}
-                            className="w-9 h-9 rounded-full object-cover border border-gray-200"
+                            className="w-7 h-7 rounded-full object-cover border border-gray-200"
                           />
                           <div>
-                            <p className="text-xs font-bold text-gray-900">{orgData.cooHead.name}</p>
-                            <p className="text-[11px] text-gray-500">
-                              {orgData.cooHead.jobTitle} • Skor{" "}
-                              <span className="font-bold text-[#00A896]">
+                            <p className="text-xs font-semibold text-gray-900 leading-tight">{orgData.cooHead.name}</p>
+                            <p className="text-[11px] text-gray-500 leading-tight">
+                              COO &bull;{" "}
+                              <span className="font-semibold text-[#007A74] tabular-nums">
                                 {orgData.cooHead.score}/100
                               </span>
                             </p>
@@ -425,203 +423,168 @@ export default function CeoPage() {
                       )}
                     </div>
 
-                    {filteredOperational.map((div) => {
-                      const isExp = !!expanded[div.id];
-                      const spv = div.supervisor;
+                    <div className="divide-y divide-gray-200/80">
+                      {filteredOperational.map((div) => {
+                        const isExp = !!expanded[div.id];
+                        const spv = div.supervisor;
 
-                      return (
-                        <div key={div.id} className="border-b border-gray-100 last:border-b-0 pb-6 last:pb-0">
-                          <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-xs font-bold text-gray-700">{div.name}</h3>
-                            <span className="text-xs font-bold text-[#00A896]">
-                              Skor Divisi: {div.divisionScore}/100
-                            </span>
-                          </div>
-
-                          {/* Supervisor / Division Header Row */}
-                          <div className="bg-white rounded-lg p-2 hover:bg-gray-50/60 transition-colors">
-                            <div className="flex flex-wrap items-center justify-between gap-4">
-                              <div className="flex items-center gap-2.5">
+                        return (
+                          <div key={div.id} className="bg-white">
+                            {/* Division Header Row */}
+                            <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-gray-50/60 transition-colors">
+                              <div className="flex items-center gap-3 min-w-0">
                                 <button
                                   type="button"
                                   onClick={() => setExpanded((p) => ({ ...p, [div.id]: !p[div.id] }))}
-                                  className="p-1 text-gray-400 hover:text-gray-700 cursor-pointer"
+                                  className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
                                 >
                                   {isExp ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                 </button>
-                                {spv ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedMember(spv)}
-                                    className="flex items-center gap-2.5 text-left cursor-pointer group"
-                                  >
-                                    <img
-                                      src={safeAvatar(spv.avatarUrl)}
-                                      alt={spv.name}
-                                      className="w-9 h-9 rounded-full object-cover border border-gray-200"
-                                    />
-                                    <div>
-                                      <p className="text-xs font-bold text-gray-900 group-hover:text-teal-700">
-                                        {spv.name}
-                                      </p>
-                                      <p className="text-[11px] text-gray-500">
-                                        {spv.workerId} • {spv.jobTitle}
-                                      </p>
-                                    </div>
-                                  </button>
-                                ) : (
-                                  <span className="text-xs text-gray-500">
-                                    {div.members.length} anggota aktif
-                                  </span>
-                                )}
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <h3 className="text-xs sm:text-sm font-bold text-gray-900">{div.name}</h3>
+                                    <span className="text-[11px] text-gray-400 tabular-nums">
+                                      ({div.members.length} anggota)
+                                    </span>
+                                  </div>
+                                  {spv && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedMember(spv)}
+                                      className="text-[11px] text-gray-500 hover:text-teal-700 cursor-pointer mt-0.5"
+                                    >
+                                      Supervisor: <span className="font-semibold text-gray-700">{spv.name}</span> ({spv.workerId})
+                                    </button>
+                                  )}
+                                </div>
                               </div>
 
-                              <span className="text-[11px] text-gray-500">
-                                {div.members.length} staff di bawah divisi ini
+                              <span className="text-xs font-bold text-[#007A74] bg-teal-50 border border-teal-200/70 px-2.5 py-1 rounded-md tabular-nums">
+                                Skor {div.divisionScore}/100
                               </span>
                             </div>
-                          </div>
 
-                          {/* Expanded Staff Rows */}
-                          {isExp && div.members.length > 0 && (
-                            <div className="mt-2 pl-6 sm:pl-8 space-y-2 border-l-2 border-teal-100 ml-3">
-                              {div.members.map((m) => (
-                                <button
-                                  key={m.id}
-                                  type="button"
-                                  onClick={() => setSelectedMember(m)}
-                                  className="w-full text-left bg-gray-50/70 hover:bg-teal-50/40 rounded-lg p-3 transition-colors cursor-pointer"
-                                >
-                                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                                    <div className="lg:col-span-4 flex items-center gap-3">
-                                      <img
-                                        src={safeAvatar(m.avatarUrl)}
-                                        alt={m.name}
-                                        className="w-8 h-8 rounded-full object-cover border border-gray-200 shrink-0"
-                                      />
-                                      <div className="min-w-0">
-                                        <p className="text-xs font-bold text-gray-900 truncate">
-                                          {m.name}
-                                        </p>
-                                        <p className="text-[11px] text-gray-500 truncate">
-                                          {m.workerId} • {m.jobTitle} •{" "}
-                                          <span className="font-bold text-[#00A896]">
-                                            Skor {m.score ?? 0}/100
-                                          </span>
-                                        </p>
+                            {/* Expanded Staff Table Rows */}
+                            {isExp && div.members.length > 0 && (
+                              <div className="border-t border-gray-100 divide-y divide-gray-100 bg-gray-50/30">
+                                {div.members.map((m) => (
+                                  <button
+                                    key={m.id}
+                                    type="button"
+                                    onClick={() => setSelectedMember(m)}
+                                    className="w-full text-left px-5 pl-12 py-3 hover:bg-teal-50/30 transition-colors cursor-pointer"
+                                  >
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                                      <div className="lg:col-span-4 flex items-center gap-3 min-w-0">
+                                        <img
+                                          src={safeAvatar(m.avatarUrl)}
+                                          alt={m.name}
+                                          className="w-8 h-8 rounded-full object-cover border border-gray-200 shrink-0"
+                                        />
+                                        <div className="min-w-0">
+                                          <p className="text-xs font-semibold text-gray-900 truncate">
+                                            {m.name}
+                                          </p>
+                                          <p className="text-[11px] text-gray-500 truncate">
+                                            {m.workerId} &bull; {m.jobTitle} &bull;{" "}
+                                            <span className="font-semibold text-[#007A74] tabular-nums">
+                                              {m.score ?? 0}/100
+                                            </span>
+                                          </p>
+                                        </div>
+                                      </div>
+
+                                      <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                        {m.components.slice(0, 4).map((c) => (
+                                          <div key={c.label} className="flex flex-col">
+                                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider truncate">
+                                              {c.label} ({c.weight}%)
+                                            </span>
+                                            <span className="text-xs font-semibold text-gray-800 tabular-nums mt-0.5">
+                                              {c.rawValue}
+                                            </span>
+                                          </div>
+                                        ))}
                                       </div>
                                     </div>
-
-                                    <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                      {m.components.slice(0, 4).map((c) => (
-                                        <div key={c.label} className="flex flex-col">
-                                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider truncate">
-                                            {c.label} ({c.weight}%)
-                                          </span>
-                                          <span className="text-xs font-bold text-gray-900">
-                                            {c.rawValue}
-                                          </span>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </section>
                 )}
 
                 {/* BLOK B: PRODUCT, TECH & BUSINESS DI BAWAH CEO */}
                 {filteredDirect.length > 0 && (
-                  <section className="bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-6">
-                    <div className="border-b border-gray-100 pb-4">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-full">
-                        Direct Report CEO
-                      </span>
-                      <h2 className="text-base font-bold text-gray-900 mt-1.5">
-                        Product, Tech & Business Teams
+                  <section className="bg-white border border-gray-200/90 rounded-xl overflow-hidden shadow-2xs">
+                    <div className="px-5 py-3.5 bg-gray-50/70 border-b border-gray-200/80">
+                      <h2 className="text-sm font-bold text-gray-900">
+                        Product, Tech &amp; Business Teams (Direct CEO)
                       </h2>
+                      <p className="text-[11px] text-gray-500">
+                        Business, IT, Design &amp; Quality Assurance
+                      </p>
                     </div>
 
-                    {filteredDirect.map((div) => {
-                      const isExp = !!expanded[div.id];
-                      return (
-                        <div key={div.id} className="border-b border-gray-100 last:border-b-0 pb-6 last:pb-0">
-                          <div className="flex items-center justify-between mb-3">
+                    <div className="divide-y divide-gray-200/80">
+                      {filteredDirect.map((div) => {
+                        const isExp = !!expanded[div.id];
+                        return (
+                          <div key={div.id} className="p-4 sm:px-5">
                             <button
                               type="button"
                               onClick={() => setExpanded((p) => ({ ...p, [div.id]: !p[div.id] }))}
-                              className="flex items-center gap-2 text-xs font-bold text-gray-700 hover:text-gray-900 cursor-pointer"
+                              className="flex items-center gap-2 text-xs sm:text-sm font-bold text-gray-800 hover:text-gray-900 cursor-pointer mb-3"
                             >
                               {isExp ? <ChevronDown className="w-4 h-4 text-gray-400" /> : <ChevronRight className="w-4 h-4 text-gray-400" />}
                               <span>{div.name}</span>
-                              <span className="text-[11px] font-medium text-gray-400">
-                                ({div.members.length} anggota)
+                              <span className="text-[11px] font-medium text-gray-400 tabular-nums">
+                                ({div.members.length})
                               </span>
                             </button>
-                          </div>
 
-                          {isExp && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pl-2 sm:pl-6">
-                              {div.members.length === 0 ? (
-                                <p className="text-xs text-gray-400 py-2">
-                                  Tidak ada anggota yang cocok dengan pencarian.
-                                </p>
-                              ) : (
-                                div.members.map((m) => (
-                                  <button
-                                    key={m.id}
-                                    type="button"
-                                    onClick={() => setSelectedMember(m)}
-                                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-200/80 bg-gray-50/50 hover:bg-teal-50/40 hover:border-teal-200 transition-all text-left cursor-pointer"
-                                  >
-                                    <div className="flex items-center gap-3 min-w-0">
-                                      <img
-                                        src={safeAvatar(m.teamPhotoUrl || m.avatarUrl)}
-                                        alt={m.name}
-                                        className="w-11 h-11 rounded-full object-cover border border-gray-200 shrink-0"
-                                      />
-                                      <div className="min-w-0">
-                                        <p className="text-xs sm:text-sm font-bold text-gray-900 truncate">
-                                          {m.name}
-                                        </p>
-                                        <p className="text-[11px] text-gray-500 truncate">
-                                          {m.workerId} • {m.jobTitle}
-                                        </p>
-                                        <p className="text-[11px] text-gray-400 truncate">
-                                          {m.email || "-"}
-                                        </p>
+                            {isExp && (
+                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pl-6">
+                                {div.members.length === 0 ? (
+                                  <p className="text-xs text-gray-400 py-1">
+                                    Tidak ada anggota yang cocok dengan pencarian.
+                                  </p>
+                                ) : (
+                                  div.members.map((m) => (
+                                    <button
+                                      key={m.id}
+                                      type="button"
+                                      onClick={() => setSelectedMember(m)}
+                                      className="flex items-center justify-between gap-2.5 p-3 rounded-lg border border-gray-200 bg-white hover:border-teal-400 hover:bg-teal-50/20 transition-colors text-left cursor-pointer"
+                                    >
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <img
+                                          src={safeAvatar(m.teamPhotoUrl || m.avatarUrl)}
+                                          alt={m.name}
+                                          className="w-9 h-9 rounded-full object-cover border border-gray-200 shrink-0"
+                                        />
+                                        <div className="min-w-0">
+                                          <p className="text-xs font-semibold text-gray-900 truncate">
+                                            {m.name}
+                                          </p>
+                                          <p className="text-[11px] text-gray-500 truncate">
+                                            {m.workerId} &bull; {m.jobTitle}
+                                          </p>
+                                        </div>
                                       </div>
-                                    </div>
-
-                                    <div className="flex flex-col items-end gap-1 shrink-0">
-                                      <span
-                                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                                          m.showOnTeamPage
-                                            ? "bg-emerald-50 text-emerald-700"
-                                            : "bg-gray-100 text-gray-500"
-                                        }`}
-                                      >
-                                        {m.showOnTeamPage ? "Tampil di /team" : "Draft"}
-                                      </span>
-                                      {m.linkedinUrl && (
-                                        <span className="text-[10px] text-[#0A66C2] font-semibold">
-                                          LinkedIn
-                                        </span>
-                                      )}
-                                    </div>
-                                  </button>
-                                ))
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                                    </button>
+                                  ))
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </section>
                 )}
               </div>
@@ -706,7 +669,7 @@ export default function CeoPage() {
               {selectedMember.bio && (
                 <div className="p-3.5 rounded-xl bg-teal-50/50 border border-teal-100">
                   <span className="text-[10px] font-bold uppercase text-teal-700 block mb-1">
-                    Bio / Profil Web
+                    Bio Web
                   </span>
                   <p className="text-gray-700 italic leading-relaxed">{selectedMember.bio}</p>
                 </div>

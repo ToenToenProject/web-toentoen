@@ -61,7 +61,7 @@ export default function CooPage() {
                     <div className="space-y-4">
                       {/* Title & Tabs */}
                       <div>
-                        <h1 className="text-xl font-bold text-gray-900 mb-3">Dashboard COO</h1>
+                        <h1 className="text-xl font-bold text-gray-900 mb-3">Dashboard Chief Operating Officer (COO)</h1>
 
                         {/* Admin / Social Media Tabs */}
                         <div className="flex items-center gap-2">
