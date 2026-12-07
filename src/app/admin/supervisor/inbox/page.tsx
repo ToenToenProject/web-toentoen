@@ -301,6 +301,14 @@ function SupervisorInboxContent() {
               is_vip: isVip,
               tier: isVip ? "VIP" : "STANDARD"
             },
+            assignment: (t as any).assignment || null,
+            pending_transfer: (t as any).pending_transfer || null,
+            is_taken_over_readonly: Boolean((t as any).is_taken_over_readonly),
+            taken_over_badge: (t as any).taken_over_badge || null,
+            can_reply: (t as any).can_reply !== false,
+            can_claim: (t as any).can_claim !== undefined ? Boolean((t as any).can_claim) : !(t as any).assignment?.owner_user_id,
+            can_transfer: Boolean((t as any).can_transfer),
+            can_take_over: Boolean((t as any).can_take_over),
           };
         });
         if (append) {
