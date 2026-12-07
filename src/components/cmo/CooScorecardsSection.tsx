@@ -52,7 +52,10 @@ function safeAvatar(url?: string) {
   return url;
 }
 
-export const CooScorecardsSection: React.FC = () => {
+export const CooScorecardsSection: React.FC<{ selectedDate?: string; embedded?: boolean }> = ({
+  selectedDate,
+  embedded = false,
+}) => {
   const [data, setData] = useState<CooScoresResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
@@ -63,9 +66,11 @@ export const CooScorecardsSection: React.FC = () => {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+    const qs = selectedDate ? `?date=${encodeURIComponent(selectedDate)}` : "";
 
-    fetch(`${BASE_URL}/cmo/coo-scores`, {
+    fetch(`${BASE_URL}/cmo/coo-scores${qs}`, {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
@@ -86,7 +91,7 @@ export const CooScorecardsSection: React.FC = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [selectedDate]);
 
   if (loading) {
     return (
@@ -147,10 +152,16 @@ export const CooScorecardsSection: React.FC = () => {
   };
 
   return (
-    <section className="bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs">
+    <section
+      className={
+        embedded
+          ? ""
+          : "bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs"
+      }
+    >
       <div className="flex items-center justify-between mb-5">
         <h3 className="text-sm font-bold text-gray-900">
-          Ringkasan Skor Eksekutif (COO)
+          Ringkasan Performa
         </h3>
         <span className="text-[11px] font-medium text-gray-500">
           Periode {data.period} • Skor Maks 100
