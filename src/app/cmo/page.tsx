@@ -7,6 +7,7 @@ import { CmoTopBar } from '@/components/cmo/CmoTopBar';
 import { CmoAdminTabView } from '@/components/cmo/CmoAdminTabView';
 import { CmoSocialMediaTabView } from '@/components/cmo/CmoSocialMediaTabView';
 import { CmoPostView } from '@/components/cmo/CmoPostView';
+import { CooScorecardsSection } from '@/components/cmo/CooScorecardsSection';
 import { CmoProfile, INITIAL_CMO_PROFILE } from '@/constants/cmoData';
 
 export default function CmoPage() {
@@ -89,6 +90,9 @@ export default function CmoPage() {
                           </button>
                         </div>
                       </div>
+
+                      {/* COO Executive Scorecards */}
+                      <CooScorecardsSection />
 
                       {/* Tab Views */}
                       {dashboardTab === 'admin' ? (
