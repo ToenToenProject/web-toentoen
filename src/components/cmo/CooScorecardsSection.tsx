@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { BASE_URL } from "@/constants/api/admin/login";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Headphones, Store, Megaphone, Award } from "lucide-react";
+import { Headphones, Store, Megaphone } from "lucide-react";
 
 interface ScoreComponentItem {
   label: string;
@@ -58,21 +58,28 @@ export const CooScorecardsSection: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 animate-pulse">
+      <div className="bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-6 animate-pulse">
+        <Skeleton className="h-4 w-56 rounded" />
         {Array.from({ length: 3 }).map((_, idx) => (
-          <div key={idx} className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-44 rounded" />
-              <Skeleton className="h-7 w-16 rounded-lg" />
-            </div>
-            <Skeleton className="h-2 w-full rounded-full" />
-            <div className="space-y-2.5 pt-1">
-              {Array.from({ length: 4 }).map((__, rIdx) => (
-                <div key={rIdx} className="flex justify-between items-center">
-                  <Skeleton className="h-3 w-36 rounded" />
-                  <Skeleton className="h-3 w-16 rounded" />
+          <div key={idx} className="border-b border-gray-100 last:border-b-0 pb-6 last:pb-0 space-y-3">
+            <Skeleton className="h-3.5 w-44 rounded" />
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div className="md:col-span-3 flex items-center gap-3">
+                <Skeleton className="w-9 h-9 rounded-full shrink-0" />
+                <div className="space-y-1.5 flex-1">
+                  <Skeleton className="h-3.5 w-28 rounded" />
+                  <Skeleton className="h-2.5 w-20 rounded" />
                 </div>
-              ))}
+              </div>
+              <div className="md:col-span-9 grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {Array.from({ length: 4 }).map((__, cIdx) => (
+                  <div key={cIdx} className="space-y-1.5">
+                    <Skeleton className="h-2.5 w-24 rounded" />
+                    <Skeleton className="h-3.5 w-14 rounded" />
+                    <Skeleton className="h-2.5 w-16 rounded" />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         ))}
@@ -82,110 +89,103 @@ export const CooScorecardsSection: React.FC = () => {
 
   if (!data) return null;
 
-  const cards = [
+  const rows = [
     {
       key: "support",
-      title: "Customer Support Score",
+      divisionName: "Customer Support Score",
+      subtitle: "Skor Maksimal 100",
       icon: Headphones,
-      accent: "text-teal-600 bg-teal-50",
-      barColor: "bg-[#00A896]",
       payload: data.customerSupport,
+      colsClass: "sm:grid-cols-4",
     },
     {
       key: "sales",
-      title: "Sales & Merchant Partnership Score",
+      divisionName: "Sales & Merchant Partnership Score",
+      subtitle: "Skor Maksimal 100",
       icon: Store,
-      accent: "text-emerald-600 bg-emerald-50",
-      barColor: "bg-emerald-500",
       payload: data.salesPartnership,
+      colsClass: "sm:grid-cols-5",
     },
     {
       key: "social",
-      title: "Social Media Marketing Score",
+      divisionName: "Social Media Marketing Score",
+      subtitle: "Skor Maksimal 100",
       icon: Megaphone,
-      accent: "text-cyan-600 bg-cyan-50",
-      barColor: "bg-cyan-500",
       payload: data.socialMediaMarketing,
+      colsClass: "sm:grid-cols-3",
     },
   ];
 
   return (
-    <section className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Award className="w-4 h-4 text-[#00A896]" />
-          <h2 className="text-sm font-bold text-gray-800">
-            Executive Performance Scorecards
-          </h2>
-        </div>
+    <section className="bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs">
+      <div className="flex items-center justify-between mb-5">
+        <h3 className="text-sm font-bold text-gray-900">
+          Ringkasan Skor Eksekutif (COO)
+        </h3>
         <span className="text-[11px] font-medium text-gray-500">
-          Periode {data.period} • Maks 100
+          Periode {data.period}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          const score = card.payload?.score ?? 0;
-          const maxScore = card.payload?.maxScore ?? 100;
+      <div className="space-y-6">
+        {rows.map((row) => {
+          const Icon = row.icon;
+          const score = row.payload?.score ?? 0;
+          const maxScore = row.payload?.maxScore ?? 100;
 
           return (
             <div
-              key={card.key}
-              className="bg-white border border-gray-200/90 rounded-xl p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-4"
+              key={row.key}
+              className="border-b border-gray-100 last:border-b-0 pb-6 last:pb-0"
             >
-              <div>
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${card.accent}`}>
+              {/* Division Title (persis seperti Ringkasan Performa) */}
+              <h4 className="text-xs font-bold text-gray-700 mb-3">
+                {row.divisionName}
+              </h4>
+
+              {/* Horizontal Row */}
+              <div className="bg-white rounded-lg p-2 hover:bg-gray-50/60 transition-colors">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                  {/* Left: Score Summary & Icon */}
+                  <div className="lg:col-span-3 flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-teal-50 border border-teal-200/70 flex items-center justify-center shrink-0 text-[#00A896]">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <h3 className="text-xs sm:text-sm font-bold text-gray-900 leading-snug">
-                      {card.title}
-                    </h3>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-xl sm:text-2xl font-extrabold text-gray-900">
-                      {score}
-                    </span>
-                    <span className="text-xs font-semibold text-gray-400">
-                      /{maxScore}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${card.barColor}`}
-                    style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-1 border-t border-gray-100">
-                {card.payload.components.map((comp) => (
-                  <div
-                    key={comp.label}
-                    className="flex items-center justify-between gap-2 text-xs"
-                  >
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-gray-700 font-medium truncate">
-                        {comp.label}
-                      </span>
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 shrink-0">
-                        {comp.weight}%
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] text-gray-500 font-mono">
-                        {comp.rawValue}
-                      </span>
-                      <span className="text-xs font-bold text-teal-700 w-9 text-right">
-                        {comp.normalizedScore}
-                      </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-base font-extrabold text-gray-900">
+                          {score}
+                        </span>
+                        <span className="text-[11px] font-semibold text-gray-400">
+                          / {maxScore}
+                        </span>
+                      </div>
+                      <div className="w-full max-w-[140px] h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1">
+                        <div
+                          className="h-full bg-[#00A896] rounded-full transition-all duration-500"
+                          style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
-                ))}
+
+                  {/* Right: Horizontal Metric Columns */}
+                  <div className={`lg:col-span-9 grid grid-cols-2 ${row.colsClass} gap-4`}>
+                    {row.payload.components.map((comp) => (
+                      <div key={comp.label} className="flex flex-col">
+                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                          {comp.label} ({comp.weight}%)
+                        </span>
+                        <span className="text-xs font-bold text-gray-900 mt-0.5">
+                          {comp.rawValue}
+                        </span>
+                        <span className="text-[10px] text-emerald-600 mt-0.5 font-medium">
+                          Skor {comp.normalizedScore}/100
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           );
