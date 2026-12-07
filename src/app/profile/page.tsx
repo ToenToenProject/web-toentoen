@@ -7,7 +7,13 @@ import { useRouter } from "next/navigation";
 import { BASE_URL } from "@/constants/api/admin/login";
 import { logoutUser, checkSession } from "@/services/authService";
 import { OperationalTopBar } from "@/components/layout/OperationalTopBar";
+import AdminSidebar from "@/components/layout/admin/AdminSidebar";
+import SPVSidebar from "@/components/layout/admin/supervisor/SPVSidebar";
+import { SalesSidebar } from "@/components/sales/SalesSidebar";
+import { SmSidebar } from "@/components/social-media/SmSidebar";
+import { CmoSidebar } from "@/components/cmo/CmoSidebar";
 import { ImageCropModal } from "@/components/ui/ImageCropModal";
+import { ProfilePageSkeleton } from "@/components/ui/Skeleton";
 import { DIVISIONS } from "@/constants/team";
 import { getDashboardPathByRole } from "@/utils/roleRedirect";
 import {
@@ -18,11 +24,11 @@ import {
   Save,
   User as UserIcon,
   UserCircle,
+  LayoutGrid,
   Briefcase,
   Eye,
   Phone,
   MapPin,
-  ArrowLeft,
   ShieldCheck,
   Image as ImageIcon,
 } from "lucide-react";
@@ -312,14 +318,7 @@ export default function TeamProfilePage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#F9FAFB] flex items-center justify-center">
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <Loader2 className="w-5 h-5 animate-spin text-teal-600" />
-          <span>Memuat profil Anda...</span>
-        </div>
-      </div>
-    );
+    return <ProfilePageSkeleton />;
   }
 
   const canPublishToTeam =
@@ -328,11 +327,41 @@ export default function TeamProfilePage() {
   const hasSeparateDashboard = dashboardPath !== "/profile";
   const previewAvatar = profile.avatarUrl || STARTER_AVATAR;
   const previewTeamPhoto = profile.teamPhotoUrl || profile.avatarUrl || STARTER_AVATAR;
+  const normalizedRole = (profile.role || "").toUpperCase();
 
-  return (
-    <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
-      {/* Sidebar kiri (konsisten dengan dashboard role lain, berisi menu Profile) */}
-      <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:overflow-hidden md:border-r md:border-t-0 md:py-4">
+  const renderRoleSidebar = () => {
+    if (normalizedRole === "ADMIN_SPV") {
+      return <SPVSidebar />;
+    }
+    if (normalizedRole === "ADMIN" || normalizedRole === "STAFF") {
+      return <AdminSidebar />;
+    }
+    if (normalizedRole === "SALES" || normalizedRole === "SALES_SPV") {
+      return (
+        <SalesSidebar
+          currentView="dashboard"
+          onNavigate={() => router.push(dashboardPath)}
+        />
+      );
+    }
+    if (normalizedRole === "CONTENT_CREATOR") {
+      return (
+        <SmSidebar
+          currentView="dashboard"
+          onNavigate={() => router.push("/social-media")}
+        />
+      );
+    }
+    if (["C_LEVEL", "CMO", "CEO", "COO"].includes(normalizedRole)) {
+      return (
+        <CmoSidebar
+          currentView="dashboard"
+          onNavigate={() => router.push("/cmo")}
+        />
+      );
+    }
+    return (
+      <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
         <div className="w-10 h-10 hidden md:flex items-center justify-center">
           <Image
             src="/assets/logo/toentoen-logo.png"
@@ -342,29 +371,39 @@ export default function TeamProfilePage() {
             className="w-10 h-10 rounded-xl object-contain shadow-xs"
           />
         </div>
-
-        <nav className="flex w-full flex-row items-center justify-around md:w-auto md:flex-col md:justify-start md:gap-4">
-          <Link
-            href="/profile"
-            title="Profile"
-            className="flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
-          >
-            <UserCircle className="h-5 w-5" />
-            <span className="text-[9px] font-bold">Profile</span>
-          </Link>
-
+        <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-4">
           {hasSeparateDashboard && (
             <Link
               href={dashboardPath}
-              title="Kembali ke Dashboard"
-              className="flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
+              aria-label="Dashboard"
+              className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
             >
-              <ArrowLeft className="h-5 w-5" />
-              <span className="text-[9px] font-semibold">Dashboard</span>
+              <LayoutGrid className="h-5 w-5" />
+              <span className="text-[10px] font-medium leading-none md:hidden">Dashboard</span>
+              <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-500 z-50">
+                Dashboard
+              </span>
             </Link>
           )}
+          <Link
+            href="/profile"
+            aria-label="Profil"
+            className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
+          >
+            <UserCircle className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+            <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-500 z-50">
+              Profil Saya
+            </span>
+          </Link>
         </nav>
       </aside>
+    );
+  };
+
+  return (
+    <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
+      {renderRoleSidebar()}
 
       {/* Main Content */}
       <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0 pb-24 md:pb-12">
@@ -375,67 +414,48 @@ export default function TeamProfilePage() {
             role={profile.jobTitle || profile.roleLabel || profile.role}
             avatarUrl={profile.avatarUrl}
             onLogout={() => logoutUser()}
-            rightSlot={
-              <div className="flex items-center gap-2">
-                {hasSeparateDashboard && (
-                  <Link
-                    href={dashboardPath}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-3 py-2 rounded-lg transition-colors"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Kembali ke Dashboard</span>
-                  </Link>
-                )}
-                {canPublishToTeam && (
-                  <Link
-                    href="/team"
-                    target="_blank"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-2 rounded-lg transition-colors"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Lihat Halaman Team</span>
-                  </Link>
-                )}
-              </div>
-            }
           />
 
-          <div
-            className={`px-3 sm:px-4 mt-2 ${
-              canPublishToTeam
-                ? "grid grid-cols-1 xl:grid-cols-12 gap-6"
-                : "max-w-3xl mx-auto"
-            }`}
-          >
+          <div className="px-3 sm:px-4 mt-2 max-w-4xl mx-auto">
             {/* Form Manajemen Data Diri */}
             <form
               onSubmit={handleSave}
-              className={`${
-                canPublishToTeam ? "xl:col-span-6" : ""
-              } bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5`}
+              className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5"
             >
-              <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
+                <div className="min-w-0 flex-1">
                   <h1 className="text-lg sm:text-xl font-bold text-gray-900">
                     {canPublishToTeam ? "Manajemen Profil Web Tim" : "Profil Saya (Internal)"}
                   </h1>
                   <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                     {canPublishToTeam ? (
                       <>
-                        Kelola foto profil akun internal dan data diri Anda yang akan ditampilkan pada halaman publik{" "}
+                        Kelola profil internal &amp; tampilan publik Anda di{" "}
                         <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
                           /team
                         </Link>
                         .
                       </>
                     ) : (
-                      "Kelola data diri internal akun Anda. Informasi ini tersimpan khusus untuk sistem internal dan tidak dipublikasikan ke halaman /team."
+                      "Kelola data diri akun internal Anda (tidak ditampilkan di /team)."
                     )}
                   </p>
                 </div>
-                <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md shrink-0">
-                  {profile.workerId || profile.role}
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  {canPublishToTeam && (
+                    <Link
+                      href="/team"
+                      target="_blank"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Lihat Halaman Team</span>
+                    </Link>
+                  )}
+                  <span className="text-[11px] font-mono font-semibold bg-gray-100 text-gray-600 px-2.5 py-1.5 rounded-md">
+                    {profile.workerId || profile.role}
+                  </span>
+                </div>
               </div>
 
               {feedback && (
@@ -463,10 +483,10 @@ export default function TeamProfilePage() {
                 <div className="space-y-2 flex-1">
                   <div>
                     <p className="text-xs font-semibold text-gray-800">
-                      Foto Profil Akun (Internal / Topbar)
+                      Foto Profil Akun
                     </p>
                     <p className="text-[11px] text-gray-500">
-                      Ukuran persegi 1:1 (400×400 px). Digunakan sebagai avatar akun di dashboard internal.
+                      Rasio 1:1 (400×400 px) untuk avatar dashboard internal.
                     </p>
                   </div>
                   <div>
@@ -488,7 +508,7 @@ export default function TeamProfilePage() {
                       ) : (
                         <Camera className="w-3.5 h-3.5 text-teal-600" />
                       )}
-                      <span>{uploadingAvatar ? "Mengunggah..." : "Pilih & Potong Foto Profil"}</span>
+                      <span>{uploadingAvatar ? "Mengunggah..." : "Upload & Crop Foto"}</span>
                     </button>
                   </div>
                 </div>
@@ -515,7 +535,7 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    {canPublishToTeam ? "Jabatan / Role di Web *" : "Jabatan / Title"}
+                    {canPublishToTeam ? "Peran di ToenToen *" : "Peran di ToenToen"}
                   </label>
                   <div className="relative">
                     <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -536,7 +556,7 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Nomor HP / WhatsApp (Internal)
+                    Nomor HP / WhatsApp
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -552,7 +572,7 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Alamat / Domisili (Internal)
+                    Alamat / Domisili
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -588,6 +608,79 @@ export default function TeamProfilePage() {
                     </h2>
                   </div>
 
+                  {/* Live Preview Identik dengan Tampilan /team (tepat di bawah title) */}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                      <Eye className="w-3.5 h-3.5 text-teal-600" />
+                      <span>Preview Tampilan di /team</span>
+                    </div>
+
+                    <div className="relative overflow-hidden rounded-2xl bg-[#0d4f47] p-5 sm:p-6 text-white shadow-lg border border-white/10">
+                      <div
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          backgroundImage:
+                            "repeating-linear-gradient(115deg, transparent 0 140px, rgba(255, 255, 255, 0.07) 140px 220px)",
+                        }}
+                      />
+
+                      <div className="relative z-10 flex flex-col sm:flex-row items-center gap-5">
+                        <div className="shrink-0 flex justify-center">
+                          <div
+                            className="rounded-2xl overflow-hidden shadow-xl ring-4 ring-[#00c2a8]/35 bg-gray-900 relative"
+                            style={{
+                              width: "180px",
+                              height: "225px",
+                              aspectRatio: "4 / 5",
+                            }}
+                          >
+                            <img
+                              src={previewTeamPhoto}
+                              alt={profile.name || "Preview"}
+                              className="w-full h-full object-cover object-center"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="w-full flex-1 min-w-0 flex flex-col justify-center text-center sm:text-left">
+                          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00c2a8]/20 px-3 py-1 text-xs font-bold text-[#5fd9c4] ring-1 ring-[#00c2a8]/40">
+                              <CrownIcon />
+                              <span>{profile.division || "Business Team"}</span>
+                            </span>
+                          </div>
+
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-1 tracking-tight">
+                            {profile.name || "Nama Lengkap"}
+                          </h3>
+                          <p className="text-sm font-semibold text-[#5fd9c4] mb-3">
+                            {profile.jobTitle || profile.roleLabel || "Jabatan"}
+                          </p>
+
+                          <blockquote className="rounded-xl bg-white/10 p-3.5 border-l-4 border-[#00c2a8] mb-4 backdrop-blur-xs text-left">
+                            <p className="text-xs italic text-teal-100 leading-relaxed whitespace-pre-line">
+                              {profile.bio || "Bio / kutipan Anda akan tampil di sini."}
+                            </p>
+                          </blockquote>
+
+                          {profile.linkedinUrl && (
+                            <div className="flex items-center justify-center sm:justify-start">
+                              <a
+                                href={profile.linkedinUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 rounded-full bg-[#00c2a8] px-4 py-1.5 text-xs font-bold text-white shadow-md hover:bg-[#00a892] transition-colors"
+                              >
+                                <LinkedInIcon className="w-3.5 h-3.5" />
+                                <span>Profil LinkedIn</span>
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Gambar Tampilan Web (/team) - Fixed 4:5 (600x750) Crop */}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-teal-50/40 border border-teal-200/70">
                     <div
@@ -603,10 +696,10 @@ export default function TeamProfilePage() {
                     <div className="space-y-2 flex-1">
                       <div>
                         <p className="text-xs font-semibold text-gray-800">
-                          Gambar Tampilan di Web (/team) — Terkunci 4:5 (600×750 px)
+                          Foto Halaman Team (/team)
                         </p>
                         <p className="text-[11px] text-gray-500">
-                          Sesuaikan posisi & zoom gambar saat upload agar pas dengan bingkai halaman /team.
+                          Rasio 4:5 (600×750 px) untuk kartu profil publik.
                         </p>
                       </div>
                       <div>
@@ -628,7 +721,7 @@ export default function TeamProfilePage() {
                           ) : (
                             <Camera className="w-3.5 h-3.5 text-teal-600" />
                           )}
-                          <span>{uploadingTeamPhoto ? "Mengunggah..." : "Pilih & Potong Gambar Web (/team)"}</span>
+                          <span>{uploadingTeamPhoto ? "Mengunggah..." : "Upload & Crop Foto"}</span>
                         </button>
                       </div>
                     </div>
@@ -713,83 +806,6 @@ export default function TeamProfilePage() {
                 </button>
               </div>
             </form>
-
-            {/* Live Preview Identik dengan Tampilan /team */}
-            {canPublishToTeam && (
-              <div className="xl:col-span-6 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 px-1">
-                  <Eye className="w-4 h-4 text-teal-600" />
-                  <span>Preview Asli Tampilan di /team</span>
-                </div>
-
-                <div className="relative overflow-hidden rounded-3xl bg-[#0d4f47] p-6 sm:p-8 text-white shadow-2xl border border-white/10">
-                  <div
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      backgroundImage:
-                        "repeating-linear-gradient(115deg, transparent 0 140px, rgba(255, 255, 255, 0.07) 140px 220px)",
-                    }}
-                  />
-
-                  <div className="relative z-10 flex flex-col sm:flex-row items-center gap-6">
-                    {/* Foto Anggota 4:5 (persis seperti /team) */}
-                    <div className="shrink-0 flex justify-center">
-                      <div
-                        className="rounded-2xl overflow-hidden shadow-2xl ring-4 ring-[#00c2a8]/35 bg-gray-900 relative"
-                        style={{
-                          width: "220px",
-                          height: "275px",
-                          aspectRatio: "4 / 5",
-                        }}
-                      >
-                        <img
-                          src={previewTeamPhoto}
-                          alt={profile.name || "Preview"}
-                          className="w-full h-full object-cover object-center"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Panel Bio & Profil (persis seperti /team) */}
-                    <div className="w-full flex-1 min-w-0 flex flex-col justify-center text-center sm:text-left">
-                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-3">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00c2a8]/20 px-3 py-1 text-xs font-bold text-[#5fd9c4] ring-1 ring-[#00c2a8]/40">
-                          <CrownIcon />
-                          <span>{profile.division || "Business Team"}</span>
-                        </span>
-                      </div>
-
-                      <h3 className="text-2xl font-extrabold text-white mb-1 tracking-tight">
-                        {profile.name || "Nama Lengkap"}
-                      </h3>
-                      <p className="text-sm sm:text-base font-semibold text-[#5fd9c4] mb-4">
-                        {profile.jobTitle || profile.roleLabel || "Jabatan"}
-                      </p>
-
-                      <blockquote className="rounded-2xl bg-white/10 p-4 border-l-4 border-[#00c2a8] mb-5 backdrop-blur-xs text-left">
-                        <p className="text-xs sm:text-sm italic text-teal-100 leading-relaxed whitespace-pre-line">
-                          {profile.bio || "Bio / kutipan Anda akan tampil di sini."}
-                        </p>
-                      </blockquote>
-
-                      {profile.linkedinUrl && (
-                        <div className="flex items-center justify-center sm:justify-start">
-                          <a
-                            href={profile.linkedinUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full bg-[#00c2a8] px-5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#00a892] transition-colors"
-                          >
-                            <LinkedInIcon className="w-4 h-4" />
-                            <span>Profil LinkedIn</span>
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>

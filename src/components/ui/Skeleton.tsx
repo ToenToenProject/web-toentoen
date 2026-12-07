@@ -370,3 +370,93 @@ export function MerchantHistorySkeleton() {
     </div>
   );
 }
+
+export function TeamShowcaseSkeleton() {
+  return (
+    <section className="w-full bg-[#F9FAFB] py-16 lg:py-24">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 animate-pulse">
+        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+          <Skeleton className="h-7 w-44 rounded-full mx-auto" />
+          <Skeleton className="h-10 w-3/4 rounded-xl mx-auto" />
+          <Skeleton className="h-5 w-2/3 rounded-lg mx-auto" />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-10 w-28 rounded-full" />
+          ))}
+        </div>
+
+        <div className="relative overflow-hidden rounded-3xl bg-[#0d4f47] p-6 sm:p-10 lg:p-12 border border-white/10 shadow-2xl">
+          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 pb-12 border-b border-white/10">
+            <div
+              className="rounded-2xl bg-white/15 shrink-0"
+              style={{ width: '300px', height: '375px', maxWidth: '100%' }}
+            />
+            <div className="w-full flex-1 space-y-4">
+              <div className="h-6 w-32 rounded-full bg-white/15" />
+              <div className="h-9 w-72 max-w-full rounded-xl bg-white/20" />
+              <div className="h-6 w-48 rounded-lg bg-[#5fd9c4]/30" />
+              <div className="h-24 w-full rounded-2xl bg-white/10 border-l-4 border-[#00c2a8]" />
+              <div className="h-10 w-36 rounded-full bg-[#00c2a8]/40" />
+            </div>
+          </div>
+          <div className="pt-8 flex flex-wrap gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-20 w-44 rounded-2xl bg-white/10" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ProfilePageSkeleton() {
+  return (
+    <div className="flex h-[100dvh] w-full bg-[#F9FAFB] overflow-hidden animate-pulse">
+      <div className="hidden md:flex w-16 shrink-0 border-r border-gray-200 bg-white flex-col items-center py-4 gap-6">
+        <Skeleton className="w-10 h-10 rounded-xl" />
+        <Skeleton className="w-10 h-12 rounded-lg" />
+      </div>
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-5 max-w-7xl mx-auto">
+        <div className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Skeleton className="w-10 h-10 rounded-full" />
+            <div className="space-y-1.5">
+              <Skeleton className="h-4 w-36 rounded" />
+              <Skeleton className="h-3 w-24 rounded" />
+            </div>
+          </div>
+          <Skeleton className="h-9 w-24 rounded-lg" />
+        </div>
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div className="xl:col-span-6 bg-white border border-gray-200 rounded-2xl p-6 space-y-5">
+            <Skeleton className="h-6 w-52 rounded" />
+            <Skeleton className="h-24 w-full rounded-xl" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
+            </div>
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+          </div>
+          <div className="xl:col-span-6 space-y-3">
+            <Skeleton className="h-4 w-48 rounded" />
+            <div className="rounded-3xl bg-[#0d4f47]/90 p-6 sm:p-8 flex flex-col sm:flex-row gap-6">
+              <div className="w-[220px] h-[275px] rounded-2xl bg-white/15 shrink-0" />
+              <div className="flex-1 space-y-4">
+                <Skeleton className="h-6 w-28 rounded-full bg-white/15" />
+                <Skeleton className="h-8 w-48 rounded bg-white/20" />
+                <Skeleton className="h-5 w-32 rounded bg-white/15" />
+                <Skeleton className="h-24 w-full rounded-2xl bg-white/10" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

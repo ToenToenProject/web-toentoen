@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { DIVISIONS, TEAM_DATA, type Division, type TeamMember } from "@/constants/team";
 import { BASE_URL } from "@/constants/api/admin/login";
+import { TeamShowcaseSkeleton } from "@/components/ui/Skeleton";
 
 const LinkedInIcon = () => (
   <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
@@ -26,8 +27,14 @@ const CrownIcon = () => (
   </svg>
 );
 
-export const InteractiveTeam = () => {
-  const [members, setMembers] = useState<TeamMember[]>(TEAM_DATA);
+interface InteractiveTeamProps {
+  initialMembers?: TeamMember[];
+}
+
+export const InteractiveTeam = ({ initialMembers }: InteractiveTeamProps) => {
+  const hasInitial = Array.isArray(initialMembers) && initialMembers.length > 0;
+  const [members, setMembers] = useState<TeamMember[]>(hasInitial ? initialMembers : TEAM_DATA);
+  const [isLoading, setIsLoading] = useState(!hasInitial);
   const [activeDivision, setActiveDivision] = useState<Division>("Leadership");
 
   useEffect(() => {
@@ -35,13 +42,15 @@ export const InteractiveTeam = () => {
     fetch(`${BASE_URL}/users/public-team`)
       .then((res) => res.json())
       .then((json) => {
-        if (!active || !json?.success || !Array.isArray(json.data) || json.data.length === 0) {
-          return;
+        if (!active) return;
+        if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
+          setMembers(json.data as TeamMember[]);
         }
-        const liveList = json.data as TeamMember[];
-        setMembers(liveList);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
     return () => {
       active = false;
     };
@@ -69,6 +78,10 @@ export const InteractiveTeam = () => {
   };
 
   const currentIndex = divisionMembers.findIndex((m) => m.id === selectedMember.id);
+
+  if (isLoading) {
+    return <TeamShowcaseSkeleton />;
+  }
 
   const handlePrev = () => {
     if (divisionMembers.length <= 1) return;
