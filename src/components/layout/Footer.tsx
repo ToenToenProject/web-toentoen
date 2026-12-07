@@ -72,16 +72,30 @@ export const Footer = () => {
                         {section.title}
                     </h3>
                     <ul className="flex flex-col gap-3">
-                        {section.links.map((link) => (
-                        <li key={link.label}>
-                            <Link
-                            href={link.href}
-                            className="text-xs text-gray-500 transition-colors hover:text-[#00c2a8]"
-                            >
-                            {link.label}
-                            </Link>
-                        </li>
-                        ))}
+                        {section.links.map((link) => {
+                            const isExternal = link.href.startsWith('http');
+                            return (
+                                <li key={link.label}>
+                                    {isExternal ? (
+                                        <a
+                                            href={link.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-xs text-gray-500 transition-colors hover:text-[#00c2a8]"
+                                        >
+                                            {link.label}
+                                        </a>
+                                    ) : (
+                                        <Link
+                                            href={link.href}
+                                            className="text-xs text-gray-500 transition-colors hover:text-[#00c2a8]"
+                                        >
+                                            {link.label}
+                                        </Link>
+                                    )}
+                                </li>
+                            );
+                        })}
                     </ul>
                     </div>
                 ))}

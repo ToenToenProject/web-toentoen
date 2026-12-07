@@ -10,7 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { getOpsSocket } from '@/lib/socket';
 import { CLevelCategoryManagerModal } from '@/components/admin/report/CLevelCategoryManagerModal';
-import { Folder, FolderOpen, FilePlus2, Trash2, Settings2 } from 'lucide-react';
+import { Folder, FolderOpen, FilePlus2, FolderPlus, Trash2, Settings2 } from 'lucide-react';
 import {
   FlagDotBadge,
   FlagFilterChips,
@@ -178,7 +178,7 @@ function SupervisorReportContent() {
 
   const [tickets, setTickets] = useState<BoardItem[]>([]);
   const [staffList, setStaffList] = useState<any[]>([]);
-  const [sidebarMenus, setSidebarMenus] = useState(fallbackSidebarMenus);
+  const [sidebarMenus, setSidebarMenus] = useState<Array<{ title: string; key?: string; folderId?: string; isCustomFolder?: boolean; items: string[] }>>(fallbackSidebarMenus);
   const [loading, setLoading] = useState(true);
   const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
   const [previewLoadError, setPreviewLoadError] = useState(false);
@@ -231,6 +231,9 @@ function SupervisorReportContent() {
         setSidebarMenus(
           cats.map((c: any) => ({
             title: c.label || c.key,
+            key: c.key,
+            folderId: c.folderId,
+            isCustomFolder: Boolean(c.isCustomFolder),
             items: Array.isArray(c.subcategories) ? c.subcategories : [c.label],
           }))
         );
@@ -280,8 +283,8 @@ function SupervisorReportContent() {
   };
 
   const handleInlineCreateCategory = async (
-    kind: 'REPORT' | 'SUPPORT_TICKET',
-    targetType?: 'business' | 'product' | 'post' | 'review' | 'comment'
+    kind: 'REPORT' | 'SUPPORT_TICKET' | 'REPORT_FOLDER' | 'TICKET_FOLDER',
+    targetType?: string
   ) => {
     const trimmed = inlineAddName.trim();
     if (trimmed.length < 2 || inlineSaving) return;
@@ -1004,16 +1007,74 @@ function SupervisorReportContent() {
               {headerTab === 'REPORT' ? 'Kategori Laporan' : 'Kategori Ticket'}
             </h2>
             {isCLevel && (
-              <button
-                type="button"
-                onClick={() => setShowCategoryModal(true)}
-                title="Pengaturan Lengkap Kategori (C-Level)"
-                className="p-1 rounded-md text-gray-400 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
-              >
-                <Settings2 className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInlineAddTarget('NEW_FOLDER');
+                    setInlineAddName('');
+                    setInlineAddFlag('GREEN');
+                  }}
+                  title="Tambah Folder Kategori Baru (C-Level)"
+                  className="p-1 rounded-md text-gray-500 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
+                >
+                  <FolderPlus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCategoryModal(true)}
+                  title="Pengaturan Lengkap Kategori (C-Level)"
+                  className="p-1 rounded-md text-gray-400 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
+                >
+                  <Settings2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             )}
           </div>
+
+          {isCLevel && inlineAddTarget === 'NEW_FOLDER' && (
+            <div className="mb-2.5 p-2 rounded-lg border border-teal-400 bg-teal-50/40 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
+                <FolderPlus className="w-3.5 h-3.5 shrink-0" />
+                <span>Folder Baru</span>
+              </div>
+              <input
+                type="text"
+                autoFocus
+                value={inlineAddName}
+                disabled={inlineSaving}
+                onChange={(e) => setInlineAddName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleInlineCreateCategory(headerTab === 'REPORT' ? 'REPORT_FOLDER' : 'TICKET_FOLDER');
+                  } else if (e.key === 'Escape') {
+                    setInlineAddTarget(null);
+                    setInlineAddName('');
+                  }
+                }}
+                placeholder="Nama folder + Enter..."
+                className="w-full px-2 py-1 text-xs border border-teal-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <div className="flex items-center justify-end gap-1">
+                <button
+                  type="button"
+                  onClick={() => setInlineAddTarget(null)}
+                  className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={inlineSaving || inlineAddName.trim().length < 2}
+                  onClick={() => handleInlineCreateCategory(headerTab === 'REPORT' ? 'REPORT_FOLDER' : 'TICKET_FOLDER')}
+                  className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
+                >
+                  Buat Folder
+                </button>
+              </div>
+            </div>
+          )}
 
           {headerTab === 'REPORT' ? (
             <div className="space-y-1 text-xs">
@@ -1034,7 +1095,7 @@ function SupervisorReportContent() {
 
               {sidebarMenus.map((menu, idx) => {
                 const isExpanded = expandedMenu === menu.title;
-                const folderTargetType = getTargetTypeFromMenuTitle(menu.title);
+                const folderTargetType = menu.key || getTargetTypeFromMenuTitle(menu.title);
                 const isAddingHere = inlineAddTarget === `REPORT:${menu.title}`;
                 return (
                   <div key={idx}>

@@ -149,6 +149,18 @@ export const TEAM_MEMBERS: TeamMember[] = [
         imageLarge: "/assets/team/ramdani.jpg",
         linkedinUrl: "https://www.linkedin.com/in/ramdani-firman-saputra-3649532b9/",
     },
+    {
+        id: "des-3",
+        name: "Yanuar Rizki Wahyu Adi Setiawan",
+        division: "Design Team",
+        role: "Graphic & UI Designer",
+        quoteHighlight: '"Visual Clarity"',
+        quoteRest: ": Menghadirkan identitas visual yang kuat, rapi, dan berkarakter di setiap sentuhan produk.",
+        bio: "Merancang aset visual dan elemen antarmuka yang komunikatif untuk mendukung pengalaman pengguna Toentoen.",
+        imageThumbnail: "/assets/team/yanuar-setiawan.jpg",
+        imageLarge: "/assets/team/yanuar-setiawan.jpg",
+        linkedinUrl: "#",
+    },
 
     // Quality assurance team
     {

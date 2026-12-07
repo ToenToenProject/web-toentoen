@@ -20,8 +20,8 @@ export const FOOTER_SECTIONS: FooterSection[] = [
     {
         title: 'PRODUK & LAYANAN',
         links: [
-            { label: 'User App', href: '/product' },
-            { label: 'Merchant App', href: '/product' },
+            { label: 'User App', href: 'https://play.google.com/store/apps/details?id=com.toentoen.customer' },
+            { label: 'Merchant App', href: 'https://play.google.com/store/apps/details?id=com.toentoen.merchant' },
             { label: 'Paket Harga Merchant', href: '/product#pricing' },
         ],
     },
