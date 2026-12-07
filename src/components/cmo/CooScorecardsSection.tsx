@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { BASE_URL } from "@/constants/api/admin/login";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { Headphones, Store, Megaphone } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 interface ScoreComponentItem {
   label: string;
@@ -12,10 +12,28 @@ interface ScoreComponentItem {
   normalizedScore: number;
 }
 
+interface MemberScoreRow {
+  id: string;
+  workerId?: string;
+  name: string;
+  role: string;
+  avatar?: string;
+  score: number;
+  maxScore: number;
+  components: ScoreComponentItem[];
+}
+
 interface ScoreCategory {
   score: number;
   maxScore: number;
   components: ScoreComponentItem[];
+  supervisor?: {
+    id: string;
+    name: string;
+    role: string;
+    avatar?: string;
+  };
+  members?: MemberScoreRow[];
 }
 
 interface CooScoresResponse {
@@ -25,9 +43,23 @@ interface CooScoresResponse {
   socialMediaMarketing: ScoreCategory;
 }
 
+const STARTER_AVATAR = "/assets/avatars/starter-photo-profile.jpg";
+
+function safeAvatar(url?: string) {
+  if (!url || url.includes("unsplash.com") || url.includes("pravatar.cc")) {
+    return STARTER_AVATAR;
+  }
+  return url;
+}
+
 export const CooScorecardsSection: React.FC = () => {
   const [data, setData] = useState<CooScoresResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({
+    support: true,
+    sales: true,
+    social: true,
+  });
 
   useEffect(() => {
     let active = true;
@@ -93,28 +125,26 @@ export const CooScorecardsSection: React.FC = () => {
     {
       key: "support",
       divisionName: "Customer Support Score",
-      subtitle: "Skor Maksimal 100",
-      icon: Headphones,
       payload: data.customerSupport,
       colsClass: "sm:grid-cols-4",
     },
     {
       key: "sales",
       divisionName: "Sales & Merchant Partnership Score",
-      subtitle: "Skor Maksimal 100",
-      icon: Store,
       payload: data.salesPartnership,
       colsClass: "sm:grid-cols-5",
     },
     {
       key: "social",
       divisionName: "Social Media Marketing Score",
-      subtitle: "Skor Maksimal 100",
-      icon: Megaphone,
       payload: data.socialMediaMarketing,
       colsClass: "sm:grid-cols-3",
     },
   ];
+
+  const toggleRow = (key: string) => {
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <section className="bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs">
@@ -123,15 +153,15 @@ export const CooScorecardsSection: React.FC = () => {
           Ringkasan Skor Eksekutif (COO)
         </h3>
         <span className="text-[11px] font-medium text-gray-500">
-          Periode {data.period}
+          Periode {data.period} • Skor Maks 100
         </span>
       </div>
 
       <div className="space-y-6">
         {rows.map((row) => {
-          const Icon = row.icon;
-          const score = row.payload?.score ?? 0;
-          const maxScore = row.payload?.maxScore ?? 100;
+          const isExpanded = !!expanded[row.key];
+          const members = row.payload?.members || [];
+          const sup = row.payload?.supervisor;
 
           return (
             <div
@@ -143,29 +173,42 @@ export const CooScorecardsSection: React.FC = () => {
                 {row.divisionName}
               </h4>
 
-              {/* Horizontal Row */}
+              {/* Division / Supervisor Summary Row */}
               <div className="bg-white rounded-lg p-2 hover:bg-gray-50/60 transition-colors">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                  {/* Left: Score Summary & Icon */}
-                  <div className="lg:col-span-3 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-teal-50 border border-teal-200/70 flex items-center justify-center shrink-0 text-[#00A896]">
-                      <Icon className="w-4 h-4" />
+                  {/* Left: Toggle + Supervisor + Team Total Score */}
+                  <div className="lg:col-span-3 flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleRow(row.key)}
+                      className="p-1 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer shrink-0"
+                      title={isExpanded ? "Tutup detail pegawai" : "Lihat per pegawai"}
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                    </button>
+
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
+                      <img
+                        src={safeAvatar(sup?.avatar)}
+                        alt={sup?.name || row.divisionName}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
+
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-base font-extrabold text-gray-900">
-                          {score}
+                      <p className="text-xs font-bold text-gray-900 truncate">
+                        {sup?.name || row.divisionName}
+                      </p>
+                      <p className="text-[11px] text-gray-500 truncate">
+                        {sup?.role || "Lead"} •{" "}
+                        <span className="font-bold text-[#00A896]">
+                          Skor {row.payload.score}/{row.payload.maxScore}
                         </span>
-                        <span className="text-[11px] font-semibold text-gray-400">
-                          / {maxScore}
-                        </span>
-                      </div>
-                      <div className="w-full max-w-[140px] h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1">
-                        <div
-                          className="h-full bg-[#00A896] rounded-full transition-all duration-500"
-                          style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
-                        />
-                      </div>
+                      </p>
                     </div>
                   </div>
 
@@ -187,6 +230,57 @@ export const CooScorecardsSection: React.FC = () => {
                   </div>
                 </div>
               </div>
+
+              {/* Expanded Per-Pegawai Rows */}
+              {isExpanded && members.length > 0 && (
+                <div className="mt-2 pl-6 sm:pl-8 space-y-2 border-l-2 border-teal-100 ml-3">
+                  {members.map((member) => (
+                    <div
+                      key={member.id}
+                      className="bg-gray-50/70 rounded-lg p-2.5 hover:bg-gray-100/70 transition-colors"
+                    >
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                        <div className="lg:col-span-3 flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full overflow-hidden bg-white border border-gray-200 shrink-0">
+                            <img
+                              src={safeAvatar(member.avatar)}
+                              alt={member.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold text-gray-900 truncate">
+                              {member.name}
+                            </p>
+                            <p className="text-[11px] text-gray-500 truncate">
+                              {member.role} •{" "}
+                              <span className="font-bold text-[#00A896]">
+                                {member.score}/{member.maxScore}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className={`lg:col-span-9 grid grid-cols-2 ${row.colsClass} gap-4`}>
+                          {member.components.map((comp) => (
+                            <div key={comp.label} className="flex flex-col">
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                                {comp.label} ({comp.weight}%)
+                              </span>
+                              <span className="text-xs font-bold text-gray-900 mt-0.5">
+                                {comp.rawValue}
+                              </span>
+                              <span className="text-[10px] text-emerald-600 mt-0.5 font-medium">
+                                Skor {comp.normalizedScore}/100
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}
