@@ -27,6 +27,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   const [calendar, setCalendar] = useState<CalendarDay[]>([]);
   const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
   const [exporting, setExporting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [selectedCalendarPost, setSelectedCalendarPost] = useState<CalendarPostItem | null>(null);
 
   const loadOverview = useCallback(async () => {
@@ -43,6 +44,18 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   useEffect(() => {
     loadOverview();
   }, [loadOverview]);
+
+  const handleSyncInsights = async () => {
+    try {
+      setSyncing(true);
+      await smmService.syncAnalytics();
+      await loadOverview();
+    } catch (err) {
+      console.error('Sync insights failed:', err);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const handleExportReport = async () => {
     try {
@@ -81,6 +94,18 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
             onChange={(e) => setSelectedDate(e.target.value)}
             className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-2xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
           />
+
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={handleSyncInsights}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 disabled:opacity-60 text-gray-700 text-xs font-semibold rounded-lg shadow-2xs transition-colors cursor-pointer"
+          >
+            <svg className={`w-3.5 h-3.5 ${syncing ? 'animate-spin text-teal-600' : 'text-gray-500'}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>{syncing ? 'Menyinkronkan...' : 'Sync Insights'}</span>
+          </button>
 
           <button
             type="button"
