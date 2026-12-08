@@ -7,6 +7,7 @@ import { adminApi } from '@/constants/api/admin/report';
 import { KanbanCardSkeleton, KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { useAuth } from '@/context/AuthContext';
+import { isZulhanAccount } from '@/hooks/usePermission';
 import { ADMIN_TABLE_CLASSES, AdminPagination } from '@/components/admin/ui/AdminTable';
 import { getOpsSocket } from '@/lib/socket';
 import { CLevelCategoryManagerModal } from '@/components/admin/report/CLevelCategoryManagerModal';
@@ -160,7 +161,9 @@ function parseBoardColumns(cols: any): BoardItem[] {
 function SupervisorReportContent() {
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const isCLevel = ['C_LEVEL', 'CEO', 'COO'].includes(String(user?.role || '').toUpperCase());
+  const isCLevel =
+    isZulhanAccount(user) ||
+    ['C_LEVEL', 'CEO', 'COO'].includes(String(user?.role || '').toUpperCase());
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [inlineAddTarget, setInlineAddTarget] = useState<string | null>(null);
   const [inlineAddName, setInlineAddName] = useState('');
@@ -843,52 +846,6 @@ function SupervisorReportContent() {
               Support Ticket
             </button>
           </div>
-        </div>
-
-        {/* Right Controls: View Mode Switcher (Table vs Kanban) + Total */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex bg-gray-100 rounded-lg p-0.5 border border-gray-200 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-white text-gray-900 shadow-2xs'
-                  : 'text-gray-500 hover:text-gray-800'
-              }`}
-            >
-              Tabel Queue
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('kanban')}
-              className={`px-3 py-1 rounded-md transition-colors cursor-pointer ${
-                viewMode === 'kanban'
-                  ? 'bg-white text-gray-900 shadow-2xs'
-                  : 'text-gray-500 hover:text-gray-800'
-              }`}
-            >
-              Kanban
-            </button>
-          </div>
-
-          {isCLevel && (
-            <button
-              type="button"
-              onClick={() => setShowCategoryModal(true)}
-              className="border border-teal-600 bg-teal-50 text-teal-800 hover:bg-teal-100 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-            >
-              Kelola Kategori
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={refetchBoard}
-            className="border border-gray-300 bg-white px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
-          >
-            Refresh
-          </button>
         </div>
       </header>
       <CLevelCategoryManagerModal

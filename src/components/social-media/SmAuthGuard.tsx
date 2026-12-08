@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { logoutUser, checkSession } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
+import { isZulhanAccount } from '@/hooks/usePermission';
 import { UserSession } from '@/types/auth';
 import { DashboardShellSkeleton } from '@/components/ui/Skeleton';
 
@@ -63,6 +64,7 @@ export const SmAuthGuard: React.FC<SmAuthGuardProps> = ({ children }) => {
       // Enforce role requirements for social media team and managerial access
       const roleUpper = (activeUser.role || '').toUpperCase();
       const hasSmAccess =
+        isZulhanAccount(activeUser) ||
         roleUpper === 'CONTENT_CREATOR' ||
         roleUpper === 'SMM' ||
         roleUpper === 'SOCIAL_MEDIA' ||

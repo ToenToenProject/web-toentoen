@@ -1,5 +1,29 @@
-export function getDashboardPathByRole(role?: string | null): string {
+export function getDashboardPathByRole(
+  role?: string | null,
+  user?: { email?: string | null; jobTitle?: string | null; workerId?: string | null } | null
+): string {
   const roleUpper = (role || '').toUpperCase();
+  const emailLower = (user?.email || '').toLowerCase();
+  const jobTitleLower = (user?.jobTitle || '').toLowerCase();
+
+  if (
+    roleUpper === 'CEO' ||
+    (roleUpper === 'C_LEVEL' &&
+      (jobTitleLower.includes('ceo') ||
+        jobTitleLower.includes('chief executive') ||
+        emailLower === 'ig.ricky.jo@gmail.com'))
+  ) {
+    return '/ceo';
+  }
+
+  if (
+    roleUpper === 'COO' ||
+    roleUpper.includes('CMO') ||
+    (roleUpper.includes('MARKETING') && !roleUpper.includes('SALES')) ||
+    roleUpper.includes('C_LEVEL')
+  ) {
+    return '/coo';
+  }
 
   if (
     roleUpper === 'SALES_SPV' ||
@@ -10,19 +34,7 @@ export function getDashboardPathByRole(role?: string | null): string {
   }
 
   if (roleUpper === 'SALES' || roleUpper.includes('SALES')) {
-    if (
-    roleUpper === 'BUSINESS_TEAM' ||
-    roleUpper === 'IT_TEAM' ||
-    roleUpper === 'DESIGN_TEAM' ||
-    roleUpper === 'QA_TEAM' ||
-    roleUpper === 'QA' ||
-    roleUpper.includes('BUSINESS') ||
-    roleUpper.includes('DESIGN')
-  ) {
-    return '/profile';
-  }
-
-  return '/sales/staff';
+    return '/sales/staff';
   }
 
   if (
@@ -34,22 +46,9 @@ export function getDashboardPathByRole(role?: string | null): string {
     return '/social-media';
   }
 
-  if (roleUpper === 'CEO') {
-    return '/ceo';
-  }
-
-  if (
-    roleUpper.includes('CMO') ||
-    (roleUpper.includes('MARKETING') && !roleUpper.includes('SALES')) ||
-    roleUpper.includes('C_LEVEL') ||
-    roleUpper === 'COO'
-  ) {
-    return '/coo';
-  }
-
   if (
     roleUpper === 'ADMIN_SPV' ||
-    roleUpper === 'ADMIN_SPV' ||
+    roleUpper === 'SUPERVISOR_ADMIN' ||
     (roleUpper.includes('ADMIN') && (roleUpper.includes('SPV') || roleUpper.includes('SUPERVISOR')))
   ) {
     return '/admin/supervisor';
@@ -77,5 +76,5 @@ export function getDashboardPathByRole(role?: string | null): string {
     return '/profile';
   }
 
-  return '/sales/staff';
+  return '/profile';
 }

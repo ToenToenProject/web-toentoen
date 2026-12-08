@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { BASE_URL } from "@/constants/api/admin/login";
 import { checkSession, logoutUser } from "@/services/authService";
 import { getDashboardPathByRole } from "@/utils/roleRedirect";
+import { isZulhanAccount } from "@/hooks/usePermission";
 import { OperationalTopBar } from "@/components/layout/OperationalTopBar";
 import { MetricCardSkeleton, CmoDivisionSkeleton } from "@/components/ui/Skeleton";
 import {
@@ -139,6 +140,7 @@ export default function CeoPage() {
         const jobTitleLower = String((sessionUser as any).jobTitle || "").toLowerCase();
         const emailLower = String(sessionUser.email || "").toLowerCase();
         const isCeo =
+          isZulhanAccount(sessionUser) ||
           roleUpper === "CEO" ||
           (roleUpper === "C_LEVEL" &&
             (jobTitleLower.includes("ceo") ||

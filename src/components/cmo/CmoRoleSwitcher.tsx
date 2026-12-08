@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePermission } from '@/hooks/usePermission';
+import { usePermission, isZulhanAccount } from '@/hooks/usePermission';
 import { useAuth } from '@/context/AuthContext';
 import { ExternalLink } from 'lucide-react';
 
@@ -28,6 +28,7 @@ export const CmoRoleSwitcher: React.FC<CmoRoleSwitcherProps> = ({ active }) => {
   const emailLower = String(user?.email || '').toLowerCase();
   const canSeeCeo =
     roleUpper === 'CEO' ||
+    isZulhanAccount(user) ||
     (roleUpper === 'C_LEVEL' &&
       (jobTitleLower.includes('ceo') ||
         jobTitleLower.includes('chief executive') ||

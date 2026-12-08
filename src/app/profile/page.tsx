@@ -16,6 +16,7 @@ import { ImageCropModal } from "@/components/ui/ImageCropModal";
 import { ProfilePageSkeleton } from "@/components/ui/Skeleton";
 import { DIVISIONS } from "@/constants/team";
 import { getDashboardPathByRole } from "@/utils/roleRedirect";
+import { isZulhanAccount } from "@/hooks/usePermission";
 import {
   Camera,
   CheckCircle2,
@@ -332,6 +333,10 @@ export default function TeamProfilePage() {
   const hasSeparateDashboard = dashboardPath !== "/profile";
   const previewAvatar = profile.avatarUrl || STARTER_AVATAR;
   const previewTeamPhoto = profile.teamPhotoUrl || profile.avatarUrl || STARTER_AVATAR;
+  const isZulhan = isZulhanAccount(profile);
+  const effectiveDashboardPath = isZulhan ? "/ceo" : dashboardPath;
+  const showDashboardLink = hasSeparateDashboard || isZulhan;
+
   const normalizedRole = (profile.role || "").toUpperCase();
 
   const renderRoleSidebar = () => {
@@ -377,16 +382,16 @@ export default function TeamProfilePage() {
           />
         </div>
         <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-4">
-          {hasSeparateDashboard && (
+          {showDashboardLink && (
             <Link
-              href={dashboardPath}
+              href={effectiveDashboardPath}
               aria-label="Dashboard"
               className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
             >
               <LayoutGrid className="h-5 w-5" />
               <span className="text-[10px] font-medium leading-none md:hidden">Dashboard</span>
               <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
-                Dashboard
+                {isZulhan ? "CEO Organization Directory" : "Dashboard"}
               </span>
             </Link>
           )}

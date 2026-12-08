@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { logoutUser, checkSession } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
+import { isZulhanAccount } from '@/hooks/usePermission';
 import { UserSession } from '@/types/auth';
 import { DashboardShellSkeleton } from '@/components/ui/Skeleton';
 
@@ -74,6 +75,7 @@ export const CmoAuthGuard: React.FC<CmoAuthGuardProps> = ({ children }) => {
       // Enforce role requirements for CMO and managerial access
       const roleUpper = (activeUser.role || '').toUpperCase();
       const hasCmoAccess =
+        isZulhanAccount(activeUser) ||
         roleUpper === 'C_LEVEL' ||
         roleUpper === 'COO' ||
         roleUpper === 'CEO' ||

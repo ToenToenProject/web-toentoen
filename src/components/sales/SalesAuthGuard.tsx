@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { logoutUser, checkSession } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
+import { isZulhanAccount } from '@/hooks/usePermission';
 import { UserSession } from '@/types/auth';
 import { DashboardShellSkeleton } from '@/components/ui/Skeleton';
 
@@ -79,6 +80,7 @@ export const SalesAuthGuard: React.FC<SalesAuthGuardProps> = ({ allowedRoles, ch
       const isSupervisor = userRole.includes('SUPERVISOR') || userRole.includes('SPV') || userRole === 'SALES_SPV';
       const isSalesStaff = userRole === 'SALES' || userRole.includes('SALES');
       const isSuperAdmin =
+        isZulhanAccount(activeUser) ||
         userRole === 'SUPER_ADMIN' ||
         userRole === 'C_LEVEL' ||
         userRole === 'CMO' ||

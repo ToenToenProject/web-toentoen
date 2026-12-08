@@ -272,7 +272,13 @@ export const SmChatView: React.FC = () => {
                       }}
                       className="w-9 h-9 rounded-full object-cover border border-gray-200"
                     />
-                    <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
+                    <span
+                      className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full text-white flex items-center justify-center text-[9px] font-bold ${
+                        (contact.channel || '').toLowerCase() === 'instagram'
+                          ? 'bg-pink-600'
+                          : 'bg-blue-600'
+                      }`}
+                    >
                       {(contact.channel || 'F').charAt(0).toUpperCase()}
                     </span>
                   </div>

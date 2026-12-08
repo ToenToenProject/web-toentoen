@@ -47,8 +47,8 @@ export default function LoginPage() {
         document.cookie = `token=true; path=/; max-age=86400; SameSite=Lax`;
       }
 
-      const userRole = response.data?.user?.role;
-      router.push(getDashboardPathByRole(userRole));
+      const loggedUser = response.data?.user;
+      router.push(getDashboardPathByRole(loggedUser?.role, loggedUser));
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
