@@ -38,11 +38,12 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
   onSync,
   syncing = false,
 }) => {
-  const [selectedPlatform, setSelectedPlatform] = useState<"instagram" | "tiktok">("instagram");
+  const [selectedPlatform, setSelectedPlatform] = useState<"instagram" | "facebook" | "tiktok">("instagram");
   const [chartSeries, setChartSeries] = useState<"both" | "views" | "viewers">("both");
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const igData = insightsByPlatform?.instagram;
+  const fbData = insightsByPlatform?.facebook;
   const ttData = insightsByPlatform?.tiktok;
 
   const activeData: PlatformInsightsData =
@@ -60,6 +61,21 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
           insightsSyncedAt: insightsChart?.insightsSyncedAt || null,
           daily: insightsChart?.daily || [],
           byContentType: insightsChart?.byContentType || { stories: 0, posts: 0, reels: 0, live: 0 },
+        }
+      : selectedPlatform === "facebook"
+      ? fbData || {
+          platform: "Facebook",
+          handle: "",
+          accountName: "Facebook",
+          followers: 0,
+          followerGrowthPct: 0,
+          totalViews30d: 0,
+          uniqueViewers30d: 0,
+          likesCount: 0,
+          videoCount: 0,
+          insightsSyncedAt: null,
+          daily: [],
+          byContentType: { stories: 0, posts: 0, reels: 0, live: 0 },
         }
       : ttData || {
           platform: "Tiktok",
@@ -175,6 +191,24 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
           <button
             type="button"
             onClick={() => {
+              setSelectedPlatform("facebook");
+              setHoveredIdx(null);
+            }}
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              selectedPlatform === "facebook"
+                ? "bg-[#1877F2] text-white shadow-xs"
+                : "bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100"
+            }`}
+          >
+            <span>Facebook</span>
+            {fbData?.handle && (
+              <span className="opacity-90 font-medium text-[11px]">{fbData.handle}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setSelectedPlatform("tiktok");
               setHoveredIdx(null);
             }}
@@ -201,7 +235,11 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         <div className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-              {selectedPlatform === "instagram" ? "IG VIEWS (30 HARI)" : "TIKTOK VIDEO VIEWS (30 HARI)"}
+              {selectedPlatform === "instagram"
+                ? "IG VIEWS (30 HARI)"
+                : selectedPlatform === "facebook"
+                ? "FB IMPRESSIONS / VIEWS (30 HARI)"
+                : "TIKTOK VIDEO VIEWS (30 HARI)"}
             </span>
             <span className="w-2 h-2 rounded-full bg-[#00A896]" />
           </div>
@@ -211,15 +249,17 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
           <span className="text-xs text-gray-500 block mt-1">
             {selectedPlatform === "instagram"
               ? "Total tayangan Story, Post, & Reels 30 hari"
+              : selectedPlatform === "facebook"
+              ? "Total tayangan / impresi Halaman Facebook 30 hari"
               : "Total tayangan video yang dipublish 30 hari"}
           </span>
         </div>
 
-        {selectedPlatform === "instagram" ? (
+        {selectedPlatform === "instagram" || selectedPlatform === "facebook" ? (
           <div className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                IG UNIQUE VIEWERS (30 HARI)
+                {selectedPlatform === "instagram" ? "IG UNIQUE VIEWERS (30 HARI)" : "FB UNIQUE VIEWERS (30 HARI)"}
               </span>
               <span className="w-2 h-2 rounded-full bg-indigo-500" />
             </div>
@@ -249,7 +289,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
 
         <div className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
           <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">
-            FOLLOWERS ({selectedPlatform === "instagram" ? "INSTAGRAM" : "TIKTOK"})
+            FOLLOWERS ({selectedPlatform === "instagram" ? "INSTAGRAM" : selectedPlatform === "facebook" ? "FACEBOOK" : "TIKTOK"})
           </span>
           <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums mt-1">
             {(activeData.followers || 0).toLocaleString("id-ID")}
@@ -270,7 +310,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h3 className="text-sm font-bold text-gray-900">
-              Grafik Garis Koordinat — {selectedPlatform === "instagram" ? "Instagram" : "TikTok"}
+              Grafik Garis Koordinat — {selectedPlatform === "instagram" ? "Instagram" : selectedPlatform === "facebook" ? "Facebook" : "TikTok"}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
               {activeData.insightsSyncedAt
@@ -282,7 +322,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
             </p>
           </div>
 
-          {selectedPlatform === "instagram" && (
+          {(selectedPlatform === "instagram" || selectedPlatform === "facebook") && (
             <div className="inline-flex items-center bg-gray-100 p-0.5 rounded-lg self-start sm:self-auto">
               {(
                 [
@@ -311,7 +351,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         {daily.length === 0 ? (
           <div className="py-12 text-center border border-dashed border-gray-200 rounded-xl bg-gray-50/60">
             <p className="text-xs font-semibold text-gray-600">
-              Belum ada data koordinat harian untuk {selectedPlatform === "instagram" ? "Instagram" : "TikTok"}.
+              Belum ada data koordinat harian untuk {selectedPlatform === "instagram" ? "Instagram" : selectedPlatform === "facebook" ? "Facebook" : "TikTok"}.
             </p>
             <p className="text-[11px] text-gray-400 mt-1">
               {selectedPlatform === "tiktok"
@@ -343,7 +383,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                       Y (Views): {hoveredItem.views.toLocaleString("id-ID")}
                     </span>
                   )}
-                  {selectedPlatform === "instagram" &&
+                  {(selectedPlatform === "instagram" || selectedPlatform === "facebook") &&
                     (effectiveSeries === "both" || effectiveSeries === "viewers") && (
                       <span className="text-indigo-600 font-semibold">
                         Y (Viewers): {hoveredItem.viewers.toLocaleString("id-ID")}
@@ -359,7 +399,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                 <span className="inline-flex items-center gap-1 text-[#00A896]">
                   <span className="w-2.5 h-0.5 bg-[#00A896] inline-block" /> Views
                 </span>
-                {selectedPlatform === "instagram" && (
+                {(selectedPlatform === "instagram" || selectedPlatform === "facebook") && (
                   <span className="inline-flex items-center gap-1 text-indigo-600">
                     <span className="w-2.5 h-0.5 bg-indigo-500 inline-block" /> Viewers
                   </span>
@@ -471,7 +511,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                 </text>
 
                 {/* Coordinate Lines */}
-                {selectedPlatform === "instagram" &&
+                {(selectedPlatform === "instagram" || selectedPlatform === "facebook") &&
                   (effectiveSeries === "both" || effectiveSeries === "viewers") && (
                     <path
                       d={buildPath("viewers")}
@@ -535,7 +575,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                           strokeWidth={2}
                         />
                       )}
-                      {selectedPlatform === "instagram" &&
+                      {(selectedPlatform === "instagram" || selectedPlatform === "facebook") &&
                         (effectiveSeries === "both" || effectiveSeries === "viewers") && (
                           <circle
                             cx={cx}
