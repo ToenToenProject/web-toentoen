@@ -10,7 +10,9 @@ import {
   DivisionChannelRow,
 } from '@/constants/cmoData';
 import { cmoService } from '@/services/cmoService';
+import { smmService } from '@/services/smmService';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
+import { SmAnalyticsTab, SmmInsightsChartData } from '@/components/social-media/SmAnalyticsTab';
 
 const getSafeAvatar = (url?: string) => {
   if (!url || url.includes('unsplash.com') || url.includes('pravatar.cc') || url.includes('dummy')) {
@@ -47,16 +49,32 @@ export const CmoSocialMediaTabView: React.FC = () => {
   const [calendar, setCalendar] = useState<CalendarDay[]>([]);
   const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
   const [divisionChannels, setDivisionChannels] = useState<DivisionChannelRow[]>([]);
+  const [insightsChart, setInsightsChart] = useState<SmmInsightsChartData | null>(null);
+  const [activeTab, setActiveTab] = useState<'overview' | 'analytics'>('overview');
+  const [syncing, setSyncing] = useState(false);
   const [selectedCalendarPost, setSelectedCalendarPost] = useState<CalendarPostItem | null>(null);
 
   const loadSocialOverview = useCallback(async () => {
     const data = await cmoService.getSocialOverview(calendarView, selectedDate);
     if (!data) return;
     if (Array.isArray(data.kpis)) setKpis(data.kpis);
+    if (data.insightsChart) setInsightsChart(data.insightsChart);
     if (Array.isArray(data.calendar)) setCalendar(data.calendar);
     if (Array.isArray(data.teamCapacity)) setTeamMembers(data.teamCapacity);
     if (Array.isArray(data.divisionChannels)) setDivisionChannels(data.divisionChannels);
   }, [calendarView, selectedDate]);
+
+  const handleSyncInsights = async () => {
+    try {
+      setSyncing(true);
+      await smmService.syncAnalytics();
+      await loadSocialOverview();
+    } catch (err) {
+      console.error('Sync insights failed:', err);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   useEffect(() => {
     loadSocialOverview();
@@ -137,6 +155,40 @@ export const CmoSocialMediaTabView: React.FC = () => {
         </div>
       </div>
 
+      {/* Sub-Tabs: Ringkasan | Analytics */}
+      <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('overview')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            activeTab === 'overview'
+              ? 'bg-[#00A896] text-white shadow-2xs'
+              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          Ringkasan
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('analytics')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            activeTab === 'analytics'
+              ? 'bg-[#00A896] text-white shadow-2xs'
+              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          Analytics
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? (
+        <SmAnalyticsTab
+          insightsChart={insightsChart}
+          onSync={handleSyncInsights}
+          syncing={syncing}
+        />
+      ) : (
+        <>
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {kpis.map((metric: SocialMetric, idx: number) => (
@@ -413,6 +465,8 @@ export const CmoSocialMediaTabView: React.FC = () => {
           )}
         </div>
       </div>
+        </>
+      )}
 
       {/* Modal Popup Date Picker */}
       <DatePickerModal

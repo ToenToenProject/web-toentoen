@@ -8,6 +8,7 @@ import {
   SocialTeamMember,
 } from '@/constants/socialMediaData';
 import { smmService } from '@/services/smmService';
+import { SmAnalyticsTab, SmmInsightsChartData } from './SmAnalyticsTab';
 
 interface SmDashboardViewProps {
   onCreatePost?: () => void;
@@ -26,6 +27,8 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   ]);
   const [calendar, setCalendar] = useState<CalendarDay[]>([]);
   const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
+  const [insightsChart, setInsightsChart] = useState<SmmInsightsChartData | null>(null);
+  const [activeTab, setActiveTab] = useState<'overview' | 'analytics'>('overview');
   const [exporting, setExporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [selectedCalendarPost, setSelectedCalendarPost] = useState<CalendarPostItem | null>(null);
@@ -34,6 +37,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
     try {
       const data = await smmService.getOverview(selectedDate, calendarView);
       if (Array.isArray(data?.kpis)) setKpis(data.kpis);
+      if (data?.insightsChart) setInsightsChart(data.insightsChart);
       if (Array.isArray(data?.calendar)) setCalendar(data.calendar);
       if (Array.isArray(data?.teamCapacity)) setTeamMembers(data.teamCapacity);
     } catch (err) {
@@ -121,6 +125,40 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         </div>
       </div>
 
+      {/* Dashboard Sub-Tabs */}
+      <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+        <button
+          type="button"
+          onClick={() => setActiveTab('overview')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            activeTab === 'overview'
+              ? 'bg-[#00A896] text-white shadow-2xs'
+              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          Ringkasan
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('analytics')}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+            activeTab === 'analytics'
+              ? 'bg-[#00A896] text-white shadow-2xs'
+              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+          }`}
+        >
+          Analytics
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? (
+        <SmAnalyticsTab
+          insightsChart={insightsChart}
+          onSync={handleSyncInsights}
+          syncing={syncing}
+        />
+      ) : (
+        <>
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {kpis.map((metric: SocialMetric, idx: number) => (
@@ -298,6 +336,8 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* Calendar Post Detail Modal */}
       {selectedCalendarPost && (
