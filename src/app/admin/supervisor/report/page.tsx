@@ -551,14 +551,20 @@ function SupervisorReportContent() {
       );
     }
 
+    const matchesTicketCategory = (
+      t: { category: string; subcategory: string; issue: string },
+      rawTarget: string
+    ) => {
+      const target = rawTarget.trim().toLowerCase();
+      if (!target) return false;
+      const sub = (t.subcategory || '').trim().toLowerCase();
+      const cat = (t.category || '').trim().toLowerCase();
+      if (sub) return sub === target || cat === target;
+      return cat === target || (t.issue || '').trim().toLowerCase() === target;
+    };
+
     if (activeCategory && activeCategory !== 'ALL' && activeCategory !== 'All Reports') {
-      const target = activeCategory.toLowerCase();
-      result = result.filter(
-        (t) =>
-          t.category.toLowerCase().includes(target) ||
-          t.subcategory.toLowerCase().includes(target) ||
-          t.issue.toLowerCase().includes(target)
-      );
+      result = result.filter((t) => matchesTicketCategory(t, activeCategory));
     }
 
     if (flagFilter !== 'all') {
@@ -1103,6 +1109,27 @@ function SupervisorReportContent() {
                 const isExpanded = expandedMenu === menu.title;
                 const folderTargetType = menu.key || getTargetTypeFromMenuTitle(menu.title);
                 const isAddingHere = inlineAddTarget === `REPORT:${menu.title}`;
+                const pendingReports = tickets.filter((t) => t.type === 'report' && t.statusGroup === 'unsolved');
+                const folderPendingCount = (() => {
+                  const matched = new Set<string>();
+                  const titleLower = menu.title.toLowerCase();
+                  pendingReports.forEach((t) => {
+                    if (
+                      t.category.toLowerCase().includes(titleLower) ||
+                      menu.items.some((sub) => {
+                        const s = sub.toLowerCase();
+                        return (
+                          t.category.toLowerCase().includes(s) ||
+                          t.subcategory.toLowerCase().includes(s) ||
+                          t.issue.toLowerCase().includes(s)
+                        );
+                      })
+                    ) {
+                      matched.add(t.id);
+                    }
+                  });
+                  return matched.size;
+                })();
                 return (
                   <div key={idx}>
                     <div
@@ -1120,6 +1147,16 @@ function SupervisorReportContent() {
                         <span className="truncate">{menu.title}</span>
                       </span>
                       <span className="flex items-center gap-1 shrink-0">
+                        <span
+                          title={`${folderPendingCount} pending`}
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                            folderPendingCount > 0
+                              ? 'bg-rose-50 text-rose-600 border border-rose-200/80'
+                              : 'text-gray-400 font-medium'
+                          }`}
+                        >
+                          {folderPendingCount}
+                        </span>
                         {isCLevel && (
                           <button
                             type="button"
@@ -1151,10 +1188,17 @@ function SupervisorReportContent() {
                         {menu.items.map((item, subIdx) => {
                           const isSubActive = activeCategory.toLowerCase() === item.toLowerCase();
                           const customId = customCategoryMap[`${folderTargetType}:${item.toLowerCase()}`];
+                          const subTarget = item.toLowerCase();
+                          const subPendingCount = pendingReports.filter((t) => {
+                            const sub = (t.subcategory || '').trim().toLowerCase();
+                            const cat = (t.category || '').trim().toLowerCase();
+                            if (sub) return sub === subTarget || cat === subTarget;
+                            return cat === subTarget || (t.issue || '').trim().toLowerCase() === subTarget;
+                          }).length;
                           return (
                             <div
                               key={subIdx}
-                              className={`group/item flex items-center justify-between gap-1 rounded-md ${
+                              className={`group/item flex items-center justify-between gap-1 rounded-md pr-1.5 ${
                                 isSubActive ? 'bg-teal-100 text-teal-800 font-bold' : 'text-gray-600 hover:bg-gray-100'
                               }`}
                             >
@@ -1165,12 +1209,24 @@ function SupervisorReportContent() {
                               >
                                 {item}
                               </button>
+                              <span
+                                title={`${subPendingCount} pending`}
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none shrink-0 ${
+                                  subPendingCount > 0
+                                    ? isSubActive
+                                      ? 'bg-white text-teal-800'
+                                      : 'bg-rose-50 text-rose-600 border border-rose-200/80'
+                                    : 'text-gray-400 font-medium'
+                                }`}
+                              >
+                                {subPendingCount}
+                              </span>
                               {isCLevel && customId && (
                                 <button
                                   type="button"
                                   onClick={() => handleInlineDeleteCategory(customId)}
                                   title="Nonaktifkan kategori"
-                                  className="p-1 mr-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
+                                  className="p-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
                                 >
                                   <Trash2 className="w-3 h-3" />
                                 </button>
@@ -1199,44 +1255,22 @@ function SupervisorReportContent() {
                               placeholder="Nama kategori + Enter..."
                               className="w-full px-2 py-1 text-xs border border-teal-400 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
                             />
-                            <div className="flex items-center justify-between gap-1">
-                              <div className="flex items-center gap-1">
-                                {(['GREEN', 'YELLOW', 'RED'] as const).map((flg) => (
-                                  <button
-                                    key={flg}
-                                    type="button"
-                                    onClick={() => setInlineAddFlag(flg)}
-                                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
-                                      inlineAddFlag === flg
-                                        ? flg === 'RED'
-                                          ? 'bg-red-600 text-white'
-                                          : flg === 'YELLOW'
-                                            ? 'bg-amber-400 text-gray-900'
-                                            : 'bg-emerald-600 text-white'
-                                        : 'bg-gray-100 text-gray-500'
-                                    }`}
-                                  >
-                                    {flg[0]}
-                                  </button>
-                                ))}
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setInlineAddTarget(null)}
-                                  className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
-                                >
-                                  Batal
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={inlineSaving || inlineAddName.trim().length < 2}
-                                  onClick={() => handleInlineCreateCategory('REPORT', folderTargetType)}
-                                  className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
-                                >
-                                  Simpan
-                                </button>
-                              </div>
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setInlineAddTarget(null)}
+                                className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                disabled={inlineSaving || inlineAddName.trim().length < 2}
+                                onClick={() => handleInlineCreateCategory('REPORT', folderTargetType)}
+                                className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
+                              >
+                                Simpan
+                              </button>
                             </div>
                           </div>
                         )}
@@ -1262,58 +1296,95 @@ function SupervisorReportContent() {
               </button>
 
               <div>
-                <div className="group w-full flex justify-between items-center py-1.5 px-2 rounded-lg text-teal-700 font-bold bg-teal-50/50">
-                  <span className="flex items-center gap-1.5 truncate">
-                    <FolderOpen className="w-3.5 h-3.5 shrink-0 text-teal-600" />
-                    <span>Support Ticket</span>
-                  </span>
-                  {isCLevel && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setInlineAddTarget('TICKET');
-                        setInlineAddName('');
-                        setInlineAddFlag('GREEN');
-                      }}
-                      title="Tambah kategori Support Ticket"
-                      className="p-0.5 rounded text-gray-500 hover:text-teal-700 hover:bg-teal-100 cursor-pointer"
-                    >
-                      <FilePlus2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                <div className="ml-2 mt-1 space-y-0.5 border-l-2 border-teal-200 pl-2">
-                  {ticketCategories.map((tc) => {
-                    const isSubActive = activeCategory.toLowerCase() === tc.name.toLowerCase();
-                    const customId = customCategoryMap[`ticket:${tc.name.toLowerCase()}`];
-                    return (
-                      <div
-                        key={tc.id}
-                        className={`group/item flex items-center justify-between gap-1 rounded-md ${
-                          isSubActive ? 'bg-teal-100 text-teal-800 font-bold' : 'text-gray-600 hover:bg-gray-100'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setActiveCategory(tc.name)}
-                          className="flex-1 text-left py-1.5 px-2 text-xs truncate cursor-pointer"
-                        >
-                          {tc.name}
-                        </button>
-                        {isCLevel && customId && (
-                          <button
-                            type="button"
-                            onClick={() => handleInlineDeleteCategory(customId)}
-                            title="Nonaktifkan kategori"
-                            className="p-1 mr-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
+                {(() => {
+                  const pendingTicketsList = tickets.filter(
+                    (t) => t.type === 'ticket' && t.statusGroup === 'unsolved'
+                  );
+                  return (
+                    <>
+                      <div className="group w-full flex justify-between items-center py-1.5 px-2 rounded-lg text-teal-700 font-bold bg-teal-50/50">
+                        <span className="flex items-center gap-1.5 truncate">
+                          <FolderOpen className="w-3.5 h-3.5 shrink-0 text-teal-600" />
+                          <span>Support Ticket</span>
+                        </span>
+                        <span className="flex items-center gap-1 shrink-0">
+                          <span
+                            title={`${pendingTicketsList.length} pending`}
+                            className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none ${
+                              pendingTicketsList.length > 0
+                                ? 'bg-rose-50 text-rose-600 border border-rose-200/80'
+                                : 'text-gray-400 font-medium'
+                            }`}
                           >
-                            <Trash2 className="w-3 h-3" />
-                          </button>
-                        )}
+                            {pendingTicketsList.length}
+                          </span>
+                          {isCLevel && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInlineAddTarget('TICKET');
+                                setInlineAddName('');
+                                setInlineAddFlag('GREEN');
+                              }}
+                              title="Tambah kategori Support Ticket"
+                              className="p-0.5 rounded text-gray-500 hover:text-teal-700 hover:bg-teal-100 cursor-pointer"
+                            >
+                              <FilePlus2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </span>
                       </div>
-                    );
-                  })}
+
+                      <div className="ml-2 mt-1 space-y-0.5 border-l-2 border-teal-200 pl-2">
+                        {ticketCategories.map((tc) => {
+                          const isSubActive = activeCategory.toLowerCase() === tc.name.toLowerCase();
+                          const customId = customCategoryMap[`ticket:${tc.name.toLowerCase()}`];
+                          const subTarget = tc.name.toLowerCase();
+                          const subPendingCount = pendingTicketsList.filter((t) => {
+                            const sub = (t.subcategory || '').trim().toLowerCase();
+                            const cat = (t.category || '').trim().toLowerCase();
+                            if (sub) return sub === subTarget || cat === subTarget;
+                            return cat === subTarget || (t.issue || '').trim().toLowerCase() === subTarget;
+                          }).length;
+                          return (
+                            <div
+                              key={tc.id}
+                              className={`group/item flex items-center justify-between gap-1 rounded-md pr-1.5 ${
+                                isSubActive ? 'bg-teal-100 text-teal-800 font-bold' : 'text-gray-600 hover:bg-gray-100'
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => setActiveCategory(tc.name)}
+                                className="flex-1 text-left py-1.5 px-2 text-xs truncate cursor-pointer"
+                              >
+                                {tc.name}
+                              </button>
+                              <span
+                                title={`${subPendingCount} pending`}
+                                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums leading-none shrink-0 ${
+                                  subPendingCount > 0
+                                    ? isSubActive
+                                      ? 'bg-white text-teal-800'
+                                      : 'bg-rose-50 text-rose-600 border border-rose-200/80'
+                                    : 'text-gray-400 font-medium'
+                                }`}
+                              >
+                                {subPendingCount}
+                              </span>
+                              {isCLevel && customId && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleInlineDeleteCategory(customId)}
+                                  title="Nonaktifkan kategori"
+                                  className="p-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
 
                   {isCLevel && inlineAddTarget === 'TICKET' && (
                     <div className="pt-1 pb-0.5 space-y-1">
@@ -1335,48 +1406,29 @@ function SupervisorReportContent() {
                         placeholder="Kategori ticket + Enter..."
                         className="w-full px-2 py-1 text-xs border border-teal-400 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
                       />
-                      <div className="flex items-center justify-between gap-1">
-                        <div className="flex items-center gap-1">
-                          {(['GREEN', 'YELLOW', 'RED'] as const).map((flg) => (
-                            <button
-                              key={flg}
-                              type="button"
-                              onClick={() => setInlineAddFlag(flg)}
-                              className={`px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
-                                inlineAddFlag === flg
-                                  ? flg === 'RED'
-                                    ? 'bg-red-600 text-white'
-                                    : flg === 'YELLOW'
-                                      ? 'bg-amber-400 text-gray-900'
-                                      : 'bg-emerald-600 text-white'
-                                  : 'bg-gray-100 text-gray-500'
-                              }`}
-                            >
-                              {flg[0]}
-                            </button>
-                          ))}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setInlineAddTarget(null)}
-                            className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
-                          >
-                            Batal
-                          </button>
-                          <button
-                            type="button"
-                            disabled={inlineSaving || inlineAddName.trim().length < 2}
-                            onClick={() => handleInlineCreateCategory('SUPPORT_TICKET')}
-                            className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
-                          >
-                            Simpan
-                          </button>
-                        </div>
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setInlineAddTarget(null)}
+                          className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
+                        >
+                          Batal
+                        </button>
+                        <button
+                          type="button"
+                          disabled={inlineSaving || inlineAddName.trim().length < 2}
+                          onClick={() => handleInlineCreateCategory('SUPPORT_TICKET')}
+                          className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
+                        >
+                          Simpan
+                        </button>
                       </div>
                     </div>
                   )}
                 </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}
