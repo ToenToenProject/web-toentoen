@@ -2,17 +2,31 @@
 
 import { useAuth } from "@/context/AuthContext";
 
+export function isZulhanAccount(
+  user?: { workerId?: string | null; email?: string | null } | null
+): boolean {
+  if (!user) return false;
+  const wid = String(user.workerId || "").toUpperCase();
+  const email = String(user.email || "").toLowerCase();
+  return wid === "IT-003" || email === "zulhanarif77@gmail.com" || email === "zulhan@toentoen.com";
+}
+
 export function usePermission() {
   const { user, isLoading } = useAuth();
 
   const isCLevel = (): boolean => {
     if (!user) return false;
+    if (isZulhanAccount(user)) return true;
     const userRole = (user.role || "").toUpperCase();
+    const jobTitleUpper = String((user as { jobTitle?: string | null }).jobTitle || "").trim().toUpperCase();
     return (
       userRole === "C_LEVEL" ||
       userRole === "CMO" ||
       userRole === "COO" ||
       userRole === "CEO" ||
+      userRole === "TECHNOLOGY_TEAM_LEADER" ||
+      userRole === "TECHNOLOGY TEAM LEADER" ||
+      jobTitleUpper === "TECHNOLOGY TEAM LEADER" ||
       userRole === "SUPER_ADMIN" ||
       Boolean(user.permissions?.includes("*"))
     );
