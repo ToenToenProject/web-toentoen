@@ -8,7 +8,7 @@ import {
   SocialTeamMember,
 } from '@/constants/socialMediaData';
 import { smmService } from '@/services/smmService';
-import { SmAnalyticsTab, SmmInsightsChartData } from './SmAnalyticsTab';
+import { SmAnalyticsTab, SmmInsightsChartData, PlatformInsightsData } from './SmAnalyticsTab';
 
 interface SmDashboardViewProps {
   onCreatePost?: () => void;
@@ -28,6 +28,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   const [calendar, setCalendar] = useState<CalendarDay[]>([]);
   const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
   const [insightsChart, setInsightsChart] = useState<SmmInsightsChartData | null>(null);
+  const [insightsByPlatform, setInsightsByPlatform] = useState<Record<string, PlatformInsightsData> | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'analytics'>('overview');
   const [exporting, setExporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -38,6 +39,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
       const data = await smmService.getOverview(selectedDate, calendarView);
       if (Array.isArray(data?.kpis)) setKpis(data.kpis);
       if (data?.insightsChart) setInsightsChart(data.insightsChart);
+      if (data?.insightsByPlatform) setInsightsByPlatform(data.insightsByPlatform);
       if (Array.isArray(data?.calendar)) setCalendar(data.calendar);
       if (Array.isArray(data?.teamCapacity)) setTeamMembers(data.teamCapacity);
     } catch (err) {
@@ -154,6 +156,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
       {activeTab === 'analytics' ? (
         <SmAnalyticsTab
           insightsChart={insightsChart}
+          insightsByPlatform={insightsByPlatform}
           onSync={handleSyncInsights}
           syncing={syncing}
         />

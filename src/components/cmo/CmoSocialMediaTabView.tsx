@@ -12,7 +12,7 @@ import {
 import { cmoService } from '@/services/cmoService';
 import { smmService } from '@/services/smmService';
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
-import { SmAnalyticsTab, SmmInsightsChartData } from '@/components/social-media/SmAnalyticsTab';
+import { SmAnalyticsTab, SmmInsightsChartData, PlatformInsightsData } from '@/components/social-media/SmAnalyticsTab';
 
 const getSafeAvatar = (url?: string) => {
   if (!url || url.includes('unsplash.com') || url.includes('pravatar.cc') || url.includes('dummy')) {
@@ -50,6 +50,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
   const [teamMembers, setTeamMembers] = useState<SocialTeamMember[]>([]);
   const [divisionChannels, setDivisionChannels] = useState<DivisionChannelRow[]>([]);
   const [insightsChart, setInsightsChart] = useState<SmmInsightsChartData | null>(null);
+  const [insightsByPlatform, setInsightsByPlatform] = useState<Record<string, PlatformInsightsData> | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'analytics'>('overview');
   const [syncing, setSyncing] = useState(false);
   const [selectedCalendarPost, setSelectedCalendarPost] = useState<CalendarPostItem | null>(null);
@@ -59,6 +60,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
     if (!data) return;
     if (Array.isArray(data.kpis)) setKpis(data.kpis);
     if (data.insightsChart) setInsightsChart(data.insightsChart);
+    if (data.insightsByPlatform) setInsightsByPlatform(data.insightsByPlatform);
     if (Array.isArray(data.calendar)) setCalendar(data.calendar);
     if (Array.isArray(data.teamCapacity)) setTeamMembers(data.teamCapacity);
     if (Array.isArray(data.divisionChannels)) setDivisionChannels(data.divisionChannels);
@@ -184,6 +186,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
       {activeTab === 'analytics' ? (
         <SmAnalyticsTab
           insightsChart={insightsChart}
+          insightsByPlatform={insightsByPlatform}
           onSync={handleSyncInsights}
           syncing={syncing}
         />
