@@ -408,7 +408,7 @@ export default function CeoPage() {
                           className="flex items-center gap-2.5 bg-white hover:border-teal-400 border border-gray-200 rounded-lg px-3 py-1.5 transition-colors text-left cursor-pointer"
                         >
                           <img
-                            src={safeAvatar(orgData.cooHead.avatarUrl || orgData.cooHead.teamPhotoUrl)}
+                            src={safeAvatar(orgData.cooHead.avatarUrl)}
                             alt={orgData.cooHead.name}
                             className="w-7 h-7 rounded-full object-cover border border-gray-200"
                           />
@@ -435,13 +435,17 @@ export default function CeoPage() {
                             {/* Division Header Row */}
                             <div className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-gray-50/60 transition-colors">
                               <div className="flex items-center gap-3 min-w-0">
-                                <button
-                                  type="button"
-                                  onClick={() => setExpanded((p) => ({ ...p, [div.id]: !p[div.id] }))}
-                                  className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
-                                >
-                                  {isExp ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                                </button>
+                                {div.members.length > 0 ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpanded((p) => ({ ...p, [div.id]: !p[div.id] }))}
+                                    className="p-1 rounded text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                                  >
+                                    {isExp ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                  </button>
+                                ) : (
+                                  <span className="w-6 shrink-0" aria-hidden="true" />
+                                )}
                                 <div>
                                   <div className="flex items-center gap-2">
                                     <h3 className="text-xs sm:text-sm font-bold text-gray-900">{div.name}</h3>
@@ -565,7 +569,7 @@ export default function CeoPage() {
                                     >
                                       <div className="flex items-center gap-2.5 min-w-0">
                                         <img
-                                          src={safeAvatar(m.teamPhotoUrl || m.avatarUrl)}
+                                          src={safeAvatar(m.avatarUrl)}
                                           alt={m.name}
                                           className="w-9 h-9 rounded-full object-cover border border-gray-200 shrink-0"
                                         />
@@ -602,7 +606,7 @@ export default function CeoPage() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <div className="flex items-center gap-3">
                 <img
-                  src={safeAvatar(selectedMember.avatarUrl || selectedMember.teamPhotoUrl)}
+                  src={safeAvatar(selectedMember.avatarUrl)}
                   alt={selectedMember.name}
                   className="w-11 h-11 rounded-full object-cover border border-gray-200"
                 />
