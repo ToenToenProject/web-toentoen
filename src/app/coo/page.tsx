@@ -74,7 +74,7 @@ export default function CooPage() {
                                 : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
                             }`}
                           >
-                            Admin
+                            Performance Overview
                           </button>
                           <button
                             type="button"

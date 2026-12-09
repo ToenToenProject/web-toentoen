@@ -243,18 +243,22 @@ export const CooScorecardsSection: React.FC<{ selectedDate?: string; embedded?: 
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                     {/* Left: Toggle + Supervisor */}
                     <div className="lg:col-span-3 flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => toggleRow(row.key)}
-                        className="p-1 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer shrink-0"
-                        title={isExpanded ? "Tutup detail pegawai" : "Lihat per pegawai"}
-                      >
-                        {isExpanded ? (
-                          <ChevronDown className="w-4 h-4" />
-                        ) : (
-                          <ChevronRight className="w-4 h-4" />
-                        )}
-                      </button>
+                      {members.length > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleRow(row.key)}
+                          className="p-1 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer shrink-0"
+                          title={isExpanded ? "Tutup detail pegawai" : "Lihat per pegawai"}
+                        >
+                          {isExpanded ? (
+                            <ChevronDown className="w-4 h-4" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4" />
+                          )}
+                        </button>
+                      ) : (
+                        <span className="w-6 shrink-0" aria-hidden="true" />
+                      )}
 
                       <div className="w-9 h-9 rounded-full overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
                         <img

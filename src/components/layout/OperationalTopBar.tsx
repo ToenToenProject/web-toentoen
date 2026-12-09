@@ -67,12 +67,12 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
       : STARTER_AVATAR;
 
   return (
-    <header className="bg-white border border-gray-200/90 px-4 sm:px-6 py-3 flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-2xs select-none">
+    <header className="bg-white border border-gray-200/90 px-4 sm:px-6 py-2.5 min-h-[64px] flex justify-between items-center md:grid md:grid-cols-[1fr_auto_1fr] gap-3 m-3 sm:m-4 rounded-xl shadow-2xs select-none">
       {/* Left: User Profile */}
       <div
         onClick={handleProfileClick}
         title={resolvedProfileTitle}
-        className="flex items-center gap-3 min-w-0 cursor-pointer group"
+        className="flex items-center gap-3 min-w-0 cursor-pointer group md:justify-self-start"
       >
         <div className="w-10 h-10 shrink-0 rounded-full bg-teal-50 overflow-hidden border border-teal-200/80">
           <img
@@ -95,10 +95,12 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
       </div>
 
       {/* Center: CMO Cross-Role Switcher (only shown for C_LEVEL / CMO) */}
-      <CmoRoleSwitcher active={activeTab} />
+      <div className="hidden md:flex md:justify-self-center">
+        <CmoRoleSwitcher active={activeTab} />
+      </div>
 
       {/* Right: Optional Slot + Notification Bell + Log Out */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0 md:justify-self-end">
         {rightSlot}
         <NotificationBell />
         <button
@@ -106,7 +108,7 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
           onClick={onLogout}
           aria-label="Log Out"
           title="Keluar dari akun"
-          className="shrink-0 bg-[#00A896] hover:bg-[#008f80] text-white px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
+          className="shrink-0 h-9 bg-[#00A896] hover:bg-[#008f80] text-white px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
         >
           <span className="hidden sm:inline">Log Out</span>
           <LogOut className="w-4 h-4" />
