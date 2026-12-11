@@ -327,11 +327,13 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
           onClick={() => !loadingDetail && setDetail(null)}
         >
           <div
-            className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden"
+            className="bg-white rounded-2xl max-w-4xl w-full h-[82vh] max-h-[760px] flex flex-col shadow-2xl border border-gray-200 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {loadingDetail ? (
-              <div className="py-16 text-center text-sm text-gray-500">Memuat detail merchant...</div>
+              <div className="flex-1 flex items-center justify-center text-sm text-gray-500">
+                Memuat detail merchant...
+              </div>
             ) : detail ? (
               <>
                 {/* Modal Header */}
@@ -522,9 +524,9 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                   )}
 
                   {detailTab === 'products' && (
-                    <div className="space-y-3">
+                    <div className="h-full space-y-3">
                       {!detail.products || detail.products.length === 0 ? (
-                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                        <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           Merchant ini belum memiliki produk.
                         </div>
                       ) : (
@@ -592,9 +594,9 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                   )}
 
                   {detailTab === 'posts' && (
-                    <div className="space-y-3">
+                    <div className="h-full space-y-3">
                       {!detail.posts || detail.posts.length === 0 ? (
-                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                        <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           Merchant ini belum memiliki postingan.
                         </div>
                       ) : (
@@ -654,9 +656,9 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                   )}
 
                   {detailTab === 'reviews' && (
-                    <div className="space-y-3">
+                    <div className="h-full space-y-3">
                       {!detail.reviews || detail.reviews.length === 0 ? (
-                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                        <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           Belum ada ulasan untuk merchant atau produknya.
                         </div>
                       ) : (
@@ -705,9 +707,9 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                   )}
 
                   {detailTab === 'reports' && (
-                    <div className="space-y-3">
+                    <div className="h-full space-y-3">
                       {!detail.reports || detail.reports.length === 0 ? (
-                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                        <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           Tidak ada riwayat laporan untuk merchant ini.
                         </div>
                       ) : (
