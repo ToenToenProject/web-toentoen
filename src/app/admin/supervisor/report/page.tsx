@@ -1775,10 +1775,24 @@ function SupervisorReportContent() {
                   {selectedTicket.adminNote && (
                     <div className="pt-2 border-t border-gray-100">
                       <span className="text-xs font-semibold text-gray-600 block mb-1.5">
-                        Catatan Admin
+                        {selectedTicket.type === 'ticket'
+                          ? 'Catatan Penanganan Terakhir'
+                          : 'Riwayat Catatan Moderasi'}
                       </span>
-                      <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3 text-xs sm:text-sm text-gray-800 whitespace-pre-wrap">
-                        {selectedTicket.adminNote}
+                      <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3 text-xs text-gray-800 space-y-2">
+                        {selectedTicket.adminNote
+                          .split(/\n+/)
+                          .filter((line) => line.trim() !== '' && line.trim() !== '---')
+                          .map((line, idx, arr) => (
+                            <p
+                              key={idx}
+                              className={`whitespace-pre-wrap leading-relaxed ${
+                                idx < arr.length - 1 ? 'pb-2 border-b border-teal-200/60' : ''
+                              }`}
+                            >
+                              {line}
+                            </p>
+                          ))}
                       </div>
                     </div>
                   )}
@@ -1824,7 +1838,7 @@ function SupervisorReportContent() {
                     <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                       {selectedTicket.type === 'ticket'
                         ? 'Pesan / Solusi untuk Pengguna'
-                        : 'Catatan Internal Moderator'}
+                        : 'Tambah Catatan Moderasi (Internal)'}
                     </label>
                     <textarea
                       value={notesInput}
@@ -1832,7 +1846,7 @@ function SupervisorReportContent() {
                       placeholder={
                         selectedTicket.type === 'ticket'
                           ? 'Tulis pesan atau solusi untuk pengguna (opsional)...'
-                          : 'Tulis catatan internal moderasi (opsional)...'
+                          : 'Tulis catatan moderasi baru untuk ditambahkan ke riwayat (opsional)...'
                       }
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 bg-gray-50/70 focus:bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-16 transition-colors"
                     />
