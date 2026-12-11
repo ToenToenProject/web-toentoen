@@ -1607,92 +1607,34 @@ function SupervisorReportContent() {
             </div>
           </div>
 
-        {/* RIGHT DETAIL PANEL (1-shot form + resolution note) */}
+        {/* 2-COLUMN DETAIL MODAL (Full-focus case review; keeps main table full-width) */}
         {selectedTicket && (
-          <>
-            <div
-              onClick={() => setSelectedTicket(null)}
-              className="fixed inset-0 bg-black/25 z-40 xl:hidden backdrop-blur-2xs"
-            />
+          <div
+            onClick={() => setSelectedTicket(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-3 sm:p-6"
+          >
             <div
               key={`detail-${selectedTicket.id}`}
-              className="fixed inset-y-0 right-0 z-50 w-full sm:w-[410px] xl:static xl:z-auto xl:w-[390px] 2xl:w-[420px] h-full border border-gray-200/90 xl:rounded-xl bg-white flex flex-col shrink-0 shadow-2xl xl:shadow-2xs overflow-hidden animate-slide-in-right"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-5xl max-h-[90vh] rounded-2xl border border-gray-200 bg-white flex flex-col shadow-2xl overflow-hidden"
             >
-              {/* Header */}
-              <div className="px-4 py-3.5 border-b border-gray-100 flex items-start justify-between gap-2.5 shrink-0 bg-white">
-                <div className="flex items-start gap-3 min-w-0 flex-1">
+              {/* Modal Header */}
+              <div className="px-5 py-4 border-b border-gray-200/80 flex items-center justify-between gap-4 shrink-0 bg-white">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <img
                     src={getSafeAvatar(selectedTicket.avatar)}
                     onError={(e) => {
                       e.currentTarget.src = STARTER_AVATAR;
                     }}
                     alt="Profile"
-                    className="w-10 h-10 rounded-full object-cover ring-2 ring-gray-100 shrink-0"
+                    className="w-11 h-11 rounded-full object-cover ring-2 ring-gray-100 shrink-0"
                   />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="font-bold text-sm text-gray-900 truncate">{selectedTicket.name}</span>
-                      <span className="text-gray-400 text-xs font-medium shrink-0">{selectedTicket.role}</span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                      <span className="text-[11px] font-mono font-medium text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded">
-                        {selectedTicket.id}
-                      </span>
-                      <span className="text-[11px] text-gray-400 font-medium">&bull; {selectedTicket.duration}</span>
-                    </div>
-                    {selectedTicket.targetName && (
-                      <div className="mt-1.5 inline-flex items-center gap-1 max-w-full text-[11px] text-amber-800 bg-amber-50/90 px-2 py-0.5 rounded-md border border-amber-200/80 truncate">
-                        <span className="text-amber-600 font-medium shrink-0">Target:</span>
-                        <span className="font-semibold truncate">{selectedTicket.targetName}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTicket(null)}
-                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer shrink-0"
-                  title="Tutup Detail"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Body */}
-              <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3 bg-[#F9FAFB] custom-scrollbar">
-                <CaseAssignmentBar
-                  caseType={selectedTicket.type === 'ticket' ? 'SUPPORT_TICKET' : 'REPORT'}
-                  caseId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
-                  assignment={(selectedTicket as any).assignment}
-                  pendingTransfer={(selectedTicket as any).pending_transfer}
-                  isTakenOverReadOnly={(selectedTicket as any).is_taken_over_readonly}
-                  takenOverBadge={(selectedTicket as any).taken_over_badge}
-                  canClaim={(selectedTicket as any).can_claim}
-                  canTransfer={(selectedTicket as any).can_transfer}
-                  canTakeOver={(selectedTicket as any).can_take_over}
-                  onUpdated={refetchBoard}
-                />
-                {selectedTicket.type !== 'ticket' && (
-                  <ReportTargetContextCard
-                    reportId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
-                    userDetailBaseHref="/admin/supervisor/users"
-                    onContextLoaded={setActiveReportContext}
-                    onPreviewImage={(url) => {
-                      setPreviewLoadError(false);
-                      setPreviewAttachmentUrl(url);
-                    }}
-                  />
-                )}
-                <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-3.5 shadow-2xs">
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                        Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
-                      </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-base text-gray-900 truncate">{selectedTicket.name}</span>
+                      <span className="text-gray-400 text-xs font-medium">{selectedTicket.role}</span>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                           selectedTicket.isVip
                             ? 'bg-amber-100 text-amber-800 border border-amber-200'
                             : 'bg-gray-100 text-gray-600 border border-gray-200'
@@ -1700,207 +1642,277 @@ function SupervisorReportContent() {
                       >
                         {selectedTicket.isVip ? 'VIP' : 'Standard'}
                       </span>
+                      {renderStatusPill(selectedTicket.statusGroup)}
                     </div>
-                    {renderStatusPill(selectedTicket.statusGroup)}
-                  </div>
-
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                        Kategori
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <span className="text-[11px] font-mono font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
+                        {selectedTicket.id}
                       </span>
-                      <span className="font-semibold text-gray-800">
+                      <span className="text-[11px] text-gray-400 font-medium">&bull; {selectedTicket.duration}</span>
+                      {selectedTicket.targetName && (
+                        <span className="inline-flex items-center gap-1 max-w-md text-[11px] text-amber-800 bg-amber-50/90 px-2 py-0.5 rounded-md border border-amber-200/80 truncate">
+                          <span className="text-amber-600 font-medium shrink-0">Target:</span>
+                          <span className="font-semibold truncate">{selectedTicket.targetName}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedTicket(null)}
+                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer shrink-0"
+                  title="Tutup Detail"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Modal 2-Column Body */}
+              <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                {/* LEFT COLUMN: Context & Report Details */}
+                <div className="lg:col-span-7 overflow-y-auto p-5 space-y-4 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200/80 custom-scrollbar">
+                  {selectedTicket.type !== 'ticket' && (
+                    <ReportTargetContextCard
+                      reportId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
+                      userDetailBaseHref="/admin/supervisor/users"
+                      onContextLoaded={setActiveReportContext}
+                      onPreviewImage={(url) => {
+                        setPreviewLoadError(false);
+                        setPreviewAttachmentUrl(url);
+                      }}
+                    />
+                  )}
+                  <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-3.5 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan Pelapor'}
+                      </span>
+                      <span className="text-[11px] font-semibold text-gray-700">
                         {selectedTicket.category}
                         {selectedTicket.subcategory ? ` • ${selectedTicket.subcategory}` : ''}
                       </span>
                     </div>
-                    {selectedTicket.email && (
+
+                    <div className="space-y-3 text-xs">
+                      {selectedTicket.email && (
+                        <div>
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                            Email Pelapor
+                          </span>
+                          <span className="font-medium text-gray-700 break-all">{selectedTicket.email}</span>
+                        </div>
+                      )}
                       <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                          Email Pelapor
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1">
+                          Deskripsi Pelapor
                         </span>
-                        <span className="font-medium text-gray-700 break-all">{selectedTicket.email}</span>
+                        <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 border border-gray-100 rounded-lg p-3 min-h-[60px]">
+                          {selectedTicket.issue || '-'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {selectedTicket.evidence.length > 0 && (
+                      <div className="pt-2 border-t border-gray-100">
+                        <span className="text-xs font-semibold text-gray-600 block mb-2">
+                          Bukti Lampiran Pelapor ({selectedTicket.evidence.length})
+                        </span>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                          {selectedTicket.evidence.map((url, i) => {
+                            const isBroken = Boolean(failedThumbnails[url]);
+                            return (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => {
+                                  setPreviewLoadError(false);
+                                  setPreviewAttachmentUrl(url);
+                                }}
+                                className="group relative block w-full text-left border border-gray-200 rounded-lg overflow-hidden bg-gray-50 hover:border-teal-400 hover:shadow-xs transition-all cursor-pointer"
+                                title="Klik untuk memperbesar lampiran"
+                              >
+                                {isBroken ? (
+                                  <div className="flex flex-col items-center justify-center h-24 px-2 text-center bg-gray-50 text-gray-400">
+                                    <span className="text-[11px] font-semibold text-gray-600">Bukti {i + 1}</span>
+                                    <span className="text-[10px] text-gray-400 mt-0.5">Klik untuk lihat detail</span>
+                                  </div>
+                                ) : (
+                                  <img
+                                    src={url}
+                                    alt={`Bukti ${i + 1}`}
+                                    onError={() =>
+                                      setFailedThumbnails((prev) => ({ ...prev, [url]: true }))
+                                    }
+                                    className="w-full h-24 object-cover group-hover:scale-[1.02] transition-transform"
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
-                    <div>
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1">
-                        Deskripsi
-                      </span>
-                      <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 border border-gray-100 rounded-lg p-3 min-h-[56px]">
-                        {selectedTicket.issue || '-'}
-                      </p>
-                    </div>
                   </div>
+                </div>
 
-                  {selectedTicket.evidence.length > 0 && (
-                    <div className="pt-2 border-t border-gray-100">
+                {/* RIGHT COLUMN: Assignment, Moderation History & Action Form */}
+                <div className="lg:col-span-5 flex flex-col min-h-0 bg-white">
+                  <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
+                    <CaseAssignmentBar
+                      caseType={selectedTicket.type === 'ticket' ? 'SUPPORT_TICKET' : 'REPORT'}
+                      caseId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
+                      assignment={(selectedTicket as any).assignment}
+                      pendingTransfer={(selectedTicket as any).pending_transfer}
+                      isTakenOverReadOnly={(selectedTicket as any).is_taken_over_readonly}
+                      takenOverBadge={(selectedTicket as any).taken_over_badge}
+                      canClaim={(selectedTicket as any).can_claim}
+                      canTransfer={(selectedTicket as any).can_transfer}
+                      canTakeOver={(selectedTicket as any).can_take_over}
+                      onUpdated={refetchBoard}
+                    />
+
+                    <div>
                       <span className="text-xs font-semibold text-gray-600 block mb-2">
-                        Bukti Lampiran ({selectedTicket.evidence.length})
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {selectedTicket.evidence.map((url, i) => {
-                          const isBroken = Boolean(failedThumbnails[url]);
-                          return (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={() => {
-                                setPreviewLoadError(false);
-                                setPreviewAttachmentUrl(url);
-                              }}
-                              className="group relative block w-full text-left border border-gray-200 rounded-lg overflow-hidden bg-gray-50 hover:border-teal-400 hover:shadow-xs transition-all cursor-pointer"
-                              title="Klik untuk memperbesar lampiran"
-                            >
-                              {isBroken ? (
-                                <div className="flex flex-col items-center justify-center h-24 px-2 text-center bg-gray-50 text-gray-400">
-                                  <span className="text-[11px] font-semibold text-gray-600">Bukti {i + 1}</span>
-                                  <span className="text-[10px] text-gray-400 mt-0.5">Klik untuk lihat detail</span>
-                                </div>
-                              ) : (
-                                <img
-                                  src={url}
-                                  alt={`Bukti ${i + 1}`}
-                                  onError={() =>
-                                    setFailedThumbnails((prev) => ({ ...prev, [url]: true }))
-                                  }
-                                  className="w-full h-24 object-cover group-hover:scale-[1.02] transition-transform"
-                                />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                  {selectedTicket.adminNote && (
-                    <div className="pt-2 border-t border-gray-100">
-                      <span className="text-xs font-semibold text-gray-600 block mb-1.5">
                         {selectedTicket.type === 'ticket'
                           ? 'Catatan Penanganan Terakhir'
                           : 'Riwayat Catatan Moderasi'}
                       </span>
-                      <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3 text-xs text-gray-800 space-y-2">
-                        {selectedTicket.adminNote
-                          .split(/\n+/)
-                          .filter((line) => line.trim() !== '' && line.trim() !== '---')
-                          .map((line, idx, arr) => (
-                            <p
-                              key={idx}
-                              className={`whitespace-pre-wrap leading-relaxed ${
-                                idx < arr.length - 1 ? 'pb-2 border-b border-teal-200/60' : ''
-                              }`}
-                            >
-                              {line}
-                            </p>
-                          ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Footer: Resolution Note & Action Buttons */}
-              {selectedTicket.statusGroup !== 'solved' && (selectedTicket as any).can_reply !== false && (
-                <div className="px-4 py-3 bg-white shrink-0 border-t border-gray-200/80 space-y-2.5 shadow-[0_-4px_12px_-6px_rgba(0,0,0,0.05)]">
-                  {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
-                    <div>
-                      <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                        Tindakan Moderasi (action_taken)
-                      </label>
-                      <select
-                        value={actionTaken}
-                        onChange={(e) => setActionTaken(e.target.value)}
-                        className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-gray-50/70 focus:bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-                      >
-                        <option value="resolved">Selesaikan Laporan (resolved)</option>
-                        <option value="warning">Peringatan Merchant/User (warning)</option>
-                        <option value="remove_content">Hapus Konten / Produk (remove_content)</option>
-                        <option value="suspend_account">Tangguhkan Akun Terlapor (+1 Poin Suspend)</option>
-                        <option value="suspend_business">Tangguhkan Bisnis / Toko (+1 Poin Owner)</option>
-                      </select>
-                      {activeReportContext && activeReportContext.relatedPendingCount > 0 && (
-                        <label className="mt-2 flex items-center gap-2 text-[11px] text-gray-700 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={resolveRelatedReports}
-                            onChange={(e) => setResolveRelatedReports(e.target.checked)}
-                            className="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
-                          />
-                          <span>
-                            Sekaligus selesaikan <strong>{activeReportContext.relatedPendingCount}</strong> laporan lain pada target yang sama
-                          </span>
-                        </label>
+                      {selectedTicket.adminNote ? (
+                        <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3.5 text-xs text-gray-800 space-y-2">
+                          {selectedTicket.adminNote
+                            .split(/\n+/)
+                            .filter((line) => line.trim() !== '' && line.trim() !== '---')
+                            .map((line, idx, arr) => (
+                              <p
+                                key={idx}
+                                className={`whitespace-pre-wrap leading-relaxed ${
+                                  idx < arr.length - 1 ? 'pb-2 border-b border-teal-200/60' : ''
+                                }`}
+                              >
+                                {line}
+                              </p>
+                            ))}
+                        </div>
+                      ) : (
+                        <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-3.5 text-xs text-gray-400">
+                          Belum ada catatan moderasi pada kasus ini.
+                        </div>
                       )}
                     </div>
-                  )}
-
-                  <div>
-                    <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                      {selectedTicket.type === 'ticket'
-                        ? 'Pesan / Solusi untuk Pengguna'
-                        : 'Tambah Catatan Moderasi (Internal)'}
-                    </label>
-                    <textarea
-                      value={notesInput}
-                      onChange={(e) => setNotesInput(e.target.value)}
-                      placeholder={
-                        selectedTicket.type === 'ticket'
-                          ? 'Tulis pesan atau solusi untuk pengguna (opsional)...'
-                          : 'Tulis catatan moderasi baru untuk ditambahkan ke riwayat (opsional)...'
-                      }
-                      className="w-full border border-gray-200 rounded-xl px-3 py-2 bg-gray-50/70 focus:bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-16 transition-colors"
-                    />
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    {selectedTicket.statusGroup === 'unsolved' && (
-                      <>
-                        <button
-                          type="button"
-                          disabled={submittingAction}
-                          onClick={() => handleAction('InProgress')}
-                          className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
-                        >
-                          {submittingAction ? 'Memproses...' : 'Tinjau'}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={submittingAction}
-                          onClick={() => handleAction('Decline')}
-                          className="h-9 bg-white hover:bg-rose-50 disabled:opacity-50 text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
-                        >
-                          Tolak
-                        </button>
-                      </>
-                    )}
-                    {selectedTicket.statusGroup === 'pending' && (
-                      <button
-                        type="button"
-                        disabled={submittingAction}
-                        onClick={() => handleAction('Solve')}
-                        className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
-                      >
-                        {submittingAction ? 'Memproses...' : 'Selesaikan'}
-                      </button>
-                    )}
+                  {/* Moderation Action Form */}
+                  {selectedTicket.statusGroup !== 'solved' && (selectedTicket as any).can_reply !== false ? (
+                    <div className="p-5 bg-gray-50/60 shrink-0 border-t border-gray-200/80 space-y-3">
+                      {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
+                        <div>
+                          <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                            Tindakan Moderasi (action_taken)
+                          </label>
+                          <select
+                            value={actionTaken}
+                            onChange={(e) => setActionTaken(e.target.value)}
+                            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                          >
+                            <option value="resolved">Selesaikan Laporan (resolved)</option>
+                            <option value="warning">Peringatan Merchant/User (warning)</option>
+                            <option value="remove_content">Hapus Konten / Produk (remove_content)</option>
+                            <option value="suspend_account">Tangguhkan Akun Terlapor (+1 Poin Suspend)</option>
+                            <option value="suspend_business">Tangguhkan Bisnis / Toko (+1 Poin Owner)</option>
+                          </select>
+                          {activeReportContext && activeReportContext.relatedPendingCount > 0 && (
+                            <label className="mt-2 flex items-center gap-2 text-[11px] text-gray-700 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={resolveRelatedReports}
+                                onChange={(e) => setResolveRelatedReports(e.target.checked)}
+                                className="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                              />
+                              <span>
+                                Sekaligus selesaikan <strong>{activeReportContext.relatedPendingCount}</strong> laporan lain pada target yang sama
+                              </span>
+                            </label>
+                          )}
+                        </div>
+                      )}
 
-                    <FlagSelectorPopover
-                      currentMeta={selectedTicket.flagMeta}
-                      onSelect={(flag) => handleSetPriority(flag)}
-                      direction="up"
-                      align="right"
-                    />
-                  </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                          {selectedTicket.type === 'ticket'
+                            ? 'Pesan / Solusi untuk Pengguna'
+                            : 'Tambah Catatan Moderasi (Internal)'}
+                        </label>
+                        <textarea
+                          value={notesInput}
+                          onChange={(e) => setNotesInput(e.target.value)}
+                          placeholder={
+                            selectedTicket.type === 'ticket'
+                              ? 'Tulis pesan atau solusi untuk pengguna (opsional)...'
+                              : 'Tulis catatan moderasi baru untuk ditambahkan ke riwayat (opsional)...'
+                          }
+                          className="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-20 transition-colors"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {selectedTicket.statusGroup === 'unsolved' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={submittingAction}
+                              onClick={() => handleAction('InProgress')}
+                              className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
+                            >
+                              {submittingAction ? 'Memproses...' : 'Tinjau'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={submittingAction}
+                              onClick={() => handleAction('Decline')}
+                              className="h-9 bg-white hover:bg-rose-50 disabled:opacity-50 text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
+                            >
+                              Tolak
+                            </button>
+                          </>
+                        )}
+                        {selectedTicket.statusGroup === 'pending' && (
+                          <button
+                            type="button"
+                            disabled={submittingAction}
+                            onClick={() => handleAction('Solve')}
+                            className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
+                          >
+                            {submittingAction ? 'Memproses...' : 'Selesaikan'}
+                          </button>
+                        )}
+
+                        <FlagSelectorPopover
+                          currentMeta={selectedTicket.flagMeta}
+                          onSelect={(flag) => handleSetPriority(flag)}
+                          direction="up"
+                          align="right"
+                        />
+                      </div>
+                    </div>
+                  ) : selectedTicket.statusGroup === 'solved' ? (
+                    <div className="px-5 py-3.5 bg-emerald-50/70 border-t border-emerald-200/70 text-xs font-medium text-emerald-800 flex items-center gap-2 shrink-0">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span>Kasus ini telah diselesaikan.</span>
+                    </div>
+                  ) : null}
                 </div>
-              )}
+              </div>
             </div>
-          </>
+          </div>
         )}
 
         {/* In-App Attachment Preview Pop-up Modal */}
         {previewAttachmentUrl && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-[2px] p-4"
             onClick={() => setPreviewAttachmentUrl(null)}
           >
             <div

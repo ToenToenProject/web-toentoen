@@ -250,87 +250,97 @@ export default function ReportTicketComponent() {
           </div>
         </div>
 
-        {/* TICKET DETAIL / CHAT */}
+        {/* 2-COLUMN TICKET DETAIL MODAL */}
         {activeTicket && (
-          <aside className="fixed inset-0 z-50 xl:static xl:z-auto w-full xl:w-[340px] 2xl:w-[380px] bg-white xl:border border-gray-300 xl:rounded-xl flex flex-col shrink-0">
-            <div className="p-4 border-b border-gray-200 flex justify-between items-start">
-              <div className="flex items-center space-x-3 min-w-0">
+          <div
+            onClick={() => setSelectedTicketId(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-3 sm:p-6"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl max-h-[90vh] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center gap-3 shrink-0 bg-white">
+                <div className="flex items-center space-x-3 min-w-0">
+                  <img 
+                    src={activeTicket.avatar || '/assets/avatars/starter-photo-profile.jpg'} 
+                    alt={activeTicket.name} 
+                    onError={(e) => { e.currentTarget.src = '/assets/avatars/starter-photo-profile.jpg'; }}
+                    className="w-11 h-11 rounded-full object-cover ring-2 ring-gray-100 shrink-0" 
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center space-x-2">
+                      <span className="font-bold text-gray-900 text-base truncate">{activeTicket.name}</span>
+                      <span className="text-xs text-gray-500">({activeTicket.role})</span>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-0.5 truncate">{activeTicket.category} &bull; {activeTicket.ticketId}</p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setSelectedTicketId(null)}
-                  className="xl:hidden -ml-1 p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 shrink-0"
+                  className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
                   aria-label="Tutup detail tiket"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
-                <img 
-                  src={activeTicket.avatar || '/assets/avatars/starter-photo-profile.jpg'} 
-                  alt={activeTicket.name} 
-                  onError={(e) => { e.currentTarget.src = '/assets/avatars/starter-photo-profile.jpg'; }}
-                  className="w-12 h-12 rounded-full object-cover" 
-                />
-                <div>
-                  <div className="flex items-center space-x-2">
-                    <span className="font-bold text-gray-900 text-base">{activeTicket.name}</span>
-                    <span className="text-xs text-gray-500">({activeTicket.role})</span>
+              </div>
+
+              <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                <div className="lg:col-span-7 p-5 overflow-y-auto space-y-4 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200">
+                  {!String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '').startsWith('TCK-') && (
+                    <ReportTargetContextCard
+                      reportId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
+                      userDetailBaseHref="/admin/staff/users"
+                    />
+                  )}
+                  <div className="bg-white border border-gray-200 p-4 rounded-xl shadow-2xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
+                      Deskripsi Pelapor
+                    </span>
+                    <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">{activeTicket.message}</p>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">{activeTicket.category}</p>
-                  <p className="text-xs text-gray-400">{activeTicket.ticketId}</p>
+                </div>
+
+                <div className="lg:col-span-5 flex flex-col min-h-0 bg-white">
+                  <div className="flex-1 p-5 overflow-y-auto space-y-4">
+                    <CaseAssignmentBar
+                      caseType={(activeTicket as any).caseType || (String(activeTicket.ticketId).includes('TCK') ? 'SUPPORT_TICKET' : 'REPORT')}
+                      caseId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
+                      assignment={(activeTicket as any).assignment}
+                      pendingTransfer={(activeTicket as any).pending_transfer}
+                      isTakenOverReadOnly={(activeTicket as any).is_taken_over_readonly}
+                      takenOverBadge={(activeTicket as any).taken_over_badge}
+                      canClaim={(activeTicket as any).can_claim}
+                      canTransfer={(activeTicket as any).can_transfer}
+                      canTakeOver={(activeTicket as any).can_take_over}
+                      onUpdated={() => window.location.reload()}
+                    />
+                  </div>
+
+                  {(activeTicket as any).can_reply !== false && (
+                    <div className="p-5 bg-gray-50/70 border-t border-gray-200 space-y-3 shrink-0">
+                      <div className="flex space-x-2 items-center">
+                        <button onClick={() => handleActionClick('Agree')} className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Agree</button>
+                        <button onClick={() => handleActionClick('Pending')} className="flex-1 bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 font-semibold py-2 rounded-lg text-xs cursor-pointer">Pending</button>
+                        <button onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Decline</button>
+                      </div>
+                      <div className="relative">
+                        <textarea 
+                          value={chatInput}
+                          onChange={(e) => setChatInput(e.target.value)}
+                          placeholder="Tulis catatan moderasi..."
+                          spellCheck={false}
+                          className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words"
+                        ></textarea>
+                        <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Send</button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
-
-            <div className="flex-1 p-4 overflow-y-auto flex flex-col">
-               <div className="mb-3">
-                 <CaseAssignmentBar
-                   caseType={(activeTicket as any).caseType || (String(activeTicket.ticketId).includes('TCK') ? 'SUPPORT_TICKET' : 'REPORT')}
-                   caseId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
-                   assignment={(activeTicket as any).assignment}
-                   pendingTransfer={(activeTicket as any).pending_transfer}
-                   isTakenOverReadOnly={(activeTicket as any).is_taken_over_readonly}
-                   takenOverBadge={(activeTicket as any).taken_over_badge}
-                   canClaim={(activeTicket as any).can_claim}
-                   canTransfer={(activeTicket as any).can_transfer}
-                   canTakeOver={(activeTicket as any).can_take_over}
-                   onUpdated={() => window.location.reload()}
-                 />
-               </div>
-               {!String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '').startsWith('TCK-') && (
-                 <div className="mb-3">
-                   <ReportTargetContextCard
-                     reportId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
-                     userDetailBaseHref="/admin/staff/users"
-                   />
-                 </div>
-               )}
-               <div className="bg-white border border-gray-300 p-3 rounded-xl shadow-sm mb-4">
-                  <p className="text-sm text-gray-700">{activeTicket.message}</p>
-               </div>
-            </div>
-
-            {(activeTicket as any).can_reply !== false && (
-              <>
-                <div className="px-4 py-3 flex space-x-2 items-center border-t border-gray-100">
-                  <button onClick={() => handleActionClick('Agree')} className="flex-1 bg-green-600 text-white font-semibold py-2 rounded-lg text-sm">Agree</button>
-                  <button onClick={() => handleActionClick('Pending')} className="flex-1 border border-gray-300 text-gray-600 font-semibold py-2 rounded-lg text-sm">Pending</button>
-                  <button onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 text-white font-semibold py-2 rounded-lg text-sm">Decline</button>
-                </div>
-
-                <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gray-50 border-t border-gray-200 xl:rounded-b-xl">
-                  <div className="relative">
-                    <textarea 
-                      value={chatInput}
-                      onChange={(e) => setChatInput(e.target.value)}
-                      placeholder="Write a reply..."
-                      spellCheck={false}
-                      className="w-full bg-gray-100 rounded-xl p-3 pb-12 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-sm text-gray-900 overflow-y-auto break-words"
-                    ></textarea>
-                    <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-black text-white px-4 py-1.5 rounded-md text-sm font-bold">Send</button>
-                  </div>
-                </div>
-              </>
-            )}
-          </aside>
+          </div>
         )}
 
       </div>
