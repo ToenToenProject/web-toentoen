@@ -213,6 +213,7 @@ function SupervisorReportContent() {
 
   // Resolution Note & Action State
   const [notesInput, setNotesInput] = useState('');
+  const [notesError, setNotesError] = useState<string | null>(null);
   const [actionTaken, setActionTaken] = useState('resolved');
   const [submittingAction, setSubmittingAction] = useState(false);
 
@@ -633,10 +634,17 @@ function SupervisorReportContent() {
   const handleSelectTicket = (ticket: BoardItem) => {
     setSelectedTicket(ticket);
     setNotesInput('');
+    setNotesError(null);
   };
 
   const handleAction = async (actionName: 'InProgress' | 'Solve' | 'Decline') => {
     if (!selectedTicket || submittingAction) return;
+    const trimmedNote = notesInput.trim();
+    if (!trimmedNote) {
+      setNotesError('Keterangan untuk pengguna wajib diisi sebelum memproses laporan.');
+      return;
+    }
+    setNotesError(null);
     const targetId = selectedTicket.rawId || selectedTicket.id.replace('#', '');
     const decision: 'pending' | 'agree' | 'decline' =
       actionName === 'InProgress' ? 'pending' : actionName === 'Solve' ? 'agree' : 'decline';
@@ -647,7 +655,7 @@ function SupervisorReportContent() {
       await adminApi.postAdjudication(
         targetId,
         decision,
-        notesInput,
+        trimmedNote,
         decision === 'agree'
           ? selectedTicket.type === 'ticket'
             ? 'resolved'
@@ -670,6 +678,8 @@ function SupervisorReportContent() {
 
   const handleBulkAction = async (decision: 'pending' | 'agree' | 'decline') => {
     if (checkedIds.length === 0 || bulkProcessing) return;
+    const bulkNote = window.prompt('Masukkan keterangan untuk pengguna (wajib diisi):')?.trim();
+    if (!bulkNote) return;
     setBulkProcessing(true);
     try {
       await Promise.allSettled(
@@ -677,7 +687,7 @@ function SupervisorReportContent() {
           adminApi.postAdjudication(
             rawId,
             decision,
-            undefined,
+            bulkNote,
             decision === 'agree' ? 'resolved' : undefined
           )
         )
@@ -1776,9 +1786,7 @@ function SupervisorReportContent() {
 
                     <div>
                       <span className="text-xs font-semibold text-gray-600 block mb-2">
-                        {selectedTicket.type === 'ticket'
-                          ? 'Catatan Penanganan Terakhir'
-                          : 'Riwayat Catatan Moderasi'}
+                        Riwayat Keterangan
                       </span>
                       {selectedTicket.adminNote ? (
                         <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3.5 text-xs text-gray-800 space-y-2">
@@ -1798,7 +1806,7 @@ function SupervisorReportContent() {
                         </div>
                       ) : (
                         <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-3.5 text-xs text-gray-400">
-                          Belum ada catatan moderasi pada kasus ini.
+                          Belum ada keterangan pada laporan ini.
                         </div>
                       )}
                     </div>
@@ -1810,17 +1818,17 @@ function SupervisorReportContent() {
                       {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
                         <div>
                           <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                            Tindakan Moderasi (action_taken)
+                            Tindakan
                           </label>
                           <select
                             value={actionTaken}
                             onChange={(e) => setActionTaken(e.target.value)}
                             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                           >
-                            <option value="resolved">Selesaikan Laporan (resolved)</option>
-                            <option value="warning">Peringatan Merchant/User (warning)</option>
-                            <option value="remove_content">Hapus Konten / Produk (remove_content)</option>
-                            <option value="suspend_account">Tangguhkan Akun Terlapor (+1 Poin Suspend)</option>
+                            <option value="resolved">Selesaikan Laporan</option>
+                            <option value="warning">Beri Peringatan</option>
+                            <option value="remove_content">Hapus Konten / Produk</option>
+                            <option value="suspend_account">Tangguhkan Akun (+1 Poin Suspend)</option>
                             <option value="suspend_business">Tangguhkan Bisnis / Toko (+1 Poin Owner)</option>
                           </select>
                           {activeReportContext && activeReportContext.relatedPendingCount > 0 && (
@@ -1841,20 +1849,25 @@ function SupervisorReportContent() {
 
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                          {selectedTicket.type === 'ticket'
-                            ? 'Pesan / Solusi untuk Pengguna'
-                            : 'Tambah Catatan Moderasi (Internal)'}
+                          Berikan Keterangan untuk Pengguna <span className="text-rose-500">*</span>
                         </label>
                         <textarea
+                          required
                           value={notesInput}
-                          onChange={(e) => setNotesInput(e.target.value)}
-                          placeholder={
-                            selectedTicket.type === 'ticket'
-                              ? 'Tulis pesan atau solusi untuk pengguna (opsional)...'
-                              : 'Tulis catatan moderasi baru untuk ditambahkan ke riwayat (opsional)...'
-                          }
-                          className="w-full border border-gray-200 rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 text-gray-800 h-20 transition-colors"
+                          onChange={(e) => {
+                            setNotesInput(e.target.value);
+                            if (notesError && e.target.value.trim()) setNotesError(null);
+                          }}
+                          placeholder="Tulis keterangan atau alasan penanganan untuk pengguna..."
+                          className={`w-full border rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 text-gray-800 h-20 transition-colors ${
+                            notesError
+                              ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500'
+                              : 'border-gray-200 focus:ring-teal-500/20 focus:border-teal-500'
+                          }`}
                         />
+                        {notesError && (
+                          <p className="mt-1 text-[11px] font-medium text-rose-600">{notesError}</p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">

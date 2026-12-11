@@ -132,12 +132,17 @@ export default function ReportTicketComponent() {
   const solvedTickets = tickets.filter(t => t.status === 'Solved');
   const handleActionClick = async (action: string) => {
     if (!selectedTicketId) return alert("Pilih tiket terlebih dahulu");
+    const trimmedNote = chatInput.trim();
+    if (!trimmedNote) {
+      return alert("Keterangan untuk pengguna wajib diisi terlebih dahulu.");
+    }
     try {
-      await adminApi.postAdjudication(selectedTicketId, action.toUpperCase());
+      await adminApi.postAdjudication(selectedTicketId, action.toLowerCase(), trimmedNote);
+      setChatInput("");
       alert(`Berhasil: ${action}`);
     } catch (error) {
       console.error("Adjudicate failed:", error);
-      alert(`Gagal memproses adjudicate`);
+      alert(`Gagal memproses laporan`);
     }
   };
 
@@ -325,15 +330,21 @@ export default function ReportTicketComponent() {
                         <button onClick={() => handleActionClick('Pending')} className="flex-1 bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 font-semibold py-2 rounded-lg text-xs cursor-pointer">Pending</button>
                         <button onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Decline</button>
                       </div>
-                      <div className="relative">
-                        <textarea 
-                          value={chatInput}
-                          onChange={(e) => setChatInput(e.target.value)}
-                          placeholder="Tulis catatan moderasi..."
-                          spellCheck={false}
-                          className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words"
-                        ></textarea>
-                        <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Send</button>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                          Berikan Keterangan untuk Pengguna <span className="text-rose-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <textarea 
+                            required
+                            value={chatInput}
+                            onChange={(e) => setChatInput(e.target.value)}
+                            placeholder="Tulis keterangan atau alasan penanganan untuk pengguna..."
+                            spellCheck={false}
+                            className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words"
+                          ></textarea>
+                          <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Kirim</button>
+                        </div>
                       </div>
                     </div>
                   )}
