@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/constants/api/admin/report';
+import { ReportTargetContextCard } from './ReportTargetContextCard';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import { getOpsSocket } from '@/lib/socket';
 import { Flag } from 'lucide-react';
@@ -30,6 +31,7 @@ export default function ReportTicketComponent() {
   
   const [activeMenu, setActiveMenu] = useState<string>('All Reports');
   const [activeCategory, setActiveCategory] = useState<string>('');
+  const [statusTab, setStatusTab] = useState<'unsolved' | 'pending' | 'solved'>('unsolved');
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   
   const [chatInput, setChatInput] = useState("");
@@ -198,34 +200,54 @@ export default function ReportTicketComponent() {
           </div>
         </aside>
 
-        {/* KANBAN BOARD */}
-        <div className="flex-1 flex gap-3 sm:gap-4 overflow-x-auto min-w-0 snap-x snap-mandatory pb-2">
-          {[
-            { title: "Pending", data: unsolvedTickets, color: "bg-red-600" },
-            { title: "In Progress", data: pendingTickets, color: "bg-orange-500" },
-            { title: "Solved", data: solvedTickets, color: "bg-green-600" }
-          ].map(col => (
-            <div key={col.title} className="w-[85vw] sm:w-[320px] snap-start shrink-0 bg-white border border-gray-300 rounded-xl flex flex-col">
-              <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-gray-50 rounded-t-xl">
-                <div>
-                  <h3 className="font-bold text-lg text-gray-900">{col.title}</h3>
-                  <p className="text-xs text-gray-500">{col.data.length} Open</p>
-                </div>
-                <span className={`${col.color} text-white font-bold text-sm px-2.5 py-1 rounded-md`}>{col.data.length}</span>
-              </div>
-              <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-[#f8f9fa]">
-                {isLoading ? (
-                  Array.from({ length: 3 }).map((_, idx) => (
-                    <KanbanCardSkeleton key={idx} />
-                  ))
-                ) : (
-                  col.data.map(ticket => (
-                    <TicketCard key={ticket.id} ticket={ticket} isActive={selectedTicketId === ticket.id} onClick={() => setSelectedTicketId(ticket.id)} />
-                  ))
-                )}
-              </div>
-            </div>
-          ))}
+        {/* STATUS-TABBED LIST VIEW (Kanban removed) */}
+        <div className="flex-1 flex flex-col gap-3 min-w-0 overflow-hidden">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold shrink-0">
+            {[
+              { key: 'unsolved' as const, title: 'Pending', count: unsolvedTickets.length, badge: 'bg-red-100 text-red-700' },
+              { key: 'pending' as const, title: 'In Progress', count: pendingTickets.length, badge: 'bg-amber-100 text-amber-700' },
+              { key: 'solved' as const, title: 'Solved', count: solvedTickets.length, badge: 'bg-emerald-100 text-emerald-700' },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setStatusTab(tab.key)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${
+                  statusTab === tab.key
+                    ? 'bg-gray-900 text-white border-gray-900'
+                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                }`}
+              >
+                <span>{tab.title}</span>
+                <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${statusTab === tab.key ? 'bg-white/20 text-white' : tab.badge}`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-y-auto bg-white border border-gray-300 rounded-xl p-3 space-y-2.5">
+            {isLoading ? (
+              Array.from({ length: 4 }).map((_, idx) => (
+                <KanbanCardSkeleton key={idx} />
+              ))
+            ) : (
+              (() => {
+                const list =
+                  statusTab === 'unsolved'
+                    ? unsolvedTickets
+                    : statusTab === 'pending'
+                      ? pendingTickets
+                      : solvedTickets;
+                if (list.length === 0) {
+                  return <div className="text-center py-12 text-xs text-gray-400">Tidak ada laporan pada status ini.</div>;
+                }
+                return list.map((ticket) => (
+                  <TicketCard key={ticket.id} ticket={ticket} isActive={selectedTicketId === ticket.id} onClick={() => setSelectedTicketId(ticket.id)} />
+                ));
+              })()
+            )}
+          </div>
         </div>
 
         {/* TICKET DETAIL / CHAT */}
@@ -273,6 +295,14 @@ export default function ReportTicketComponent() {
                    onUpdated={() => window.location.reload()}
                  />
                </div>
+               {!String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '').startsWith('TCK-') && (
+                 <div className="mb-3">
+                   <ReportTargetContextCard
+                     reportId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
+                     userDetailBaseHref="/admin/staff/users"
+                   />
+                 </div>
+               )}
                <div className="bg-white border border-gray-300 p-3 rounded-xl shadow-sm mb-4">
                   <p className="text-sm text-gray-700">{activeTicket.message}</p>
                </div>

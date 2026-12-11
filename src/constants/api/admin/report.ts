@@ -20,6 +20,48 @@ const getHeaders = () => {
   return headers;
 };
 
+export interface ReportTargetContext {
+  reportId: string;
+  targetType: string;
+  targetId: string;
+  sourceLabel: string;
+  sourceTable: string;
+  contentState: 'LIVE' | 'EDITED' | 'DELETED';
+  hasSnapshot: boolean;
+  snapshotContent?: string | null;
+  title?: string | null;
+  content?: string | null;
+  mediaUrls: string[];
+  rating?: number | null;
+  price?: number | null;
+  createdAt?: string | null;
+  businessId?: string | null;
+  parentContext?: {
+    type: string;
+    label: string;
+    id: string;
+    title: string;
+    preview?: string | null;
+  } | null;
+  reportedAccount?: {
+    accountId: string;
+    name: string;
+    username?: string;
+    role: string;
+    status: string;
+    avatarUrl?: string | null;
+    suspendPoints: number;
+    suspendedUntil?: string | null;
+    cooldownResetAt?: string | null;
+  } | null;
+  reporterStats: {
+    totalReports: number;
+    rejectedReports: number;
+  };
+  relatedReportsCount: number;
+  relatedPendingCount: number;
+}
+
 export const adminApi = {
   getKanbanBoard: async (params?: { 
     type?: string; 
@@ -69,6 +111,19 @@ export const adminApi = {
     } catch (err) {
       console.warn('[adminApi.getKanbanBoard] Network error:', err);
       return { data: { columns: { unsolved: [], pending: [], solved: [] } } };
+    }
+  },
+
+  getReportContext: async (reportId: string) => {
+    try {
+      const res = await fetch(`${BASE_URL}/reports/${encodeURIComponent(reportId)}/context`, {
+        headers: getHeaders(),
+        credentials: "include",
+      });
+      if (!res.ok) return { data: null };
+      return await res.json();
+    } catch {
+      return { data: null };
     }
   },
 
@@ -155,7 +210,8 @@ export const adminApi = {
     reportId: string,
     decision: 'pending' | 'agree' | 'decline' | string,
     notes?: string,
-    actionTaken?: string
+    actionTaken?: string,
+    resolveRelatedReports?: boolean
   ) => {
     if (!reportId) throw new Error("Report ID is required");
     const normalized = decision.toLowerCase();
@@ -171,6 +227,7 @@ export const adminApi = {
               decision: 'agree',
               action_taken: actionTaken || 'resolved',
               ...(notes?.trim() ? { notes: notes.trim() } : {}),
+              ...(resolveRelatedReports ? { resolve_related_reports: true } : {}),
             }
           : {
               decision: 'decline',

@@ -3,7 +3,8 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { adminService } from '@/services/adminService';
-import { adminApi } from '@/constants/api/admin/report';
+import { adminApi, type ReportTargetContext } from '@/constants/api/admin/report';
+import { ReportTargetContextCard } from '@/components/admin/report/ReportTargetContextCard';
 import { KanbanCardSkeleton, KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { useAuth } from '@/context/AuthContext';
@@ -187,10 +188,11 @@ function SupervisorReportContent() {
   const [previewLoadError, setPreviewLoadError] = useState(false);
   const [failedThumbnails, setFailedThumbnails] = useState<Record<string, boolean>>({});
 
-  // Navigation & View Mode (Default: Table Queue for high-volume 100+ scaling)
+  // Navigation & View Mode (Table Queue only — Kanban removed)
   const [headerTab, setHeaderTab] = useState<'REPORT' | 'TICKET'>('REPORT');
-  const [viewMode, setViewMode] = useState<'table' | 'kanban'>('table');
   const [statusTab, setStatusTab] = useState<'all' | 'unsolved' | 'pending' | 'solved'>('unsolved');
+  const [activeReportContext, setActiveReportContext] = useState<ReportTargetContext | null>(null);
+  const [resolveRelatedReports, setResolveRelatedReports] = useState(true);
 
   // Filters, Search, Sort & Pagination
   const [searchQuery, setSearchQuery] = useState('');
@@ -650,7 +652,8 @@ function SupervisorReportContent() {
           ? selectedTicket.type === 'ticket'
             ? 'resolved'
             : actionTaken
-          : undefined
+          : undefined,
+        decision === 'agree' && selectedTicket.type !== 'ticket' ? resolveRelatedReports : false
       );
       setNotesInput('');
       setTickets((prev) =>
@@ -1391,8 +1394,7 @@ function SupervisorReportContent() {
           )}
         </div>
 
-        {/* CENTER WORKSPACE: TABLE QUEUE (DEFAULT) OR KANBAN */}
-        {viewMode === 'table' ? (
+        {/* CENTER WORKSPACE: TABLE QUEUE */}
           <div className="flex-1 min-w-0 flex flex-col gap-3 overflow-hidden">
             {/* Status Tabs + Bulk Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1604,43 +1606,6 @@ function SupervisorReportContent() {
               </div>
             </div>
           </div>
-        ) : (
-          /* KANBAN MODE (OPTIONAL VIEW) */
-          <div className="flex-1 min-w-0 flex gap-3 sm:gap-4 overflow-x-auto pb-2 snap-x snap-mandatory">
-            {[
-              { key: 'unsolved', title: 'Pending', sub: 'Antrean Baru', items: unsolvedTickets, badge: 'bg-red-600' },
-              { key: 'pending', title: 'In Progress', sub: 'Sedang Ditinjau', items: pendingTickets, badge: 'bg-orange-500' },
-              { key: 'solved', title: 'Solved', sub: 'Selesai', items: solvedTickets, badge: 'bg-emerald-500' },
-            ].map((col) => (
-              <div
-                key={col.key}
-                className={`w-[85vw] sm:w-[320px] ${
-                  selectedTicket ? 'xl:w-[270px] 2xl:w-[310px]' : 'xl:w-auto xl:flex-1'
-                } snap-start flex flex-col border border-gray-300 rounded-xl bg-white shrink-0 shadow-2xs overflow-hidden`}
-              >
-                <div className="p-3.5 border-b border-gray-100 flex justify-between items-center bg-white shrink-0">
-                  <div>
-                    <h3 className="font-bold text-gray-900 text-base leading-tight">{col.title}</h3>
-                    <p className="text-[11px] text-gray-500">
-                      {col.items.length} {col.sub}
-                    </p>
-                  </div>
-                  <span className={`${col.badge} text-white text-xs font-bold px-2.5 py-1 rounded-md`}>
-                    {col.items.length}
-                  </span>
-                </div>
-                <div className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-gray-50/50">
-                  {loading && Array.from({ length: 3 }).map((_, i) => <KanbanCardSkeleton key={i} />)}
-                  {!loading && col.items.length === 0 && (
-                    <div className="text-center py-10 text-xs text-gray-400">Tidak ada data</div>
-                  )}
-                  {!loading &&
-                    col.items.map((ticket, idx) => renderKanbanCard(ticket, col.key, idx))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* RIGHT DETAIL PANEL (1-shot form + resolution note) */}
         {selectedTicket && (
@@ -1709,6 +1674,17 @@ function SupervisorReportContent() {
                   canTakeOver={(selectedTicket as any).can_take_over}
                   onUpdated={refetchBoard}
                 />
+                {selectedTicket.type !== 'ticket' && (
+                  <ReportTargetContextCard
+                    reportId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
+                    userDetailBaseHref="/admin/supervisor/users"
+                    onContextLoaded={setActiveReportContext}
+                    onPreviewImage={(url) => {
+                      setPreviewLoadError(false);
+                      setPreviewAttachmentUrl(url);
+                    }}
+                  />
+                )}
                 <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-3.5 shadow-2xs">
                   <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
                     <div className="flex items-center gap-2">
@@ -1825,8 +1801,22 @@ function SupervisorReportContent() {
                         <option value="resolved">Selesaikan Laporan (resolved)</option>
                         <option value="warning">Peringatan Merchant/User (warning)</option>
                         <option value="remove_content">Hapus Konten / Produk (remove_content)</option>
-                        <option value="suspend_business">Tangguhkan Bisnis / Toko (suspend_business)</option>
+                        <option value="suspend_account">Tangguhkan Akun Terlapor (+1 Poin Suspend)</option>
+                        <option value="suspend_business">Tangguhkan Bisnis / Toko (+1 Poin Owner)</option>
                       </select>
+                      {activeReportContext && activeReportContext.relatedPendingCount > 0 && (
+                        <label className="mt-2 flex items-center gap-2 text-[11px] text-gray-700 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={resolveRelatedReports}
+                            onChange={(e) => setResolveRelatedReports(e.target.checked)}
+                            className="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                          />
+                          <span>
+                            Sekaligus selesaikan <strong>{activeReportContext.relatedPendingCount}</strong> laporan lain pada target yang sama
+                          </span>
+                        </label>
+                      )}
                     </div>
                   )}
 
