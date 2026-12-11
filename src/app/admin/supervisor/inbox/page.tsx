@@ -9,6 +9,7 @@ import {
   CustomerProfileSkeleton 
 } from '@/components/ui/Skeleton';
 import { RoleGuard } from '@/components/auth/RoleGuard';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import {
   Lightbulb,
   CheckCheck,
@@ -111,7 +112,12 @@ function SupervisorInboxContent() {
   const [messages, setMessages] = useState<TicketMessage[]>([]);
   const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
   const [customerDetail, setCustomerDetail] = useState<CustomerProfileDetail | null>(null);
-  const [activeTab, setActiveTab] = useState<'queue' | 'solved'>('queue');
+  const [activeTab, setActiveTab] = useState<'pending' | 'in_progress' | 'solved'>('pending');
+  const [tabCounts, setTabCounts] = useState<{ pending: number; in_progress: number; solved: number }>({
+    pending: 0,
+    in_progress: 0,
+    solved: 0,
+  });
   const [filterType, setFilterType] = useState('All');
   const [flagFilter, setFlagFilter] = useState<'all' | PriorityFlag>('all');
   const [page, setPage] = useState(1);
@@ -237,8 +243,12 @@ function SupervisorInboxContent() {
     try {
       if (append) setLoadingMore(true);
       else if (!silent) setLoading(true);
-      // Retrieve all active unassigned and in-progress tickets for supervisor queue
-      const statusParam = activeTab === 'queue' ? 'QUEUE' : 'SOLVED';
+      const statusParam =
+        activeTab === 'pending'
+          ? 'PENDING'
+          : activeTab === 'in_progress'
+            ? 'IN_PROGRESS'
+            : 'SOLVED';
       const res = await adminService.getTickets({
         status: statusParam,
         search: searchQuery.trim() || undefined,
@@ -247,15 +257,21 @@ function SupervisorInboxContent() {
         limit: 20,
       }).catch(() => null);
 
+      if ((res as any)?.counts) {
+        setTabCounts({
+          pending: Number((res as any).counts.pending ?? 0),
+          in_progress: Number((res as any).counts.in_progress ?? 0),
+          solved: Number((res as any).counts.solved ?? 0),
+        });
+      }
+
       if (res?.tickets && res.tickets.length > 0) {
         const totalPages = res.pagination?.totalPages;
         setHasMore(
           totalPages != null ? targetPage < totalPages : res.tickets.length >= 20
         );
         setPage(targetPage);
-        const rawList = activeTab === 'queue'
-          ? res.tickets.filter((t: any) => t.status !== 'SOLVED' && t.status !== 'CLOSED')
-          : res.tickets.filter((t: any) => t.status === 'SOLVED');
+        const rawList = res.tickets;
 
         const mapped = rawList.map((t: any, idx: number) => {
           const ticketId = t.ticket_id || t.id || `TKT-${idx + 1}`;
@@ -287,7 +303,7 @@ function SupervisorInboxContent() {
             priority: isVip ? "VIP" : "STANDARD",
             flag: t.flag,
             flagMeta: normalizePriorityFlag((t as any).flag, (t as any).flag_meta),
-            status: t.status || (activeTab === 'queue' ? 'QUEUE' : 'SOLVED'),
+            status: t.status || statusParam,
             subject: t.subject || "Pertanyaan Pelanggan",
             category: t.category || "Kendala Transaksi",
             channel: t.channel || "Web Chat",
@@ -646,9 +662,11 @@ function SupervisorInboxContent() {
       if (solveTicket) {
         setSelectedTicket((prev: any) => prev ? { ...prev, status: 'SOLVED' } : prev);
         setTickets((prev) => prev.map((t) => t.id === selectedTicket.id ? { ...t, status: 'SOLVED' } : t));
-      } else if (selectedTicket.status === 'QUEUE') {
+        fetchSupervisorTickets(true);
+      } else if (selectedTicket.status === 'PENDING' || selectedTicket.status === 'QUEUE') {
         setSelectedTicket((prev: any) => prev ? { ...prev, status: 'IN_PROGRESS' } : prev);
         setTickets((prev) => prev.map((t) => t.id === selectedTicket.id ? { ...t, status: 'IN_PROGRESS' } : t));
+        fetchSupervisorTickets(true);
       }
     } catch (err: any) {
       console.error("Gagal kirim pesan", err);
@@ -719,67 +737,78 @@ function SupervisorInboxContent() {
             )}
           </div>
 
-          {/* Queue / Solved Toggle */}
-          <div className="flex space-x-1.5 text-xs font-semibold p-1 bg-gray-100 rounded-xl">
-            <button 
-              onClick={() => setActiveTab('queue')}
-              className={`flex-1 py-1.5 rounded-lg transition-all duration-200 flex items-center justify-center space-x-1.5 ${
-                activeTab === 'queue' ? 'bg-white text-teal-800 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-800'
+          {/* Pending / In Progress / Solved Toggle */}
+          <div className="grid grid-cols-3 gap-1 text-[11px] font-semibold p-1 bg-gray-100 rounded-xl">
+            <button
+              onClick={() => setActiveTab('pending')}
+              className={`py-1.5 px-1 rounded-lg transition-all duration-200 flex items-center justify-center gap-1 cursor-pointer ${
+                activeTab === 'pending' ? 'bg-white text-teal-800 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-800'
               }`}
             >
-              <span>Antrean</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${activeTab === 'queue' ? 'bg-teal-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
-                {tickets.length}
+              <span>Pending</span>
+              <span className={`px-1.5 rounded-full text-[10px] ${activeTab === 'pending' ? 'bg-rose-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
+                {tabCounts.pending}
               </span>
             </button>
-            <button 
+            <button
+              onClick={() => setActiveTab('in_progress')}
+              className={`py-1.5 px-1 rounded-lg transition-all duration-200 flex items-center justify-center gap-1 cursor-pointer ${
+                activeTab === 'in_progress' ? 'bg-white text-teal-800 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-800'
+              }`}
+            >
+              <span className="truncate">In Progress</span>
+              <span className={`px-1.5 rounded-full text-[10px] ${activeTab === 'in_progress' ? 'bg-amber-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
+                {tabCounts.in_progress}
+              </span>
+            </button>
+            <button
               onClick={() => setActiveTab('solved')}
-              className={`flex-1 py-1.5 rounded-lg transition-all duration-200 flex items-center justify-center space-x-1.5 ${
+              className={`py-1.5 px-1 rounded-lg transition-all duration-200 flex items-center justify-center gap-1 cursor-pointer ${
                 activeTab === 'solved' ? 'bg-white text-teal-800 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-800'
               }`}
             >
-              <span>Selesai</span>
+              <span>Solved</span>
+              <span className={`px-1.5 rounded-full text-[10px] ${activeTab === 'solved' ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-600'}`}>
+                {tabCounts.solved}
+              </span>
             </button>
           </div>
 
           {/* Clean 2-Column Filter Bar (Tipe & Prioritas) */}
           <div className="grid grid-cols-2 gap-2 pt-0.5">
-            <select
+            <CustomSelect
+              size="sm"
+              ariaLabel="Filter Tipe Pelanggan"
               value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              aria-label="Filter Tipe Pelanggan"
-              className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 focus:border-teal-500 focus:outline-none cursor-pointer"
-            >
-              <option value="All">Tipe: Semua</option>
-              <option value="VIP">Tipe: VIP</option>
-              <option value="Standard">Tipe: Standard</option>
-            </select>
+              onChange={setFilterType}
+              options={[
+                { value: 'All', label: 'Tipe: Semua' },
+                { value: 'VIP', label: 'Tipe: VIP' },
+                { value: 'Standard', label: 'Tipe: Standard' },
+              ]}
+            />
 
-            <div className="relative flex items-center">
-              {flagFilter !== 'all' && (
-                <span
-                  className="pointer-events-none absolute left-2.5 h-2 w-2 rounded-full"
-                  style={{ backgroundColor: getPriorityFlagMeta(flagFilter).hex }}
-                />
-              )}
-              <select
-                value={flagFilter}
-                onChange={(e) => setFlagFilter(e.target.value as 'all' | PriorityFlag)}
-                aria-label="Filter Prioritas Flag"
-                className={`w-full rounded-lg border border-gray-200 bg-white py-1.5 pr-2.5 text-xs font-medium text-gray-700 focus:border-teal-500 focus:outline-none cursor-pointer ${
-                  flagFilter !== 'all' ? 'pl-6' : 'pl-2.5'
-                }`}
-              >
-                <option value="all">Prioritas: Semua</option>
-                {PRIORITY_FLAG_OPTIONS.slice()
+            <CustomSelect<'all' | PriorityFlag>
+              size="sm"
+              ariaLabel="Filter Prioritas Flag"
+              value={flagFilter}
+              onChange={setFlagFilter}
+              options={[
+                { value: 'all', label: 'Prioritas: Semua' },
+                ...PRIORITY_FLAG_OPTIONS.slice()
                   .reverse()
-                  .map((opt) => (
-                    <option key={opt.level} value={opt.level}>
-                      {opt.label}
-                    </option>
-                  ))}
-              </select>
-            </div>
+                  .map((opt) => ({
+                    value: opt.level,
+                    label: opt.label,
+                    dotClass:
+                      opt.level === 'RED'
+                        ? 'bg-rose-500'
+                        : opt.level === 'YELLOW'
+                          ? 'bg-amber-400'
+                          : 'bg-emerald-500',
+                  })),
+              ]}
+            />
           </div>
         </div>
 

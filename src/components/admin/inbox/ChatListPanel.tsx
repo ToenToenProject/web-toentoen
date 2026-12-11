@@ -15,14 +15,20 @@ interface ChatListPanelProps {
 export const ChatListPanel: React.FC<ChatListPanelProps> = ({
   chatList, isLoadingList, searchQuery, setSearchQuery, selectedChatId, setSelectedChatId
 }) => {
-  const [statusFilter, setStatusFilter] = useState<'Queue' | 'Solved'>('Queue');
+  const [statusFilter, setStatusFilter] = useState<'Pending' | 'InProgress' | 'Solved'>('Pending');
   const [priorityFilter, setPriorityFilter] = useState<'All' | 'VIP' | 'Standard'>('All');
+  const pendingCount = chatList.filter((c) => c.status === 'Unsolved').length;
+  const inProgressCount = chatList.filter((c) => c.status === 'Process').length;
+  const solvedCount = chatList.filter((c) => c.status === 'Done').length;
   const filteredChatList = chatList.filter(chat => {
     const matchSearch = chat.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                         chat.ticketTitle.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchStatus = statusFilter === 'Queue' 
-      ? (chat.status === 'Unsolved' || chat.status === 'Process') 
-      : chat.status === 'Done';
+    const matchStatus =
+      statusFilter === 'Pending'
+        ? chat.status === 'Unsolved'
+        : statusFilter === 'InProgress'
+          ? chat.status === 'Process'
+          : chat.status === 'Done';
     const matchPriority = priorityFilter === 'All' 
       ? true 
       : priorityFilter === 'VIP' 
@@ -50,23 +56,34 @@ export const ChatListPanel: React.FC<ChatListPanelProps> = ({
           />
         </div>
 
-        {/* Filter Status */}
-        <div className="flex space-x-2 border-b border-gray-200 mb-4 pb-2">
+        {/* Filter Status: Pending / In Progress / Solved */}
+        <div className="grid grid-cols-3 gap-1.5 border-b border-gray-200 mb-4 pb-3">
           <button 
-            onClick={() => setStatusFilter('Queue')}
-            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-colors ${
-              statusFilter === 'Queue' ? 'bg-teal-500 text-white' : 'text-gray-600 bg-gray-50 border border-gray-200 hover:bg-gray-100'
+            onClick={() => setStatusFilter('Pending')}
+            className={`px-2 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center justify-center gap-1 cursor-pointer ${
+              statusFilter === 'Pending' ? 'bg-teal-500 text-white' : 'text-gray-600 bg-gray-50 border border-gray-200 hover:bg-gray-100'
             }`}
           >
-            Queue
+            <span>Pending</span>
+            <span className={`px-1.5 rounded-full text-[10px] ${statusFilter === 'Pending' ? 'bg-white/25 text-white' : 'bg-gray-200 text-gray-600'}`}>{pendingCount}</span>
+          </button>
+          <button 
+            onClick={() => setStatusFilter('InProgress')}
+            className={`px-2 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center justify-center gap-1 cursor-pointer ${
+              statusFilter === 'InProgress' ? 'bg-teal-500 text-white' : 'text-gray-600 bg-gray-50 border border-gray-200 hover:bg-gray-100'
+            }`}
+          >
+            <span className="truncate">In Progress</span>
+            <span className={`px-1.5 rounded-full text-[10px] ${statusFilter === 'InProgress' ? 'bg-white/25 text-white' : 'bg-gray-200 text-gray-600'}`}>{inProgressCount}</span>
           </button>
           <button 
             onClick={() => setStatusFilter('Solved')}
-            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-colors ${
+            className={`px-2 py-1.5 text-xs font-semibold rounded-full transition-colors flex items-center justify-center gap-1 cursor-pointer ${
               statusFilter === 'Solved' ? 'bg-teal-500 text-white' : 'text-gray-600 bg-gray-50 border border-gray-200 hover:bg-gray-100'
             }`}
           >
-            Solved
+            <span>Solved</span>
+            <span className={`px-1.5 rounded-full text-[10px] ${statusFilter === 'Solved' ? 'bg-white/25 text-white' : 'bg-gray-200 text-gray-600'}`}>{solvedCount}</span>
           </button>
         </div>
 

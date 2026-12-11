@@ -15,9 +15,9 @@ import {
 // Map API status to UI labels and styling
 const mapStatusToUI = (apiStatus: string): ChatStatus => {
   const status = apiStatus?.toLowerCase() || '';
-  if (status.includes('queue') || status.includes('open') || status.includes('unsolved')) return 'Unsolved';
-  if (status.includes('progress') || status.includes('process') || status.includes('pending')) return 'Process';
-  if (status.includes('done') || status.includes('resolved') || status.includes('closed')) return 'Done';
+  if (status.includes('done') || status.includes('resolved') || status.includes('closed') || status.includes('solved')) return 'Done';
+  if (status.includes('progress') || status.includes('process')) return 'Process';
+  if (status.includes('pending') || status.includes('queue') || status.includes('open') || status.includes('unsolved')) return 'Unsolved';
   return 'Unsolved'; 
 };
 
