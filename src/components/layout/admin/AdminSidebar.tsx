@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Users,
   Store,
+  Ban,
   Mail,
   UserCircle,
 } from 'lucide-react';
@@ -43,6 +44,11 @@ const ITEMS = [
     href: '/admin/staff/contact',
     label: 'Pesan Website',
     icon: <Mail className="h-5 w-5" />,
+  },
+  {
+    href: '/admin/staff/banned',
+    label: 'Banned',
+    icon: <Ban className="h-5 w-5" />,
   },
   {
     href: '/profile',

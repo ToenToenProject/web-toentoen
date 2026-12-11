@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Users,
   Store,
-  Trash2,
+  Ban,
   Mail,
   UserCircle,
 } from 'lucide-react';
@@ -60,9 +60,9 @@ const ITEMS = [
     icon: Mail,
   },
   {
-    href: '/admin/supervisor/trash',
-    label: 'Trash (30 Hari)',
-    icon: Trash2,
+    href: '/admin/supervisor/banned',
+    label: 'Banned',
+    icon: Ban,
   },
   {
     href: '/profile',

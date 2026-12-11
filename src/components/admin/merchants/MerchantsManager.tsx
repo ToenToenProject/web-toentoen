@@ -13,6 +13,7 @@ import {
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { CustomSelect } from '@/components/ui/CustomSelect';
+import { usePermission } from '@/hooks/usePermission';
 
 interface MerchantsManagerProps {
   readOnly?: boolean;
@@ -40,6 +41,8 @@ function formatDate(v?: string) {
 }
 
 export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
+  const { isCLevel } = usePermission();
+  const isCLevelUser = isCLevel();
   const [status, setStatus] = useState('all');
   const [tier, setTier] = useState('all');
   const [searchInput, setSearchInput] = useState('');
@@ -500,17 +503,17 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                             )}
                           </div>
                           <div className="flex flex-wrap gap-2">
-                            {detail.status !== 'active' && (
+                            {detail.status !== 'active' && (detail.status !== 'banned' || isCLevelUser) && (
                               <button
                                 type="button"
                                 disabled={updatingStatus}
                                 onClick={() => handleUpdateStatus('active')}
                                 className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
                               >
-                                Aktifkan
+                                {detail.status === 'banned' ? 'Cabut Ban & Aktifkan' : 'Aktifkan'}
                               </button>
                             )}
-                            {detail.status !== 'suspended' && (
+                            {detail.status !== 'suspended' && detail.status !== 'banned' && (
                               <button
                                 type="button"
                                 disabled={updatingStatus}
@@ -520,7 +523,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 Suspend
                               </button>
                             )}
-                            {detail.status !== 'banned' && (
+                            {detail.status !== 'banned' && isCLevelUser && (
                               <button
                                 type="button"
                                 disabled={updatingStatus}
@@ -530,14 +533,11 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 Ban Permanen
                               </button>
                             )}
-                            <button
-                              type="button"
-                              disabled={updatingStatus}
-                              onClick={handleMoveToTrash}
-                              className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer ml-auto"
-                            >
-                              Pindahkan ke Trash
-                            </button>
+                            {detail.status === 'banned' && !isCLevelUser && (
+                              <p className="text-[11px] text-amber-700">
+                                Merchant sedang dalam status Ban. Ajukan pencabutan ban melalui menu <strong>Banned</strong>.
+                              </p>
+                            )}
                           </div>
                         </div>
                       )}
