@@ -42,6 +42,10 @@ export interface AppAccountItem {
   phoneNumber?: string;
   phone?: string;
   status: AppAccountStatus | string;
+  suspendPoints?: number;
+  suspendedUntil?: string | null;
+  lastSuspendEndedAt?: string | null;
+  cooldownResetAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
   lastLoginAt?: string;
@@ -156,7 +160,11 @@ function normalizeItem(raw: AnyRecord): AppAccountItem {
     email: raw.email || undefined,
     phoneNumber: raw.phoneNumber || raw.phone_number || raw.phone || undefined,
     phone: raw.phone || raw.phoneNumber || raw.phone_number || undefined,
-    status: String(raw.status || 'active'),
+    status: String(raw.status || raw.accountStatus || raw.account_status || 'active'),
+    suspendPoints: Number(raw.suspendPoints ?? raw.suspend_points ?? 0),
+    suspendedUntil: raw.suspendedUntil || raw.suspended_until || null,
+    lastSuspendEndedAt: raw.lastSuspendEndedAt || raw.last_suspend_ended_at || null,
+    cooldownResetAt: raw.cooldownResetAt || raw.cooldown_reset_at || null,
     createdAt: raw.createdAt || raw.created_at || undefined,
     updatedAt: raw.updatedAt || raw.updated_at || undefined,
     lastLoginAt: raw.lastLoginAt || raw.last_login_at || undefined,

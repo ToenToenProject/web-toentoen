@@ -13,6 +13,7 @@ import {
   AppAccountStatusBadge,
 } from './AppAccountStatusBadge';
 import { KycDetailSkeleton } from '@/components/ui/Skeleton';
+import { usePermission } from '@/hooks/usePermission';
 
 const REASON_OPTIONS: { value: ReasonCategory; label: string }[] = [
   { value: 'FRAUD', label: 'Fraud / Penipuan' },
@@ -42,6 +43,8 @@ export function AppAccountDetailView({
   backHref,
   readOnly = false,
 }: AppAccountDetailViewProps) {
+  const { isCLevel } = usePermission();
+  const canBanPermanent = isCLevel();
   const [detail, setDetail] = useState<AppAccountDetail | null>(null);
   const [auditLogs, setAuditLogs] = useState<AppAccountAuditLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -294,10 +297,37 @@ export function AppAccountDetailView({
             <div className="border border-gray-300 rounded-xl p-5 space-y-4">
               <h2 className="text-base font-bold text-gray-900">Tindakan Moderasi</h2>
 
+              {/* Poin Suspend & Cooldown Info */}
+              <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-gray-600">Poin Suspend</span>
+                  <span className="font-bold text-gray-900 tabular-nums">
+                    {detail.suspendPoints ?? 0} / 3{' '}
+                    <span className="text-[11px] font-normal text-gray-500">
+                      (ke-4 = Auto Ban)
+                    </span>
+                  </span>
+                </div>
+                {detail.suspendedUntil && (
+                  <div className="flex items-center justify-between text-amber-700">
+                    <span>Ditangguhkan s/d</span>
+                    <span className="font-semibold">{formatDate(detail.suspendedUntil)}</span>
+                  </div>
+                )}
+                {detail.cooldownResetAt && (
+                  <div className="flex items-center justify-between text-gray-600">
+                    <span>Reset Poin (Cooldown 6 Bln)</span>
+                    <span className="font-semibold">{formatDate(detail.cooldownResetAt)}</span>
+                  </div>
+                )}
+                <p className="text-[11px] text-gray-500 pt-1">
+                  Suspend 1: 7 hari • Suspend 2: 14 hari • Suspend 3: 30 hari • Suspend 4: Auto Ban
+                </p>
+              </div>
+
               {readOnly ? (
                 <p className="text-sm text-gray-500">
-                  Akun Staff Admin hanya memiliki akses Read-Only. Perubahan status akun hanya dapat
-                  dilakukan oleh Supervisor, Managerial, atau C-Level.
+                  Mode baca-saja (Read-Only). Perubahan status akun hanya dapat dilakukan oleh Admin, Supervisor, atau C-Level.
                 </p>
               ) : (
                 <form onSubmit={handleStatusChange} className="space-y-3">
@@ -313,9 +343,28 @@ export function AppAccountDetailView({
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
                     >
                       <option value="active">Active (Aktifkan kembali)</option>
-                      <option value="suspended">Suspended (Tangguhkan)</option>
-                      <option value="banned">Banned (Blokir Permanen)</option>
+                      <option value="suspended" disabled={detail.status === 'suspended'}>
+                        {detail.status === 'suspended'
+                          ? 'Suspended (Terkunci — akun sedang disuspend)'
+                          : `Suspended (${
+                              (detail.suspendPoints ?? 0) === 0
+                                ? '1 Minggu'
+                                : (detail.suspendPoints ?? 0) === 1
+                                  ? '2 Minggu'
+                                  : (detail.suspendPoints ?? 0) === 2
+                                    ? '1 Bulan'
+                                    : 'Auto Ban Permanen'
+                            })`}
+                      </option>
+                      {canBanPermanent && (
+                        <option value="banned">Banned (Blokir Permanen — Khusus C-Level)</option>
+                      )}
                     </select>
+                    {detail.status === 'suspended' && (
+                      <p className="mt-1 text-[11px] text-amber-700">
+                        Akun sedang dalam masa suspend. Tombol suspend dikunci hingga masa suspend selesai atau dicabut.
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -375,7 +424,7 @@ export function AppAccountDetailView({
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || (targetStatus === 'suspended' && detail.status === 'suspended')}
                     className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer ${
                       targetStatus === 'banned'
                         ? 'bg-red-600 hover:bg-red-700'

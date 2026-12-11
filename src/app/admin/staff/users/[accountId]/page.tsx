@@ -16,7 +16,7 @@ export default function StaffUserDetailPage({
       <AppAccountDetailView
         accountId={decodeURIComponent(accountId)}
         backHref="/admin/staff/users"
-        readOnly={true}
+        readOnly={false}
       />
     </RoleGuard>
   );
