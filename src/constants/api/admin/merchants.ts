@@ -32,6 +32,65 @@ export interface RegisteredMerchantItem {
   };
 }
 
+export interface MerchantProductItem {
+  product_id: string;
+  product_name: string;
+  product_description?: string | null;
+  images: string[];
+  price: number;
+  discount: number;
+  stock_type?: string | null;
+  stock_quantity?: number | null;
+  is_active: boolean;
+  is_deleted: boolean;
+  view_count: number;
+  sold_count: number;
+  like_count: number;
+  average_rating: number;
+  review_count: number;
+  created_at: string;
+}
+
+export interface MerchantPostItem {
+  post_id: string;
+  content: string;
+  images: string[];
+  video_url?: string | null;
+  like_count: number;
+  comment_count: number;
+  is_promotion: boolean;
+  promotion_end_at?: string | null;
+  created_at: string;
+}
+
+export interface MerchantReviewItem {
+  review_id: string;
+  review_type: 'business' | 'product';
+  product_id?: string | null;
+  product_name?: string | null;
+  rating: number;
+  comment: string;
+  reply_comment?: string | null;
+  images: string[];
+  like_count: number;
+  comment_count: number;
+  reviewer_name: string;
+  reviewer_avatar?: string | null;
+  created_at: string;
+}
+
+export interface MerchantReportItem {
+  report_id: string;
+  target_type: string;
+  target_id: string;
+  reason: string;
+  description: string;
+  status: string;
+  admin_note?: string | null;
+  reporter_name: string;
+  created_at: string;
+}
+
 export interface RegisteredMerchantDetail extends RegisteredMerchantItem {
   business_details?: string | null;
   address_detail?: string | null;
@@ -40,11 +99,16 @@ export interface RegisteredMerchantDetail extends RegisteredMerchantItem {
   social_tiktok?: string | null;
   nib?: string | null;
   rejection_reason?: string | null;
+  post_count?: number;
   report_count: number;
   updated_at?: string;
   owner: RegisteredMerchantItem['owner'] & {
     status?: string | null;
   };
+  products?: MerchantProductItem[];
+  posts?: MerchantPostItem[];
+  reviews?: MerchantReviewItem[];
+  reports?: MerchantReportItem[];
 }
 
 function getHeaders(): HeadersInit {

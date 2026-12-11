@@ -12,6 +12,7 @@ import {
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface MerchantsManagerProps {
   readOnly?: boolean;
@@ -52,6 +53,8 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
   const [error, setError] = useState('');
 
   const [detail, setDetail] = useState<RegisteredMerchantDetail | null>(null);
+  const [detailTab, setDetailTab] = useState<'overview' | 'products' | 'posts' | 'reviews' | 'reports'>('overview');
+  const [previewImg, setPreviewImg] = useState<string | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [reasonDetail, setReasonDetail] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -84,6 +87,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
   const handleOpenDetail = async (businessId: string) => {
     setLoadingDetail(true);
+    setDetailTab('overview');
     setReasonDetail('');
     try {
       const d = await merchantsApi.detail(businessId);
@@ -156,34 +160,38 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
         </form>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <CustomSelect
+            size="sm"
+            className="min-w-[145px]"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+            onChange={(val) => {
+              setStatus(val);
               setPage(1);
             }}
-            className="px-3 py-2 text-xs font-medium bg-white border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:border-teal-500"
-          >
-            <option value="all">Semua Status</option>
-            <option value="active">Active</option>
-            <option value="draft">Draft</option>
-            <option value="suspended">Suspended</option>
-            <option value="banned">Banned</option>
-          </select>
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'active', label: 'Active', dotClass: 'bg-emerald-500' },
+              { value: 'draft', label: 'Draft', dotClass: 'bg-gray-400' },
+              { value: 'suspended', label: 'Suspended', dotClass: 'bg-amber-500' },
+              { value: 'banned', label: 'Banned', dotClass: 'bg-rose-500' },
+            ]}
+          />
 
-          <select
+          <CustomSelect
+            size="sm"
+            className="min-w-[140px]"
             value={tier}
-            onChange={(e) => {
-              setTier(e.target.value);
+            onChange={(val) => {
+              setTier(val);
               setPage(1);
             }}
-            className="px-3 py-2 text-xs font-medium bg-white border border-gray-200 rounded-lg text-gray-700 focus:outline-none focus:border-teal-500"
-          >
-            <option value="all">Semua Paket</option>
-            <option value="free">Free</option>
-            <option value="basic">Basic</option>
-            <option value="premium">Premium</option>
-          </select>
+            options={[
+              { value: 'all', label: 'Semua Paket' },
+              { value: 'free', label: 'Free' },
+              { value: 'basic', label: 'Basic' },
+              { value: 'premium', label: 'Premium' },
+            ]}
+          />
         </div>
       </div>
 
@@ -312,21 +320,22 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
           </table>
       </AdminTableContainer>
 
-      {/* Detail & Moderation Modal */}
+      {/* Detail & Content Inspection Modal */}
       {(detail || loadingDetail) && (
         <div
-          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-6"
           onClick={() => !loadingDetail && setDetail(null)}
         >
           <div
-            className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-xl"
+            className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {loadingDetail ? (
-              <div className="py-10 text-center text-sm text-gray-500">Memuat detail merchant...</div>
+              <div className="py-16 text-center text-sm text-gray-500">Memuat detail merchant...</div>
             ) : detail ? (
               <>
-                <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+                {/* Modal Header */}
+                <div className="px-5 py-4 border-b border-gray-200/80 flex items-center justify-between gap-3 shrink-0 bg-white">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={detail.logo_url || '/assets/avatars/starter-photo-profile.jpg'}
@@ -334,108 +343,435 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                       className="w-12 h-12 rounded-xl object-cover border border-gray-200 shrink-0"
                     />
                     <div className="min-w-0">
-                      <h3 className="text-base font-bold text-gray-900 truncate">
-                        {detail.business_name}
-                      </h3>
-                      <p className="text-xs text-gray-500">
-                        @{detail.handle || detail.business_id} • {detail.store_type || 'Merchant'}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-base font-bold text-gray-900 truncate">
+                          {detail.business_name}
+                        </h3>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-gray-100 text-gray-700">
+                          {detail.subscription_tier}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize bg-teal-50 text-teal-700 border border-teal-200">
+                          {detail.status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-0.5 truncate">
+                        @{detail.handle || detail.business_id} • {detail.store_type || 'Merchant'} • ★ {detail.average_rating.toFixed(1)} ({detail.review_count} ulasan)
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setDetail(null)}
-                    className="text-gray-400 hover:text-gray-700 text-sm font-bold px-2 py-1 cursor-pointer"
+                    className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl text-sm font-bold cursor-pointer shrink-0"
                   >
                     ✕
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="bg-gray-50 rounded-lg p-2.5">
-                    <span className="text-gray-400 block">Status</span>
-                    <span className="font-semibold text-gray-900 capitalize">{detail.status}</span>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-2.5">
-                    <span className="text-gray-400 block">Paket</span>
-                    <span className="font-semibold text-gray-900 uppercase">{detail.subscription_tier}</span>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-2.5">
-                    <span className="text-gray-400 block">Pemilik</span>
-                    <span className="font-semibold text-gray-900">{detail.owner?.name}</span>
-                    <span className="text-[11px] text-gray-500 block">{detail.owner?.email || detail.owner?.phone || '-'}</span>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-2.5">
-                    <span className="text-gray-400 block">Produk &amp; Laporan</span>
-                    <span className="font-semibold text-gray-900">
-                      {detail.product_count} Produk • {detail.report_count} Laporan
-                    </span>
-                  </div>
+                {/* Tab Bar */}
+                <div className="px-5 pt-2.5 border-b border-gray-200 bg-gray-50/70 flex items-center gap-1 overflow-x-auto shrink-0">
+                  {[
+                    { key: 'overview' as const, label: 'Ringkasan', count: null },
+                    { key: 'products' as const, label: 'Produk', count: detail.products?.length ?? detail.product_count ?? 0 },
+                    { key: 'posts' as const, label: 'Postingan', count: detail.posts?.length ?? detail.post_count ?? 0 },
+                    { key: 'reviews' as const, label: 'Ulasan', count: detail.reviews?.length ?? detail.review_count ?? 0 },
+                    { key: 'reports' as const, label: 'Laporan', count: detail.reports?.length ?? detail.report_count ?? 0 },
+                  ].map((tab) => (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setDetailTab(tab.key)}
+                      className={`px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                        detailTab === tab.key
+                          ? 'border-[#00A896] text-[#00A896] bg-white rounded-t-lg'
+                          : 'border-transparent text-gray-500 hover:text-gray-800'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.count !== null && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            detailTab === tab.key
+                              ? 'bg-teal-100 text-teal-800'
+                              : 'bg-gray-200 text-gray-600'
+                          }`}
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  ))}
                 </div>
 
-                {detail.business_details && (
-                  <div className="text-xs">
-                    <span className="text-gray-400 block mb-1">Deskripsi</span>
-                    <p className="text-gray-700 bg-gray-50 rounded-lg p-2.5">{detail.business_details}</p>
-                  </div>
-                )}
+                {/* Tab Body */}
+                <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F9FAFB]">
+                  {detailTab === 'overview' && (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3">
+                          <span className="text-gray-400 block mb-0.5">Pemilik</span>
+                          <span className="font-semibold text-gray-900 block">{detail.owner?.name}</span>
+                          <span className="text-[11px] text-gray-500 block break-all">
+                            {detail.owner?.email || detail.owner?.phone || '-'}
+                          </span>
+                        </div>
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3">
+                          <span className="text-gray-400 block mb-0.5">Kontak Toko</span>
+                          <span className="font-semibold text-gray-900 block">{detail.phone_contact || '-'}</span>
+                          <span className="text-[11px] text-gray-500 block">WA: {detail.whatsapp_contact || '-'}</span>
+                        </div>
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3">
+                          <span className="text-gray-400 block mb-0.5">Lokasi &amp; Verifikasi</span>
+                          <span className="font-semibold text-gray-900 block">
+                            {[detail.city, detail.province].filter(Boolean).join(', ') || '-'}
+                          </span>
+                          <span className="text-[11px] text-gray-500 capitalize">
+                            KYC: {detail.verification_status} {detail.nib ? `• NIB: ${detail.nib}` : ''}
+                          </span>
+                        </div>
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3">
+                          <span className="text-gray-400 block mb-0.5">Ringkasan Konten</span>
+                          <span className="font-semibold text-gray-900 block">
+                            {detail.products?.length ?? detail.product_count} Produk • {detail.posts?.length ?? 0} Postingan
+                          </span>
+                          <span className="text-[11px] text-gray-500 block">
+                            {detail.reviews?.length ?? detail.review_count} Ulasan • {detail.reports?.length ?? detail.report_count} Laporan
+                          </span>
+                        </div>
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3">
+                          <span className="text-gray-400 block mb-0.5">Sosial Media</span>
+                          <span className="text-[11px] text-gray-700 block truncate">IG: {detail.social_instagram || '-'}</span>
+                          <span className="text-[11px] text-gray-700 block truncate">TikTok: {detail.social_tiktok || '-'}</span>
+                        </div>
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3">
+                          <span className="text-gray-400 block mb-0.5">Terdaftar</span>
+                          <span className="font-semibold text-gray-900 block">{formatDate(detail.created_at)}</span>
+                          <span className="text-[11px] text-gray-500 block font-mono">{detail.business_id}</span>
+                        </div>
+                      </div>
 
-                {!readOnly && (
-                  <div className="border-t border-gray-100 pt-3 space-y-2.5">
-                    <label className="text-xs font-semibold text-gray-700 block">
-                      Moderasi Status Merchant
-                    </label>
-                    <input
-                      type="text"
-                      value={reasonDetail}
-                      onChange={(e) => setReasonDetail(e.target.value)}
-                      placeholder="Catatan / alasan perubahan status (opsional)..."
-                      className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500"
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      {detail.status !== 'active' && (
-                        <button
-                          type="button"
-                          disabled={updatingStatus}
-                          onClick={() => handleUpdateStatus('active')}
-                          className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
-                        >
-                          Aktifkan
-                        </button>
+                      {detail.address_detail && (
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 text-xs">
+                          <span className="text-gray-400 block mb-1">Alamat Lengkap</span>
+                          <p className="text-gray-800">{detail.address_detail}</p>
+                        </div>
                       )}
-                      {detail.status !== 'suspended' && (
-                        <button
-                          type="button"
-                          disabled={updatingStatus}
-                          onClick={() => handleUpdateStatus('suspended')}
-                          className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
-                        >
-                          Suspend
-                        </button>
+
+                      {detail.business_details && (
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 text-xs">
+                          <span className="text-gray-400 block mb-1">Deskripsi Toko</span>
+                          <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">{detail.business_details}</p>
+                        </div>
                       )}
-                      {detail.status !== 'banned' && (
-                        <button
-                          type="button"
-                          disabled={updatingStatus}
-                          onClick={() => handleUpdateStatus('banned')}
-                          className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
-                        >
-                          Ban Permanen
-                        </button>
+
+                      {!readOnly && (
+                        <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5">
+                          <label className="text-xs font-semibold text-gray-700 block">
+                            Moderasi Status Merchant
+                          </label>
+                          <input
+                            type="text"
+                            value={reasonDetail}
+                            onChange={(e) => setReasonDetail(e.target.value)}
+                            placeholder="Catatan / alasan perubahan status (opsional)..."
+                            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500"
+                          />
+                          <div className="flex flex-wrap gap-2">
+                            {detail.status !== 'active' && (
+                              <button
+                                type="button"
+                                disabled={updatingStatus}
+                                onClick={() => handleUpdateStatus('active')}
+                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+                              >
+                                Aktifkan
+                              </button>
+                            )}
+                            {detail.status !== 'suspended' && (
+                              <button
+                                type="button"
+                                disabled={updatingStatus}
+                                onClick={() => handleUpdateStatus('suspended')}
+                                className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+                              >
+                                Suspend
+                              </button>
+                            )}
+                            {detail.status !== 'banned' && (
+                              <button
+                                type="button"
+                                disabled={updatingStatus}
+                                onClick={() => handleUpdateStatus('banned')}
+                                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+                              >
+                                Ban Permanen
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={updatingStatus}
+                              onClick={handleMoveToTrash}
+                              className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer ml-auto"
+                            >
+                              Pindahkan ke Trash
+                            </button>
+                          </div>
+                        </div>
                       )}
-                      <button
-                        type="button"
-                        disabled={updatingStatus}
-                        onClick={handleMoveToTrash}
-                        className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer ml-auto"
-                      >
-                        Pindahkan ke Trash
-                      </button>
+                    </>
+                  )}
+
+                  {detailTab === 'products' && (
+                    <div className="space-y-3">
+                      {!detail.products || detail.products.length === 0 ? (
+                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                          Merchant ini belum memiliki produk.
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {detail.products.map((p) => (
+                            <div
+                              key={p.product_id}
+                              className="bg-white border border-gray-200/80 rounded-xl p-3 flex gap-3 shadow-2xs"
+                            >
+                              {p.images?.[0] ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewImg(p.images[0])}
+                                  className="w-18 h-18 rounded-lg overflow-hidden border border-gray-200 shrink-0 cursor-pointer hover:opacity-90"
+                                >
+                                  <img
+                                    src={p.images[0]}
+                                    alt={p.product_name}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </button>
+                              ) : (
+                                <div className="w-18 h-18 rounded-lg bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center text-[10px] text-gray-400">
+                                  No Img
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1 text-xs space-y-1">
+                                <div className="flex items-start justify-between gap-2">
+                                  <p className="font-bold text-gray-900 line-clamp-1">{p.product_name}</p>
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                                      p.is_deleted
+                                        ? 'bg-rose-100 text-rose-700'
+                                        : p.is_active
+                                          ? 'bg-emerald-100 text-emerald-700'
+                                          : 'bg-gray-100 text-gray-600'
+                                    }`}
+                                  >
+                                    {p.is_deleted ? 'Dihapus' : p.is_active ? 'Aktif' : 'Nonaktif'}
+                                  </span>
+                                </div>
+                                <p className="font-semibold text-teal-700">
+                                  Rp {p.price.toLocaleString('id-ID')}
+                                  {p.discount > 0 && (
+                                    <span className="ml-1.5 text-[10px] text-amber-600 font-medium">
+                                      (Diskon {p.discount}%)
+                                    </span>
+                                  )}
+                                </p>
+                                {p.product_description && (
+                                  <p className="text-[11px] text-gray-500 line-clamp-2">{p.product_description}</p>
+                                )}
+                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-gray-400 pt-0.5">
+                                  <span>Stok: {p.stock_quantity != null ? p.stock_quantity : p.stock_type || '-'}</span>
+                                  <span>• Terjual: {p.sold_count}</span>
+                                  <span>• Dilihat: {p.view_count}</span>
+                                  <span>• ★ {p.average_rating.toFixed(1)}</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                )}
+                  )}
+
+                  {detailTab === 'posts' && (
+                    <div className="space-y-3">
+                      {!detail.posts || detail.posts.length === 0 ? (
+                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                          Merchant ini belum memiliki postingan.
+                        </div>
+                      ) : (
+                        detail.posts.map((post) => (
+                          <div
+                            key={post.post_id}
+                            className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5 text-xs shadow-2xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-[10px] text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
+                                  {post.post_id}
+                                </span>
+                                {post.is_promotion && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                    Promosi
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[11px] text-gray-400">{formatDate(post.created_at)}</span>
+                            </div>
+                            <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
+                              {post.content || '(Tanpa caption)'}
+                            </p>
+                            {post.images && post.images.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {post.images.map((url, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => setPreviewImg(url)}
+                                    className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200 hover:border-teal-400 cursor-pointer"
+                                  >
+                                    <img src={url} alt={`Post ${idx + 1}`} className="w-full h-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                            {post.video_url && (
+                              <a
+                                href={post.video_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-block text-[11px] font-semibold text-teal-700 hover:underline"
+                              >
+                                Lihat Video Postingan ↗
+                              </a>
+                            )}
+                            <div className="text-[11px] text-gray-400 pt-1 border-t border-gray-100 flex items-center gap-3">
+                              <span>{post.like_count} Suka</span>
+                              <span>• {post.comment_count} Komentar</span>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+
+                  {detailTab === 'reviews' && (
+                    <div className="space-y-3">
+                      {!detail.reviews || detail.reviews.length === 0 ? (
+                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                          Belum ada ulasan untuk merchant atau produknya.
+                        </div>
+                      ) : (
+                        detail.reviews.map((rv) => (
+                          <div
+                            key={rv.review_id}
+                            className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2 text-xs shadow-2xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="font-bold text-gray-900 truncate">{rv.reviewer_name}</span>
+                                <span className="text-amber-500 font-bold">★ {rv.rating}</span>
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">
+                                  {rv.review_type === 'product'
+                                    ? `Produk: ${rv.product_name || rv.product_id}`
+                                    : 'Ulasan Toko'}
+                                </span>
+                              </div>
+                              <span className="text-[11px] text-gray-400 shrink-0">{formatDate(rv.created_at)}</span>
+                            </div>
+                            <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">{rv.comment || '-'}</p>
+                            {rv.images && rv.images.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {rv.images.map((url, idx) => (
+                                  <button
+                                    key={idx}
+                                    type="button"
+                                    onClick={() => setPreviewImg(url)}
+                                    className="w-16 h-16 rounded-lg overflow-hidden border border-gray-200 hover:border-teal-400 cursor-pointer"
+                                  >
+                                    <img src={url} alt={`Ulasan ${idx + 1}`} className="w-full h-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                            {rv.reply_comment && (
+                              <div className="bg-teal-50/70 border border-teal-200/70 rounded-lg p-2.5 text-[11px] text-gray-700">
+                                <span className="font-semibold text-teal-800 block mb-0.5">Balasan Merchant:</span>
+                                {rv.reply_comment}
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+
+                  {detailTab === 'reports' && (
+                    <div className="space-y-3">
+                      {!detail.reports || detail.reports.length === 0 ? (
+                        <div className="bg-white border border-dashed border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                          Tidak ada riwayat laporan untuk merchant ini.
+                        </div>
+                      ) : (
+                        detail.reports.map((rp) => (
+                          <div
+                            key={rp.report_id}
+                            className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2 text-xs shadow-2xs"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-[10px] font-semibold bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded">
+                                  {rp.report_id}
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                                  {rp.target_type}
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-gray-100 text-gray-700">
+                                  {rp.status}
+                                </span>
+                              </div>
+                              <span className="text-[11px] text-gray-400">{formatDate(rp.created_at)}</span>
+                            </div>
+                            <p className="font-semibold text-gray-900">Alasan: {rp.reason}</p>
+                            {rp.description && (
+                              <p className="text-gray-700 whitespace-pre-wrap">{rp.description}</p>
+                            )}
+                            <p className="text-[11px] text-gray-500">Pelapor: {rp.reporter_name}</p>
+                            {rp.admin_note && (
+                              <div className="bg-teal-50/70 border border-teal-200/70 rounded-lg p-2.5 text-[11px] text-gray-700 whitespace-pre-wrap">
+                                <span className="font-semibold text-teal-800 block mb-0.5">Keterangan Penanganan:</span>
+                                {rp.admin_note}
+                              </div>
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  )}
+                </div>
               </>
             ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* Image Preview Modal */}
+      {previewImg && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setPreviewImg(null)}
+        >
+          <div className="relative max-w-3xl max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setPreviewImg(null)}
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-gray-800 font-bold text-sm shadow-lg cursor-pointer"
+            >
+              ✕
+            </button>
+            <img
+              src={previewImg}
+              alt="Pratinjau"
+              className="max-h-[82vh] max-w-full rounded-xl object-contain bg-white"
+            />
           </div>
         </div>
       )}
