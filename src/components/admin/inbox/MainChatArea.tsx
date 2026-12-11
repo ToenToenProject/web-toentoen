@@ -95,6 +95,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
             canClaim={assignmentMeta?.can_claim}
             canTransfer={assignmentMeta?.can_transfer}
             canTakeOver={assignmentMeta?.can_take_over}
+            isSolved={activeChat.status === 'Done'}
             onUpdated={onAssignmentUpdated}
           />
         </div>

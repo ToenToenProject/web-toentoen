@@ -127,7 +127,7 @@ function SupervisorInboxContent() {
   const [mobileView, setMobileView] = useState<'list' | 'chat'>('list');
   const [leftSidebarOpen, setLeftSidebarOpen] = useState<boolean>(true);
   const [rightSidebarOpen, setRightSidebarOpen] = useState<boolean>(true);
-  const [leftWidth, setLeftWidth] = useState<number>(300);
+  const [leftWidth, setLeftWidth] = useState<number>(350);
   const [rightWidth, setRightWidth] = useState<number>(320);
 
   const startResizeLeft = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -138,7 +138,7 @@ function SupervisorInboxContent() {
     document.body.style.cursor = 'col-resize';
 
     const onMove = (ev: PointerEvent) => {
-      const next = Math.max(240, Math.min(480, startW + (ev.clientX - startX)));
+      const next = Math.max(336, Math.min(520, startW + (ev.clientX - startX)));
       setLeftWidth(next);
     };
     const onUp = () => {
@@ -159,7 +159,7 @@ function SupervisorInboxContent() {
     document.body.style.cursor = 'col-resize';
 
     const onMove = (ev: PointerEvent) => {
-      const next = Math.max(260, Math.min(480, startW - (ev.clientX - startX)));
+      const next = Math.max(280, Math.min(480, startW - (ev.clientX - startX)));
       setRightWidth(next);
     };
     const onUp = () => {
@@ -691,7 +691,7 @@ function SupervisorInboxContent() {
         <>
           <div
             style={{ '--left-sidebar-w': `${leftWidth}px` } as React.CSSProperties}
-            className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-[var(--left-sidebar-w)] md:min-w-[240px] border-r border-gray-200 flex-col h-full bg-white shrink-0`}
+            className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-[var(--left-sidebar-w)] md:min-w-[336px] border-r border-gray-200 flex-col h-full bg-white shrink-0`}
           >
             <div className="p-4 border-b border-gray-100 space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -995,6 +995,7 @@ function SupervisorInboxContent() {
               canClaim={selectedTicket.can_claim}
               canTransfer={selectedTicket.can_transfer}
               canTakeOver={selectedTicket.can_take_over}
+              isSolved={['SOLVED', 'CLOSED', 'ENDED', 'RESOLVED'].includes(String(selectedTicket.status || '').toUpperCase())}
               onUpdated={() => fetchSupervisorTickets(true)}
             />
           </div>
@@ -1237,7 +1238,7 @@ function SupervisorInboxContent() {
 
           <div
             style={{ '--right-sidebar-w': `${rightWidth}px` } as React.CSSProperties}
-            className="animate-slide-in-right w-full md:w-[var(--right-sidebar-w)] md:min-w-[260px] p-4 border-l border-gray-200 h-full overflow-y-auto space-y-4 shrink-0 bg-white"
+            className="animate-slide-in-right w-full md:w-[var(--right-sidebar-w)] md:min-w-[280px] p-4 border-l border-gray-200 h-full overflow-y-auto space-y-4 shrink-0 bg-white"
           >
             
             {/* Header Panel Profil dengan Tombol Tutup */}

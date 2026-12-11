@@ -6,6 +6,7 @@ import { adminService } from '@/services/adminService';
 import { adminApi, type ReportTargetContext } from '@/constants/api/admin/report';
 import { ReportTargetContextCard } from '@/components/admin/report/ReportTargetContextCard';
 import { KanbanCardSkeleton, KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { useAuth } from '@/context/AuthContext';
 import { isZulhanAccount } from '@/hooks/usePermission';
@@ -966,14 +967,16 @@ function SupervisorReportContent() {
           </div>
 
           {/* Sort selector */}
-          <select
+          <CustomSelect<'priority' | 'default'>
+            size="sm"
+            className="min-w-[205px]"
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'priority' | 'default')}
-            className="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs text-gray-700 bg-white cursor-pointer"
-          >
-            <option value="priority">Urutkan: Prioritas Tertinggi</option>
-            <option value="default">Urutkan: Default Server</option>
-          </select>
+            onChange={setSortBy}
+            options={[
+              { value: 'priority', label: 'Urutkan: Prioritas Tertinggi' },
+              { value: 'default', label: 'Urutkan: Default Server' },
+            ]}
+          />
         </div>
 
         {/* Priority Flag Filter Chips */}
@@ -1629,7 +1632,7 @@ function SupervisorReportContent() {
               className="w-full max-w-5xl max-h-[90vh] rounded-2xl border border-gray-200 bg-white flex flex-col shadow-2xl overflow-hidden"
             >
               {/* Modal Header */}
-              <div className="px-5 py-4 border-b border-gray-200/80 flex items-center justify-between gap-4 shrink-0 bg-white">
+              <div className="px-5 py-3.5 border-b border-gray-200/80 flex items-center justify-between gap-4 shrink-0 bg-white">
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <img
                     src={getSafeAvatar(selectedTicket.avatar)}
@@ -1637,41 +1640,30 @@ function SupervisorReportContent() {
                       e.currentTarget.src = STARTER_AVATAR;
                     }}
                     alt="Profile"
-                    className="w-11 h-11 rounded-full object-cover ring-2 ring-gray-100 shrink-0"
+                    className="w-10 h-10 rounded-full object-cover ring-1 ring-gray-200 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-base text-gray-900 truncate">{selectedTicket.name}</span>
-                      <span className="text-gray-400 text-xs font-medium">{selectedTicket.role}</span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                          selectedTicket.isVip
-                            ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                            : 'bg-gray-100 text-gray-600 border border-gray-200'
-                        }`}
-                      >
-                        {selectedTicket.isVip ? 'VIP' : 'Standard'}
-                      </span>
-                      {renderStatusPill(selectedTicket.statusGroup)}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 mt-1">
-                      <span className="text-[11px] font-mono font-medium text-gray-600 bg-gray-100 px-2 py-0.5 rounded">
-                        {selectedTicket.id}
-                      </span>
-                      <span className="text-[11px] text-gray-400 font-medium">&bull; {selectedTicket.duration}</span>
-                      {selectedTicket.targetName && (
-                        <span className="inline-flex items-center gap-1 max-w-md text-[11px] text-amber-800 bg-amber-50/90 px-2 py-0.5 rounded-md border border-amber-200/80 truncate">
-                          <span className="text-amber-600 font-medium shrink-0">Target:</span>
-                          <span className="font-semibold truncate">{selectedTicket.targetName}</span>
+                      <span className="font-bold text-sm sm:text-base text-gray-900 truncate">{selectedTicket.name}</span>
+                      <span className="text-gray-400 text-xs">{selectedTicket.role}</span>
+                      {selectedTicket.isVip && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200">
+                          VIP
                         </span>
                       )}
+                      {renderStatusPill(selectedTicket.statusGroup)}
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-gray-400">
+                      <span className="font-mono text-gray-500">{selectedTicket.id}</span>
+                      <span>&bull;</span>
+                      <span>{selectedTicket.duration}</span>
                     </div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedTicket(null)}
-                  className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer shrink-0"
                   title="Tutup Detail"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1682,44 +1674,29 @@ function SupervisorReportContent() {
 
               {/* Modal 2-Column Body */}
               <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-                {/* LEFT COLUMN: Context & Report Details */}
+                {/* LEFT COLUMN: Report Details & Context */}
                 <div className="lg:col-span-7 overflow-y-auto p-5 space-y-4 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200/80 custom-scrollbar">
-                  {selectedTicket.type !== 'ticket' && (
-                    <ReportTargetContextCard
-                      reportId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
-                      userDetailBaseHref="/admin/supervisor/users"
-                      onContextLoaded={setActiveReportContext}
-                      onPreviewImage={(url) => {
-                        setPreviewLoadError(false);
-                        setPreviewAttachmentUrl(url);
-                      }}
-                    />
-                  )}
-                  <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-3.5 shadow-2xs">
-                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                        Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan Pelapor'}
+                  <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
+                      <span className="text-xs font-semibold text-gray-900">
+                        Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
                       </span>
-                      <span className="text-[11px] font-semibold text-gray-700">
+                      <span className="text-[11px] text-gray-500">
                         {selectedTicket.category}
                         {selectedTicket.subcategory ? ` • ${selectedTicket.subcategory}` : ''}
                       </span>
                     </div>
 
-                    <div className="space-y-3 text-xs">
+                    <div className="space-y-2.5 text-xs">
                       {selectedTicket.email && (
-                        <div>
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Email Pelapor
-                          </span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-gray-400 shrink-0">Email:</span>
                           <span className="font-medium text-gray-700 break-all">{selectedTicket.email}</span>
                         </div>
                       )}
                       <div>
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 block mb-1">
-                          Deskripsi Pelapor
-                        </span>
-                        <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 border border-gray-100 rounded-lg p-3 min-h-[60px]">
+                        <span className="text-gray-400 block mb-1">Deskripsi Pelapor</span>
+                        <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 rounded-lg px-3 py-2.5">
                           {selectedTicket.issue || '-'}
                         </p>
                       </div>
@@ -1766,6 +1743,18 @@ function SupervisorReportContent() {
                       </div>
                     )}
                   </div>
+
+                  {selectedTicket.type !== 'ticket' && (
+                    <ReportTargetContextCard
+                      reportId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
+                      userDetailBaseHref="/admin/supervisor/users"
+                      onContextLoaded={setActiveReportContext}
+                      onPreviewImage={(url) => {
+                        setPreviewLoadError(false);
+                        setPreviewAttachmentUrl(url);
+                      }}
+                    />
+                  )}
                 </div>
 
                 {/* RIGHT COLUMN: Assignment, Moderation History & Action Form */}
@@ -1781,6 +1770,7 @@ function SupervisorReportContent() {
                       canClaim={(selectedTicket as any).can_claim}
                       canTransfer={(selectedTicket as any).can_transfer}
                       canTakeOver={(selectedTicket as any).can_take_over}
+                      isSolved={selectedTicket.statusGroup === 'solved'}
                       onUpdated={refetchBoard}
                     />
 
@@ -1817,20 +1807,19 @@ function SupervisorReportContent() {
                     <div className="p-5 bg-gray-50/60 shrink-0 border-t border-gray-200/80 space-y-3">
                       {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
                         <div>
-                          <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                            Tindakan
-                          </label>
-                          <select
+                          <CustomSelect
+                            label="Tindakan"
+                            size="sm"
                             value={actionTaken}
-                            onChange={(e) => setActionTaken(e.target.value)}
-                            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-xs bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-                          >
-                            <option value="resolved">Selesaikan Laporan</option>
-                            <option value="warning">Beri Peringatan</option>
-                            <option value="remove_content">Hapus Konten / Produk</option>
-                            <option value="suspend_account">Tangguhkan Akun (+1 Poin Suspend)</option>
-                            <option value="suspend_business">Tangguhkan Bisnis / Toko (+1 Poin Owner)</option>
-                          </select>
+                            onChange={setActionTaken}
+                            options={[
+                              { value: 'resolved', label: 'Selesaikan Laporan', dotClass: 'bg-emerald-500' },
+                              { value: 'warning', label: 'Beri Peringatan', dotClass: 'bg-amber-400' },
+                              { value: 'remove_content', label: 'Hapus Konten / Produk', dotClass: 'bg-orange-500' },
+                              { value: 'suspend_account', label: 'Tangguhkan Akun (+1 Poin Suspend)', dotClass: 'bg-rose-500' },
+                              { value: 'suspend_business', label: 'Tangguhkan Bisnis / Toko (+1 Poin Owner)', dotClass: 'bg-rose-600' },
+                            ]}
+                          />
                           {activeReportContext && activeReportContext.relatedPendingCount > 0 && (
                             <label className="mt-2 flex items-center gap-2 text-[11px] text-gray-700 cursor-pointer">
                               <input

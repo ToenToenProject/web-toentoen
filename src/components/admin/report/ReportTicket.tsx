@@ -293,18 +293,18 @@ export default function ReportTicketComponent() {
 
               <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
                 <div className="lg:col-span-7 p-5 overflow-y-auto space-y-4 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200">
-                  {!String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '').startsWith('TCK-') && (
-                    <ReportTargetContextCard
-                      reportId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
-                      userDetailBaseHref="/admin/staff/users"
-                    />
-                  )}
                   <div className="bg-white border border-gray-200 p-4 rounded-xl shadow-2xs">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
                       Deskripsi Pelapor
                     </span>
                     <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">{activeTicket.message}</p>
                   </div>
+                  {!String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '').startsWith('TCK-') && (
+                    <ReportTargetContextCard
+                      reportId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
+                      userDetailBaseHref="/admin/staff/users"
+                    />
+                  )}
                 </div>
 
                 <div className="lg:col-span-5 flex flex-col min-h-0 bg-white">
@@ -319,6 +319,7 @@ export default function ReportTicketComponent() {
                       canClaim={(activeTicket as any).can_claim}
                       canTransfer={(activeTicket as any).can_transfer}
                       canTakeOver={(activeTicket as any).can_take_over}
+                      isSolved={activeTicket.status === 'Solved'}
                       onUpdated={() => window.location.reload()}
                     />
                   </div>
