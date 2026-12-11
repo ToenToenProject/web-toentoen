@@ -57,6 +57,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
   const [previewImg, setPreviewImg] = useState<string | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [reasonDetail, setReasonDetail] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const loadMerchants = useCallback(async () => {
@@ -89,6 +90,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
     setLoadingDetail(true);
     setDetailTab('overview');
     setReasonDetail('');
+    setReasonError(null);
     try {
       const d = await merchantsApi.detail(businessId);
       setDetail(d);
@@ -101,11 +103,17 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
   const handleUpdateStatus = async (nextStatus: 'active' | 'suspended' | 'banned') => {
     if (!detail || updatingStatus || readOnly) return;
+    const trimmedReason = reasonDetail.trim();
+    if (!trimmedReason) {
+      setReasonError('Keterangan wajib diisi sebelum mengubah status merchant.');
+      return;
+    }
+    setReasonError(null);
     setUpdatingStatus(true);
     try {
       await merchantsApi.updateStatus(detail.business_id, {
         status: nextStatus,
-        reasonDetail: reasonDetail.trim() || undefined,
+        reasonDetail: trimmedReason,
       });
       setDetail((prev) => (prev ? { ...prev, status: nextStatus, is_active: nextStatus === 'active' } : prev));
       setReasonDetail('');
@@ -469,15 +477,28 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                       {!readOnly && (
                         <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5">
                           <label className="text-xs font-semibold text-gray-700 block">
-                            Moderasi Status Merchant
+                            Ubah Status &amp; Berikan Keterangan <span className="text-rose-500">*</span>
                           </label>
-                          <input
-                            type="text"
-                            value={reasonDetail}
-                            onChange={(e) => setReasonDetail(e.target.value)}
-                            placeholder="Catatan / alasan perubahan status (opsional)..."
-                            className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500"
-                          />
+                          <div>
+                            <input
+                              type="text"
+                              required
+                              value={reasonDetail}
+                              onChange={(e) => {
+                                setReasonDetail(e.target.value);
+                                if (reasonError && e.target.value.trim()) setReasonError(null);
+                              }}
+                              placeholder="Tulis alasan perubahan status untuk merchant..."
+                              className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
+                                reasonError
+                                  ? 'border-rose-400 focus:border-rose-500'
+                                  : 'border-gray-200 focus:border-teal-500'
+                              }`}
+                            />
+                            {reasonError && (
+                              <p className="mt-1 text-[11px] font-medium text-rose-600">{reasonError}</p>
+                            )}
+                          </div>
                           <div className="flex flex-wrap gap-2">
                             {detail.status !== 'active' && (
                               <button
