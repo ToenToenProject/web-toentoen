@@ -13,6 +13,7 @@ import {
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { getOpsSocket } from '@/lib/socket';
 
 const STATUS_OPTIONS: { value: ContactStatus | 'ALL'; label: string }[] = [
@@ -75,6 +76,7 @@ export function ContactInboxManager() {
   const [replySubject, setReplySubject] = useState('');
   const [saving, setSaving] = useState(false);
   const [replying, setReplying] = useState(false);
+  const [syncingInbox, setSyncingInbox] = useState(false);
   const [modalFeedback, setModalFeedback] = useState('');
 
   const loadContacts = useCallback(async () => {
@@ -157,13 +159,40 @@ export function ContactInboxManager() {
           ? `Balasan berhasil dikirim via email ke ${selected.email} (status: REPLIED).`
           : 'Balasan berhasil disimpan dan status diperbarui menjadi REPLIED.'
       );
-      setSelected((prev) => (prev ? { ...prev, status: 'REPLIED' } : prev));
+      const updatedFromRes = res?.data;
+      setSelected((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: 'REPLIED',
+              replies: Array.isArray(updatedFromRes?.replies) ? updatedFromRes.replies : prev.replies,
+            }
+          : prev
+      );
       setNextStatus('REPLIED');
       await loadContacts();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim balasan email');
     } finally {
       setReplying(false);
+    }
+  };
+
+  const handleSyncEmailInbox = async () => {
+    if (syncingInbox) return;
+    setSyncingInbox(true);
+    setError('');
+    try {
+      const res = await contactAdminApi.syncInbox();
+      const imported = Number(res?.data?.imported ?? 0);
+      await loadContacts();
+      if (imported > 0) {
+        setModalFeedback(`${imported} balasan email baru berhasil disinkronkan.`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Gagal menyinkronkan email masuk');
+    } finally {
+      setSyncingInbox(false);
     }
   };
 
@@ -192,9 +221,17 @@ export function ContactInboxManager() {
         <div>
           <h1 className="text-xl font-bold text-gray-900 tracking-tight">Pesan Website</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Kelola pertanyaan, kemitraan, dan masukan dari formulir publik website ToenToen.
+            Kelola pertanyaan, kemitraan, dan balasan email 2 arah dari formulir website ToenToen.
           </p>
         </div>
+        <button
+          type="button"
+          disabled={syncingInbox}
+          onClick={handleSyncEmailInbox}
+          className="self-start sm:self-auto px-3.5 py-2 rounded-lg text-xs font-semibold border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 disabled:opacity-50 transition-colors cursor-pointer"
+        >
+          {syncingInbox ? 'Menyinkronkan Email...' : 'Sinkronkan Balasan Email'}
+        </button>
       </div>
 
       {/* Stats Summary */}
@@ -219,35 +256,30 @@ export function ContactInboxManager() {
 
       {/* Filters */}
       <div className={ADMIN_TABLE_CLASSES.filterBar}>
-        <select
+        <CustomSelect<ContactStatus | 'ALL'>
+          size="sm"
+          className="min-w-[155px]"
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as ContactStatus | 'ALL');
+          onChange={(val) => {
+            setStatus(val);
             setPage(1);
           }}
-          className={ADMIN_TABLE_CLASSES.select}
-        >
-          {STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          options={STATUS_OPTIONS}
+        />
 
-        <select
+        <CustomSelect
+          size="sm"
+          className="min-w-[165px]"
           value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
+          onChange={(val) => {
+            setCategory(val);
             setPage(1);
           }}
-          className={ADMIN_TABLE_CLASSES.select}
-        >
-          {CATEGORY_OPTIONS.map((c) => (
-            <option key={c} value={c}>
-              {c === 'ALL' ? 'Semua Kategori' : c}
-            </option>
-          ))}
-        </select>
+          options={CATEGORY_OPTIONS.map((c) => ({
+            value: c,
+            label: c === 'ALL' ? 'Semua Kategori' : c,
+          }))}
+        />
 
         <div className="relative flex-1 min-w-[240px]">
           <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
@@ -413,12 +445,49 @@ export function ContactInboxManager() {
                   <span className="text-gray-700">{formatDate(selected.createdAt)}</span>
                 </div>
                 <div className="pt-2 border-t border-gray-200">
-                  <span className="text-gray-500 block mb-1">Isi Pesan:</span>
+                  <span className="text-gray-500 block mb-1">Pesan Awal:</span>
                   <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
                     {selected.message}
                   </p>
                 </div>
               </div>
+
+              {/* 2-Way Email Thread History */}
+              {selected.replies && selected.replies.length > 0 && (
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-gray-700 block">
+                    Riwayat Balasan Email ({selected.replies.length})
+                  </span>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {selected.replies.map((rep) => {
+                      const isOutgoing = rep.direction === 'OUTGOING';
+                      return (
+                        <div
+                          key={rep.id}
+                          className={`rounded-xl border p-3 text-xs space-y-1 ${
+                            isOutgoing
+                              ? 'bg-teal-50/70 border-teal-200 ml-4'
+                              : 'bg-white border-gray-200 mr-4'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`font-bold ${isOutgoing ? 'text-teal-900' : 'text-gray-900'}`}>
+                              {rep.senderName}{' '}
+                              <span className="font-normal text-[10px] text-gray-500">
+                                ({isOutgoing ? 'Admin' : 'Balasan Email Pengirim'})
+                              </span>
+                            </span>
+                            <span className="text-[10px] text-gray-400 shrink-0">
+                              {formatDate(rep.createdAt)}
+                            </span>
+                          </div>
+                          <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">{rep.body}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Direct Email Reply */}
               <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
@@ -461,21 +530,17 @@ export function ContactInboxManager() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Status Penanganan
-                </label>
-                <select
-                  value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value as ContactStatus)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                >
-                  <option value="NEW">New</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="REPLIED">Replied</option>
-                  <option value="ARCHIVED">Archived</option>
-                </select>
-              </div>
+              <CustomSelect<ContactStatus>
+                label="Status Penanganan"
+                value={nextStatus}
+                onChange={setNextStatus}
+                options={[
+                  { value: 'NEW', label: 'New', dotClass: 'bg-blue-500' },
+                  { value: 'IN_PROGRESS', label: 'In Progress', dotClass: 'bg-amber-500' },
+                  { value: 'REPLIED', label: 'Replied', dotClass: 'bg-emerald-500' },
+                  { value: 'ARCHIVED', label: 'Archived', dotClass: 'bg-gray-400' },
+                ]}
+              />
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">

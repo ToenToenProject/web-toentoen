@@ -9,6 +9,16 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '/api/proxy';
 
 export type ContactStatus = 'NEW' | 'IN_PROGRESS' | 'REPLIED' | 'ARCHIVED';
 
+export interface ContactReplyItem {
+  id: string;
+  direction: 'INCOMING' | 'OUTGOING' | string;
+  senderName: string;
+  senderEmail?: string | null;
+  subject?: string | null;
+  body: string;
+  createdAt: string;
+}
+
 export interface ContactInboxItem {
   id: string;
   referenceId: string;
@@ -22,6 +32,7 @@ export interface ContactInboxItem {
   internalNote?: string | null;
   repliedAt?: string | null;
   createdAt: string;
+  replies?: ContactReplyItem[];
 }
 
 export interface ContactInboxStats {
@@ -132,5 +143,14 @@ export const contactAdminApi = {
       body: JSON.stringify(payload),
     });
     return handleResponse(res, 'Reply Contact');
+  },
+
+  async syncInbox() {
+    const res = await fetch(`${BASE_URL}/contact/sync-inbox`, {
+      method: 'POST',
+      headers: getHeaders(),
+      credentials: 'include',
+    });
+    return handleResponse(res, 'Sync Email Inbox');
   },
 };
