@@ -1,6 +1,6 @@
 import { BASE_URL } from "@/constants/api/admin/login";
 
-export type CaseType = "CHAT" | "TICKET" | "REPORT" | "SUPPORT_TICKET";
+export type CaseType = "CHAT" | "TICKET" | "REPORT" | "SUPPORT_TICKET" | "CONTACT";
 
 export interface CaseAssignmentInfo {
   status: string;

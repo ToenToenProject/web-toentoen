@@ -14,14 +14,14 @@ import {
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { CustomSelect } from '@/components/ui/CustomSelect';
+import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import { getOpsSocket } from '@/lib/socket';
 
 const STATUS_OPTIONS: { value: ContactStatus | 'ALL'; label: string }[] = [
   { value: 'ALL', label: 'Semua Status' },
-  { value: 'NEW', label: 'New' },
+  { value: 'PENDING', label: 'Pending' },
   { value: 'IN_PROGRESS', label: 'In Progress' },
-  { value: 'REPLIED', label: 'Replied' },
-  { value: 'ARCHIVED', label: 'Archived' },
+  { value: 'SOLVED', label: 'Solved' },
 ];
 
 const CATEGORY_OPTIONS = [
@@ -34,11 +34,20 @@ const CATEGORY_OPTIONS = [
 ];
 
 const STATUS_BADGE: Record<string, { label: string; dotClass: string }> = {
-  NEW: { label: 'New', dotClass: 'bg-blue-500' },
+  PENDING: { label: 'Pending', dotClass: 'bg-rose-500' },
+  NEW: { label: 'Pending', dotClass: 'bg-rose-500' },
   IN_PROGRESS: { label: 'In Progress', dotClass: 'bg-amber-500' },
-  REPLIED: { label: 'Replied', dotClass: 'bg-emerald-500' },
-  ARCHIVED: { label: 'Archived', dotClass: 'bg-gray-400' },
+  SOLVED: { label: 'Solved', dotClass: 'bg-emerald-500' },
+  REPLIED: { label: 'Solved', dotClass: 'bg-emerald-500' },
+  ARCHIVED: { label: 'Solved', dotClass: 'bg-emerald-500' },
 };
+
+function normalizeContactStatus(raw?: string): 'PENDING' | 'IN_PROGRESS' | 'SOLVED' {
+  const s = String(raw || '').toUpperCase();
+  if (s === 'IN_PROGRESS') return 'IN_PROGRESS';
+  if (s === 'SOLVED' || s === 'REPLIED' || s === 'ARCHIVED') return 'SOLVED';
+  return 'PENDING';
+}
 
 function formatDate(v?: string | null) {
   if (!v) return '-';
@@ -59,8 +68,10 @@ export function ContactInboxManager() {
   const [items, setItems] = useState<ContactInboxItem[]>([]);
   const [stats, setStats] = useState<ContactInboxStats>({
     total: 0,
+    pending: 0,
     new: 0,
     inProgress: 0,
+    solved: 0,
     replied: 0,
   });
   const [totalItems, setTotalItems] = useState(0);
@@ -70,7 +81,7 @@ export function ContactInboxManager() {
 
   // Selected message detail modal
   const [selected, setSelected] = useState<ContactInboxItem | null>(null);
-  const [nextStatus, setNextStatus] = useState<ContactStatus>('REPLIED');
+  const [nextStatus, setNextStatus] = useState<ContactStatus>('IN_PROGRESS');
   const [internalNote, setInternalNote] = useState('');
   const [replyMessage, setReplyMessage] = useState('');
   const [replySubject, setReplySubject] = useState('');
@@ -94,6 +105,11 @@ export function ContactInboxManager() {
       setStats(res.stats);
       setTotalItems(res.totalItems);
       setTotalPages(res.totalPages);
+      setSelected((prev) => {
+        if (!prev) return null;
+        const fresh = res.items.find((x) => x.id === prev.id || x.referenceId === prev.referenceId);
+        return fresh ? { ...prev, ...fresh } : prev;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat pesan Contact Us');
       setItems([]);
@@ -113,8 +129,12 @@ export function ContactInboxManager() {
       loadContacts();
     };
     socket.on('contact:updated', onUpdated);
+    socket.on('contact:new_message', onUpdated);
+    socket.on('case:assignment_changed', onUpdated);
     return () => {
       socket.off('contact:updated', onUpdated);
+      socket.off('contact:new_message', onUpdated);
+      socket.off('case:assignment_changed', onUpdated);
     };
   }, [loadContacts]);
 
@@ -128,7 +148,7 @@ export function ContactInboxManager() {
 
   const openDetail = (item: ContactInboxItem) => {
     setSelected(item);
-    setNextStatus((item.status as ContactStatus) || 'IN_PROGRESS');
+    setNextStatus(normalizeContactStatus(item.status));
     setInternalNote(item.internalNote || '');
     setReplyMessage('');
     setReplySubject('');
@@ -156,20 +176,20 @@ export function ContactInboxManager() {
       setReplySubject('');
       setModalFeedback(
         res?.data?.emailDelivered
-          ? `Balasan berhasil dikirim via email ke ${selected.email} (status: REPLIED).`
-          : 'Balasan berhasil disimpan dan status diperbarui menjadi REPLIED.'
+          ? `Balasan berhasil dikirim via email ke ${selected.email} (status: Solved).`
+          : 'Balasan berhasil disimpan dan status diperbarui menjadi Solved.'
       );
       const updatedFromRes = res?.data;
       setSelected((prev) =>
         prev
           ? {
               ...prev,
-              status: 'REPLIED',
+              status: 'SOLVED',
               replies: Array.isArray(updatedFromRes?.replies) ? updatedFromRes.replies : prev.replies,
             }
           : prev
       );
-      setNextStatus('REPLIED');
+      setNextStatus('SOLVED');
       await loadContacts();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim balasan email');
@@ -241,16 +261,16 @@ export function ContactInboxManager() {
           <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.total}</p>
         </div>
         <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">New</span>
-          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.new}</p>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Pending</span>
+          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.pending}</p>
         </div>
         <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">In Progress</span>
           <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.inProgress}</p>
         </div>
         <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Replied</span>
-          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.replied}</p>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Solved</span>
+          <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.solved}</p>
         </div>
       </div>
 
@@ -545,82 +565,76 @@ export function ContactInboxManager() {
                 </div>
 
                 {/* Sticky Direct Email Reply Composer */}
-                <div className="p-4 bg-white border-t border-gray-200 space-y-2.5 shrink-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-gray-800 truncate">
-                      Balas ke <span className="text-teal-700">{selected.email}</span>
-                    </span>
-                    <a
-                      href={`mailto:${selected.email}?subject=${encodeURIComponent(
-                        `Re: [${selected.referenceId}] ${selected.subject}`
-                      )}`}
-                      className="text-[11px] font-semibold text-teal-700 hover:text-teal-900 hover:underline whitespace-nowrap shrink-0"
-                    >
-                      Buka di Mail Client ↗
-                    </a>
+                {selected.can_reply !== false ? (
+                  <div className="p-4 bg-white border-t border-gray-200 space-y-2.5 shrink-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-gray-800 truncate">
+                        Balas ke <span className="text-teal-700">{selected.email}</span>
+                      </span>
+                      <a
+                        href={`mailto:${selected.email}?subject=${encodeURIComponent(
+                          `Re: [${selected.referenceId}] ${selected.subject}`
+                        )}`}
+                        className="text-[11px] font-semibold text-teal-700 hover:text-teal-900 hover:underline whitespace-nowrap shrink-0"
+                      >
+                        Buka di Mail Client ↗
+                      </a>
+                    </div>
+                    <input
+                      type="text"
+                      value={replySubject}
+                      onChange={(e) => setReplySubject(e.target.value)}
+                      placeholder={`Subjek opsional (default: Re: [${selected.referenceId}] ${selected.subject})`}
+                      className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 transition-colors"
+                    />
+                    <textarea
+                      rows={3}
+                      value={replyMessage}
+                      onChange={(e) => setReplyMessage(e.target.value)}
+                      placeholder="Tulis balasan email resmi (minimal 5 karakter)..."
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 resize-none transition-colors"
+                    />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-gray-400">
+                        Balasan otomatis dikirim via email &amp; mengubah status ke Solved.
+                      </span>
+                      <button
+                        type="button"
+                        disabled={replying || replyMessage.trim().length < 5}
+                        onClick={handleReplyEmail}
+                        className="bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      >
+                        {replying ? 'Mengirim...' : 'Kirim Balasan Email'}
+                      </button>
+                    </div>
                   </div>
-                  <input
-                    type="text"
-                    value={replySubject}
-                    onChange={(e) => setReplySubject(e.target.value)}
-                    placeholder={`Subjek opsional (default: Re: [${selected.referenceId}] ${selected.subject})`}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 transition-colors"
-                  />
-                  <textarea
-                    rows={3}
-                    value={replyMessage}
-                    onChange={(e) => setReplyMessage(e.target.value)}
-                    placeholder="Tulis balasan email resmi (minimal 5 karakter)..."
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 resize-none transition-colors"
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-gray-400">
-                      Balasan otomatis dikirim via email &amp; mengubah status ke Replied.
-                    </span>
-                    <button
-                      type="button"
-                      disabled={replying || replyMessage.trim().length < 5}
-                      onClick={handleReplyEmail}
-                      className="bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                    >
-                      {replying ? 'Mengirim...' : 'Kirim Balasan Email'}
-                    </button>
+                ) : (
+                  <div className="p-4 bg-amber-50/70 border-t border-amber-200 text-xs text-amber-800 shrink-0">
+                    Case ini sedang ditangani admin lain atau telah di-take over (akses hanya baca).
                   </div>
-                </div>
+                )}
               </div>
 
-              {/* RIGHT COLUMN: Sender Info + Status & Internal Note */}
+              {/* RIGHT COLUMN: Ambil Case + Status Penanganan & Catatan Internal */}
               <form
                 onSubmit={handleSaveStatus}
                 className="lg:col-span-5 flex flex-col min-h-0 bg-white"
               >
                 <div className="flex-1 overflow-y-auto p-5 space-y-4">
-                  {/* Sender Metadata Card */}
-                  <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4 space-y-2.5 text-xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
-                      Informasi Pengirim
-                    </span>
-                    <div className="space-y-1.5">
-                      <div className="flex justify-between gap-2">
-                        <span className="text-gray-500 shrink-0">Nama</span>
-                        <span className="font-semibold text-gray-900 text-right truncate">{selected.name}</span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-gray-500 shrink-0">Email</span>
-                        <span className="font-medium text-gray-800 text-right break-all">{selected.email}</span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-gray-500 shrink-0">Kategori</span>
-                        <span className="font-medium text-gray-800 text-right">{selected.category}</span>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <span className="text-gray-500 shrink-0">Ditangani oleh</span>
-                        <span className="font-medium text-gray-800 text-right">
-                          {selected.handledByName || 'Belum ditangani'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  {/* Ambil Case / Transfer / Take Over Bar */}
+                  <CaseAssignmentBar
+                    caseType="CONTACT"
+                    caseId={selected.referenceId || selected.id}
+                    assignment={selected.assignment}
+                    pendingTransfer={selected.pending_transfer}
+                    isTakenOverReadOnly={selected.is_taken_over_readonly}
+                    takenOverBadge={selected.taken_over_badge}
+                    canClaim={selected.can_claim}
+                    canTransfer={selected.can_transfer}
+                    canTakeOver={selected.can_take_over}
+                    isSolved={normalizeContactStatus(selected.status) === 'SOLVED'}
+                    onUpdated={loadContacts}
+                  />
 
                   {/* Status Dropdown */}
                   <CustomSelect<ContactStatus>
@@ -628,10 +642,9 @@ export function ContactInboxManager() {
                     value={nextStatus}
                     onChange={setNextStatus}
                     options={[
-                      { value: 'NEW', label: 'New', dotClass: 'bg-blue-500' },
+                      { value: 'PENDING', label: 'Pending', dotClass: 'bg-rose-500' },
                       { value: 'IN_PROGRESS', label: 'In Progress', dotClass: 'bg-amber-500' },
-                      { value: 'REPLIED', label: 'Replied', dotClass: 'bg-emerald-500' },
-                      { value: 'ARCHIVED', label: 'Archived', dotClass: 'bg-gray-400' },
+                      { value: 'SOLVED', label: 'Solved', dotClass: 'bg-emerald-500' },
                     ]}
                   />
 
@@ -644,7 +657,7 @@ export function ContactInboxManager() {
                       Hanya terlihat oleh tim internal (tidak dikirim ke email pengirim).
                     </p>
                     <textarea
-                      rows={5}
+                      rows={6}
                       value={internalNote}
                       onChange={(e) => setInternalNote(e.target.value)}
                       placeholder="Tulis catatan internal penanganan..."
@@ -662,13 +675,15 @@ export function ContactInboxManager() {
                   >
                     Tutup
                   </button>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                  >
-                    {saving ? 'Menyimpan...' : 'Simpan Status & Catatan'}
-                  </button>
+                  {selected.can_reply !== false && (
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                    >
+                      {saving ? 'Menyimpan...' : 'Simpan Status & Catatan'}
+                    </button>
+                  )}
                 </div>
               </form>
             </div>

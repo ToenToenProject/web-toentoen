@@ -7,7 +7,7 @@ import { getToken } from './report';
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '/api/proxy';
 
-export type ContactStatus = 'NEW' | 'IN_PROGRESS' | 'REPLIED' | 'ARCHIVED';
+export type ContactStatus = 'PENDING' | 'IN_PROGRESS' | 'SOLVED' | 'NEW' | 'REPLIED' | 'ARCHIVED';
 
 export interface ContactReplyItem {
   id: string;
@@ -33,12 +33,22 @@ export interface ContactInboxItem {
   repliedAt?: string | null;
   createdAt: string;
   replies?: ContactReplyItem[];
+  assignment?: any;
+  pending_transfer?: any;
+  is_taken_over_readonly?: boolean;
+  taken_over_badge?: string | null;
+  can_reply?: boolean;
+  can_claim?: boolean;
+  can_transfer?: boolean;
+  can_take_over?: boolean;
 }
 
 export interface ContactInboxStats {
   total: number;
+  pending: number;
   new: number;
   inProgress: number;
+  solved: number;
   replied: number;
 }
 
@@ -103,9 +113,11 @@ export const contactAdminApi = {
         : [];
     const stats: ContactInboxStats = {
       total: Number(data.stats?.total ?? items.length),
-      new: Number(data.stats?.new ?? 0),
+      pending: Number(data.stats?.pending ?? data.stats?.new ?? 0),
+      new: Number(data.stats?.pending ?? data.stats?.new ?? 0),
       inProgress: Number(data.stats?.inProgress ?? 0),
-      replied: Number(data.stats?.replied ?? 0),
+      solved: Number(data.stats?.solved ?? data.stats?.replied ?? 0),
+      replied: Number(data.stats?.solved ?? data.stats?.replied ?? 0),
     };
     const pagination = data.pagination || {};
 
