@@ -29,6 +29,7 @@ import {
   FlagSelectorPopover,
 } from '@/components/admin/common/PriorityFlagControl';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
+import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
 import {
   PRIORITY_FLAG_OPTIONS,
   getPriorityFlagMeta,
@@ -176,6 +177,7 @@ function SupervisorInboxContent() {
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [confirmSolveOpen, setConfirmSolveOpen] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [adminTimezone, setAdminTimezone] = useState<string>('WIB');
@@ -1192,14 +1194,20 @@ function SupervisorInboxContent() {
                 type="text"
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
-                disabled={selectedTicket?.can_reply === false}
-                placeholder={selectedTicket?.can_reply === false ? "Mode baca (Take Over case terlebih dahulu untuk membalas)" : "Tulis instruksi supervisor atau balasan tiket..."}
+                disabled={selectedTicket?.can_reply === false || selectedTicket.status === 'SOLVED'}
+                placeholder={
+                  selectedTicket.status === 'SOLVED'
+                    ? "Tiket sudah Solved dan tidak dapat dibalas lagi."
+                    : selectedTicket?.can_reply === false
+                      ? "Mode baca (Take Over case terlebih dahulu untuk membalas)"
+                      : "Tulis instruksi supervisor atau balasan tiket..."
+                }
                 className="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40 disabled:opacity-60"
               />
 
               <button
                 type="submit"
-                disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false}
+                disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false || selectedTicket.status === 'SOLVED'}
                 className="bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors shadow-2xs"
               >
                 {sendingReply ? 'Mengirim...' : 'Kirim'}
@@ -1208,9 +1216,9 @@ function SupervisorInboxContent() {
               {selectedTicket.status !== 'SOLVED' && (
                 <button
                   type="button"
-                  onClick={() => handleSendMessage(undefined, true)}
+                  onClick={() => setConfirmSolveOpen(true)}
                   disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false}
-                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap flex items-center space-x-1 shadow-2xs"
+                  className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap flex items-center space-x-1 shadow-2xs cursor-pointer"
                   title="Kirim pesan balasan sekaligus tandai tiket SOLVED"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1220,6 +1228,16 @@ function SupervisorInboxContent() {
                 </button>
               )}
             </form>
+            <ConfirmSolveModal
+              open={confirmSolveOpen}
+              itemLabel={selectedTicket ? `${selectedTicket.id} • ${selectedTicket.subject}` : undefined}
+              loading={sendingReply}
+              onCancel={() => setConfirmSolveOpen(false)}
+              onConfirm={async () => {
+                setConfirmSolveOpen(false);
+                await handleSendMessage(undefined, true);
+              }}
+            />
           </div>
         )}
       </div>

@@ -20,6 +20,7 @@ import {
   FlagSelectorPopover,
 } from '@/components/admin/common/PriorityFlagControl';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
+import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
 import {
   getPriorityFlagMeta,
   normalizePriorityFlag,
@@ -217,6 +218,7 @@ function SupervisorReportContent() {
   const [notesError, setNotesError] = useState<string | null>(null);
   const [actionTaken, setActionTaken] = useState('resolved');
   const [submittingAction, setSubmittingAction] = useState(false);
+  const [pendingSolveAction, setPendingSolveAction] = useState<'Solve' | 'Decline' | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -638,7 +640,7 @@ function SupervisorReportContent() {
     setNotesError(null);
   };
 
-  const handleAction = async (actionName: 'InProgress' | 'Solve' | 'Decline') => {
+  const executeAction = async (actionName: 'InProgress' | 'Solve' | 'Decline') => {
     if (!selectedTicket || submittingAction) return;
     const trimmedNote = notesInput.trim();
     if (!trimmedNote) {
@@ -664,6 +666,7 @@ function SupervisorReportContent() {
           : undefined,
         decision === 'agree' && selectedTicket.type !== 'ticket' ? resolveRelatedReports : false
       );
+      setPendingSolveAction(null);
       setNotesInput('');
       setTickets((prev) =>
         prev.map((t) => (t.id === selectedTicket.id ? { ...t, statusGroup: nextGroup } : t))
@@ -675,6 +678,20 @@ function SupervisorReportContent() {
     } finally {
       setSubmittingAction(false);
     }
+  };
+
+  const handleAction = async (actionName: 'InProgress' | 'Solve' | 'Decline') => {
+    if (!selectedTicket || submittingAction) return;
+    if (!notesInput.trim()) {
+      setNotesError('Keterangan untuk pengguna wajib diisi sebelum memproses laporan.');
+      return;
+    }
+    setNotesError(null);
+    if (actionName === 'Solve' || actionName === 'Decline') {
+      setPendingSolveAction(actionName);
+      return;
+    }
+    await executeAction(actionName);
   };
 
   const handleBulkAction = async (decision: 'pending' | 'agree' | 'decline') => {
@@ -1956,6 +1973,21 @@ function SupervisorReportContent() {
             </div>
           </div>
         )}
+        {/* Confirm Solve / Decline Modal */}
+        <ConfirmSolveModal
+          open={Boolean(pendingSolveAction)}
+          title={
+            pendingSolveAction === 'Decline'
+              ? 'Konfirmasi Tolak & Selesaikan Laporan'
+              : 'Konfirmasi Selesaikan Laporan (Solved)'
+          }
+          itemLabel={selectedTicket ? `${selectedTicket.id} • ${selectedTicket.category}` : undefined}
+          loading={submittingAction}
+          onCancel={() => setPendingSolveAction(null)}
+          onConfirm={() => {
+            if (pendingSolveAction) executeAction(pendingSolveAction);
+          }}
+        />
       </div>
     </div>
   );

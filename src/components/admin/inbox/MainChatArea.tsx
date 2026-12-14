@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChatSession } from '@/constants/api/admin/types';
 import { StatusBadge } from './StatusBadge';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
+import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
 
 interface MainChatAreaProps {
   activeChat: ChatSession;
@@ -27,6 +28,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
+  const [confirmSolveOpen, setConfirmSolveOpen] = useState(false);
   const handleSend = async () => {
     if (!message.trim()) return;
     
@@ -72,7 +74,13 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
             </p>
           </div>
           <button 
-            onClick={onUpdateStatus}
+            onClick={() => {
+              if (activeChat.status === 'Process') {
+                setConfirmSolveOpen(true);
+              } else {
+                onUpdateStatus();
+              }
+            }}
             disabled={isUpdatingStatus || activeChat.status === 'Done'}
             className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium flex items-center space-x-2 text-white disabled:opacity-50 flex-shrink-0 transition-colors
               ${activeChat.status === 'Done' ? 'bg-green-600 hover:bg-green-700' : (activeChat.status === 'Process' ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-red-500 hover:bg-red-600')}
@@ -283,6 +291,16 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
           </div>
         </div>
       )}
+      <ConfirmSolveModal
+        open={confirmSolveOpen}
+        itemLabel={activeChat ? `${activeChat.ticketId} • ${activeChat.ticketTitle}` : undefined}
+        loading={isUpdatingStatus}
+        onCancel={() => setConfirmSolveOpen(false)}
+        onConfirm={() => {
+          setConfirmSolveOpen(false);
+          onUpdateStatus();
+        }}
+      />
     </>
   );
 };

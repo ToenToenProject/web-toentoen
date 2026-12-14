@@ -15,6 +15,7 @@ import {
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
+import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
 import { getOpsSocket } from '@/lib/socket';
 import { Send } from 'lucide-react';
 
@@ -90,6 +91,7 @@ export function ContactInboxManager() {
   const [saving, setSaving] = useState(false);
   const [replying, setReplying] = useState(false);
   const [syncingInbox, setSyncingInbox] = useState(false);
+  const [confirmSolveOpen, setConfirmSolveOpen] = useState(false);
   const [modalFeedback, setModalFeedback] = useState('');
 
   const loadContacts = useCallback(async () => {
@@ -110,7 +112,11 @@ export function ContactInboxManager() {
       setSelected((prev) => {
         if (!prev) return null;
         const fresh = res.items.find((x) => x.id === prev.id || x.referenceId === prev.referenceId);
-        return fresh ? { ...prev, ...fresh } : prev;
+        if (fresh) {
+          setNextStatus(normalizeContactStatus(fresh.status));
+          return { ...prev, ...fresh };
+        }
+        return prev;
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal memuat pesan Contact Us');
@@ -218,8 +224,7 @@ export function ContactInboxManager() {
     }
   };
 
-  const handleSaveStatus = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeSaveStatus = async () => {
     if (!selected || saving) return;
     setSaving(true);
     setError('');
@@ -228,6 +233,7 @@ export function ContactInboxManager() {
         status: nextStatus,
         internalNote: internalNote.trim() || undefined,
       });
+      setConfirmSolveOpen(false);
       setSelected(null);
       await loadContacts();
     } catch (err) {
@@ -235,6 +241,17 @@ export function ContactInboxManager() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSaveStatus = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected || saving) return;
+    const currentStatus = normalizeContactStatus(selected.status);
+    if (nextStatus === 'SOLVED' && currentStatus !== 'SOLVED') {
+      setConfirmSolveOpen(true);
+      return;
+    }
+    await executeSaveStatus();
   };
 
   return (
@@ -437,24 +454,29 @@ export function ContactInboxManager() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="px-4 py-3 border-b border-gray-200/80 flex items-center justify-between gap-3 shrink-0 bg-white">
-              <div className="min-w-0 flex-1">
+            <div className="px-4 py-3 border-b border-gray-200/80 flex items-start justify-between gap-3 shrink-0 bg-white">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-bold text-gray-900 truncate">{selected.subject}</h2>
+                  <div className="inline-flex items-center gap-2 bg-teal-50/90 border border-teal-200/90 border-l-4 border-l-[#00A896] rounded-lg px-2.5 py-1 max-w-full">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 shrink-0">
+                      Subjek
+                    </span>
+                    <h2 className="text-sm font-bold text-gray-900 truncate">{selected.subject}</h2>
+                  </div>
                   {(() => {
                     const badge = STATUS_BADGE[selected.status] || {
                       label: selected.status,
                       dotClass: 'bg-gray-400',
                     };
                     return (
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 shrink-0">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 shrink-0">
                         <span className={`w-1.5 h-1.5 rounded-full ${badge.dotClass}`} />
                         {badge.label}
                       </span>
                     );
                   })()}
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-gray-500">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500">
                   <span className="font-mono text-[10px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded">
                     {selected.referenceId}
                   </span>
@@ -669,18 +691,43 @@ export function ContactInboxManager() {
                     onUpdated={loadContacts}
                   />
 
-                  {/* Status Dropdown */}
-                  <CustomSelect<ContactStatus>
-                    label="Status Penanganan"
-                    size="sm"
-                    value={nextStatus}
-                    onChange={setNextStatus}
-                    options={[
-                      { value: 'PENDING', label: 'Pending', dotClass: 'bg-rose-500' },
-                      { value: 'IN_PROGRESS', label: 'In Progress', dotClass: 'bg-amber-500' },
-                      { value: 'SOLVED', label: 'Solved', dotClass: 'bg-emerald-500' },
-                    ]}
-                  />
+                  {/* Forward-Only Status Dropdown */}
+                  {(() => {
+                    const cur = normalizeContactStatus(selected.status);
+                    if (cur === 'SOLVED') {
+                      return (
+                        <div>
+                          <label className="block text-xs font-semibold text-gray-700 mb-1">
+                            Status Penanganan
+                          </label>
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                            <span>Solved (Final — tidak dapat dikembalikan)</span>
+                          </div>
+                        </div>
+                      );
+                    }
+                    const allowedOptions =
+                      cur === 'IN_PROGRESS'
+                        ? [
+                            { value: 'IN_PROGRESS' as ContactStatus, label: 'In Progress', dotClass: 'bg-amber-500' },
+                            { value: 'SOLVED' as ContactStatus, label: 'Solved', dotClass: 'bg-emerald-500' },
+                          ]
+                        : [
+                            { value: 'PENDING' as ContactStatus, label: 'Pending', dotClass: 'bg-rose-500' },
+                            { value: 'IN_PROGRESS' as ContactStatus, label: 'In Progress', dotClass: 'bg-amber-500' },
+                            { value: 'SOLVED' as ContactStatus, label: 'Solved', dotClass: 'bg-emerald-500' },
+                          ];
+                    return (
+                      <CustomSelect<ContactStatus>
+                        label="Status Penanganan"
+                        size="sm"
+                        value={nextStatus}
+                        onChange={setNextStatus}
+                        options={allowedOptions}
+                      />
+                    );
+                  })()}
 
                   {/* Internal Note */}
                   <div>
@@ -724,6 +771,13 @@ export function ContactInboxManager() {
           </div>
         </div>
       )}
+      <ConfirmSolveModal
+        open={confirmSolveOpen}
+        itemLabel={selected ? `${selected.referenceId} • ${selected.subject}` : undefined}
+        loading={saving}
+        onCancel={() => setConfirmSolveOpen(false)}
+        onConfirm={executeSaveStatus}
+      />
     </main>
   );
 }

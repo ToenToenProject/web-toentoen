@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/constants/api/admin/report';
 import { ReportTargetContextCard } from './ReportTargetContextCard';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
+import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
 import { getOpsSocket } from '@/lib/socket';
 import { Flag } from 'lucide-react';
 import { KanbanCardSkeleton, Skeleton } from '@/components/ui/Skeleton';
@@ -35,6 +36,7 @@ export default function ReportTicketComponent() {
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   
   const [chatInput, setChatInput] = useState("");
+  const [pendingConfirmAction, setPendingConfirmAction] = useState<string | null>(null);
   const [showFlagDropdown, setShowFlagDropdown] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
@@ -130,20 +132,31 @@ export default function ReportTicketComponent() {
   const unsolvedTickets = tickets.filter(t => t.status === 'Unsolved');
   const pendingTickets = tickets.filter(t => t.status === 'Pending');
   const solvedTickets = tickets.filter(t => t.status === 'Solved');
-  const handleActionClick = async (action: string) => {
-    if (!selectedTicketId) return alert("Pilih tiket terlebih dahulu");
+  const executeActionClick = async (action: string) => {
+    if (!selectedTicketId) return;
     const trimmedNote = chatInput.trim();
-    if (!trimmedNote) {
-      return alert("Keterangan untuk pengguna wajib diisi terlebih dahulu.");
-    }
     try {
       await adminApi.postAdjudication(selectedTicketId, action.toLowerCase(), trimmedNote);
+      setPendingConfirmAction(null);
       setChatInput("");
       alert(`Berhasil: ${action}`);
     } catch (error) {
       console.error("Adjudicate failed:", error);
       alert(`Gagal memproses laporan`);
     }
+  };
+
+  const handleActionClick = async (action: string) => {
+    if (!selectedTicketId) return alert("Pilih tiket terlebih dahulu");
+    const trimmedNote = chatInput.trim();
+    if (!trimmedNote) {
+      return alert("Keterangan untuk pengguna wajib diisi terlebih dahulu.");
+    }
+    if (action === 'Agree' || action === 'Decline') {
+      setPendingConfirmAction(action);
+      return;
+    }
+    await executeActionClick(action);
   };
 
   const handleSendMessage = async () => {
@@ -355,6 +368,14 @@ export default function ReportTicketComponent() {
           </div>
         )}
 
+      <ConfirmSolveModal
+        open={Boolean(pendingConfirmAction)}
+        itemLabel={activeTicket ? `${activeTicket.ticketId} • ${activeTicket.category}` : undefined}
+        onCancel={() => setPendingConfirmAction(null)}
+        onConfirm={() => {
+          if (pendingConfirmAction) executeActionClick(pendingConfirmAction);
+        }}
+      />
       </div>
     </div>
   );
