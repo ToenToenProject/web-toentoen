@@ -72,153 +72,142 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
         : { label: "Live", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
 
   return (
-    <div className="bg-white border border-teal-200/80 rounded-xl p-4 space-y-3 shadow-2xs">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-teal-800">
-            Asal &amp; Konteks Objek
-          </span>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
-            {ctx.sourceLabel}
-          </span>
-          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${stateBadge.cls}`}>
-            {stateBadge.label}
-          </span>
-        </div>
-
-        {ctx.relatedReportsCount > 0 && (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-            +{ctx.relatedReportsCount} laporan lain pada target ini
-          </span>
-        )}
-      </div>
-
-      {/* Parent Breadcrumb Context (for comments / replies / reviews / products) */}
-      {ctx.parentContext && (
-        <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 text-xs space-y-0.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              {ctx.parentContext.label}
-            </span>
-            <span className="font-mono text-[10px] text-slate-400 truncate">
-              {ctx.parentContext.id}
+    <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
+      {/* Header + Content */}
+      <div className="p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-gray-900">Konteks Laporan</span>
+            <span className="text-gray-300">&bull;</span>
+            <span className="text-gray-500">{ctx.sourceLabel}</span>
+            <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${stateBadge.cls}`}>
+              {stateBadge.label}
             </span>
           </div>
-          <p className="font-semibold text-slate-800">{ctx.parentContext.title}</p>
-          {ctx.parentContext.preview && (
-            <p className="text-[11px] text-slate-600 line-clamp-2 whitespace-pre-wrap">
-              &ldquo;{ctx.parentContext.preview}&rdquo;
+
+          {ctx.relatedReportsCount > 0 && (
+            <span className="text-[11px] font-medium text-rose-600">
+              +{ctx.relatedReportsCount} laporan serupa
+            </span>
+          )}
+        </div>
+
+        {/* Parent Context (inline metadata row instead of nested box) */}
+        {ctx.parentContext && (
+          <div className="flex items-baseline justify-between gap-3 text-xs pt-0.5">
+            <div className="min-w-0">
+              <span className="text-gray-400 mr-1.5">{ctx.parentContext.label}:</span>
+              <span className="font-semibold text-gray-800">{ctx.parentContext.title}</span>
+              {ctx.parentContext.preview && (
+                <span className="text-gray-500 ml-1.5 truncate">&ldquo;{ctx.parentContext.preview}&rdquo;</span>
+              )}
+            </div>
+            <span className="font-mono text-[10px] text-gray-400 shrink-0">{ctx.parentContext.id}</span>
+          </div>
+        )}
+
+        {/* Target Content Preview */}
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-gray-900">{ctx.title || ctx.targetId}</span>
+            <span className="font-mono text-[10px] text-gray-400">{ctx.targetId}</span>
+          </div>
+
+          {(typeof ctx.rating === "number" || typeof ctx.price === "number") && (
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+              {typeof ctx.rating === "number" && (
+                <span className="text-amber-700">★ {ctx.rating} / 5</span>
+              )}
+              {typeof ctx.price === "number" && (
+                <span className="text-emerald-700">Rp {ctx.price.toLocaleString("id-ID")}</span>
+              )}
+            </div>
+          )}
+
+          {ctx.content ? (
+            <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 rounded-lg px-3 py-2.5">
+              {ctx.content}
+            </p>
+          ) : (
+            <p className="text-gray-400 italic text-[11px]">
+              Tidak ada teks konten.
             </p>
           )}
-        </div>
-      )}
 
-      {/* Target Content Preview */}
-      <div className="space-y-2 text-xs">
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-bold text-gray-900">{ctx.title || ctx.targetId}</span>
-          <span className="font-mono text-[10px] text-gray-400">{ctx.targetId}</span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {typeof ctx.rating === "number" && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[11px]">
-              ★ {ctx.rating} / 5
-            </span>
+          {ctx.contentState === "EDITED" && ctx.snapshotContent && (
+            <div className="rounded-lg bg-amber-50/60 border border-amber-200/70 p-2.5 space-y-1">
+              <span className="text-[10px] font-semibold uppercase text-amber-800 block">
+                Snapshot Asli Saat Dilaporkan
+              </span>
+              <p className="text-[11px] text-amber-900 whitespace-pre-wrap">{ctx.snapshotContent}</p>
+            </div>
           )}
-          {typeof ctx.price === "number" && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-[11px]">
-              Rp {ctx.price.toLocaleString("id-ID")}
-            </span>
+
+          {ctx.mediaUrls.length > 0 && (
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              {ctx.mediaUrls.slice(0, 6).map((url, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => onPreviewImage?.(url)}
+                  className="block rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:border-teal-400 transition-colors cursor-pointer"
+                  title="Klik untuk memperbesar media konten"
+                >
+                  <img src={url} alt={`Konten ${idx + 1}`} className="w-full h-16 object-cover" />
+                </button>
+              ))}
+            </div>
           )}
         </div>
-
-        {ctx.content ? (
-          <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50 border border-gray-200/70 rounded-lg p-2.5">
-            {ctx.content}
-          </p>
-        ) : (
-          <p className="text-gray-400 italic text-[11px]">
-            Tidak ada teks konten (atau konten sudah dihapus sebelum snapshot tersedia).
-          </p>
-        )}
-
-        {ctx.contentState === "EDITED" && ctx.snapshotContent && (
-          <div className="rounded-lg bg-amber-50/70 border border-amber-200 p-2.5 space-y-1">
-            <span className="text-[10px] font-bold uppercase text-amber-800 block">
-              Snapshot Asli Saat Dilaporkan:
-            </span>
-            <p className="text-[11px] text-amber-900 whitespace-pre-wrap">{ctx.snapshotContent}</p>
-          </div>
-        )}
-
-        {ctx.mediaUrls.length > 0 && (
-          <div className="grid grid-cols-3 gap-2 pt-1">
-            {ctx.mediaUrls.slice(0, 6).map((url, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => onPreviewImage?.(url)}
-                className="block rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:border-teal-400 transition-colors cursor-pointer"
-                title="Klik untuk memperbesar media konten"
-              >
-                <img src={url} alt={`Konten ${idx + 1}`} className="w-full h-16 object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
-      {/* Offender & Reporter Risk Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-[11px]">
+      {/* Offender & Reporter Summary (flat 2-column strip) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 text-xs">
         {ctx.reportedAccount && (
-          <div className="rounded-lg border border-gray-200 bg-gray-50/80 p-2.5 space-y-1">
-            <div className="flex items-center justify-between gap-1">
-              <span className="font-bold text-gray-500 uppercase text-[10px]">Akun Terlapor</span>
+          <div className="p-3.5 space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+                Akun Terlapor
+              </span>
               <span
-                className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                className={`text-[10px] font-semibold uppercase ${
                   ctx.reportedAccount.status === "banned"
-                    ? "bg-red-100 text-red-700"
+                    ? "text-red-600"
                     : ctx.reportedAccount.status === "suspended"
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-emerald-100 text-emerald-700"
+                      ? "text-amber-700"
+                      : "text-emerald-700"
                 }`}
               >
                 {ctx.reportedAccount.status}
               </span>
             </div>
-            <p className="font-bold text-gray-900 truncate">{ctx.reportedAccount.name}</p>
-            <p className="text-gray-500">
-              Role: <span className="font-semibold text-gray-700">{ctx.reportedAccount.role}</span> • Poin Suspend:{" "}
-              <span className="font-bold text-amber-700">{ctx.reportedAccount.suspendPoints}/3</span>
-            </p>
-            <Link
-              href={`${userDetailBaseHref}/${encodeURIComponent(ctx.reportedAccount.accountId)}`}
-              className="inline-block text-teal-700 hover:underline font-semibold pt-0.5"
-            >
-              Lihat Profil &amp; Moderasi Akun ↗
-            </Link>
+            <p className="font-semibold text-gray-900 truncate">{ctx.reportedAccount.name}</p>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-gray-500">
+              <span>
+                {ctx.reportedAccount.role} &bull; Suspend {ctx.reportedAccount.suspendPoints}/3
+              </span>
+              <Link
+                href={`${userDetailBaseHref}/${encodeURIComponent(ctx.reportedAccount.accountId)}`}
+                className="text-teal-700 hover:underline font-medium shrink-0"
+              >
+                Moderasi &rarr;
+              </Link>
+            </div>
           </div>
         )}
 
-        <div className="rounded-lg border border-gray-200 bg-gray-50/80 p-2.5 space-y-1">
-          <span className="font-bold text-gray-500 uppercase text-[10px] block">
+        <div className="p-3.5 space-y-1">
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">
             Riwayat Pelapor
           </span>
-          <p className="text-gray-700">
-            Total laporan dibuat:{" "}
-            <strong className="text-gray-900">{ctx.reporterStats.totalReports}</strong>
+          <p className="text-gray-700 font-medium">
+            {ctx.reporterStats.totalReports} laporan dibuat
           </p>
-          <p className="text-gray-700">
-            Laporan ditolak / tidak valid:{" "}
-            <strong
-              className={
-                ctx.reporterStats.rejectedReports > 0 ? "text-rose-600" : "text-gray-900"
-              }
-            >
+          <p className="text-[11px] text-gray-500">
+            Ditolak / tidak valid:{" "}
+            <span className={ctx.reporterStats.rejectedReports > 0 ? "text-rose-600 font-semibold" : "text-gray-700 font-medium"}>
               {ctx.reporterStats.rejectedReports}
-            </strong>
+            </span>
           </p>
         </div>
       </div>

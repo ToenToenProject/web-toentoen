@@ -12,6 +12,7 @@ import {
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import { getOpsSocket } from '@/lib/socket';
 
 const STATUS_OPTIONS: { value: KycStatus; label: string }[] = [
@@ -135,20 +136,20 @@ function SupervisorKycContent() {
 
       {/* FILTER & REALTIME SEARCH */}
       <div className={ADMIN_TABLE_CLASSES.filterBar}>
-        <select
+        <CustomSelect<KycStatus>
+          size="sm"
+          className="min-w-[150px]"
           value={status}
-          onChange={(e) => { setStatus(e.target.value as KycStatus); setPage(1); }}
-          className={ADMIN_TABLE_CLASSES.select}
-        >
-          {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-        <select
+          onChange={(val) => { setStatus(val); setPage(1); }}
+          options={STATUS_OPTIONS}
+        />
+        <CustomSelect<KycRole>
+          size="sm"
+          className="min-w-[150px]"
           value={role}
-          onChange={(e) => { setRole(e.target.value as KycRole); setPage(1); }}
-          className={ADMIN_TABLE_CLASSES.select}
-        >
-          {ROLE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+          onChange={(val) => { setRole(val); setPage(1); }}
+          options={ROLE_OPTIONS}
+        />
 
         {/* Realtime Search Box */}
         <div className="relative flex-1 min-w-[240px]">

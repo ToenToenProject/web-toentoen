@@ -13,6 +13,7 @@ import { SalesSidebar } from "@/components/sales/SalesSidebar";
 import { SmSidebar } from "@/components/social-media/SmSidebar";
 import { CmoSidebar } from "@/components/cmo/CmoSidebar";
 import { ImageCropModal } from "@/components/ui/ImageCropModal";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { ProfilePageSkeleton } from "@/components/ui/Skeleton";
 import { DIVISIONS } from "@/constants/team";
 import { getDashboardPathByRole } from "@/utils/roleRedirect";
@@ -750,22 +751,15 @@ export default function TeamProfilePage() {
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                        Divisi di Halaman Team
-                      </label>
-                      <select
-                        value={profile.division}
-                        onChange={(e) => setProfile({ ...profile, division: e.target.value })}
-                        className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
-                      >
-                        {DIVISIONS.map((div) => (
-                          <option key={div} value={div}>
-                            {div}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <CustomSelect
+                      label="Divisi di Halaman Team"
+                      value={profile.division}
+                      onChange={(val) => setProfile({ ...profile, division: val })}
+                      options={DIVISIONS.map((div) => ({
+                        value: div,
+                        label: div,
+                      }))}
+                    />
 
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { salesService, SalesFilterOption } from '@/services/salesService';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface ReassignMerchantModalProps {
   isOpen: boolean;
@@ -104,23 +105,18 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
           </div>
 
           {/* Pilihan Sales Baru */}
-          <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
-              Pilih Sales Pembina Baru <span className="text-red-500">*</span>
-            </label>
-            <select
-              required
-              value={selectedSalesId}
-              onChange={(e) => setSelectedSalesId(e.target.value)}
-              className="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white cursor-pointer"
-            >
-              {salesOptions.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.name} ({opt.workerId}) — {opt.storeCount} Toko Aktif
-                </option>
-              ))}
-            </select>
-          </div>
+          <CustomSelect
+            label="Pilih Sales Pembina Baru *"
+            size="sm"
+            value={selectedSalesId}
+            onChange={setSelectedSalesId}
+            placeholder="Pilih sales pembina..."
+            options={salesOptions.map((opt) => ({
+              value: opt.id,
+              label: `${opt.name} (${opt.workerId})`,
+              description: `${opt.storeCount} Toko Aktif`,
+            }))}
+          />
 
           {/* Actions */}
           <div className="pt-3 border-t border-gray-100 flex items-center justify-end space-x-2.5">

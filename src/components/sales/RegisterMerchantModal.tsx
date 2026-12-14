@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { salesService, RegisterMerchantPayload } from '@/services/salesService';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface RegisterMerchantModalProps {
   isOpen: boolean;
@@ -171,30 +172,27 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
 
           {/* Kategori & Status */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Kategori Toko</label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white cursor-pointer"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              label="Kategori Toko"
+              size="sm"
+              value={formData.category}
+              onChange={(val) => setFormData({ ...formData, category: val })}
+              options={CATEGORIES.map((cat) => ({
+                value: cat,
+                label: cat,
+              }))}
+            />
 
-            <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Status Awal</label>
-              <select
-                value={formData.status}
-                onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white cursor-pointer"
-              >
-                <option value="OPEN">Buka (Online)</option>
-                <option value="CLOSED">Tutup (Closed)</option>
-              </select>
-            </div>
+            <CustomSelect<'OPEN' | 'CLOSED'>
+              label="Status Awal"
+              size="sm"
+              value={formData.status as 'OPEN' | 'CLOSED'}
+              onChange={(val) => setFormData({ ...formData, status: val })}
+              options={[
+                { value: 'OPEN', label: 'Buka (Online)', dotClass: 'bg-emerald-500' },
+                { value: 'CLOSED', label: 'Tutup (Closed)', dotClass: 'bg-gray-400' },
+              ]}
+            />
           </div>
 
           {/* Nomor WhatsApp Pemilik */}

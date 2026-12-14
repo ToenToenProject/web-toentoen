@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Plus, Link2, Users, Store, UserCheck, X, CheckCircle2, Ban } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export interface ReferralCodeSummary {
   id: string;
@@ -177,21 +178,19 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Link ke Sales (Opsional)</label>
-                <select
-                  value={linkedSalesId}
-                  onChange={(e) => setLinkedSalesId(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs bg-white"
-                >
-                  <option value="">Tanpa Link Sales (Milik Pribadi/Executive)</option>
-                  {salesReps.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} {s.workerId ? `(${s.workerId})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                label="Link ke Sales (Opsional)"
+                size="sm"
+                value={linkedSalesId}
+                onChange={setLinkedSalesId}
+                options={[
+                  { value: "", label: "Tanpa Link Sales (Milik Pribadi/Executive)" },
+                  ...salesReps.map((s) => ({
+                    value: s.id,
+                    label: `${s.name}${s.workerId ? ` (${s.workerId})` : ""}`,
+                  })),
+                ]}
+              />
 
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">Keterangan (Opsional)</label>
@@ -260,21 +259,22 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
 
                       {item.source === "CUSTOM" && (
                         <>
-                          <div className="inline-flex items-center gap-1">
-                            <Link2 className="w-3.5 h-3.5 text-gray-400" />
-                            <select
+                          <div className="inline-flex items-center gap-1.5">
+                            <Link2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                            <CustomSelect
+                              size="xs"
                               disabled={saving}
+                              className="min-w-[140px]"
                               value={item.linkedSalesId || ""}
-                              onChange={(e) => handleLinkSales(item, e.target.value)}
-                              className="border border-gray-200 rounded-md px-2 py-1 text-[11px] bg-white"
-                            >
-                              <option value="">Link ke Sales...</option>
-                              {salesReps.map((s) => (
-                                <option key={s.id} value={s.id}>
-                                  {s.name}
-                                </option>
-                              ))}
-                            </select>
+                              onChange={(val) => handleLinkSales(item, val)}
+                              options={[
+                                { value: "", label: "Link ke Sales..." },
+                                ...salesReps.map((s) => ({
+                                  value: s.id,
+                                  label: s.name,
+                                })),
+                              ]}
+                            />
                           </div>
                           <button
                             type="button"

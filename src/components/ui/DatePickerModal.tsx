@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface DatePickerModalProps {
   isOpen: boolean;
@@ -296,25 +297,33 @@ export function DatePickerModal({
           {/* Kalender Header (Bulan, Tahun, Navigasi) */}
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <select
-                value={currentMonth}
-                onChange={handleMonthChange}
-                className="bg-gray-100/80 hover:bg-gray-100 text-gray-900 text-xs font-bold py-1 px-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
-              >
-                {MONTH_NAMES.map((m, idx) => (
-                  <option key={idx} value={idx}>{m}</option>
-                ))}
-              </select>
+              <CustomSelect
+                size="xs"
+                className="min-w-[110px]"
+                triggerClassName="bg-gray-100/80 hover:bg-gray-100 font-bold"
+                value={String(currentMonth)}
+                onChange={(val) =>
+                  handleMonthChange({ target: { value: val } } as React.ChangeEvent<HTMLSelectElement>)
+                }
+                options={MONTH_NAMES.map((m, idx) => ({
+                  value: String(idx),
+                  label: m,
+                }))}
+              />
 
-              <select
-                value={currentYear}
-                onChange={handleYearChange}
-                className="bg-gray-100/80 hover:bg-gray-100 text-gray-900 text-xs font-bold py-1 px-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer"
-              >
-                {yearOptions.map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
+              <CustomSelect
+                size="xs"
+                className="min-w-[82px]"
+                triggerClassName="bg-gray-100/80 hover:bg-gray-100 font-bold"
+                value={String(currentYear)}
+                onChange={(val) =>
+                  handleYearChange({ target: { value: val } } as React.ChangeEvent<HTMLSelectElement>)
+                }
+                options={yearOptions.map((y) => ({
+                  value: String(y),
+                  label: String(y),
+                }))}
+              />
             </div>
 
             <div className="flex items-center gap-1">

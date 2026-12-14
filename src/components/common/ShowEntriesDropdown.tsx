@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface ShowEntriesDropdownProps {
   value: number;
@@ -18,17 +19,19 @@ export const ShowEntriesDropdown: React.FC<ShowEntriesDropdownProps> = ({
   return (
     <div className={`flex items-center space-x-1.5 text-xs text-gray-600 font-medium ${className}`}>
       <span>Tampilkan</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="bg-white border border-gray-300 rounded-lg px-2 py-1 text-xs font-bold text-gray-800 hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 cursor-pointer shadow-2xs transition-colors"
-      >
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {opt}
-          </option>
-        ))}
-      </select>
+      <CustomSelect
+        size="xs"
+        className="w-[70px]"
+        triggerClassName="font-bold text-gray-800"
+        menuClassName="min-w-[84px]"
+        ariaLabel="Jumlah data per halaman"
+        value={String(value)}
+        onChange={(val) => onChange(Number(val))}
+        options={options.map((opt) => ({
+          value: String(opt),
+          label: String(opt),
+        }))}
+      />
       <span>data</span>
     </div>
   );

@@ -7,6 +7,7 @@ import {
   SupervisorSalesMember,
 } from '@/constants/salesSupervisorData';
 import { AdminPagination, ADMIN_TABLE_CLASSES } from '@/components/admin/ui/AdminTable';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface SupervisorStaffDetailViewProps {
   staff: SupervisorSalesMember;
@@ -161,22 +162,17 @@ export const SupervisorStaffDetailView: React.FC<SupervisorStaffDetailViewProps>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <div className="relative">
-              <select
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="appearance-none bg-white border border-gray-300 text-gray-700 text-xs font-medium rounded-lg px-3.5 py-2 pr-8 hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[#00c2a8] cursor-pointer shadow-2xs"
-              >
-                <option value="Today, January 27, 2027">Today, January 27, 2027</option>
-                <option value="Yesterday, January 26, 2027">Yesterday, January 26, 2027</option>
-                <option value="This Week">This Week</option>
-              </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-gray-500">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
+            <CustomSelect
+              size="sm"
+              className="min-w-[195px]"
+              value={selectedDate}
+              onChange={setSelectedDate}
+              options={[
+                { value: 'Today, January 27, 2027', label: 'Today, January 27, 2027' },
+                { value: 'Yesterday, January 26, 2027', label: 'Yesterday, January 26, 2027' },
+                { value: 'This Week', label: 'This Week' },
+              ]}
+            />
 
             <button
               type="button"

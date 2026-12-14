@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  ChevronDown,
+  Store,
+} from 'lucide-react';
 import {
   appAccountsApi,
   type AppAccountAuditLog,
@@ -15,7 +22,157 @@ import {
 import { KycDetailSkeleton } from '@/components/ui/Skeleton';
 import { usePermission } from '@/hooks/usePermission';
 
-const REASON_OPTIONS: { value: ReasonCategory; label: string }[] = [
+interface DropdownOption<T extends string> {
+  value: T;
+  label: string;
+  description?: string;
+  dotClass?: string;
+  disabled?: boolean;
+}
+
+interface CleanDropdownProps<T extends string> {
+  label: string;
+  value: T;
+  options: DropdownOption<T>[];
+  onChange: (value: T) => void;
+}
+
+function CleanDropdown<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: CleanDropdownProps<T>) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const selected = options.find((opt) => opt.value === value) ?? options[0];
+
+  return (
+    <div ref={containerRef} className="relative">
+      <label className="block text-xs font-medium text-gray-600 mb-1.5">
+        {label}
+      </label>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full flex items-center justify-between gap-2 rounded-lg border bg-white px-3 py-2.5 text-left text-sm transition-all cursor-pointer ${
+          open
+            ? 'border-[#00A896] ring-2 ring-[#00A896]/15'
+            : 'border-gray-200 hover:border-gray-300'
+        }`}
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          {selected?.dotClass && (
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${selected.dotClass}`}
+            />
+          )}
+          <span className="font-medium text-gray-900 truncate">
+            {selected?.label}
+          </span>
+          {selected?.description && (
+            <span className="text-xs text-gray-400 truncate hidden sm:inline">
+              • {selected.description}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-150 ${
+            open ? 'rotate-180 text-[#00A896]' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute left-0 right-0 mt-1.5 rounded-xl border border-gray-200 bg-white py-1.5 shadow-lg shadow-gray-900/5 z-30"
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                disabled={opt.disabled}
+                onClick={() => {
+                  if (opt.disabled) return;
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 text-left transition-colors ${
+                  opt.disabled
+                    ? 'opacity-45 cursor-not-allowed bg-gray-50/50'
+                    : isSelected
+                      ? 'bg-teal-50/60 cursor-pointer'
+                      : 'hover:bg-gray-50 cursor-pointer'
+                }`}
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  {opt.dotClass && (
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${opt.dotClass}`}
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <div
+                      className={`text-sm font-medium truncate ${
+                        isSelected ? 'text-[#008f80]' : 'text-gray-900'
+                      }`}
+                    >
+                      {opt.label}
+                    </div>
+                    {opt.description && (
+                      <div className="text-[11px] text-gray-500 leading-snug">
+                        {opt.description}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {isSelected && (
+                  <Check className="w-4 h-4 text-[#00A896] shrink-0" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const REASON_OPTIONS: DropdownOption<ReasonCategory>[] = [
   { value: 'FRAUD', label: 'Fraud / Penipuan' },
   { value: 'SPAM', label: 'Spam' },
   { value: 'POLICY_VIOLATION', label: 'Pelanggaran Kebijakan' },
@@ -122,40 +279,74 @@ export function AppAccountDetailView({
     }
   };
 
+  const suspendPoints = detail?.suspendPoints ?? 0;
+  const suspendDurationLabel =
+    suspendPoints === 0
+      ? 'Durasi 1 Minggu (7 hari)'
+      : suspendPoints === 1
+        ? 'Durasi 2 Minggu (14 hari)'
+        : suspendPoints === 2
+          ? 'Durasi 1 Bulan (30 hari)'
+          : 'Auto Ban Permanen';
+
+  const statusOptions: DropdownOption<'active' | 'suspended' | 'banned'>[] = [
+    {
+      value: 'active',
+      label: 'Active',
+      description: 'Aktifkan kembali akun',
+      dotClass: 'bg-emerald-500',
+    },
+    {
+      value: 'suspended',
+      label: 'Suspended',
+      description:
+        detail?.status === 'suspended'
+          ? 'Terkunci — akun sedang dalam masa suspend'
+          : suspendDurationLabel,
+      dotClass: 'bg-amber-500',
+      disabled: detail?.status === 'suspended',
+    },
+    ...(canBanPermanent
+      ? [
+          {
+            value: 'banned' as const,
+            label: 'Banned',
+            description: 'Blokir permanen (Khusus C-Level)',
+            dotClass: 'bg-rose-500',
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <main className="w-full bg-white min-h-screen p-6 space-y-6">
+    <main className="w-full bg-gray-50/40 min-h-screen p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4">
         <div className="flex items-center gap-3">
           <Link
             href={backHref}
-            className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
           >
-            &larr; Kembali
+            <ArrowLeft className="w-4 h-4 text-gray-500" />
+            Kembali
           </Link>
           <div>
             <h1 className="text-xl font-bold text-gray-900">Detail Akun Pengguna</h1>
-            <p className="text-xs text-gray-500 font-mono">
+            <p className="text-xs text-gray-500 font-mono mt-0.5">
               {accountId}
               {readOnly ? ' • Read-Only (PII disamarkan)' : ''}
             </p>
           </div>
         </div>
-        {detail && (
-          <div className="flex items-center gap-2">
-            <AppAccountRoleBadge role={detail.role} />
-            <AppAccountStatusBadge status={detail.status} />
-          </div>
-        )}
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3">
+        <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">
           {error}
         </div>
       )}
 
       {feedback && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-lg p-3">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-xl px-4 py-3">
           {feedback}
         </div>
       )}
@@ -163,13 +354,20 @@ export function AppAccountDetailView({
       {loading ? (
         <KycDetailSkeleton />
       ) : detail ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left 2 Columns: Profile, Businesses, Audit Trail */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-5">
             {/* Profile Card */}
-            <div className="border border-gray-300 rounded-xl p-5 space-y-4">
-              <h2 className="text-base font-bold text-gray-900">Informasi Akun</h2>
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-gray-900">Informasi Akun</h2>
+                <div className="flex items-center gap-2.5">
+                  <AppAccountRoleBadge role={detail.role} />
+                  <span className="h-3.5 w-px bg-gray-200" />
+                  <AppAccountStatusBadge status={detail.status} />
+                </div>
+              </div>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 p-5 text-sm">
                 <div>
                   <dt className="text-xs text-gray-500">Nama Lengkap</dt>
                   <dd className="font-semibold text-gray-900 mt-0.5">
@@ -201,39 +399,61 @@ export function AppAccountDetailView({
                   <dd className="text-gray-700 mt-0.5">{formatDate(detail.lastLoginAt)}</dd>
                 </div>
               </dl>
-            </div>
+            </section>
 
             {/* Related Businesses (Owner / Business Admin) */}
             {(detail.role === 'owner' ||
               detail.role === 'business_admin' ||
               (detail.businesses && detail.businesses.length > 0)) && (
-              <div className="border border-gray-300 rounded-xl p-5 space-y-3">
-                <h2 className="text-base font-bold text-gray-900">
-                  Toko / Bisnis Terkait ({detail.businesses?.length ?? 0})
-                </h2>
+              <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-gray-900">
+                    Toko / Bisnis Terkait
+                  </h2>
+                  <span className="text-xs font-medium text-gray-500 tabular-nums">
+                    {detail.businesses?.length ?? 0} toko
+                  </span>
+                </div>
                 {detail.businesses && detail.businesses.length > 0 ? (
-                  <div className="divide-y divide-gray-100 border border-gray-200 rounded-lg">
-                    {detail.businesses.map((biz) => {
+                  <div className="divide-y divide-gray-100">
+                    {detail.businesses.map((biz, idx) => {
                       const active = biz.isActive ?? biz.is_active ?? true;
+                      const bizKey =
+                        biz.id ||
+                        biz.businessId ||
+                        biz.business_id ||
+                        `${biz.name}-${idx}`;
                       return (
                         <div
-                          key={biz.id}
-                          className="px-4 py-3 flex items-center justify-between gap-3 text-sm"
+                          key={bizKey}
+                          className="px-5 py-3.5 flex items-center justify-between gap-3 text-sm"
                         >
-                          <div>
-                            <div className="font-semibold text-gray-900">{biz.name}</div>
-                            <div className="text-xs text-gray-500">
-                              {biz.category || 'Bisnis'}
-                              {biz.city ? ` • ${biz.city}` : ''}
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-8 h-8 rounded-lg bg-gray-100 text-gray-500 flex items-center justify-center shrink-0">
+                              <Store className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-semibold text-gray-900 truncate">
+                                {biz.name}
+                              </div>
+                              <div className="text-xs text-gray-500 truncate">
+                                {biz.category || 'Bisnis'}
+                                {biz.city ? ` • ${biz.city}` : ''}
+                              </div>
                             </div>
                           </div>
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium shrink-0 ${
                               active
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-gray-100 text-gray-600 border-gray-200'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-gray-100 text-gray-600'
                             }`}
                           >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                active ? 'bg-emerald-500' : 'bg-gray-400'
+                              }`}
+                            />
                             {active ? 'Aktif' : 'Nonaktif'}
                           </span>
                         </div>
@@ -241,43 +461,49 @@ export function AppAccountDetailView({
                     })}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-400">Belum ada toko yang terhubung.</p>
+                  <p className="px-5 py-4 text-sm text-gray-400">
+                    Belum ada toko yang terhubung.
+                  </p>
                 )}
-              </div>
+              </section>
             )}
 
             {/* Audit Trail (Supervisor / Managerial / C-Level only) */}
             {!readOnly && (
-              <div className="border border-gray-300 rounded-xl p-5 space-y-3">
-                <h2 className="text-base font-bold text-gray-900">
-                  Riwayat Audit Trail ({auditLogs.length})
-                </h2>
+              <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                  <h2 className="text-sm font-semibold text-gray-900">
+                    Riwayat Audit Trail
+                  </h2>
+                  <span className="text-xs font-medium text-gray-500 tabular-nums">
+                    {auditLogs.length} catatan
+                  </span>
+                </div>
                 {auditLogs.length === 0 ? (
-                  <p className="text-sm text-gray-400">Belum ada catatan audit untuk akun ini.</p>
+                  <p className="px-5 py-4 text-sm text-gray-400">
+                    Belum ada catatan audit untuk akun ini.
+                  </p>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-gray-100">
                     {auditLogs.map((log, idx) => (
-                      <div
-                        key={log.id || idx}
-                        className="border border-gray-200 rounded-lg p-3 text-xs space-y-1 bg-gray-50/50"
-                      >
+                      <div key={log.id || idx} className="px-5 py-3.5 text-xs space-y-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-bold text-gray-900">
+                          <span className="font-semibold text-gray-900">
                             {log.action ||
                               `${log.previousStatus || '?'} → ${log.newStatus || '?'}`}
                           </span>
-                          <span className="text-gray-500">
+                          <span className="text-gray-400">
                             {formatDate(log.createdAt || log.created_at)}
                           </span>
                         </div>
-                        <div className="text-gray-700">
-                          <span className="font-semibold">
+                        <div className="text-gray-600 leading-relaxed">
+                          <span className="font-medium text-gray-800">
                             {log.reasonCategory || log.reason_category || 'OTHER'}:
                           </span>{' '}
                           {log.reasonDetail || log.reason_detail || '-'}
                         </div>
                         {(log.actorName || log.actorId || log.actor_id) && (
-                          <div className="text-gray-400">
+                          <div className="text-[11px] text-gray-400">
                             Oleh: {log.actorName || log.actorId || log.actor_id}
                             {log.ipAddress || log.ip_address
                               ? ` • IP ${log.ipAddress || log.ip_address}`
@@ -288,156 +514,150 @@ export function AppAccountDetailView({
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
             )}
           </div>
 
           {/* Right Column: Moderation Action Panel */}
           <div className="space-y-4">
-            <div className="border border-gray-300 rounded-xl p-5 space-y-4">
-              <h2 className="text-base font-bold text-gray-900">Tindakan Moderasi</h2>
-
-              {/* Poin Suspend & Cooldown Info */}
-              <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-gray-600">Poin Suspend</span>
-                  <span className="font-bold text-gray-900 tabular-nums">
-                    {detail.suspendPoints ?? 0} / 3{' '}
-                    <span className="text-[11px] font-normal text-gray-500">
-                      (ke-4 = Auto Ban)
-                    </span>
-                  </span>
-                </div>
-                {detail.suspendedUntil && (
-                  <div className="flex items-center justify-between text-amber-700">
-                    <span>Ditangguhkan s/d</span>
-                    <span className="font-semibold">{formatDate(detail.suspendedUntil)}</span>
-                  </div>
-                )}
-                {detail.cooldownResetAt && (
-                  <div className="flex items-center justify-between text-gray-600">
-                    <span>Reset Poin (Cooldown 6 Bln)</span>
-                    <span className="font-semibold">{formatDate(detail.cooldownResetAt)}</span>
-                  </div>
-                )}
-                <p className="text-[11px] text-gray-500 pt-1">
-                  Suspend 1: 7 hari • Suspend 2: 14 hari • Suspend 3: 30 hari • Suspend 4: Auto Ban
-                </p>
+            <section className="bg-white border border-gray-200 rounded-xl">
+              <div className="px-5 py-3.5 border-b border-gray-100">
+                <h2 className="text-sm font-semibold text-gray-900">Tindakan Moderasi</h2>
               </div>
 
-              {readOnly ? (
-                <p className="text-sm text-gray-500">
-                  Mode baca-saja (Read-Only). Perubahan status akun hanya dapat dilakukan oleh Admin, Supervisor, atau C-Level.
-                </p>
-              ) : (
-                <form onSubmit={handleStatusChange} className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">
-                      Ubah Status Menjadi
-                    </label>
-                    <select
+              <div className="p-5 space-y-4">
+                {/* Poin Suspend & Cooldown Info */}
+                <div className="rounded-lg border border-gray-200/80 bg-gray-50/70 p-3.5 text-xs space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-gray-700">Poin Suspend</span>
+                    <span className="font-semibold text-gray-900 tabular-nums">
+                      {suspendPoints} / 3{' '}
+                      <span className="text-[11px] font-normal text-gray-500">
+                        (ke-4 = Auto Ban)
+                      </span>
+                    </span>
+                  </div>
+
+                  {/* 3-step visual progress bar */}
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[1, 2, 3].map((step) => (
+                      <div
+                        key={step}
+                        className={`h-1.5 rounded-full transition-colors ${
+                          suspendPoints >= step
+                            ? suspendPoints >= 3
+                              ? 'bg-rose-500'
+                              : 'bg-amber-500'
+                            : 'bg-gray-200'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  {detail.suspendedUntil && (
+                    <div className="flex items-center justify-between text-amber-700 pt-0.5">
+                      <span>Ditangguhkan s/d</span>
+                      <span className="font-semibold">{formatDate(detail.suspendedUntil)}</span>
+                    </div>
+                  )}
+                  {detail.cooldownResetAt && (
+                    <div className="flex items-center justify-between text-gray-600">
+                      <span>Reset Poin (Cooldown 6 Bln)</span>
+                      <span className="font-semibold">{formatDate(detail.cooldownResetAt)}</span>
+                    </div>
+                  )}
+                  <p className="text-[11px] text-gray-500 leading-relaxed">
+                    1: 7 hari • 2: 14 hari • 3: 30 hari • 4: Auto Ban
+                  </p>
+                </div>
+
+                {readOnly ? (
+                  <p className="text-sm text-gray-500 leading-relaxed">
+                    Mode baca-saja (Read-Only). Perubahan status akun hanya dapat dilakukan oleh Admin, Supervisor, atau C-Level.
+                  </p>
+                ) : (
+                  <form onSubmit={handleStatusChange} className="space-y-4">
+                    <CleanDropdown
+                      label="Ubah Status Menjadi"
                       value={targetStatus}
-                      onChange={(e) =>
-                        setTargetStatus(e.target.value as 'active' | 'suspended' | 'banned')
-                      }
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                    >
-                      <option value="active">Active (Aktifkan kembali)</option>
-                      <option value="suspended" disabled={detail.status === 'suspended'}>
-                        {detail.status === 'suspended'
-                          ? 'Suspended (Terkunci — akun sedang disuspend)'
-                          : `Suspended (${
-                              (detail.suspendPoints ?? 0) === 0
-                                ? '1 Minggu'
-                                : (detail.suspendPoints ?? 0) === 1
-                                  ? '2 Minggu'
-                                  : (detail.suspendPoints ?? 0) === 2
-                                    ? '1 Bulan'
-                                    : 'Auto Ban Permanen'
-                            })`}
-                      </option>
-                      {canBanPermanent && (
-                        <option value="banned">Banned (Blokir Permanen — Khusus C-Level)</option>
-                      )}
-                    </select>
+                      options={statusOptions}
+                      onChange={setTargetStatus}
+                    />
+
                     {detail.status === 'suspended' && (
-                      <p className="mt-1 text-[11px] text-amber-700">
-                        Akun sedang dalam masa suspend. Tombol suspend dikunci hingga masa suspend selesai atau dicabut.
+                      <p className="-mt-2 text-[11px] text-amber-700">
+                        Akun sedang dalam masa suspend. Opsi suspend dikunci hingga masa suspend selesai atau dicabut.
                       </p>
                     )}
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">
-                      Kategori Alasan
-                    </label>
-                    <select
+                    <CleanDropdown
+                      label="Kategori Alasan"
                       value={reasonCategory}
-                      onChange={(e) => setReasonCategory(e.target.value as ReasonCategory)}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                    >
-                      {REASON_OPTIONS.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {r.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1">
-                      Detail Alasan (minimal 5 karakter)
-                    </label>
-                    <textarea
-                      rows={3}
-                      required
-                      minLength={5}
-                      value={reasonDetail}
-                      onChange={(e) => setReasonDetail(e.target.value)}
-                      placeholder="Jelaskan alasan tindakan moderasi ini..."
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+                      options={REASON_OPTIONS}
+                      onChange={setReasonCategory}
                     />
-                  </div>
 
-                  {targetStatus === 'banned' && (
-                    <label className="flex items-start gap-2 text-xs text-gray-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={blockIdentity}
-                        onChange={(e) => setBlockIdentity(e.target.checked)}
-                        className="mt-0.5 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1.5">
+                        Detail Alasan <span className="text-gray-400">(minimal 5 karakter)</span>
+                      </label>
+                      <textarea
+                        rows={3}
+                        required
+                        minLength={5}
+                        value={reasonDetail}
+                        onChange={(e) => setReasonDetail(e.target.value)}
+                        placeholder="Jelaskan alasan tindakan moderasi ini..."
+                        className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:border-[#00A896] focus:ring-2 focus:ring-[#00A896]/15 outline-none transition-all resize-none"
                       />
-                      <span>
-                        Masukkan email &amp; nomor HP ke blocklist khusus role{' '}
-                        <strong>{detail.role}</strong>
-                      </span>
-                    </label>
-                  )}
+                    </div>
 
-                  {detail.role === 'owner' && targetStatus !== 'active' && (
-                    <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
-                      Perhatian: Mengubah status <strong>owner</strong> ke{' '}
-                      <strong>{targetStatus}</strong> otomatis menonaktifkan seluruh toko miliknya
-                      dan mencabut sesi aktif.
-                    </p>
-                  )}
+                    {targetStatus === 'banned' && (
+                      <label className="flex items-start gap-2.5 text-xs text-gray-700 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={blockIdentity}
+                          onChange={(e) => setBlockIdentity(e.target.checked)}
+                          className="mt-0.5 rounded border-gray-300 text-[#00A896] focus:ring-[#00A896]"
+                        />
+                        <span>
+                          Masukkan email &amp; nomor HP ke blocklist khusus role{' '}
+                          <strong className="font-semibold text-gray-900">{detail.role}</strong>
+                        </span>
+                      </label>
+                    )}
 
-                  <button
-                    type="submit"
-                    disabled={submitting || (targetStatus === 'suspended' && detail.status === 'suspended')}
-                    className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer ${
-                      targetStatus === 'banned'
-                        ? 'bg-red-600 hover:bg-red-700'
-                        : targetStatus === 'suspended'
-                          ? 'bg-amber-600 hover:bg-amber-700'
-                          : 'bg-[#00A896] hover:bg-[#008f80]'
-                    }`}
-                  >
-                    {submitting ? 'Memproses...' : `Terapkan Status: ${targetStatus}`}
-                  </button>
-                </form>
-              )}
-            </div>
+                    {detail.role === 'owner' && targetStatus !== 'active' && (
+                      <div className="flex items-start gap-2 text-[11px] text-amber-800 bg-amber-50/70 border border-amber-200/80 rounded-lg p-3 leading-relaxed">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <span>
+                          Mengubah status <strong>owner</strong> ke{' '}
+                          <strong>{targetStatus}</strong> otomatis menonaktifkan seluruh toko
+                          miliknya dan mencabut sesi aktif.
+                        </span>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={
+                        submitting ||
+                        (targetStatus === 'suspended' && detail.status === 'suspended')
+                      }
+                      className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-50 cursor-pointer ${
+                        targetStatus === 'banned'
+                          ? 'bg-red-600 hover:bg-red-700'
+                          : targetStatus === 'suspended'
+                            ? 'bg-amber-600 hover:bg-amber-700'
+                            : 'bg-[#00A896] hover:bg-[#008f80]'
+                      }`}
+                    >
+                      {submitting ? 'Memproses...' : `Terapkan Status: ${targetStatus}`}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </section>
           </div>
         </div>
       ) : null}

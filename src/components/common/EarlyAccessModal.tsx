@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useEarlyAccess } from "@/context/EarlyAccessContext";
 import { User, Store } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export const EarlyAccessModal = () => {
   const { isOpen, initialRole, closeEarlyAccess } = useEarlyAccess();
@@ -130,24 +131,20 @@ export const EarlyAccessModal = () => {
                 </div>
               )}
 
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Wilayah Domisili (Area Pilot)
-                </label>
-                <select
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 focus:border-[#00c2a8] focus:outline-none focus:ring-1 focus:ring-[#00c2a8]"
-                >
-                  <option value="Jakarta Selatan">DKI Jakarta - Jakarta Selatan</option>
-                  <option value="Jakarta Pusat">DKI Jakarta - Jakarta Pusat</option>
-                  <option value="Jakarta Barat">DKI Jakarta - Jakarta Barat</option>
-                  <option value="Jakarta Timur">DKI Jakarta - Jakarta Timur</option>
-                  <option value="Jakarta Utara">DKI Jakarta - Jakarta Utara</option>
-                  <option value="Jabodetabek Lainnya">Bodetabek (Bogor, Depok, Tangerang, Bekasi)</option>
-                  <option value="Luar Jabodetabek">Kota Lain di Indonesia</option>
-                </select>
-              </div>
+              <CustomSelect
+                label="Wilayah Domisili (Area Pilot)"
+                value={location}
+                onChange={setLocation}
+                options={[
+                  { value: "Jakarta Selatan", label: "DKI Jakarta - Jakarta Selatan" },
+                  { value: "Jakarta Pusat", label: "DKI Jakarta - Jakarta Pusat" },
+                  { value: "Jakarta Barat", label: "DKI Jakarta - Jakarta Barat" },
+                  { value: "Jakarta Timur", label: "DKI Jakarta - Jakarta Timur" },
+                  { value: "Jakarta Utara", label: "DKI Jakarta - Jakarta Utara" },
+                  { value: "Jabodetabek Lainnya", label: "Bodetabek (Bogor, Depok, Tangerang, Bekasi)" },
+                  { value: "Luar Jabodetabek", label: "Kota Lain di Indonesia" },
+                ]}
+              />
 
               <div className="pt-2">
                 <button

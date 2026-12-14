@@ -20,6 +20,7 @@ import {
   AdminTableContainer,
 } from '@/components/admin/ui/AdminTable';
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 const ROLE_OPTIONS: { value: AppAccountRole | 'all'; label: string }[] = [
   { value: 'all', label: 'Semua role' },
@@ -246,35 +247,27 @@ export function AppAccountsManager({
         <>
           {/* FILTER & SEARCH */}
           <div className={ADMIN_TABLE_CLASSES.filterBar}>
-            <select
+            <CustomSelect<AppAccountRole | 'all'>
+              size="sm"
+              className="min-w-[155px]"
               value={role}
-              onChange={(e) => {
-                setRole(e.target.value as AppAccountRole | 'all');
+              onChange={(val) => {
+                setRole(val);
                 setPage(1);
               }}
-              className={ADMIN_TABLE_CLASSES.select}
-            >
-              {ROLE_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+              options={ROLE_OPTIONS}
+            />
 
-            <select
+            <CustomSelect<AppAccountStatus | 'all'>
+              size="sm"
+              className="min-w-[155px]"
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value as AppAccountStatus | 'all');
+              onChange={(val) => {
+                setStatus(val);
                 setPage(1);
               }}
-              className={ADMIN_TABLE_CLASSES.select}
-            >
-              {STATUS_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+              options={STATUS_OPTIONS}
+            />
 
             <div className="relative flex-1 min-w-[240px]">
               <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
@@ -425,17 +418,13 @@ export function AppAccountsManager({
         <div className="space-y-4">
           <div className={`${ADMIN_TABLE_CLASSES.filterBar} justify-between`}>
             <div className="flex items-center gap-2.5">
-              <select
+              <CustomSelect<AppAccountRole | 'all'>
+                size="sm"
+                className="min-w-[155px]"
                 value={blockRoleFilter}
-                onChange={(e) => setBlockRoleFilter(e.target.value as AppAccountRole | 'all')}
-                className={ADMIN_TABLE_CLASSES.select}
-              >
-                {ROLE_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+                onChange={setBlockRoleFilter}
+                options={ROLE_OPTIONS}
+              />
               <button
                 type="button"
                 onClick={loadBlocklist}
@@ -469,35 +458,27 @@ export function AppAccountsManager({
                 Tambah Identitas ke Blocklist (Per Role Group)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <CustomSelect<AppAccountRole>
+                  label="Role Group"
+                  value={newRoleGroup}
+                  onChange={setNewRoleGroup}
+                  options={[
+                    { value: 'customer', label: 'Customer' },
+                    { value: 'owner', label: 'Owner' },
+                    { value: 'business_admin', label: 'Business Admin' },
+                  ]}
+                />
+                <CustomSelect<'EMAIL' | 'PHONE'>
+                  label="Tipe Identitas"
+                  value={newIdType}
+                  onChange={setNewIdType}
+                  options={[
+                    { value: 'EMAIL', label: 'EMAIL' },
+                    { value: 'PHONE', label: 'PHONE' },
+                  ]}
+                />
                 <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Role Group
-                  </label>
-                  <select
-                    value={newRoleGroup}
-                    onChange={(e) => setNewRoleGroup(e.target.value as AppAccountRole)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                  >
-                    <option value="customer">Customer</option>
-                    <option value="owner">Owner</option>
-                    <option value="business_admin">Business Admin</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Tipe Identitas
-                  </label>
-                  <select
-                    value={newIdType}
-                    onChange={(e) => setNewIdType(e.target.value as 'EMAIL' | 'PHONE')}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                  >
-                    <option value="EMAIL">EMAIL</option>
-                    <option value="PHONE">PHONE</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-gray-600 mb-1.5">
                     Email / Nomor HP
                   </label>
                   <input
@@ -506,25 +487,15 @@ export function AppAccountsManager({
                     value={newIdValue}
                     onChange={(e) => setNewIdValue(e.target.value)}
                     placeholder={newIdType === 'EMAIL' ? 'user@example.com' : '+628123456789'}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:border-[#00A896] focus:ring-2 focus:ring-[#00A896]/15 outline-none"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-600 mb-1">
-                    Kategori Alasan
-                  </label>
-                  <select
-                    value={newReasonCat}
-                    onChange={(e) => setNewReasonCat(e.target.value as ReasonCategory)}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                  >
-                    {REASON_OPTIONS.map((r) => (
-                      <option key={r.value} value={r.value}>
-                        {r.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <CustomSelect<ReasonCategory>
+                  label="Kategori Alasan"
+                  value={newReasonCat}
+                  onChange={setNewReasonCat}
+                  options={REASON_OPTIONS}
+                />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">

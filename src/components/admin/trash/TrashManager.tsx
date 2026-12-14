@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { RotateCcw, Search, Trash2, RefreshCw, X } from 'lucide-react';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 import {
   trashApi,
   type TrashEntityType,
@@ -145,21 +146,23 @@ export function TrashManager() {
           </button>
         </form>
 
-        <select
+        <CustomSelect<TrashEntityType>
+          size="sm"
+          className="min-w-[150px]"
           value={entityType}
-          onChange={(e) => {
-            setEntityType(e.target.value as TrashEntityType);
+          onChange={(val) => {
+            setEntityType(val);
             setPage(1);
           }}
-          className={ADMIN_TABLE_CLASSES.select}
-        >
-          <option value="ALL">Semua Tipe</option>
-          <option value="MERCHANT">Merchant</option>
-          <option value="TICKET">Tiket</option>
-          <option value="REPORT">Laporan</option>
-          <option value="SOCIAL_POST">Post Sosmed</option>
-          <option value="USER">User</option>
-        </select>
+          options={[
+            { value: 'ALL', label: 'Semua Tipe' },
+            { value: 'MERCHANT', label: 'Merchant' },
+            { value: 'TICKET', label: 'Tiket' },
+            { value: 'REPORT', label: 'Laporan' },
+            { value: 'SOCIAL_POST', label: 'Post Sosmed' },
+            { value: 'USER', label: 'User' },
+          ]}
+        />
 
         <button
           type="button"

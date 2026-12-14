@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Plus, Trash2, X, CheckCircle2, Ban } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 export interface MasterCategoryItem {
   id: string;
@@ -166,47 +167,44 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
         <div className="p-5 overflow-y-auto space-y-5 flex-1">
           <form onSubmit={handleCreate} className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Jenis</label>
-                <select
-                  value={type}
-                  onChange={(e) => setType(e.target.value as any)}
-                  className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs bg-white"
-                >
-                  <option value="REPORT">Report Moderasi</option>
-                  <option value="SUPPORT_TICKET">Support Ticket</option>
-                </select>
-              </div>
+              <CustomSelect<"REPORT" | "SUPPORT_TICKET">
+                label="Jenis"
+                size="sm"
+                value={type}
+                onChange={(val) => setType(val)}
+                options={[
+                  { value: "REPORT", label: "Report Moderasi" },
+                  { value: "SUPPORT_TICKET", label: "Support Ticket" },
+                ]}
+              />
 
               {type === "REPORT" && (
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Target Report</label>
-                  <select
-                    value={targetType}
-                    onChange={(e) => setTargetType(e.target.value as any)}
-                    className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs bg-white"
-                  >
-                    <option value="business">Business / Merchant</option>
-                    <option value="product">Product</option>
-                    <option value="post">Social Post</option>
-                    <option value="review">Review</option>
-                    <option value="comment">Comment</option>
-                  </select>
-                </div>
+                <CustomSelect
+                  label="Target Report"
+                  size="sm"
+                  value={targetType}
+                  onChange={(val) => setTargetType(val as any)}
+                  options={[
+                    { value: "business", label: "Business / Merchant" },
+                    { value: "product", label: "Product" },
+                    { value: "post", label: "Social Post" },
+                    { value: "review", label: "Review" },
+                    { value: "comment", label: "Comment" },
+                  ]}
+                />
               )}
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Default Flag SLA</label>
-                <select
-                  value={defaultFlag}
-                  onChange={(e) => setDefaultFlag(e.target.value as any)}
-                  className="w-full border border-gray-300 rounded-lg px-2.5 py-2 text-xs bg-white"
-                >
-                  <option value="GREEN">GREEN (Normal)</option>
-                  <option value="YELLOW">YELLOW (Perhatian)</option>
-                  <option value="RED">RED (Urgent)</option>
-                </select>
-              </div>
+              <CustomSelect<"GREEN" | "YELLOW" | "RED">
+                label="Default Flag SLA"
+                size="sm"
+                value={defaultFlag}
+                onChange={(val) => setDefaultFlag(val)}
+                options={[
+                  { value: "GREEN", label: "GREEN (Normal)", dotClass: "bg-emerald-500" },
+                  { value: "YELLOW", label: "YELLOW (Perhatian)", dotClass: "bg-amber-400" },
+                  { value: "RED", label: "RED (Urgent)", dotClass: "bg-rose-500" },
+                ]}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

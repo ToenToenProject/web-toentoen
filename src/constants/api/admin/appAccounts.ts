@@ -54,7 +54,9 @@ export interface AppAccountItem {
 }
 
 export interface AppAccountBusiness {
-  id: string;
+  id?: string;
+  businessId?: string;
+  business_id?: string;
   name: string;
   category?: string;
   isActive?: boolean;
