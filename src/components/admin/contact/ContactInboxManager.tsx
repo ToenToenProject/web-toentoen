@@ -404,21 +404,49 @@ export function ContactInboxManager() {
         </table>
       </AdminTableContainer>
 
-      {/* Detail & Update Modal */}
+      {/* 2-Column Fixed-Size Detail & Email Thread Modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-2xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-gray-200 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-              <div>
-                <h2 className="text-base font-bold text-gray-900">{selected.subject}</h2>
-                <p className="text-xs text-gray-500 font-mono">
-                  {selected.referenceId} • {selected.category}
-                </p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-6 backdrop-blur-[2px]"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="w-full max-w-5xl h-[84vh] max-h-[760px] rounded-2xl bg-white border border-gray-200 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="px-5 py-4 border-b border-gray-200/80 flex items-center justify-between gap-4 shrink-0 bg-white">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-bold text-gray-900 truncate">{selected.subject}</h2>
+                  {(() => {
+                    const badge = STATUS_BADGE[selected.status] || {
+                      label: selected.status,
+                      dotClass: 'bg-gray-400',
+                    };
+                    return (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 shrink-0">
+                        <span className={`w-1.5 h-1.5 rounded-full ${badge.dotClass}`} />
+                        {badge.label}
+                      </span>
+                    );
+                  })()}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500">
+                  <span className="font-mono text-[11px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded">
+                    {selected.referenceId}
+                  </span>
+                  <span>•</span>
+                  <span className="font-medium text-gray-600">{selected.category}</span>
+                  <span>•</span>
+                  <span>{formatDate(selected.createdAt)}</span>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100 cursor-pointer"
+                className="p-2 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
+                title="Tutup"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -426,152 +454,224 @@ export function ContactInboxManager() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveStatus} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-              {modalFeedback && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700">
-                  {modalFeedback}
-                </div>
-              )}
-
-              <div className="rounded-xl bg-gray-50 border border-gray-200 p-4 text-xs space-y-2">
-                <div className="flex justify-between gap-2">
-                  <span className="text-gray-500">Pengirim:</span>
-                  <span className="font-semibold text-gray-900">
-                    {selected.name} ({selected.email})
-                  </span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="text-gray-500">Tanggal:</span>
-                  <span className="text-gray-700">{formatDate(selected.createdAt)}</span>
-                </div>
-                <div className="pt-2 border-t border-gray-200">
-                  <span className="text-gray-500 block mb-1">Pesan Awal:</span>
-                  <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
-                    {selected.message}
-                  </p>
-                </div>
-              </div>
-
-              {/* 2-Way Email Thread History */}
-              {selected.replies && selected.replies.length > 0 && (
-                <div className="space-y-2">
-                  <span className="text-xs font-bold text-gray-700 block">
-                    Riwayat Balasan Email ({selected.replies.length})
-                  </span>
-                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                    {selected.replies.map((rep) => {
-                      const isOutgoing = rep.direction === 'OUTGOING';
-                      return (
-                        <div
-                          key={rep.id}
-                          className={`rounded-xl border p-3 text-xs space-y-1 ${
-                            isOutgoing
-                              ? 'bg-teal-50/70 border-teal-200 ml-4'
-                              : 'bg-white border-gray-200 mr-4'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className={`font-bold ${isOutgoing ? 'text-teal-900' : 'text-gray-900'}`}>
-                              {rep.senderName}{' '}
-                              <span className="font-normal text-[10px] text-gray-500">
-                                ({isOutgoing ? 'Admin' : 'Balasan Email Pengirim'})
-                              </span>
-                            </span>
-                            <span className="text-[10px] text-gray-400 shrink-0">
-                              {formatDate(rep.createdAt)}
-                            </span>
-                          </div>
-                          <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">{rep.body}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Direct Email Reply */}
-              <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-teal-900">
-                    Balas Email Langsung ke {selected.email}
-                  </span>
-                  <a
-                    href={`mailto:${selected.email}?subject=${encodeURIComponent(
-                      `Re: [${selected.referenceId}] ${selected.subject}`
-                    )}`}
-                    className="text-[11px] font-semibold text-teal-700 hover:underline"
-                  >
-                    Buka di Mail Client &rarr;
-                  </a>
-                </div>
-                <input
-                  type="text"
-                  value={replySubject}
-                  onChange={(e) => setReplySubject(e.target.value)}
-                  placeholder={`Subjek (opsional, default: Re: [${selected.referenceId}] ${selected.subject})`}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-xs bg-white"
-                />
-                <textarea
-                  rows={3}
-                  value={replyMessage}
-                  onChange={(e) => setReplyMessage(e.target.value)}
-                  placeholder="Tulis balasan email resmi (minimal 5 karakter)..."
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                />
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    disabled={replying || replyMessage.trim().length < 5}
-                    onClick={handleReplyEmail}
-                    className="bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
-                  >
-                    {replying ? 'Mengirim Email...' : 'Kirim Balasan Email'}
-                  </button>
-                </div>
-              </div>
-
-              <CustomSelect<ContactStatus>
-                label="Status Penanganan"
-                value={nextStatus}
-                onChange={setNextStatus}
-                options={[
-                  { value: 'NEW', label: 'New', dotClass: 'bg-blue-500' },
-                  { value: 'IN_PROGRESS', label: 'In Progress', dotClass: 'bg-amber-500' },
-                  { value: 'REPLIED', label: 'Replied', dotClass: 'bg-emerald-500' },
-                  { value: 'ARCHIVED', label: 'Archived', dotClass: 'bg-gray-400' },
-                ]}
-              />
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Catatan Internal
-                </label>
-                <textarea
-                  rows={3}
-                  value={internalNote}
-                  onChange={(e) => setInternalNote(e.target.value)}
-                  placeholder="Contoh: Sudah dibalas via email resmi support@toentoen.com"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+            {modalFeedback && (
+              <div className="px-5 py-2.5 border-b border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-800 flex items-center justify-between gap-2 shrink-0">
+                <span>{modalFeedback}</span>
                 <button
                   type="button"
-                  onClick={() => setSelected(null)}
-                  className="border border-gray-300 px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  onClick={() => setModalFeedback('')}
+                  className="text-emerald-700 hover:text-emerald-900 text-xs font-bold cursor-pointer"
                 >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="bg-[#00A896] hover:bg-[#008f80] text-white px-5 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                >
-                  {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
+                  ✕
                 </button>
               </div>
-            </form>
+            )}
+
+            {/* 2-Column Body */}
+            <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+              {/* LEFT COLUMN: 2-Way Email Thread + Direct Reply Composer */}
+              <div className="lg:col-span-7 flex flex-col min-h-0 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200">
+                {/* Conversation Scroll Area */}
+                <div className="flex-1 overflow-y-auto p-5 space-y-3">
+                  {/* Initial Website Message */}
+                  <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-800 font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                          {(selected.name || 'U').charAt(0)}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-gray-900 truncate">{selected.name}</p>
+                          <p className="text-[11px] text-gray-500 truncate">{selected.email}</p>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-medium text-gray-400 whitespace-nowrap shrink-0">
+                        {formatDate(selected.createdAt)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+                      {selected.message}
+                    </p>
+                  </div>
+
+                  {/* Email Replies Thread */}
+                  {selected.replies && selected.replies.length > 0 && (
+                    <div className="space-y-2.5 pt-1">
+                      <div className="flex items-center gap-2">
+                        <div className="h-px flex-1 bg-gray-200" />
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+                          Riwayat Balasan ({selected.replies.length})
+                        </span>
+                        <div className="h-px flex-1 bg-gray-200" />
+                      </div>
+                      {selected.replies.map((rep) => {
+                        const isOutgoing = rep.direction === 'OUTGOING';
+                        return (
+                          <div
+                            key={rep.id}
+                            className={`rounded-xl border p-3.5 text-xs space-y-1.5 shadow-2xs ${
+                              isOutgoing
+                                ? 'bg-teal-50/80 border-teal-200/90 ml-6'
+                                : 'bg-white border-gray-200/90 mr-6'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className={`font-bold truncate ${isOutgoing ? 'text-teal-900' : 'text-gray-900'}`}>
+                                  {rep.senderName}
+                                </span>
+                                <span
+                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase shrink-0 ${
+                                    isOutgoing
+                                      ? 'bg-teal-200/70 text-teal-900'
+                                      : 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  }`}
+                                >
+                                  {isOutgoing ? 'Admin' : 'Email Pengirim'}
+                                </span>
+                              </div>
+                              <span className="text-[10px] text-gray-400 whitespace-nowrap shrink-0">
+                                {formatDate(rep.createdAt)}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+                              {rep.body}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Sticky Direct Email Reply Composer */}
+                <div className="p-4 bg-white border-t border-gray-200 space-y-2.5 shrink-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-gray-800 truncate">
+                      Balas ke <span className="text-teal-700">{selected.email}</span>
+                    </span>
+                    <a
+                      href={`mailto:${selected.email}?subject=${encodeURIComponent(
+                        `Re: [${selected.referenceId}] ${selected.subject}`
+                      )}`}
+                      className="text-[11px] font-semibold text-teal-700 hover:text-teal-900 hover:underline whitespace-nowrap shrink-0"
+                    >
+                      Buka di Mail Client ↗
+                    </a>
+                  </div>
+                  <input
+                    type="text"
+                    value={replySubject}
+                    onChange={(e) => setReplySubject(e.target.value)}
+                    placeholder={`Subjek opsional (default: Re: [${selected.referenceId}] ${selected.subject})`}
+                    className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-xs bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 transition-colors"
+                  />
+                  <textarea
+                    rows={3}
+                    value={replyMessage}
+                    onChange={(e) => setReplyMessage(e.target.value)}
+                    placeholder="Tulis balasan email resmi (minimal 5 karakter)..."
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 resize-none transition-colors"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-gray-400">
+                      Balasan otomatis dikirim via email &amp; mengubah status ke Replied.
+                    </span>
+                    <button
+                      type="button"
+                      disabled={replying || replyMessage.trim().length < 5}
+                      onClick={handleReplyEmail}
+                      className="bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                    >
+                      {replying ? 'Mengirim...' : 'Kirim Balasan Email'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: Sender Info + Status & Internal Note */}
+              <form
+                onSubmit={handleSaveStatus}
+                className="lg:col-span-5 flex flex-col min-h-0 bg-white"
+              >
+                <div className="flex-1 overflow-y-auto p-5 space-y-4">
+                  {/* Sender Metadata Card */}
+                  <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4 space-y-2.5 text-xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+                      Informasi Pengirim
+                    </span>
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-gray-500 shrink-0">Nama</span>
+                        <span className="font-semibold text-gray-900 text-right truncate">{selected.name}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-gray-500 shrink-0">Email</span>
+                        <span className="font-medium text-gray-800 text-right break-all">{selected.email}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-gray-500 shrink-0">Kategori</span>
+                        <span className="font-medium text-gray-800 text-right">{selected.category}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-gray-500 shrink-0">Ditangani oleh</span>
+                        <span className="font-medium text-gray-800 text-right">
+                          {selected.handledByName || 'Belum ditangani'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Status Dropdown */}
+                  <CustomSelect<ContactStatus>
+                    label="Status Penanganan"
+                    value={nextStatus}
+                    onChange={setNextStatus}
+                    options={[
+                      { value: 'NEW', label: 'New', dotClass: 'bg-blue-500' },
+                      { value: 'IN_PROGRESS', label: 'In Progress', dotClass: 'bg-amber-500' },
+                      { value: 'REPLIED', label: 'Replied', dotClass: 'bg-emerald-500' },
+                      { value: 'ARCHIVED', label: 'Archived', dotClass: 'bg-gray-400' },
+                    ]}
+                  />
+
+                  {/* Internal Note */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-700 mb-1">
+                      Catatan Internal Tim
+                    </label>
+                    <p className="text-[11px] text-gray-400 mb-1.5">
+                      Hanya terlihat oleh tim internal (tidak dikirim ke email pengirim).
+                    </p>
+                    <textarea
+                      rows={5}
+                      value={internalNote}
+                      onChange={(e) => setInternalNote(e.target.value)}
+                      placeholder="Tulis catatan internal penanganan..."
+                      className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-gray-50/70 focus:bg-white focus:outline-none focus:border-teal-500 resize-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Sticky Footer for Status & Internal Note */}
+                <div className="px-5 py-3.5 border-t border-gray-200 bg-gray-50/70 flex items-center justify-end gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setSelected(null)}
+                    className="border border-gray-300 bg-white px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Tutup
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  >
+                    {saving ? 'Menyimpan...' : 'Simpan Status & Catatan'}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
