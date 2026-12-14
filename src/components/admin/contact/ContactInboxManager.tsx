@@ -178,20 +178,20 @@ export function ContactInboxManager() {
       setReplySubject('');
       setModalFeedback(
         res?.data?.emailDelivered
-          ? `Balasan berhasil dikirim via email ke ${selected.email} (status: Solved).`
-          : 'Balasan berhasil disimpan dan status diperbarui menjadi Solved.'
+          ? `Balasan berhasil dikirim via email ke ${selected.email}.`
+          : 'Balasan berhasil disimpan.'
       );
       const updatedFromRes = res?.data;
       setSelected((prev) =>
         prev
           ? {
               ...prev,
-              status: 'SOLVED',
+              status: 'IN_PROGRESS',
               replies: Array.isArray(updatedFromRes?.replies) ? updatedFromRes.replies : prev.replies,
             }
           : prev
       );
-      setNextStatus('SOLVED');
+      setNextStatus('IN_PROGRESS');
       await loadContacts();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim balasan email');
@@ -528,12 +528,23 @@ export function ContactInboxManager() {
                             <span>{formatDate(rep.createdAt)}</span>
                           </div>
                           <div
-                            className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-2xs ${
+                            className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-2xs space-y-1.5 ${
                               isOutgoing
                                 ? 'rounded-tr-sm bg-[#00A896] text-white'
                                 : 'rounded-tl-sm bg-white border border-gray-200/80 text-gray-800'
                             }`}
                           >
+                            {rep.subject && (
+                              <p
+                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                                  isOutgoing
+                                    ? 'bg-white/15 text-white'
+                                    : 'bg-gray-100 text-gray-700'
+                                }`}
+                              >
+                                Subjek: {rep.subject}
+                              </p>
+                            )}
                             <p className="text-[13px] whitespace-pre-wrap leading-relaxed break-words">
                               {rep.body}
                             </p>
@@ -544,70 +555,97 @@ export function ContactInboxManager() {
                 </div>
 
                 {/* Compact Sticky Chat Composer */}
-                {selected.can_reply !== false ? (
-                  <div className="px-3.5 py-2.5 bg-white border-t border-gray-200 space-y-2 shrink-0">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-gray-500 truncate">
-                        Balas ke <span className="font-semibold text-teal-700">{selected.email}</span>
-                      </span>
-                      <div className="flex items-center gap-2.5 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setShowSubjectInput((v) => !v)}
-                          className="font-medium text-gray-500 hover:text-gray-800 cursor-pointer"
-                        >
-                          {showSubjectInput ? '− Sembunyikan Subjek' : '+ Subjek'}
-                        </button>
-                        <a
-                          href={`mailto:${selected.email}?subject=${encodeURIComponent(
-                            `Re: [${selected.referenceId}] ${selected.subject}`
-                          )}`}
-                          className="font-semibold text-teal-700 hover:text-teal-900 hover:underline whitespace-nowrap"
-                        >
-                          Mail Client ↗
-                        </a>
+                {(() => {
+                  const isSolved = normalizeContactStatus(selected.status) === 'SOLVED';
+                  const isClaimed = Boolean(selected.assignment?.owner_user_id);
+
+                  if (isSolved) {
+                    return (
+                      <div className="px-4 py-3 bg-emerald-50/80 border-t border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-2 shrink-0">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                        <span>Pesan ini sudah berstatus Solved dan tidak dapat dibalas lagi.</span>
                       </div>
-                    </div>
+                    );
+                  }
 
-                    {showSubjectInput && (
-                      <input
-                        type="text"
-                        value={replySubject}
-                        onChange={(e) => setReplySubject(e.target.value)}
-                        placeholder={`Subjek opsional (default: Re: [${selected.referenceId}] ${selected.subject})`}
-                        className="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs bg-gray-50/70 focus:bg-white focus:outline-none focus:border-[#00A896] transition-colors"
-                      />
-                    )}
+                  if (!isClaimed) {
+                    return (
+                      <div className="px-4 py-3 bg-amber-50/80 border-t border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2 shrink-0">
+                        <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                        <span>Ambil Case terlebih dahulu di panel kanan sebelum mengirim balasan email.</span>
+                      </div>
+                    );
+                  }
 
-                    <div className="rounded-xl border border-gray-200 bg-gray-50/70 focus-within:bg-white focus-within:border-[#00A896] transition-colors p-2">
-                      <textarea
-                        rows={2}
-                        value={replyMessage}
-                        onChange={(e) => setReplyMessage(e.target.value)}
-                        placeholder="Tulis balasan email (minimal 5 karakter)..."
-                        className="w-full bg-transparent text-[13px] text-gray-800 placeholder:text-gray-400 focus:outline-none resize-none"
-                      />
-                      <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200/70 mt-1">
-                        <span className="text-[10px] text-gray-400">
-                          Otomatis kirim email &amp; ubah status ke Solved
+                  if (selected.can_reply === false) {
+                    return (
+                      <div className="px-4 py-2.5 bg-amber-50/70 border-t border-amber-200 text-xs text-amber-800 shrink-0">
+                        Case ini sedang ditangani admin lain atau telah di-take over (akses hanya baca).
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="px-3.5 py-2.5 bg-white border-t border-gray-200 space-y-2 shrink-0">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="text-gray-500 truncate">
+                          Balas ke <span className="font-semibold text-teal-700">{selected.email}</span>
                         </span>
-                        <button
-                          type="button"
-                          disabled={replying || replyMessage.trim().length < 5}
-                          onClick={handleReplyEmail}
-                          className="inline-flex items-center gap-1.5 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                        >
-                          <Send className="w-3 h-3" />
-                          {replying ? 'Mengirim...' : 'Kirim'}
-                        </button>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setShowSubjectInput((v) => !v)}
+                            className="font-medium text-gray-500 hover:text-gray-800 cursor-pointer"
+                          >
+                            {showSubjectInput ? '− Sembunyikan Subjek' : '+ Subjek'}
+                          </button>
+                          <a
+                            href={`mailto:${selected.email}?subject=${encodeURIComponent(
+                              `Re: [${selected.referenceId}] ${selected.subject}`
+                            )}`}
+                            className="font-semibold text-teal-700 hover:text-teal-900 hover:underline whitespace-nowrap"
+                          >
+                            Mail Client ↗
+                          </a>
+                        </div>
+                      </div>
+
+                      {showSubjectInput && (
+                        <input
+                          type="text"
+                          value={replySubject}
+                          onChange={(e) => setReplySubject(e.target.value)}
+                          placeholder={`Subjek opsional (default: Re: [${selected.referenceId}] ${selected.subject})`}
+                          className="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs bg-gray-50/70 focus:bg-white focus:outline-none focus:border-[#00A896] transition-colors"
+                        />
+                      )}
+
+                      <div className="rounded-xl border border-gray-200 bg-gray-50/70 focus-within:bg-white focus-within:border-[#00A896] transition-colors p-2">
+                        <textarea
+                          rows={2}
+                          value={replyMessage}
+                          onChange={(e) => setReplyMessage(e.target.value)}
+                          placeholder="Tulis balasan email (minimal 5 karakter)..."
+                          className="w-full bg-transparent text-[13px] text-gray-800 placeholder:text-gray-400 focus:outline-none resize-none"
+                        />
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200/70 mt-1">
+                          <span className="text-[10px] text-gray-400">
+                            Status tetap In Progress hingga diubah ke Solved secara manual
+                          </span>
+                          <button
+                            type="button"
+                            disabled={replying || replyMessage.trim().length < 5}
+                            onClick={handleReplyEmail}
+                            className="inline-flex items-center gap-1.5 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                          >
+                            <Send className="w-3 h-3" />
+                            {replying ? 'Mengirim...' : 'Kirim'}
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className="px-4 py-2.5 bg-amber-50/70 border-t border-amber-200 text-xs text-amber-800 shrink-0">
-                    Case ini sedang ditangani admin lain atau telah di-take over (akses hanya baca).
-                  </div>
-                )}
+                  );
+                })()}
               </div>
 
               {/* RIGHT COLUMN: Ambil Case + Status Penanganan & Catatan Internal */}
