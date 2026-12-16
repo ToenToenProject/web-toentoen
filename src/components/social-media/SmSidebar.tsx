@@ -80,7 +80,7 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
         })}
 
         <Link
-          href="/profile"
+          href="/profile?from=social-media"
           aria-label="Profil"
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
             isProfile

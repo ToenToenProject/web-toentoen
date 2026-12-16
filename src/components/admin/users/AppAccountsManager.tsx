@@ -211,7 +211,7 @@ export function AppAccountsManager({
           <h1 className="text-xl font-bold text-gray-900 tracking-tight">Manajemen Akun Pengguna</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
             Tata kelola akun aplikasi mobile ToenToen (Customer, Owner, dan Business Admin).
-            {readOnly ? ' Mode Read-Only (PII disamarkan).' : ''}
+            {readOnly ? ' Mode Hanya Baca (Data pribadi disamarkan).' : ''}
           </p>
         </div>
 

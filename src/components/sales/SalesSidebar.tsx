@@ -55,7 +55,7 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
 
         {/* Profile Link */}
         <Link
-          href="/profile"
+          href="/profile?from=sales"
           aria-label="Profil"
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
             isProfile

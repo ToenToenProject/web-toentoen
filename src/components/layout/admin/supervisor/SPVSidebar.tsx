@@ -65,7 +65,7 @@ const ITEMS = [
     icon: Ban,
   },
   {
-    href: '/profile',
+    href: '/profile?from=admin-spv',
     label: 'Profil',
     icon: UserCircle,
   },
@@ -80,8 +80,12 @@ export default function AdminSidebar() {
     (item) => !item.requiredPermission || hasPermission(item.requiredPermission)
   );
 
-  const isActive = (href: string, exact?: boolean) =>
-    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (href: string, exact?: boolean) => {
+    const baseHref = href.split('?')[0];
+    return exact
+      ? pathname === baseHref
+      : pathname === baseHref || pathname.startsWith(`${baseHref}/`);
+  };
 
   return (
     <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:h-screen md:w-16 md:flex-col md:border-r md:border-t-0 md:py-4 md:pb-4">

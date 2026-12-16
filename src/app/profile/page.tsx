@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { BASE_URL } from "@/constants/api/admin/login";
 import { logoutUser, checkSession } from "@/services/authService";
 import { OperationalTopBar } from "@/components/layout/OperationalTopBar";
+import type { CmoRoleTab } from "@/components/cmo/CmoRoleSwitcher";
 import AdminSidebar from "@/components/layout/admin/AdminSidebar";
 import SPVSidebar from "@/components/layout/admin/supervisor/SPVSidebar";
 import { SalesSidebar } from "@/components/sales/SalesSidebar";
@@ -130,6 +131,52 @@ export default function TeamProfilePage() {
     linkedinUrl: "",
     showOnTeamPage: false,
   });
+
+  type ProfileRoleContext = "admin-spv" | "admin-staff" | "sales" | "social-media" | "ceo" | "cmo";
+  const [roleContext, setRoleContext] = useState<ProfileRoleContext | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const validContexts: ProfileRoleContext[] = [
+      "admin-spv",
+      "admin-staff",
+      "sales",
+      "social-media",
+      "ceo",
+      "cmo",
+    ];
+    const fromParam = new URLSearchParams(window.location.search).get("from") as ProfileRoleContext | null;
+    if (fromParam && validContexts.includes(fromParam)) {
+      setRoleContext(fromParam);
+      sessionStorage.setItem("profile_role_context", fromParam);
+      return;
+    }
+
+    if (document.referrer) {
+      try {
+        const refPath = new URL(document.referrer).pathname;
+        let inferred: ProfileRoleContext | null = null;
+        if (refPath.startsWith("/admin/supervisor")) inferred = "admin-spv";
+        else if (refPath.startsWith("/admin/staff")) inferred = "admin-staff";
+        else if (refPath.startsWith("/sales")) inferred = "sales";
+        else if (refPath.startsWith("/social-media")) inferred = "social-media";
+        else if (refPath.startsWith("/ceo")) inferred = "ceo";
+        else if (refPath.startsWith("/coo") || refPath.startsWith("/cmo")) inferred = "cmo";
+        if (inferred) {
+          setRoleContext(inferred);
+          sessionStorage.setItem("profile_role_context", inferred);
+          return;
+        }
+      } catch {
+        // Ignore invalid referrer URL
+      }
+    }
+
+    const saved = sessionStorage.getItem("profile_role_context") as ProfileRoleContext | null;
+    if (saved && validContexts.includes(saved)) {
+      setRoleContext(saved);
+    }
+  }, []);
 
   const getAuthHeaders = (): Record<string, string> => {
     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
@@ -339,8 +386,101 @@ export default function TeamProfilePage() {
   const showDashboardLink = hasSeparateDashboard || isZulhan;
 
   const normalizedRole = (profile.role || "").toUpperCase();
+  const canSwitchRoleContext =
+    isZulhan || ["C_LEVEL", "CMO", "CEO", "COO"].includes(normalizedRole);
+
+  const effectiveRoleContext: ProfileRoleContext | null = canSwitchRoleContext
+    ? roleContext
+    : null;
+
+  const activeTopBarTab: CmoRoleTab = (() => {
+    if (effectiveRoleContext === "admin-spv" || effectiveRoleContext === "admin-staff") {
+      return "admin";
+    }
+    if (effectiveRoleContext === "sales") return "sales";
+    if (effectiveRoleContext === "social-media") return "social-media";
+    if (effectiveRoleContext === "ceo") return "ceo";
+    if (effectiveRoleContext === "cmo") return "cmo";
+    if (["ADMIN_SPV", "ADMIN", "STAFF"].includes(normalizedRole)) return "admin";
+    if (["SALES", "SALES_SPV"].includes(normalizedRole)) return "sales";
+    if (normalizedRole === "CONTENT_CREATOR") return "social-media";
+    if (normalizedRole === "CEO") return "ceo";
+    return "cmo";
+  })();
+
+  const renderCeoSidebar = () => (
+    <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
+      <Link href="/ceo" className="w-10 h-10 hidden md:flex items-center justify-center">
+        <Image
+          src="/assets/logo/toentoen-logo.png"
+          alt="ToenToen Logo"
+          width={40}
+          height={40}
+          className="w-10 h-10 rounded-xl object-contain shadow-xs"
+        />
+      </Link>
+      <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-4">
+        <Link
+          href="/ceo"
+          aria-label="CEO Organization Directory"
+          className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
+        >
+          <LayoutGrid className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">CEO</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            CEO Organization Directory
+          </span>
+        </Link>
+        <Link
+          href="/profile?from=ceo"
+          aria-label="Profil Saya"
+          className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
+        >
+          <UserCircle className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            Profil Saya
+          </span>
+        </Link>
+      </nav>
+    </aside>
+  );
 
   const renderRoleSidebar = () => {
+    if (effectiveRoleContext === "admin-spv") {
+      return <SPVSidebar />;
+    }
+    if (effectiveRoleContext === "admin-staff") {
+      return <AdminSidebar />;
+    }
+    if (effectiveRoleContext === "sales") {
+      return (
+        <SalesSidebar
+          currentView="dashboard"
+          onNavigate={() => router.push("/sales/supervisor")}
+        />
+      );
+    }
+    if (effectiveRoleContext === "social-media") {
+      return (
+        <SmSidebar
+          currentView="dashboard"
+          onNavigate={() => router.push("/social-media")}
+        />
+      );
+    }
+    if (effectiveRoleContext === "ceo") {
+      return renderCeoSidebar();
+    }
+    if (effectiveRoleContext === "cmo") {
+      return (
+        <CmoSidebar
+          currentView="dashboard"
+          onNavigate={() => router.push("/coo")}
+        />
+      );
+    }
+
     if (normalizedRole === "ADMIN_SPV") {
       return <SPVSidebar />;
     }
@@ -363,11 +503,14 @@ export default function TeamProfilePage() {
         />
       );
     }
-    if (["C_LEVEL", "CMO", "CEO", "COO"].includes(normalizedRole)) {
+    if (normalizedRole === "CEO") {
+      return renderCeoSidebar();
+    }
+    if (["C_LEVEL", "CMO", "COO"].includes(normalizedRole)) {
       return (
         <CmoSidebar
           currentView="dashboard"
-          onNavigate={() => router.push("/cmo")}
+          onNavigate={() => router.push("/coo")}
         />
       );
     }
@@ -420,7 +563,7 @@ export default function TeamProfilePage() {
       <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0 pb-24 md:pb-12">
         <div className="max-w-7xl mx-auto">
           <OperationalTopBar
-            activeTab="cmo"
+            activeTab={activeTopBarTab}
             name={profile.name || "Anggota Tim"}
             role={profile.jobTitle || profile.roleLabel || profile.role}
             avatarUrl={profile.avatarUrl}

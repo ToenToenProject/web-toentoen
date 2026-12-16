@@ -346,7 +346,7 @@ export default function ReportTicketComponent() {
                     <div className="p-5 bg-gray-50/70 border-t border-gray-200 space-y-3 shrink-0">
                       {!isCaseClaimed && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                          Ambil case terlebih dahulu sebelum memproses atau membalas laporan ini.
+                          Klik &ldquo;Tangani Sekarang&rdquo; terlebih dahulu sebelum memproses atau membalas laporan ini.
                         </div>
                       )}
                       <div className="flex space-x-2 items-center">
@@ -356,7 +356,7 @@ export default function ReportTicketComponent() {
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                          Berikan Keterangan untuk Pengguna <span className="text-rose-500">*</span>
+                          Pesan untuk Pelapor <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
                           <textarea 
@@ -364,7 +364,7 @@ export default function ReportTicketComponent() {
                             disabled={!isCaseClaimed}
                             value={chatInput}
                             onChange={(e) => setChatInput(e.target.value)}
-                            placeholder={isCaseClaimed ? "Tulis keterangan atau alasan penanganan untuk pengguna..." : "Ambil case terlebih dahulu untuk menulis keterangan..."}
+                            placeholder={isCaseClaimed ? "Tulis tanggapan atau hasil pemeriksaan untuk pelapor..." : "Klik \"Tangani Sekarang\" terlebih dahulu untuk menulis pesan..."}
                             spellCheck={false}
                             className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                           ></textarea>

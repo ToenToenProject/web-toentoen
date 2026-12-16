@@ -32,7 +32,16 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
 }) => {
   const router = useRouter();
   const { user } = useAuth();
-  const handleProfileClick = onProfileClick || (() => router.push('/profile'));
+  const profileContextByTab: Record<CmoRoleTab, string> = {
+    admin: 'admin-spv',
+    sales: 'sales',
+    'social-media': 'social-media',
+    ceo: 'ceo',
+    cmo: 'cmo',
+  };
+  const handleProfileClick =
+    onProfileClick ||
+    (() => router.push(`/profile?from=${profileContextByTab[activeTab] || 'cmo'}`));
   const resolvedProfileTitle = profileTitle || 'Kelola Profil Saya';
   const displayName = user?.name || name;
   const rawRole =

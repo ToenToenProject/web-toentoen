@@ -480,7 +480,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                       {!readOnly && (
                         <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5">
                           <label className="text-xs font-semibold text-gray-700 block">
-                            Ubah Status &amp; Berikan Keterangan <span className="text-rose-500">*</span>
+                            Ubah Status &amp; Alasan Perubahan <span className="text-rose-500">*</span>
                           </label>
                           <div>
                             <input

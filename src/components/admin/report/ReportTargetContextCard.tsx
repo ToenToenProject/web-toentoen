@@ -66,10 +66,10 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
   const stateBadge =
     ctx.contentState === "DELETED"
-      ? { label: ctx.hasSnapshot ? "Dihapus (Snapshot)" : "Konten Dihapus", cls: "bg-rose-50 text-rose-700 border-rose-200" }
+      ? { label: ctx.hasSnapshot ? "Sudah Dihapus (Arsip)" : "Konten Dihapus", cls: "bg-rose-50 text-rose-700 border-rose-200" }
       : ctx.contentState === "EDITED"
         ? { label: "Diedit setelah dilaporkan", cls: "bg-amber-50 text-amber-700 border-amber-200" }
-        : { label: "Live", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+        : { label: "Masih Tayang", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
@@ -96,7 +96,9 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
         {ctx.parentContext && (
           <div className="flex items-baseline justify-between gap-3 text-xs pt-0.5">
             <div className="min-w-0">
-              <span className="text-gray-400 mr-1.5">{ctx.parentContext.label}:</span>
+              <span className="text-gray-400 mr-1.5">
+                {ctx.parentContext.label === "Bisnis Pembuat" ? "Dari Toko" : ctx.parentContext.label}:
+              </span>
               <span className="font-semibold text-gray-800">{ctx.parentContext.title}</span>
               {ctx.parentContext.preview && (
                 <span className="text-gray-500 ml-1.5 truncate">&ldquo;{ctx.parentContext.preview}&rdquo;</span>
@@ -137,7 +139,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
           {ctx.contentState === "EDITED" && ctx.snapshotContent && (
             <div className="rounded-lg bg-amber-50/60 border border-amber-200/70 p-2.5 space-y-1">
               <span className="text-[10px] font-semibold uppercase text-amber-800 block">
-                Snapshot Asli Saat Dilaporkan
+                Isi Asli Saat Dilaporkan
               </span>
               <p className="text-[11px] text-amber-900 whitespace-pre-wrap">{ctx.snapshotContent}</p>
             </div>
@@ -167,10 +169,10 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
           <div className="p-3.5 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
-                Akun Terlapor
+                Akun yang Dilaporkan
               </span>
               <span
-                className={`text-[10px] font-semibold uppercase ${
+                className={`text-[10px] font-semibold ${
                   ctx.reportedAccount.status === "banned"
                     ? "text-red-600"
                     : ctx.reportedAccount.status === "suspended"
@@ -178,19 +180,30 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
                       : "text-emerald-700"
                 }`}
               >
-                {ctx.reportedAccount.status}
+                {ctx.reportedAccount.status === "banned"
+                  ? "Diblokir"
+                  : ctx.reportedAccount.status === "suspended"
+                    ? "Ditangguhkan"
+                    : "Aktif"}
               </span>
             </div>
             <p className="font-semibold text-gray-900 truncate">{ctx.reportedAccount.name}</p>
             <div className="flex items-center justify-between gap-2 text-[11px] text-gray-500">
               <span>
-                {ctx.reportedAccount.role} &bull; Suspend {ctx.reportedAccount.suspendPoints}/3
+                {ctx.reportedAccount.role === "owner"
+                  ? "Pemilik Toko"
+                  : ctx.reportedAccount.role === "business_admin"
+                    ? "Admin Toko"
+                    : ctx.reportedAccount.role === "customer"
+                      ? "Pengguna"
+                      : ctx.reportedAccount.role}{" "}
+                &bull; Poin Pelanggaran {ctx.reportedAccount.suspendPoints}/3
               </span>
               <Link
                 href={`${userDetailBaseHref}/${encodeURIComponent(ctx.reportedAccount.accountId)}`}
                 className="text-teal-700 hover:underline font-medium shrink-0"
               >
-                Moderasi &rarr;
+                Kelola Akun &rarr;
               </Link>
             </div>
           </div>
@@ -198,13 +211,13 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
         <div className="p-3.5 space-y-1">
           <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">
-            Riwayat Pelapor
+            Aktivitas Pelapor
           </span>
           <p className="text-gray-700 font-medium">
-            {ctx.reporterStats.totalReports} laporan dibuat
+            {ctx.reporterStats.totalReports} kali melapor
           </p>
           <p className="text-[11px] text-gray-500">
-            Ditolak / tidak valid:{" "}
+            Laporan ditolak:{" "}
             <span className={ctx.reporterStats.rejectedReports > 0 ? "text-rose-600 font-semibold" : "text-gray-700 font-medium"}>
               {ctx.reporterStats.rejectedReports}
             </span>

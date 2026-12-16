@@ -203,7 +203,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isSending || assignmentMeta?.can_reply === false}
-              placeholder={assignmentMeta?.can_reply === false ? "Mode baca (Take Over / bukan pemegang case)" : "Write a reply..."} 
+              placeholder={assignmentMeta?.can_reply === false ? "Hanya bisa dibaca (sedang ditangani admin lain)" : "Tulis balasan untuk pengguna..."} 
               className="w-full bg-gray-50 rounded-xl p-3 sm:p-4 pb-14 sm:pb-4 sm:pr-32 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-28 sm:h-24 text-sm disabled:opacity-50"
             ></textarea>
             

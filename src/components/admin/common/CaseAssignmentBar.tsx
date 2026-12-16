@@ -142,7 +142,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">
             <Lock className="w-3.5 h-3.5" />
             {takenOverBadge ||
-              `Take Over by ${assignment?.taken_over_by_name || "Supervisor"}`}
+              `Diambil alih oleh ${assignment?.taken_over_by_name || "Supervisor"}`}
           </span>
         ) : assignment?.owner_name ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 font-semibold">
@@ -158,7 +158,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
         {pendingTransfer && (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-medium">
             <ArrowRightLeft className="w-3.5 h-3.5" />
-            Menunggu Approval SPV: {pendingTransfer.from_user_name} →{" "}
+            Menunggu Persetujuan Supervisor: {pendingTransfer.from_user_name} →{" "}
             {pendingTransfer.to_user_name}
           </span>
         )}
@@ -180,7 +180,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <Hand className="w-3.5 h-3.5" />
-            Ambil Case
+            Tangani Sekarang
           </button>
         )}
 
@@ -192,7 +192,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
-            Transfer Case
+            Alihkan Tugas
           </button>
         )}
 
@@ -208,7 +208,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-            Batalkan Transfer
+            Batalkan Pengalihan
           </button>
         )}
 
@@ -225,7 +225,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
-              Approve Transfer
+              Setujui Pengalihan
             </button>
             <button
               type="button"
@@ -254,7 +254,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
-              Take Over
+              Ambil Alih
             </button>
             <button
               type="button"
@@ -263,7 +263,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <ArrowRightLeft className="w-3.5 h-3.5" />
-              Force Reassign
+              Pindahkan Tugas
             </button>
           </>
         )}
@@ -279,8 +279,8 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-gray-900">
                 {modalMode === "transfer"
-                  ? "Ajukan Transfer Case (Approval SPV)"
-                  : "Force Reassign Case"}
+                  ? "Ajukan Pengalihan Tugas (Persetujuan Supervisor)"
+                  : "Pindahkan Tugas ke Admin Lain"}
               </h4>
               <button
                 type="button"
@@ -306,8 +306,8 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 {modalMode === "transfer"
-                  ? "Alasan Transfer (Wajib)"
-                  : "Catatan Reassign (Opsional)"}
+                  ? "Alasan Pengalihan (Wajib)"
+                  : "Catatan Pemindahan (Opsional)"}
               </label>
               <textarea
                 value={reason}
@@ -315,7 +315,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
                 required={modalMode === "transfer"}
                 minLength={modalMode === "transfer" ? 3 : 0}
                 rows={3}
-                placeholder="Jelaskan alasan penyerahan case..."
+                placeholder="Jelaskan alasan pengalihan tugas..."
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>

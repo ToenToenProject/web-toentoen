@@ -1829,7 +1829,7 @@ function SupervisorReportContent() {
                     <div className="p-5 bg-gray-50/60 shrink-0 border-t border-gray-200/80 space-y-3">
                       {!isCaseClaimed && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                          Ambil case terlebih dahulu di atas sebelum memproses, menolak, atau mengubah prioritas laporan.
+                          Klik &ldquo;Tangani Sekarang&rdquo; di atas sebelum memproses, menolak, atau mengubah prioritas laporan.
                         </div>
                       )}
                       {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
@@ -1875,7 +1875,7 @@ function SupervisorReportContent() {
                             setNotesInput(e.target.value);
                             if (notesError && e.target.value.trim()) setNotesError(null);
                           }}
-                          placeholder={isCaseClaimed ? "Tulis tanggapan atau hasil pemeriksaan untuk pelapor..." : "Ambil case terlebih dahulu untuk menulis keterangan..."}
+                          placeholder={isCaseClaimed ? "Tulis tanggapan atau hasil pemeriksaan untuk pelapor..." : "Klik \"Tangani Sekarang\" terlebih dahulu untuk menulis pesan..."}
                           className={`w-full border rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 text-gray-800 h-20 transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed ${
                             notesError
                               ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500'

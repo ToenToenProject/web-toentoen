@@ -333,7 +333,7 @@ export function AppAccountDetailView({
             <h1 className="text-xl font-bold text-gray-900">Detail Akun Pengguna</h1>
             <p className="text-xs text-gray-500 font-mono mt-0.5">
               {accountId}
-              {readOnly ? ' • Read-Only (PII disamarkan)' : ''}
+              {readOnly ? ' • Hanya Baca (Data pribadi disamarkan)' : ''}
             </p>
           </div>
         </div>
@@ -573,7 +573,7 @@ export function AppAccountDetailView({
 
                 {readOnly ? (
                   <p className="text-sm text-gray-500 leading-relaxed">
-                    Mode baca-saja (Read-Only). Perubahan status akun hanya dapat dilakukan oleh Admin, Supervisor, atau C-Level.
+                    Mode hanya baca. Perubahan status akun hanya dapat dilakukan oleh Admin, Supervisor, atau C-Level.
                   </p>
                 ) : (
                   <form onSubmit={handleStatusChange} className="space-y-4">

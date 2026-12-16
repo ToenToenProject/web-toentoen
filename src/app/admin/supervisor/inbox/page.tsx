@@ -1199,7 +1199,7 @@ function SupervisorInboxContent() {
                   selectedTicket.status === 'SOLVED'
                     ? "Tiket sudah Solved dan tidak dapat dibalas lagi."
                     : selectedTicket?.can_reply === false
-                      ? "Mode baca (Take Over case terlebih dahulu untuk membalas)"
+                      ? "Hanya bisa dibaca (ambil alih percakapan terlebih dahulu untuk membalas)"
                       : "Tulis instruksi supervisor atau balasan tiket..."
                 }
                 className="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40 disabled:opacity-60"

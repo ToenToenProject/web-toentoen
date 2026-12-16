@@ -594,7 +594,7 @@ export function ContactInboxManager() {
                     return (
                       <div className="px-4 py-3 bg-amber-50/80 border-t border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2 shrink-0">
                         <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                        <span>Ambil Case terlebih dahulu di panel kanan sebelum mengirim balasan email.</span>
+                        <span>Klik &ldquo;Tangani Sekarang&rdquo; di panel kanan sebelum mengirim balasan email.</span>
                       </div>
                     );
                   }
@@ -602,7 +602,7 @@ export function ContactInboxManager() {
                   if (selected.can_reply === false) {
                     return (
                       <div className="px-4 py-2.5 bg-amber-50/70 border-t border-amber-200 text-xs text-amber-800 shrink-0">
-                        Case ini sedang ditangani admin lain atau telah di-take over (akses hanya baca).
+                        Pesan ini sedang ditangani admin lain atau sudah diambil alih (hanya bisa dibaca).
                       </div>
                     );
                   }

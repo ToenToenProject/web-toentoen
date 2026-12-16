@@ -65,7 +65,7 @@ export const CmoSidebar: React.FC<CmoSidebarProps> = ({ currentView, onNavigate 
         </button>
 
         <Link
-          href="/profile"
+          href="/profile?from=cmo"
           aria-label="Profil"
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
             isProfile

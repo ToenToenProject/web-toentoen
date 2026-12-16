@@ -268,7 +268,7 @@ export default function CeoPage() {
             </span>
           </Link>
           <Link
-            href="/profile"
+            href="/profile?from=ceo"
             aria-label="Profil Saya"
             className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
           >
