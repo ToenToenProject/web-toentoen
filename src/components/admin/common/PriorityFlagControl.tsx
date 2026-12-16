@@ -116,7 +116,7 @@ export function FlagSelectorPopover({
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
         title={`Flag Prioritas: ${currentMeta.label}`}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
         <svg
           className="w-4 h-4 shrink-0"

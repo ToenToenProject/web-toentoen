@@ -1712,7 +1712,7 @@ function SupervisorReportContent() {
                         </div>
                       )}
                       <div>
-                        <span className="text-gray-400 block mb-1">Deskripsi Pelapor</span>
+                        <span className="text-gray-400 block mb-1">Alasan Laporan</span>
                         <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 rounded-lg px-3 py-2.5">
                           {selectedTicket.issue || '-'}
                         </p>
@@ -1793,7 +1793,7 @@ function SupervisorReportContent() {
 
                     <div>
                       <span className="text-xs font-semibold text-gray-600 block mb-2">
-                        Riwayat Keterangan
+                        Catatan Penanganan
                       </span>
                       {selectedTicket.adminNote ? (
                         <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3.5 text-xs text-gray-800 space-y-2">
@@ -1813,15 +1813,25 @@ function SupervisorReportContent() {
                         </div>
                       ) : (
                         <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-3.5 text-xs text-gray-400">
-                          Belum ada keterangan pada laporan ini.
+                          Belum ada catatan penanganan untuk laporan ini.
                         </div>
                       )}
                     </div>
                   </div>
 
                   {/* Moderation Action Form */}
-                  {selectedTicket.statusGroup !== 'solved' && (selectedTicket as any).can_reply !== false ? (
+                  {selectedTicket.statusGroup !== 'solved' && (selectedTicket as any).can_reply !== false ? (() => {
+                    const isCaseClaimed = Boolean(
+                      (selectedTicket as any)?.assignment?.owner_user_id ||
+                      (selectedTicket as any)?.assignment?.owner_name
+                    );
+                    return (
                     <div className="p-5 bg-gray-50/60 shrink-0 border-t border-gray-200/80 space-y-3">
+                      {!isCaseClaimed && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                          Ambil case terlebih dahulu di atas sebelum memproses, menolak, atau mengubah prioritas laporan.
+                        </div>
+                      )}
                       {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
                         <div>
                           <CustomSelect
@@ -1855,17 +1865,18 @@ function SupervisorReportContent() {
 
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                          Berikan Keterangan untuk Pengguna <span className="text-rose-500">*</span>
+                          Pesan untuk Pelapor <span className="text-rose-500">*</span>
                         </label>
                         <textarea
                           required
+                          disabled={!isCaseClaimed || submittingAction}
                           value={notesInput}
                           onChange={(e) => {
                             setNotesInput(e.target.value);
                             if (notesError && e.target.value.trim()) setNotesError(null);
                           }}
-                          placeholder="Tulis keterangan atau alasan penanganan untuk pengguna..."
-                          className={`w-full border rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 text-gray-800 h-20 transition-colors ${
+                          placeholder={isCaseClaimed ? "Tulis tanggapan atau hasil pemeriksaan untuk pelapor..." : "Ambil case terlebih dahulu untuk menulis keterangan..."}
+                          className={`w-full border rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 text-gray-800 h-20 transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed ${
                             notesError
                               ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500'
                               : 'border-gray-200 focus:ring-teal-500/20 focus:border-teal-500'
@@ -1881,28 +1892,28 @@ function SupervisorReportContent() {
                           <>
                             <button
                               type="button"
-                              disabled={submittingAction}
+                              disabled={!isCaseClaimed || submittingAction}
                               onClick={() => handleAction('InProgress')}
-                              className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
+                              className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
                             >
-                              {submittingAction ? 'Memproses...' : 'Tinjau'}
+                              {submittingAction ? 'Memproses...' : 'Proses Laporan'}
                             </button>
                             <button
                               type="button"
-                              disabled={submittingAction}
+                              disabled={!isCaseClaimed || submittingAction}
                               onClick={() => handleAction('Decline')}
-                              className="h-9 bg-white hover:bg-rose-50 disabled:opacity-50 text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
+                              className="h-9 bg-white hover:bg-rose-50 disabled:opacity-50 disabled:cursor-not-allowed text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
                             >
-                              Tolak
+                              Tolak Laporan
                             </button>
                           </>
                         )}
                         {selectedTicket.statusGroup === 'pending' && (
                           <button
                             type="button"
-                            disabled={submittingAction}
+                            disabled={!isCaseClaimed || submittingAction}
                             onClick={() => handleAction('Solve')}
-                            className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
+                            className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
                           >
                             {submittingAction ? 'Memproses...' : 'Selesaikan'}
                           </button>
@@ -1910,13 +1921,15 @@ function SupervisorReportContent() {
 
                         <FlagSelectorPopover
                           currentMeta={selectedTicket.flagMeta}
+                          disabled={!isCaseClaimed || submittingAction}
                           onSelect={(flag) => handleSetPriority(flag)}
                           direction="up"
                           align="right"
                         />
                       </div>
                     </div>
-                  ) : selectedTicket.statusGroup === 'solved' ? (
+                    );
+                  })() : selectedTicket.statusGroup === 'solved' ? (
                     <div className="px-5 py-3.5 bg-emerald-50/70 border-t border-emerald-200/70 text-xs font-medium text-emerald-800 flex items-center gap-2 shrink-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                       <span>Kasus ini telah diselesaikan.</span>

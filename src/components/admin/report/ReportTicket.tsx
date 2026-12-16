@@ -337,12 +337,22 @@ export default function ReportTicketComponent() {
                     />
                   </div>
 
-                  {(activeTicket as any).can_reply !== false && (
+                  {(activeTicket as any).can_reply !== false && (() => {
+                    const isCaseClaimed = Boolean(
+                      (activeTicket as any)?.assignment?.owner_user_id ||
+                      (activeTicket as any)?.assignment?.owner_name
+                    );
+                    return (
                     <div className="p-5 bg-gray-50/70 border-t border-gray-200 space-y-3 shrink-0">
+                      {!isCaseClaimed && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
+                          Ambil case terlebih dahulu sebelum memproses atau membalas laporan ini.
+                        </div>
+                      )}
                       <div className="flex space-x-2 items-center">
-                        <button onClick={() => handleActionClick('Agree')} className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Agree</button>
-                        <button onClick={() => handleActionClick('Pending')} className="flex-1 bg-white hover:bg-gray-100 border border-gray-300 text-gray-700 font-semibold py-2 rounded-lg text-xs cursor-pointer">Pending</button>
-                        <button onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Decline</button>
+                        <button type="button" disabled={!isCaseClaimed} onClick={() => handleActionClick('Agree')} className="flex-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Agree</button>
+                        <button type="button" disabled={!isCaseClaimed} onClick={() => handleActionClick('Pending')} className="flex-1 bg-white hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed border border-gray-300 text-gray-700 font-semibold py-2 rounded-lg text-xs cursor-pointer">Pending</button>
+                        <button type="button" disabled={!isCaseClaimed} onClick={() => handleActionClick('Decline')} className="flex-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2 rounded-lg text-xs cursor-pointer">Decline</button>
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-600 mb-1">
@@ -351,17 +361,19 @@ export default function ReportTicketComponent() {
                         <div className="relative">
                           <textarea 
                             required
+                            disabled={!isCaseClaimed}
                             value={chatInput}
                             onChange={(e) => setChatInput(e.target.value)}
-                            placeholder="Tulis keterangan atau alasan penanganan untuk pengguna..."
+                            placeholder={isCaseClaimed ? "Tulis keterangan atau alasan penanganan untuk pengguna..." : "Ambil case terlebih dahulu untuk menulis keterangan..."}
                             spellCheck={false}
-                            className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words"
+                            className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                           ></textarea>
-                          <button onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Kirim</button>
+                          <button type="button" disabled={!isCaseClaimed} onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Kirim</button>
                         </div>
                       </div>
                     </div>
-                  )}
+                    );
+                  })()}
                 </div>
               </div>
             </div>
