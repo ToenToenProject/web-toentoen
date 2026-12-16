@@ -465,13 +465,7 @@ function SupervisorDashboardContent() {
           }
           setAlerts(liveAlerts);
           setTicketCategories(liveTicketCats);
-          setReportCategories(liveReportCats.length > 0 ? liveReportCats : [
-            { label: "MODERASI POST", value: 1, percentage: 20 },
-            { label: "MODERASI COMMENT", value: 1, percentage: 20 },
-            { label: "MODERASI BUSINESS", value: 1, percentage: 20 },
-            { label: "MODERASI PRODUCT", value: 1, percentage: 20 },
-            { label: "MODERASI REVIEW", value: 1, percentage: 20 }
-          ]);
+          setReportCategories(liveReportCats);
           setTeam(liveTeam);
 
         } catch (err) {
@@ -704,80 +698,70 @@ function SupervisorDashboardContent() {
                                         /overdue|breach|expired|lewat|telat|^-\d/.test(lowerTime) ||
                                         (hourMatch ? parseFloat(hourMatch[1].replace(',', '.')) < 6 : Boolean(minMatch));
 
-                                    const cardTheme = isCritical
-                                        ? 'border-rose-200 bg-gradient-to-b from-rose-50/50 via-white to-white'
-                                        : isReport
-                                            ? 'border-orange-200 bg-gradient-to-b from-orange-50/50 via-white to-white'
-                                            : 'border-teal-200 bg-gradient-to-b from-teal-50/50 via-white to-white';
-
                                     const dotTheme = isCritical
                                         ? 'bg-rose-500'
                                         : isReport
-                                            ? 'bg-orange-500'
+                                            ? 'bg-amber-500'
                                             : 'bg-teal-500';
 
-                                    const buttonTheme = isCritical
-                                        ? 'bg-rose-600 hover:bg-rose-700 hover:shadow-rose-100'
-                                        : isReport
-                                            ? 'bg-orange-500 hover:bg-orange-600 hover:shadow-orange-100'
-                                            : 'bg-teal-600 hover:bg-teal-700 hover:shadow-teal-100';
-
                                     return (
-                                        <div 
-                                            key={idx} 
-                                            className={`rounded-xl border p-4 flex flex-col justify-between transition-all duration-200 hover:shadow-md ${cardTheme}`}
+                                        <div
+                                            key={idx}
+                                            className="rounded-xl border border-gray-200 bg-white p-3.5 hover:border-gray-300 transition-colors"
                                         >
-                                            <div>
-                                                {/* Baris 1: Badge Tipe, ID Tiket & Sisa Waktu SLA */}
-                                                <div className="flex items-center justify-between gap-2 text-xs mb-2">
-                                                    <div className="flex items-center gap-1.5 min-w-0">
-                                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide shrink-0 ${
-                                                            isReport 
-                                                                ? 'bg-orange-100 text-orange-700 border border-orange-200' 
-                                                                : 'bg-teal-100 text-teal-800 border border-teal-200'
-                                                        }`}>
-                                                            {isReport ? 'Report' : 'Ticket'}
-                                                        </span>
-                                                        <span className="font-bold text-xs text-gray-900 shrink-0 font-mono">#{displayId}</span>
-                                                    </div>
-                                                    
-                                                    {/* Chip SLA Countdown */}
-                                                    <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${
-                                                        isCritical
-                                                            ? 'text-rose-700 bg-rose-50 border-rose-200'
-                                                            : 'text-amber-700 bg-amber-50 border-amber-200'
-                                                    }`}>
-                                                        <svg className={`w-3 h-3 shrink-0 ${isCritical ? 'text-rose-500' : 'text-amber-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                        </svg>
-                                                        {timeRemaining}
+                                            {/* Baris 1: Tipe & ID (truncate aman) + SLA Chip */}
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-gray-100 text-gray-700 shrink-0">
+                                                        {isReport ? 'Report' : 'Ticket'}
+                                                    </span>
+                                                    <span
+                                                        className="text-xs font-mono font-medium text-gray-500 truncate"
+                                                        title={`#${displayId}`}
+                                                    >
+                                                        #{displayId}
                                                     </span>
                                                 </div>
 
-                                                {/* Baris 2: Subjek / Kategori Masalah */}
-                                                <h4 className="text-sm font-bold text-gray-900 leading-snug mt-2.5">
-                                                    {alert.issue_type || alert.issue}
-                                                </h4>
+                                                <span
+                                                    className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md shrink-0 whitespace-nowrap ${
+                                                        isCritical
+                                                            ? 'text-rose-700 bg-rose-50'
+                                                            : 'text-amber-700 bg-amber-50'
+                                                    }`}
+                                                >
+                                                    <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                    </svg>
+                                                    {timeRemaining}
+                                                </span>
+                                            </div>
 
-                                                {/* Baris 3: Pelanggan / Target */}
-                                                <div className="flex items-center gap-2 mt-2 text-xs text-gray-600">
-                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${dotTheme}`}></span>
+                                            {/* Baris 2: Kategori / Subjek */}
+                                            <h4 className="text-sm font-semibold text-gray-900 leading-snug mt-2 truncate">
+                                                {alert.issue_type || alert.issue}
+                                            </h4>
+
+                                            {/* Baris 3: Target & Tombol Aksi */}
+                                            <div className="flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-gray-100">
+                                                <div className="flex items-center gap-2 min-w-0 text-xs text-gray-600">
+                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${dotTheme}`} />
                                                     <span className="font-medium text-gray-700 truncate">
                                                         {alert.target_name || (isReport ? 'Target' : 'Customer')}
                                                     </span>
                                                 </div>
-                                            </div>
 
-                                            {/* Baris 4: Tombol Aksi Berwarna & Menarik */}
-                                            <button 
-                                                onClick={() => handleTakeAction(alert)}
-                                                className={`w-full mt-4 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold text-white transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer ${buttonTheme}`}
-                                            >
-                                                <span>Tindak Lanjuti</span>
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                                </svg>
-                                            </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleTakeAction(alert)}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 text-xs font-semibold text-gray-800 shrink-0 transition-colors cursor-pointer"
+                                                >
+                                                    <span>Tindak Lanjuti</span>
+                                                    <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                                    </svg>
+                                                </button>
+                                            </div>
                                         </div>
                                     );
                                 })

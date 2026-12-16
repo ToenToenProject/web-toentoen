@@ -27,56 +27,45 @@ function AdminStaffDashboardContent() {
   const DEFAULT_METRICS = [
     {
       title: "ACTIVE TICKETS",
-      mainValue: "500",
+      mainValue: "0",
       subMetrics: [
-        { label: "Pending", value: "200", color: "text-amber-600" },
-        { label: "In Progress", value: "100", color: "text-teal-600" },
-        { label: "Solved", value: "200", color: "text-emerald-600" },
+        { label: "Pending", value: "0", color: "text-amber-600" },
+        { label: "In Progress", value: "0", color: "text-teal-600" },
+        { label: "Solved", value: "0", color: "text-emerald-600" },
       ]
     },
     {
       title: "AVG RESPONSE TIME",
-      mainValue: "8m 12s",
-      trend: "↗ 12% faster",
-      trendText: "than yesterday",
-      trendColor: "text-green-500"
+      mainValue: "-",
+      trend: "0%",
+      trendText: "belum ada data",
+      trendColor: "text-gray-500"
     },
     {
       title: "AVG RESOLUTION TIME",
-      mainValue: "1h 12s",
-      trend: "↗ 6% faster",
-      trendText: "than yesterday",
-      trendColor: "text-green-500"
+      mainValue: "-",
+      trend: "0%",
+      trendText: "belum ada data",
+      trendColor: "text-gray-500"
     },
     {
       title: "CSAT SCORE",
-      mainValue: "90%",
-      trend: "+2 pts",
-      trendText: "from 500 responses",
-      trendColor: "text-green-500"
+      mainValue: "0%",
+      trend: "0 pts",
+      trendText: "dari 0 ulasan",
+      trendColor: "text-gray-500"
     },
     {
       title: "SLA COMPLIANCE",
-      mainValue: "80%",
-      trend: "19",
+      mainValue: "100%",
+      trend: "0",
       trendText: "breaches in current period",
-      trendColor: "text-red-500",
+      trendColor: "text-gray-500",
       isBreach: true
     }
   ];
 
-  const DEFAULT_ALERTS = [
-    {
-      id: "TCK-1024",
-      timeRemaining: "15m",
-      issue: "Payment pending verification"
-    },
-    {
-      id: "TCK-1025",
-      timeRemaining: "45m",
-      issue: "Merchant onboarding inquiry"
-    }
-  ];
+  const DEFAULT_ALERTS: any[] = [];
 
   useEffect(() => {
     const fetchDashboardData = async () => {
