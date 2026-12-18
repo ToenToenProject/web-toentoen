@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -10,7 +11,6 @@ import {
   Package,
   ShoppingBag,
   Star,
-  X,
 } from 'lucide-react';
 import type {
   MerchantPostItem,
@@ -98,14 +98,22 @@ export function MerchantMediaDetailModal({
   const comments = target.item.comments || [];
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 backdrop-blur-[2px] p-3 sm:p-6"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl h-[88vh] max-h-[680px] bg-white rounded-2xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
-      >
+    <div className="h-full min-h-[420px] flex flex-col gap-2.5">
+      <div className="flex items-center justify-between shrink-0">
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors cursor-pointer shadow-2xs"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>{isProduct ? 'Kembali ke Daftar Produk' : 'Kembali ke Daftar Postingan'}</span>
+        </button>
+        <span className="text-[11px] font-mono text-gray-400">
+          {isProduct ? product!.product_id : post!.post_id}
+        </span>
+      </div>
+
+      <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
         {/* LEFT: IG-STYLE MEDIA STAGE */}
         <div className="md:col-span-7 bg-neutral-950 relative flex items-center justify-center min-h-[260px] md:min-h-0 overflow-hidden select-none">
           {currentSlide ? (
@@ -207,19 +215,10 @@ export function MerchantMediaDetailModal({
                   )}
                 </div>
                 <p className="text-[11px] text-gray-500 truncate">
-                  {isProduct ? product!.product_id : post!.post_id}
+                  {merchant.handle ? `@${merchant.handle}` : isProduct ? product!.product_id : post!.post_id}
                 </p>
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup detail"
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-5 h-5" />
-            </button>
           </div>
 
           {/* Scrollable Body: Caption/Product Info + Comments */}

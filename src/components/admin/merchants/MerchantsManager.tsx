@@ -97,6 +97,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
   const handleOpenDetail = async (businessId: string) => {
     setLoadingDetail(true);
     setDetailTab('overview');
+    setMediaModal(null);
     setReasonDetail('');
     setReasonError(null);
     try {
@@ -379,7 +380,10 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setDetail(null)}
+                    onClick={() => {
+                      setDetail(null);
+                      setMediaModal(null);
+                    }}
                     className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-xl text-sm font-bold cursor-pointer shrink-0"
                   >
                     ✕
@@ -398,7 +402,10 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                     <button
                       key={tab.key}
                       type="button"
-                      onClick={() => setDetailTab(tab.key)}
+                      onClick={() => {
+                        setDetailTab(tab.key);
+                        setMediaModal(null);
+                      }}
                       className={`px-3.5 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                         detailTab === tab.key
                           ? 'border-[#00A896] text-[#00A896] bg-white rounded-t-lg'
@@ -551,7 +558,13 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
                   {detailTab === 'products' && (
                     <div className="h-full space-y-3">
-                      {!detail.products || detail.products.length === 0 ? (
+                      {mediaModal?.type === 'product' ? (
+                        <MerchantMediaDetailModal
+                          merchant={detail}
+                          target={mediaModal}
+                          onClose={() => setMediaModal(null)}
+                        />
+                      ) : !detail.products || detail.products.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           This merchant has no products yet.
                         </div>
@@ -626,7 +639,13 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
                   {detailTab === 'posts' && (
                     <div className="h-full space-y-3">
-                      {!detail.posts || detail.posts.length === 0 ? (
+                      {mediaModal?.type === 'post' ? (
+                        <MerchantMediaDetailModal
+                          merchant={detail}
+                          target={mediaModal}
+                          onClose={() => setMediaModal(null)}
+                        />
+                      ) : !detail.posts || detail.posts.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           This merchant has no posts yet.
                         </div>
@@ -786,15 +805,6 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
             ) : null}
           </div>
         </div>
-      )}
-
-      {/* IG-style Post & Product Detail Modal */}
-      {detail && mediaModal && (
-        <MerchantMediaDetailModal
-          merchant={detail}
-          target={mediaModal}
-          onClose={() => setMediaModal(null)}
-        />
       )}
 
       {/* Image Preview Modal */}
