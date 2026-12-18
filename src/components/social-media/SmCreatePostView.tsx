@@ -156,7 +156,7 @@ export const SmCreatePostView: React.FC = () => {
     if (picked.length > remainingSlots) {
       setFeedback({
         type: 'error',
-        text: `Maksimal ${MAX_CAROUSEL_ITEMS} slide untuk Carousel. Hanya ${remainingSlots} file yang ditambahkan.`,
+        text: `Maximum ${MAX_CAROUSEL_ITEMS} slides for Carousel. Only ${remainingSlots} file(s) added.`,
       });
     } else {
       setFeedback(null);
@@ -271,41 +271,41 @@ export const SmCreatePostView: React.FC = () => {
   const handleSubmit = async (status: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED') => {
     setFeedback(null);
     if (selectedChannels.length === 0) {
-      setFeedback({ type: 'error', text: 'Pilih minimal 1 channel (Instagram, Facebook, atau Tiktok).' });
+      setFeedback({ type: 'error', text: 'Select at least 1 channel (Instagram, Facebook, or TikTok).' });
       return;
     }
     if (!caption.trim()) {
-      setFeedback({ type: 'error', text: 'Caption wajib diisi.' });
+      setFeedback({ type: 'error', text: 'Caption is required.' });
       return;
     }
     if (hasInstagram) {
       if (caption.length > IG_MAX_CAPTION_CHARS) {
         setFeedback({
           type: 'error',
-          text: `Caption Instagram maksimal ${IG_MAX_CAPTION_CHARS.toLocaleString('id-ID')} karakter (saat ini ${caption.length}).`,
+          text: `Instagram caption cannot exceed ${IG_MAX_CAPTION_CHARS.toLocaleString('en-US')} characters (currently ${caption.length}).`,
         });
         return;
       }
       if (hashtagCount > IG_MAX_HASHTAGS) {
         setFeedback({
           type: 'error',
-          text: `Hashtag Instagram maksimal ${IG_MAX_HASHTAGS} (saat ini ${hashtagCount}).`,
+          text: `Instagram supports up to ${IG_MAX_HASHTAGS} hashtags (currently ${hashtagCount}).`,
         });
         return;
       }
       if (mediaItems.length > MAX_CAROUSEL_ITEMS) {
-        setFeedback({ type: 'error', text: `Carousel Instagram maksimal ${MAX_CAROUSEL_ITEMS} slide.` });
+        setFeedback({ type: 'error', text: `Instagram Carousel supports up to ${MAX_CAROUSEL_ITEMS} slides.` });
         return;
       }
       if (status === 'PUBLISHED' && mediaItems.length === 0) {
-        setFeedback({ type: 'error', text: 'Instagram mewajibkan minimal 1 file gambar atau video.' });
+        setFeedback({ type: 'error', text: 'Instagram requires at least 1 image or video file.' });
         return;
       }
       if (status === 'PUBLISHED' && invalidIgSlideIndex !== -1) {
         setCropTargetIndex(invalidIgSlideIndex);
         setFeedback({
           type: 'error',
-          text: `Slide ${invalidIgSlideIndex + 1} belum sesuai format JPEG / rasio Instagram. Silakan crop terlebih dahulu.`,
+          text: `Slide ${invalidIgSlideIndex + 1} does not match Instagram JPEG format / aspect ratio. Please crop it first.`,
         });
         return;
       }
@@ -314,27 +314,27 @@ export const SmCreatePostView: React.FC = () => {
       const hasImage = mediaItems.some((m) => m.type === 'image');
       const hasVideo = mediaItems.some((m) => m.type === 'video');
       if (status === 'PUBLISHED' && mediaItems.length === 0) {
-        setFeedback({ type: 'error', text: 'TikTok membutuhkan minimal 1 file video atau gambar JPEG/WebP.' });
+        setFeedback({ type: 'error', text: 'TikTok requires at least 1 video or JPEG/WebP image file.' });
         return;
       }
       if (hasImage && hasVideo) {
         setFeedback({
           type: 'error',
-          text: 'TikTok tidak mendukung campuran foto dan video dalam satu postingan.',
+          text: 'TikTok does not support mixing photos and videos in a single post.',
         });
         return;
       }
       if (hasVideo && caption.length > TT_VIDEO_MAX_CAPTION_CHARS) {
         setFeedback({
           type: 'error',
-          text: `Caption video TikTok maksimal ${TT_VIDEO_MAX_CAPTION_CHARS.toLocaleString('id-ID')} karakter.`,
+          text: `TikTok video caption cannot exceed ${TT_VIDEO_MAX_CAPTION_CHARS.toLocaleString('en-US')} characters.`,
         });
         return;
       }
       if (hasImage && title.length > TT_PHOTO_MAX_TITLE_CHARS) {
         setFeedback({
           type: 'error',
-          text: `Judul TikTok Photo maksimal ${TT_PHOTO_MAX_TITLE_CHARS} karakter.`,
+          text: `TikTok Photo title cannot exceed ${TT_PHOTO_MAX_TITLE_CHARS} characters.`,
         });
         return;
       }
@@ -342,19 +342,19 @@ export const SmCreatePostView: React.FC = () => {
         setCropTargetIndex(invalidTtSlideIndex);
         setFeedback({
           type: 'error',
-          text: `Slide ${invalidTtSlideIndex + 1} perlu dikonversi ke JPEG/WebP untuk TikTok. Silakan crop terlebih dahulu.`,
+          text: `Slide ${invalidTtSlideIndex + 1} needs to be converted to JPEG/WebP for TikTok. Please crop it first.`,
         });
         return;
       }
     }
     if (status === 'SCHEDULED') {
       if (!date || date < todayDate) {
-        setFeedback({ type: 'error', text: 'Tanggal jadwal tidak boleh di masa lalu.' });
+        setFeedback({ type: 'error', text: 'Scheduled date cannot be in the past.' });
         return;
       }
       const scheduledCandidate = new Date(`${date}T${time || '00:00'}:00`);
       if (Number.isNaN(scheduledCandidate.getTime()) || scheduledCandidate <= new Date()) {
-        setFeedback({ type: 'error', text: 'Waktu jadwal harus lebih besar dari waktu sekarang.' });
+        setFeedback({ type: 'error', text: 'Scheduled time must be in the future.' });
         return;
       }
     }
@@ -372,9 +372,9 @@ export const SmCreatePostView: React.FC = () => {
       });
 
       const msgMap = {
-        DRAFT: 'Draft berhasil disimpan.',
-        SCHEDULED: 'Postingan berhasil dijadwalkan.',
-        PUBLISHED: 'Postingan berhasil dipublish!',
+        DRAFT: 'Draft saved successfully.',
+        SCHEDULED: 'Post scheduled successfully.',
+        PUBLISHED: 'Post published!',
       };
       setFeedback({ type: 'success', text: msgMap[status] });
       if (status !== 'DRAFT') {
@@ -385,7 +385,7 @@ export const SmCreatePostView: React.FC = () => {
         setActivePreviewIndex(0);
       }
     } catch (err: any) {
-      setFeedback({ type: 'error', text: err?.message || 'Gagal memproses postingan.' });
+      setFeedback({ type: 'error', text: err?.message || 'Failed to process post.' });
     } finally {
       setSubmitting(false);
     }
@@ -404,9 +404,9 @@ export const SmCreatePostView: React.FC = () => {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-gray-900 tracking-tight">Buat &amp; Jadwalkan Post</h1>
+        <h1 className="text-xl font-bold text-gray-900 tracking-tight">Create &amp; Schedule Post</h1>
         <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-          Buat, jadwalkan, atau publikasikan konten ke Instagram, Facebook, dan TikTok.
+          Create, schedule, or publish content to Instagram, Facebook, and TikTok.
         </p>
       </div>
 
@@ -426,9 +426,9 @@ export const SmCreatePostView: React.FC = () => {
         {/* Left Form (8 cols) */}
         <div className="lg:col-span-8 bg-white border border-gray-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-6">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Pilih Channel Tujuan</h2>
+            <h2 className="text-sm font-bold text-gray-900">Select Target Channel</h2>
             <p className="text-xs text-gray-500 mb-3">
-              Pilih 1 platform tujuan — mode upload, rasio crop, dan validasi dipisahkan per platform.
+              Choose 1 target platform — upload mode, crop ratio, and validation are separated per platform.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -460,14 +460,14 @@ export const SmCreatePostView: React.FC = () => {
 
           <div>
             <label htmlFor="post-title" className="block text-sm font-bold text-gray-900 mb-1.5">
-              Judul (opsional)
+              Title (optional)
             </label>
             <input
               id="post-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Judul konten untuk kalender..."
+              placeholder="Content title for calendar..."
               className="w-full px-3.5 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#00A896]"
             />
           </div>
@@ -482,7 +482,7 @@ export const SmCreatePostView: React.FC = () => {
                 rows={4}
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
-                placeholder="Tulis caption postingan..."
+                placeholder="Write post caption..."
                 className="w-full resize-none text-xs text-gray-800 placeholder-gray-400 focus:outline-none"
               />
 
@@ -495,8 +495,8 @@ export const SmCreatePostView: React.FC = () => {
                         : 'text-gray-400'
                     }
                   >
-                    {caption.length.toLocaleString('id-ID')}
-                    {hasInstagram ? ` / ${IG_MAX_CAPTION_CHARS.toLocaleString('id-ID')}` : ''} karakter
+                    {caption.length.toLocaleString('en-US')}
+                    {hasInstagram ? ` / ${IG_MAX_CAPTION_CHARS.toLocaleString('en-US')}` : ''} characters
                   </span>
                   {hasInstagram && (
                     <span
@@ -504,7 +504,7 @@ export const SmCreatePostView: React.FC = () => {
                         hashtagCount > IG_MAX_HASHTAGS ? 'text-rose-600 font-semibold' : 'text-gray-400'
                       }
                     >
-                      {hashtagCount} / {IG_MAX_HASHTAGS} hashtag
+                      {hashtagCount} / {IG_MAX_HASHTAGS} hashtags
                     </span>
                   )}
                 </div>
@@ -513,7 +513,7 @@ export const SmCreatePostView: React.FC = () => {
                   onClick={() => setCaption((prev) => (prev ? `${prev} #Toentoen #UMKM` : '#Toentoen #UMKM'))}
                   className="text-xs text-gray-500 hover:text-gray-800 transition-colors"
                 >
-                  Sarankan hashtag
+                  Suggest hashtags
                 </button>
               </div>
             </div>
@@ -523,12 +523,12 @@ export const SmCreatePostView: React.FC = () => {
             <div className="flex items-center justify-between gap-2 mb-1">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-bold text-gray-900">
-                  Media ({hasInstagram ? 'Mode Instagram' : hasTiktok ? 'Mode TikTok' : 'Mode Facebook'})
+                  Media ({hasInstagram ? 'Instagram Mode' : hasTiktok ? 'TikTok Mode' : 'Facebook Mode'})
                 </h2>
                 {mediaItems.length >= 2 && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-[#10A37F] border border-emerald-200">
                     <Layers className="w-3 h-3" />
-                    Carousel ({mediaItems.length}/{MAX_CAROUSEL_ITEMS} Slide)
+                    Carousel ({mediaItems.length}/{MAX_CAROUSEL_ITEMS} Slides)
                   </span>
                 )}
               </div>
@@ -542,18 +542,18 @@ export const SmCreatePostView: React.FC = () => {
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#10A37F] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Tambah Slide
+                  Add Slide
                 </button>
               )}
             </div>
             <p className="text-xs text-gray-500 mb-2">
               {mediaItems.length > 0
-                ? `${mediaItems.length} file dipilih untuk ${activeChannel}`
+                ? `${mediaItems.length} file(s) selected for ${activeChannel}`
                 : hasInstagram
-                ? 'Instagram: 1–10 gambar JPEG (1:1, 4:5, 1.91:1) untuk Feed/Carousel, atau 1 video MP4/MOV untuk Reels'
+                ? 'Instagram: 1–10 JPEG images (1:1, 4:5, 1.91:1) for Feed/Carousel, or 1 MP4/MOV video for Reels'
                 : hasTiktok
-                ? 'TikTok: 1 video vertikal 9:16 (MP4/MOV) atau 1–10 gambar JPEG/WebP rasio 9:16 untuk Photo Carousel'
-                : 'Facebook: Opsional — teks saja, 1 foto, multi-foto album (maks 10), atau 1 video MP4/MOV'}
+                ? 'TikTok: 1 vertical 9:16 video (MP4/MOV) or 1–10 JPEG/WebP 9:16 images for Photo Carousel'
+                : 'Facebook: Optional — text only, 1 photo, multi-photo album (max 10), or 1 MP4/MOV video'}
             </p>
 
             <input
@@ -574,8 +574,8 @@ export const SmCreatePostView: React.FC = () => {
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
                   <span className="truncate">
                     {invalidIgSlideIndex !== -1
-                      ? `Slide ${invalidIgSlideIndex + 1} belum format JPEG / rasio IG (4:5 – 1.91:1).`
-                      : `Slide ${invalidTtSlideIndex + 1} belum format JPEG/WebP untuk TikTok.`}
+                      ? `Slide ${invalidIgSlideIndex + 1} is not in JPEG format / IG ratio (4:5 – 1.91:1).`
+                      : `Slide ${invalidTtSlideIndex + 1} is not in JPEG/WebP format for TikTok.`}
                   </span>
                 </div>
                 <button
@@ -583,7 +583,7 @@ export const SmCreatePostView: React.FC = () => {
                   onClick={() => setCropTargetIndex(invalidSlideIndex)}
                   className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-semibold shrink-0 cursor-pointer"
                 >
-                  Crop Sekarang
+                  Crop Now
                 </button>
               </div>
             )}
@@ -625,7 +625,7 @@ export const SmCreatePostView: React.FC = () => {
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-gray-800 truncate">{item.file.name}</p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-gray-500 tabular-nums">
-                          <span>{item.type === 'video' ? 'Video' : 'Gambar'}</span>
+                          <span>{item.type === 'video' ? 'Video' : 'Image'}</span>
                           <span>&bull;</span>
                           <span>
                             {item.file.size / (1024 * 1024) >= 1
@@ -635,7 +635,7 @@ export const SmCreatePostView: React.FC = () => {
                           {item.type === 'image' && (
                             (hasInstagram ? item.needsIgFix : hasTiktok ? item.needsTtFix : item.needsIgFix) ? (
                               <span className="inline-flex items-center gap-0.5 text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.2 rounded text-[10px] font-medium">
-                                Perlu Crop
+                                Needs Crop
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-0.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded text-[10px] font-medium">
@@ -658,7 +658,7 @@ export const SmCreatePostView: React.FC = () => {
                             type="button"
                             disabled={idx === 0}
                             onClick={() => moveSlide(idx, -1)}
-                            title="Geser ke atas"
+                            title="Move up"
                             className="p-1.5 rounded-md text-gray-500 hover:text-gray-800 hover:bg-white border border-transparent hover:border-gray-200 disabled:opacity-30 cursor-pointer"
                           >
                             <ChevronLeft className="w-3.5 h-3.5" />
@@ -667,7 +667,7 @@ export const SmCreatePostView: React.FC = () => {
                             type="button"
                             disabled={idx === mediaItems.length - 1}
                             onClick={() => moveSlide(idx, 1)}
-                            title="Geser ke bawah"
+                            title="Move down"
                             className="p-1.5 rounded-md text-gray-500 hover:text-gray-800 hover:bg-white border border-transparent hover:border-gray-200 disabled:opacity-30 cursor-pointer"
                           >
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -687,7 +687,7 @@ export const SmCreatePostView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => removeSlide(idx)}
-                        title="Hapus slide"
+                        title="Remove slide"
                         className="p-1.5 rounded-md text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -705,7 +705,7 @@ export const SmCreatePostView: React.FC = () => {
                     }}
                     className="text-xs font-medium text-gray-600 hover:text-gray-900 underline underline-offset-2 cursor-pointer"
                   >
-                    Ganti semua file
+                    Replace all files
                   </button>
                   <button
                     type="button"
@@ -717,7 +717,7 @@ export const SmCreatePostView: React.FC = () => {
                     }}
                     className="text-xs font-medium text-rose-600 hover:text-rose-700 cursor-pointer"
                   >
-                    Hapus semua
+                    Remove all
                   </button>
                 </div>
               </div>
@@ -740,20 +740,20 @@ export const SmCreatePostView: React.FC = () => {
                   <polyline points="21 15 16 10 5 21" />
                 </svg>
                 <span className="text-xs font-medium text-gray-600">
-                  Pilih 1 atau banyak file (Carousel hingga {MAX_CAROUSEL_ITEMS} slide)
+                  Select 1 or multiple files (Carousel up to {MAX_CAROUSEL_ITEMS} slides)
                 </span>
                 <span className="text-[11px] text-gray-400 mt-1">
-                  Seret &amp; lepas gambar atau video di sini
+                  Drag &amp; drop images or videos here
                 </span>
               </div>
             )}
           </div>
 
           <div>
-            <h2 className="text-sm font-bold text-gray-900 mb-2">Jadwal Publikasi</h2>
+            <h2 className="text-sm font-bold text-gray-900 mb-2">Publish Schedule</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[11px] text-gray-500 mb-1">Tanggal</label>
+                <label className="block text-[11px] text-gray-500 mb-1">Date</label>
                 <input
                   type="date"
                   min={todayDate}
@@ -766,7 +766,7 @@ export const SmCreatePostView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-gray-500 mb-1">Waktu</label>
+                <label className="block text-[11px] text-gray-500 mb-1">Time</label>
                 <input
                   type="time"
                   value={time}
@@ -784,7 +784,7 @@ export const SmCreatePostView: React.FC = () => {
               onClick={() => handleSubmit('DRAFT')}
               className="px-5 py-2 bg-white border border-gray-300 text-gray-700 text-xs font-semibold rounded-lg hover:bg-gray-50 disabled:opacity-50 shadow-2xs transition-colors"
             >
-              Simpan Draf
+              Save Draft
             </button>
             <button
               type="button"
@@ -792,7 +792,7 @@ export const SmCreatePostView: React.FC = () => {
               onClick={() => handleSubmit('SCHEDULED')}
               className="px-5 py-2 bg-white border border-[#00A896] text-[#00A896] text-xs font-semibold rounded-lg hover:bg-[#E8FAF5] disabled:opacity-50 shadow-2xs transition-colors"
             >
-              Jadwalkan
+              Schedule
             </button>
             <button
               type="button"
@@ -803,10 +803,10 @@ export const SmCreatePostView: React.FC = () => {
               {submitting ? (
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-white" />
-                  <span>Memproses...</span>
+                  <span>Processing...</span>
                 </span>
               ) : (
-                'Publikasikan Sekarang'
+                'Publish Now'
               )}
             </button>
           </div>
@@ -815,7 +815,7 @@ export const SmCreatePostView: React.FC = () => {
         {/* Right Preview (4 cols) */}
         <div className="lg:col-span-4 lg:sticky lg:top-6 bg-white border border-gray-200/90 rounded-xl p-5 shadow-2xs space-y-3">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Pratinjau Post</h2>
+            <h2 className="text-sm font-bold text-gray-900">Post Preview</h2>
             <p className="text-xs text-gray-500 mt-0.5">
               Target: {selectedChannels.join(', ') || '-'}
             </p>
@@ -868,7 +868,7 @@ export const SmCreatePostView: React.FC = () => {
                   )}
                 </div>
                 <p className="text-xs text-gray-700 whitespace-pre-wrap break-words">
-                  {caption || 'Caption preview akan tampil di sini...'}
+                  {caption || 'Caption preview will appear here...'}
                 </p>
               </div>
             ) : (
@@ -880,9 +880,9 @@ export const SmCreatePostView: React.FC = () => {
                     <polyline points="21 15 16 10 5 21" />
                   </svg>
                 </div>
-                <span className="text-xs font-medium text-gray-500">Lihat pratinjau</span>
+                <span className="text-xs font-medium text-gray-500">Preview</span>
                 <p className="text-[11px] text-gray-400 max-w-xs mt-1">
-                  {caption ? caption : 'Pilih channel dan isi caption atau media untuk melihat pratinjau'}
+                  {caption ? caption : 'Select a channel and enter a caption or media to see a preview'}
                 </p>
               </div>
             )}

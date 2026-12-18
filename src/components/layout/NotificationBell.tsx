@@ -19,12 +19,12 @@ import { OpsNotification, useNotifications } from "@/context/NotificationContext
 function formatRelativeTime(dateStr: string): string {
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return "Baru saja";
-  if (mins < 60) return `${mins}m lalu`;
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}j lalu`;
+  if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
-  return `${days}h lalu`;
+  return `${days}d ago`;
 }
 
 function getNotifBadge(type: string) {
@@ -84,8 +84,8 @@ export const NotificationBell: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Notifikasi"
-        title="Notifikasi"
+        aria-label="Notifications"
+        title="Notifications"
         className="relative p-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
       >
         <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -100,10 +100,10 @@ export const NotificationBell: React.FC = () => {
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-gray-900">Notifikasi</span>
+              <span className="text-sm font-bold text-gray-900">Notifications</span>
               {unreadCount > 0 && (
                 <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-teal-100 text-teal-800">
-                  {unreadCount} baru
+                  {unreadCount} new
                 </span>
               )}
             </div>
@@ -114,7 +114,7 @@ export const NotificationBell: React.FC = () => {
                 className="text-xs font-medium text-[#00A896] hover:text-[#008f80] flex items-center gap-1 cursor-pointer"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
-                Tandai semua dibaca
+                Mark all as read
               </button>
             )}
           </div>
@@ -122,7 +122,7 @@ export const NotificationBell: React.FC = () => {
           <div className="max-h-96 overflow-y-auto divide-y divide-gray-100">
             {notifications.length === 0 ? (
               <div className="py-10 px-4 text-center text-sm text-gray-500">
-                Belum ada notifikasi.
+                No notifications yet.
               </div>
             ) : (
               notifications.map((n) => {

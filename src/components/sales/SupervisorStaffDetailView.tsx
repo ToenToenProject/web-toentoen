@@ -108,9 +108,9 @@ export const SupervisorStaffDetailView: React.FC<SupervisorStaffDetailViewProps>
             <table className="w-full text-left border-collapse min-w-[500px]">
               <thead className={ADMIN_TABLE_CLASSES.thead}>
                 <tr>
-                  <th className="py-3 px-4">MERCHANT DIUNDANG</th>
-                  <th className="py-3 px-4">NAMA TOKO</th>
-                  <th className="py-3 px-4">TANGGAL GABUNG</th>
+                  <th className="py-3 px-4">MERCHANT INVITED</th>
+                  <th className="py-3 px-4">STORE NAME</th>
+                  <th className="py-3 px-4">JOINING DATE</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 text-xs">
@@ -176,7 +176,7 @@ export const SupervisorStaffDetailView: React.FC<SupervisorStaffDetailViewProps>
 
             <button
               type="button"
-              onClick={() => alert(`Mengunduh laporan ${staff.name}...`)}
+              onClick={() => alert(`Downloading ${staff.name}'s report...`)}
               className="flex items-center gap-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-2xs transition-colors"
             >
               <span>Export report</span>

@@ -18,7 +18,7 @@ export const IG_ASPECT_PRESETS: Record<
   }
 > = {
   "1:1": {
-    label: "1:1 (Persegi)",
+    label: "1:1 (Square)",
     desc: "1080 × 1080 px",
     ratio: 1,
     frameW: 340,
@@ -27,7 +27,7 @@ export const IG_ASPECT_PRESETS: Record<
     outH: 1080,
   },
   "4:5": {
-    label: "4:5 (Potret IG)",
+    label: "4:5 (IG Portrait)",
     desc: "1080 × 1350 px",
     ratio: 0.8,
     frameW: 304,
@@ -36,7 +36,7 @@ export const IG_ASPECT_PRESETS: Record<
     outH: 1350,
   },
   "1.91:1": {
-    label: "1.91:1 (Lanskap)",
+    label: "1.91:1 (Landscape)",
     desc: "1080 × 565 px",
     ratio: 1.91,
     frameW: 420,
@@ -202,7 +202,7 @@ export default function ImageCropModal({
       if (blob && blob.size > 7.8 * 1024 * 1024) {
         blob = await exportBlob(0.8);
       }
-      if (!blob) throw new Error("Gagal mengekspor gambar JPEG");
+      if (!blob) throw new Error("Failed to export JPEG image");
 
       const baseName = file.name.replace(/\.[^/.]+$/, "");
       const croppedFile = new File([blob], `${baseName}-ig.jpg`, {
@@ -235,10 +235,10 @@ export default function ImageCropModal({
             </div>
             <div>
               <h3 className="text-[14px] font-bold text-slate-900">
-                Crop Gambar Format Sosial Media {slideLabel ? `(${slideLabel})` : ""}
+                Crop Social Media Image {slideLabel ? `(${slideLabel})` : ""}
               </h3>
               <p className="text-[11px] text-slate-500">
-                Otomatis diekspor ke JPEG (&le; 8 MB) sesuai standar Instagram &amp; TikTok.
+                Automatically exported to JPEG (&le; 8 MB) per Instagram &amp; TikTok standards.
               </p>
             </div>
           </div>
@@ -257,11 +257,11 @@ export default function ImageCropModal({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider">
-                Pilih Rasio Aspek
+                Select Aspect Ratio
               </span>
               {lockedAspectRatio && (
                 <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                  Terkunci ke rasio Slide 1 ({lockedAspectRatio})
+                  Locked to Slide 1 ratio ({lockedAspectRatio})
                 </span>
               )}
             </div>
@@ -331,7 +331,7 @@ export default function ImageCropModal({
               </div>
             </div>
             <p className="text-[11px] text-slate-300 mt-2.5">
-              Geser gambar untuk mengatur posisi &bull; Output: {preset.outW} &times; {preset.outH} px (JPEG)
+              Drag image to reposition &bull; Output: {preset.outW} &times; {preset.outH} px (JPEG)
             </p>
           </div>
 
@@ -341,7 +341,7 @@ export default function ImageCropModal({
               type="button"
               onClick={() => handleZoomChange(zoom - 0.15)}
               className="p-1 text-slate-500 hover:text-slate-900"
-              title="Perkecil"
+              title="Zoom out"
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -358,7 +358,7 @@ export default function ImageCropModal({
               type="button"
               onClick={() => handleZoomChange(zoom + 0.15)}
               className="p-1 text-slate-500 hover:text-slate-900"
-              title="Perbesar"
+              title="Zoom in"
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -385,7 +385,7 @@ export default function ImageCropModal({
             onClick={onClose}
             className="px-4 py-2 rounded-xl border border-slate-200 text-[12px] font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
           >
-            Batal
+            Cancel
           </button>
           <button
             type="button"
@@ -394,7 +394,7 @@ export default function ImageCropModal({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10A37F] hover:bg-[#0D8F6F] text-white text-[12px] font-semibold transition-colors disabled:opacity-50"
           >
             <Check className="w-4 h-4" />
-            {isSaving ? "Memproses..." : "Terapkan Crop (JPEG)"}
+            {isSaving ? "Processing..." : "Apply Crop (JPEG)"}
           </button>
         </div>
       </div>

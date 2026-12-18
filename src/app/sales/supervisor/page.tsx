@@ -34,7 +34,7 @@ export default function SalesSupervisorPage() {
         const dynamicProfile: SalesProfile = {
           ...SUPERVISOR_PROFILE,
           name: user?.name || SUPERVISOR_PROFILE.name,
-          role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || 'Supervisor Sales',
+          role: (user as any)?.roleLabel || (user as any)?.jobTitle || user?.role || 'Sales Supervisor',
           avatar: cleanAvatar,
           registeredEmail: user?.email || SUPERVISOR_PROFILE.registeredEmail,
         };

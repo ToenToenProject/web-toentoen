@@ -16,7 +16,7 @@ export function FlagDotBadge({
 }) {
   return (
     <span
-      title={`Prioritas: ${meta.label}`}
+      title={`Priority: ${meta.label}`}
       className="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-gray-700 shrink-0"
     >
       <svg
@@ -54,7 +54,7 @@ export function FlagFilterChips({
             : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
         }`}
       >
-        Semua
+        All
       </button>
       {PRIORITY_FLAG_OPTIONS.slice()
         .reverse()
@@ -115,7 +115,7 @@ export function FlagSelectorPopover({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        title={`Flag Prioritas: ${currentMeta.label}`}
+        title={`Priority Flag: ${currentMeta.label}`}
         className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
       >
         <svg

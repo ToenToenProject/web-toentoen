@@ -21,10 +21,10 @@ const getInitialTodayString = () => {
   const now = new Date();
   const day = now.getDate();
   const months = [
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
   ];
-  return `Hari Ini, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  return `Today, ${months[now.getMonth()]} ${day}, ${now.getFullYear()}`;
 };
 
 interface MetricItem {
@@ -51,28 +51,28 @@ const initialPerformanceMetrics: MetricItem[] = [
     title: "AVG RESPONSE TIME",
     mainValue: "-",
     trend: "-",
-    trendText: "waktu respon rata-rata",
+    trendText: "avg response time",
     trendColor: "text-green-500"
   },
   {
     title: "AVG RESOLUTION TIME",
     mainValue: "-",
     trend: "-",
-    trendText: "penyelesaian rata-rata",
+    trendText: "avg resolution",
     trendColor: "text-green-500"
   },
   {
     title: "CSAT SCORE",
     mainValue: "-",
     trend: "-",
-    trendText: "kepuasan pelanggan",
+    trendText: "customer satisfaction",
     trendColor: "text-green-500"
   },
   {
     title: "SLA COMPLIANCE",
     mainValue: "100%",
     trend: "0",
-    trendText: "pelanggaran SLA periode ini",
+    trendText: "SLA breaches this period",
     trendColor: "text-green-500",
     isBreach: false
   }
@@ -220,28 +220,28 @@ function SupervisorDashboardContent() {
                   title: "AVG RESPONSE TIME",
                   mainValue: perf.response_time?.value || "-",
                   trend: perf.response_time?.trend?.percentage ? `↗ ${perf.response_time.trend.percentage}%` : "-",
-                  trendText: perf.response_time?.trend?.description || "waktu respon",
+                  trendText: perf.response_time?.trend?.description || "response time",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "AVG RESOLUTION TIME",
                   mainValue: perf.avg_resolution_time?.value || "-",
                   trend: perf.avg_resolution_time?.trend?.percentage ? `↗ ${perf.avg_resolution_time.trend.percentage}%` : "-",
-                  trendText: perf.avg_resolution_time?.trend?.description || "waktu penyelesaian",
+                  trendText: perf.avg_resolution_time?.trend?.description || "resolution time",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "CSAT SCORE",
                   mainValue: perf.csat_score?.percentage !== undefined ? `${perf.csat_score.percentage}%` : "-",
                   trend: perf.csat_score?.trend?.points_changed !== undefined ? `+${perf.csat_score.trend.points_changed} pts` : "-",
-                  trendText: perf.csat_score?.trend?.description || "kepuasan pelanggan",
+                  trendText: perf.csat_score?.trend?.description || "customer satisfaction",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "SLA COMPLIANCE",
                   mainValue: perf.sla_compliance?.percentage !== undefined ? `${perf.sla_compliance.percentage}%` : "100%",
                   trend: String(perf.sla_compliance?.breaches_count ?? 0),
-                  trendText: perf.sla_compliance?.description || "pelanggaran SLA",
+                  trendText: perf.sla_compliance?.description || "SLA breaches",
                   trendColor: "text-green-500",
                   isBreach: Boolean(perf.sla_compliance?.breaches_count && perf.sla_compliance.breaches_count > 0)
                 }
@@ -262,28 +262,28 @@ function SupervisorDashboardContent() {
                   title: "AVG RESPONSE TIME",
                   mainValue: "8m 12s",
                   trend: "Normal",
-                  trendText: "waktu respon",
+                  trendText: "response time",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "AVG RESOLUTION TIME",
                   mainValue: "1h 12s",
                   trend: "Normal",
-                  trendText: "waktu penyelesaian",
+                  trendText: "resolution time",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "CSAT SCORE",
                   mainValue: summary.averageCsat ? `${(summary.averageCsat * 20).toFixed(0)}%` : "-",
                   trend: "+2 pts",
-                  trendText: "kepuasan pelanggan",
+                  trendText: "customer satisfaction",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "SLA COMPLIANCE",
                   mainValue: summary.slaComplianceRate ? `${summary.slaComplianceRate}%` : "100%",
                   trend: "0",
-                  trendText: "pelanggaran SLA",
+                  trendText: "SLA breaches",
                   trendColor: "text-green-500",
                   isBreach: false
                 }
@@ -329,7 +329,7 @@ function SupervisorDashboardContent() {
               liveReportCats = rawReportCats.map((c: any) => {
                 const countVal = c.count ?? c.value ?? 0;
                 return {
-                  label: c.category || c.label || "Moderasi",
+                  label: c.category || c.label || "Moderation",
                   value: countVal,
                   percentage: Math.max(10, Math.round((countVal / total) * 100))
                 };
@@ -377,28 +377,28 @@ function SupervisorDashboardContent() {
                   title: "AVG RESPONSE TIME",
                   mainValue: totalActive > 0 ? "5m 20s" : "-",
                   trend: totalActive > 0 ? "Normal" : "-",
-                  trendText: "waktu respon rata-rata",
+                  trendText: "avg response time",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "AVG RESOLUTION TIME",
                   mainValue: solved.length > 0 ? "45m" : "-",
-                  trend: solved.length > 0 ? "Terkendali" : "-",
-                  trendText: "penyelesaian rata-rata",
+                  trend: solved.length > 0 ? "On track" : "-",
+                  trendText: "avg resolution",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "CSAT SCORE",
                   mainValue: solved.length > 0 ? "95%" : "-",
                   trend: solved.length > 0 ? "+5 pts" : "-",
-                  trendText: "kepuasan pelanggan",
+                  trendText: "customer satisfaction",
                   trendColor: "text-green-500"
                 },
                 {
                   title: "SLA COMPLIANCE",
                   mainValue: "100%",
                   trend: "0",
-                  trendText: "pelanggaran SLA",
+                  trendText: "SLA breaches",
                   trendColor: "text-green-500",
                   isBreach: false
                 }
@@ -414,7 +414,7 @@ function SupervisorDashboardContent() {
                   action_type: isReport ? 'INVESTIGATION' : 'INBOX',
                   action_url: isReport ? `/admin/supervisor/report?id=${tId}` : `/admin/supervisor/inbox?id=${tId}`,
                   time_remaining: item.priority === 'VIP' ? '1 hours remaining' : '3 hours remaining',
-                  issue_type: item.subject || item.title || item.category || "Tiket Laporan Dukungan",
+                  issue_type: item.subject || item.title || item.category || "Support Report Ticket",
                   target_name: item.target_name || item.reporter?.name || "",
                   action_required: true
                 };
@@ -423,7 +423,7 @@ function SupervisorDashboardContent() {
             if (liveTicketCats.length === 0 && allActive.length > 0) {
               const catCounts: Record<string, number> = {};
               allActive.forEach((item: any) => {
-                const catName = (item.category || item.issue_type || "Umum").toUpperCase();
+                const catName = (item.category || item.issue_type || "General").toUpperCase();
                 catCounts[catName] = (catCounts[catName] || 0) + 1;
               });
               const total = allActive.length || 1;
@@ -469,7 +469,7 @@ function SupervisorDashboardContent() {
           setTeam(liveTeam);
 
         } catch (err) {
-          console.error("Gagal memuat data supervisor", err);
+          console.error("Failed to load supervisor data", err);
         } finally {
           if (isMountedRef.current) setLoading(false);
         }
@@ -522,26 +522,26 @@ function SupervisorDashboardContent() {
         
         // Generate formatted CSV export rows
         const rows: (string | number)[][] = [
-          ['LAPORAN OPERASIONAL ADMIN & SUPERVISOR TOENTOEN'],
-          ['Tanggal Periode', currentDate, isoDate],
-          ['Diekspor Oleh', profile.name, profile.role],
-          ['Waktu Ekspor', new Date().toLocaleString('id-ID')],
+          ['TOENTOEN ADMIN & SUPERVISOR OPERATIONS REPORT'],
+          ['Period Date', currentDate, isoDate],
+          ['Exported By', profile.name, profile.role],
+          ['Export Time', new Date().toLocaleString('en-US')],
           [''],
-          ['RINGKASAN PERFORMA OPERASIONAL (KPI)'],
-          ['Metrik', 'Nilai', 'Keterangan'],
+          ['OPERATIONAL PERFORMANCE SUMMARY (KPI)'],
+          ['Metric', 'Value', 'Description'],
           ...metrics.map((m) => [m.title, m.mainValue, m.trendText || '']),
           [''],
-          ['TOP KATEGORI TIKET'],
-          ['Kategori', 'Jumlah Tiket', 'Persentase'],
+          ['TOP TICKET CATEGORIES'],
+          ['Category', 'Ticket Count', 'Percentage'],
           ...ticketCategories.map((c) => [c.label, c.value, `${c.percentage}%`]),
           [''],
-          ['TOP KATEGORI LAPORAN PELANGGARAN'],
-          ['Kategori', 'Jumlah Laporan', 'Persentase'],
+          ['TOP VIOLATION REPORT CATEGORIES'],
+          ['Category', 'Report Count', 'Percentage'],
           ...reportCategories.map((c) => [c.label, c.value, `${c.percentage}%`]),
           [''],
-          ['KAPASITAS TIM & STAF ADMIN'],
-          ['Nama Staf', 'Status', 'Beban Kerja (Load)', 'Skor Resolusi'],
-          ...team.map((t) => [t.name || t.agent_name || 'Staff Admin', t.status || 'Offline', `${t.load ?? 0} Tiket`, `${t.resolution_score ?? 100}%`]),
+          ['TEAM CAPACITY & ADMIN STAFF'],
+          ['Staff Name', 'Status', 'Workload (Load)', 'Resolution Score'],
+          ...team.map((t) => [t.name || t.agent_name || 'Staff Admin', t.status || 'Offline', `${t.load ?? 0} Tickets`, `${t.resolution_score ?? 100}%`]),
         ];
 
         const csvContent = rows
@@ -552,14 +552,14 @@ function SupervisorDashboardContent() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', `Laporan_Operasional_Admin_${isoDate}.csv`);
+        link.setAttribute('download', `Admin_Operations_Report_${isoDate}.csv`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
       } catch (err) {
-        console.error('Gagal mengekspor laporan admin:', err);
-        alert('Gagal mengekspor laporan admin.');
+        console.error('Failed to export admin report:', err);
+        alert('Failed to export admin report.');
       }
     }; 
 
@@ -582,14 +582,14 @@ function SupervisorDashboardContent() {
                 <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 shadow-2xs">
                     <div className="flex items-center gap-2.5">
                         <span className="w-1.5 h-5 rounded-full bg-[#00A896]" />
-                        <h3 className="font-semibold text-gray-900 text-sm">Ringkasan Operasional Support</h3>
+                        <h3 className="font-semibold text-gray-900 text-sm">Support Operations Overview</h3>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                         <button
                             type="button"
                             onClick={() => setIsDatePickerOpen(true)}
                             className="w-full sm:w-auto border border-gray-200 rounded-lg px-3.5 py-2 text-xs sm:text-sm bg-white hover:bg-teal-50/40 hover:border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-gray-800 font-semibold flex items-center justify-between sm:justify-start gap-2.5 transition-all cursor-pointer group"
-                            title="Klik untuk memilih tanggal"
+                            title="Click to select date"
                         >
                             <div className="flex items-center gap-2">
                                 <svg className="w-4 h-4 text-[#00A896] group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -605,9 +605,9 @@ function SupervisorDashboardContent() {
                             type="button"
                             onClick={handleExportReport}
                             className="bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer"
-                            title="Unduh laporan operasional admin format CSV"
+                            title="Download admin operations report as CSV"
                         >
-                            <span>Ekspor Laporan</span>
+                            <span>Export Report</span>
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         </button>
                     </div>
@@ -662,8 +662,8 @@ function SupervisorDashboardContent() {
                         <div className="lg:absolute lg:inset-0 bg-white border border-gray-300 rounded-xl shadow-sm flex flex-col overflow-hidden">
                             <div className="p-5 border-b border-gray-200 shrink-0 flex items-center justify-between gap-3">
                                 <div>
-                                    <h3 className="font-bold text-gray-900 text-sm">Peringatan Mendesak &amp; SLA</h3>
-                                    <p className="text-xs text-gray-500 mt-1">Perlu tindakan segera</p>
+                                    <h3 className="font-bold text-gray-900 text-sm">Urgent &amp; SLA Alerts</h3>
+                                    <p className="text-xs text-gray-500 mt-1">Immediate action required</p>
                                 </div>
                                 {!loading && (
                                     <span className="min-w-7 h-7 px-1.5 rounded-lg bg-[#E11D48] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-2xs">
@@ -683,14 +683,14 @@ function SupervisorDashboardContent() {
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                                         </svg>
                                     </div>
-                                    <p className="text-sm font-semibold text-gray-800">Tidak ada alert urgensi</p>
-                                    <p className="text-xs text-gray-400 mt-1 max-w-[200px]">Semua tiket saat ini berada dalam batas SLA aman.</p>
+                                    <p className="text-sm font-semibold text-gray-800">No urgent alerts</p>
+                                    <p className="text-xs text-gray-400 mt-1 max-w-[200px]">All tickets are currently within safe SLA limits.</p>
                                 </div>
                             ) : (
                                 alerts.map((alert, idx) => {
                                     const isReport = alert.type === 'REPORT';
                                     const displayId = String(alert.ticket_id || alert.id || '').replace(/^#+/, '');
-                                    const timeRemaining = alert.time_remaining || alert.timeRemaining || 'SLA Terbatas';
+                                    const timeRemaining = alert.time_remaining || alert.timeRemaining || 'Limited SLA';
                                     const lowerTime = String(timeRemaining).toLowerCase();
                                     const hourMatch = lowerTime.match(/(\d+(?:[.,]\d+)?)\s*(?:hours?|hrs?|jam|h\b)/);
                                     const minMatch = lowerTime.match(/(\d+(?:[.,]\d+)?)\s*(?:mins?|minutes?|menit|m\b)/);
@@ -756,7 +756,7 @@ function SupervisorDashboardContent() {
                                                     onClick={() => handleTakeAction(alert)}
                                                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 text-xs font-semibold text-gray-800 shrink-0 transition-colors cursor-pointer"
                                                 >
-                                                    <span>Tindak Lanjuti</span>
+                                                    <span>Take Action</span>
                                                     <svg className="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                                     </svg>
@@ -777,8 +777,8 @@ function SupervisorDashboardContent() {
                         <div className="bg-white border border-gray-300 rounded-xl shadow-sm p-5">
                             <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-4">
                                 <div>
-                                    <h3 className="font-bold text-gray-900 text-sm">Kategori Teratas</h3>
-                                    <p className="text-xs text-gray-500 mt-0.5">Distribusi antrean aktif saat ini</p>
+                                    <h3 className="font-bold text-gray-900 text-sm">Top Categories</h3>
+                                    <p className="text-xs text-gray-500 mt-0.5">Current active queue distribution</p>
                                 </div>
                                 <div className="flex rounded-lg bg-gray-100 p-1 text-xs font-semibold">
                                     <button
@@ -808,7 +808,7 @@ function SupervisorDashboardContent() {
                                 </div>
                             ) : (categoryTab === 'TICKET' ? ticketCategories : reportCategories).length === 0 ? (
                                 <div className="py-8 text-center text-xs text-gray-400">
-                                    Belum ada antrean aktif pada kategori ini.
+                                    No active queue in this category yet.
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -833,17 +833,17 @@ function SupervisorDashboardContent() {
                         {/* TEAM CAPACITY */}
                         <div className="bg-white border border-gray-300 rounded-xl shadow-sm flex-1 overflow-hidden">
                             <div className="p-5 border-b border-gray-200">
-                                <h3 className="font-bold text-gray-900 text-sm">Kapasitas Tim</h3>
-                                <p className="text-xs text-gray-500 mt-1">Beban antrean aktif dan kontribusi penyelesaian</p>
+                                <h3 className="font-bold text-gray-900 text-sm">Team Capacity</h3>
+                                <p className="text-xs text-gray-500 mt-1">Active queue load and resolution contribution</p>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[520px] text-left text-sm text-gray-900">
                                     <thead className="text-xs font-bold text-gray-700 bg-gray-200 uppercase">
                                         <tr>
-                                            <th scope="col" className="px-6 py-3">AGEN</th>
+                                            <th scope="col" className="px-6 py-3">AGENT</th>
                                             <th scope="col" className="px-6 py-3">STATUS</th>
-                                            <th scope="col" className="px-6 py-3 text-center">BEBAN</th>
-                                            <th scope="col" className="px-6 py-3 text-center">SKOR PENYELESAIAN</th>
+                                            <th scope="col" className="px-6 py-3 text-center">LOAD</th>
+                                            <th scope="col" className="px-6 py-3 text-center">RESOLUTION SCORE</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
@@ -854,7 +854,7 @@ function SupervisorDashboardContent() {
                                         ) : team.length === 0 ? (
                                             <tr>
                                                 <td colSpan={4} className="px-6 py-8 text-center text-xs text-gray-400">
-                                                    Belum ada agen/staf customer service aktif yang terdaftar.
+                                                    No active customer service agents or staff registered yet.
                                                 </td>
                                             </tr>
                                         ) : (
@@ -900,7 +900,7 @@ function SupervisorDashboardContent() {
                                         }}
                                     />
                                     <div className="text-gray-500">
-                                        <span>Menampilkan </span>
+                                        <span>Showing </span>
                                         <span className="font-bold text-gray-900">
                                             {team.length === 0 ? 0 : (teamPage - 1) * teamPageSize + 1}
                                         </span>
@@ -908,9 +908,9 @@ function SupervisorDashboardContent() {
                                         <span className="font-bold text-gray-900">
                                             {Math.min(teamPage * teamPageSize, team.length)}
                                         </span>
-                                        <span> dari </span>
+                                        <span> of </span>
                                         <span className="font-bold text-gray-900">{team.length}</span>
-                                        <span> staf agen</span>
+                                        <span> agents</span>
                                     </div>
                                 </div>
 
@@ -921,7 +921,7 @@ function SupervisorDashboardContent() {
                                             disabled={teamPage === 1}
                                             className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors cursor-pointer"
                                         >
-                                            Sebelumnya
+                                            Previous
                                         </button>
                                         <div className="flex items-center gap-1 px-1">
                                             {Array.from({ length: totalTeamPages }).map((_, i) => {
@@ -946,7 +946,7 @@ function SupervisorDashboardContent() {
                                             disabled={teamPage === totalTeamPages}
                                             className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors cursor-pointer"
                                         >
-                                            Berikutnya
+                                            Next
                                         </button>
                                     </div>
                                 )}

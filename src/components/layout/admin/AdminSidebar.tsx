@@ -42,7 +42,7 @@ const ITEMS = [
   },
   {
     href: '/admin/staff/contact',
-    label: 'Pesan Website',
+    label: 'Website Messages',
     icon: <Mail className="h-5 w-5" />,
   },
   {
@@ -52,7 +52,7 @@ const ITEMS = [
   },
   {
     href: '/profile?from=admin-staff',
-    label: 'Profil',
+    label: 'Profile',
     icon: <UserCircle className="h-5 w-5" />,
   },
 ];

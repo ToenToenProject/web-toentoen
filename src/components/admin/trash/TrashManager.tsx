@@ -24,9 +24,9 @@ const TYPE_BADGE: Record<string, string> = {
 
 const TYPE_LABEL: Record<string, string> = {
   MERCHANT: 'Merchant',
-  TICKET: 'Tiket',
-  REPORT: 'Laporan',
-  SOCIAL_POST: 'Post Sosmed',
+  TICKET: 'Ticket',
+  REPORT: 'Report',
+  SOCIAL_POST: 'Social Post',
   USER: 'User',
 };
 
@@ -35,7 +35,7 @@ function formatDate(v?: string) {
   const d = new Date(v);
   return isNaN(d.getTime())
     ? v
-    : d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export function TrashManager() {
@@ -65,7 +65,7 @@ export function TrashManager() {
       setTotal(res.pagination?.total ?? 0);
       setTotalPages(res.pagination?.totalPages ?? 1);
     } catch (err: any) {
-      setError(err?.message || 'Gagal memuat daftar Trash');
+      setError(err?.message || 'Failed to load Trash list');
       setItems([]);
     } finally {
       setLoading(false);
@@ -83,7 +83,7 @@ export function TrashManager() {
       await trashApi.restore(item.id);
       await loadTrash();
     } catch (err: any) {
-      alert(err?.message || 'Gagal memulihkan item');
+      alert(err?.message || 'Failed to restore item');
     } finally {
       setBusyId(null);
     }
@@ -91,13 +91,13 @@ export function TrashManager() {
 
   const handlePermanentDelete = async (item: TrashItemDto) => {
     if (busyId) return;
-    if (!confirm(`Hapus permanen "${item.title}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+    if (!confirm(`Permanently delete "${item.title}"? This action cannot be undone.`)) return;
     setBusyId(item.id);
     try {
       await trashApi.permanentDelete(item.id);
       await loadTrash();
     } catch (err: any) {
-      alert(err?.message || 'Gagal menghapus permanen');
+      alert(err?.message || 'Failed to permanently delete item');
     } finally {
       setBusyId(null);
     }
@@ -121,7 +121,7 @@ export function TrashManager() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari nama, ID, atau keterangan item..."
+              placeholder="Search name, ID, or item details..."
               className={ADMIN_TABLE_CLASSES.searchInput}
             />
             {searchInput && (
@@ -142,7 +142,7 @@ export function TrashManager() {
             type="submit"
             className="px-3.5 py-2 bg-[#007A74] hover:bg-[#00615c] text-white text-xs sm:text-sm font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
           >
-            Cari
+            Search
           </button>
         </form>
 
@@ -155,11 +155,11 @@ export function TrashManager() {
             setPage(1);
           }}
           options={[
-            { value: 'ALL', label: 'Semua Tipe' },
+            { value: 'ALL', label: 'All Types' },
             { value: 'MERCHANT', label: 'Merchant' },
-            { value: 'TICKET', label: 'Tiket' },
-            { value: 'REPORT', label: 'Laporan' },
-            { value: 'SOCIAL_POST', label: 'Post Sosmed' },
+            { value: 'TICKET', label: 'Ticket' },
+            { value: 'REPORT', label: 'Report' },
+            { value: 'SOCIAL_POST', label: 'Social Post' },
             { value: 'USER', label: 'User' },
           ]}
         />
@@ -203,11 +203,11 @@ export function TrashManager() {
           <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-4 py-3">Item</th>
-              <th className="px-3 py-3 whitespace-nowrap">Tipe</th>
-              <th className="px-3 py-3 whitespace-nowrap">Dihapus Oleh</th>
-              <th className="px-3 py-3 whitespace-nowrap">Waktu Hapus</th>
-              <th className="px-3 py-3 whitespace-nowrap">Sisa Waktu</th>
-              <th className="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
+              <th className="px-3 py-3 whitespace-nowrap">Type</th>
+              <th className="px-3 py-3 whitespace-nowrap">Deleted By</th>
+              <th className="px-3 py-3 whitespace-nowrap">Deleted At</th>
+              <th className="px-3 py-3 whitespace-nowrap">Time Remaining</th>
+              <th className="px-4 py-3 text-right whitespace-nowrap">Actions</th>
             </tr>
           </thead>
           <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -233,7 +233,7 @@ export function TrashManager() {
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-4 py-14 text-center text-gray-400 text-xs sm:text-sm">
-                  Trash kosong. Item yang dihapus akan disimpan sementara selama 30 hari di sini.
+                  Trash is empty. Deleted items are temporarily stored here for 30 days.
                 </td>
               </tr>
             ) : (
@@ -270,7 +270,7 @@ export function TrashManager() {
                           : 'bg-amber-50 text-amber-700 border-amber-200'
                       }`}
                     >
-                      {item.daysRemaining} hari lagi
+                      {item.daysRemaining} {item.daysRemaining === 1 ? 'day' : 'days'} left
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -282,7 +282,7 @@ export function TrashManager() {
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
-                        Pulihkan
+                        Restore
                       </button>
                       <button
                         type="button"
@@ -291,7 +291,7 @@ export function TrashManager() {
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Hapus Permanen
+                        Delete Permanently
                       </button>
                     </div>
                   </td>

@@ -16,7 +16,7 @@ import { CustomSelect } from '@/components/ui/CustomSelect';
 import { getOpsSocket } from '@/lib/socket';
 
 const STATUS_OPTIONS: { value: KycStatus; label: string }[] = [
-  { value: 'all', label: 'Semua status' },
+  { value: 'all', label: 'All statuses' },
   { value: 'pending', label: 'Pending' },
   { value: 'verified', label: 'Verified' },
   { value: 'rejected', label: 'Rejected' },
@@ -24,7 +24,7 @@ const STATUS_OPTIONS: { value: KycStatus; label: string }[] = [
 ];
 
 const ROLE_OPTIONS: { value: KycRole; label: string }[] = [
-  { value: 'all', label: 'Semua role' },
+  { value: 'all', label: 'All roles' },
   { value: 'owner', label: 'Owner' },
   { value: 'business_admin', label: 'Business Admin' },
 ];
@@ -32,7 +32,7 @@ const ROLE_OPTIONS: { value: KycRole; label: string }[] = [
 function formatDate(v: unknown) {
   if (!v) return '-';
   const d = new Date(String(v));
-  return isNaN(d.getTime()) ? String(v) : d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  return isNaN(d.getTime()) ? String(v) : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 function SupervisorKycContent() {
@@ -58,7 +58,7 @@ function SupervisorKycContent() {
       setTotal(res.total);
       setTotalPages(res.totalPages ?? (res.total != null ? Math.max(1, Math.ceil(res.total / limit)) : null));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Gagal memuat data KYC');
+      setError(e instanceof Error ? e.message : 'Failed to load KYC data');
       setItems([]);
     } finally {
       setLoading(false);
@@ -127,9 +127,9 @@ function SupervisorKycContent() {
     <main className={ADMIN_TABLE_CLASSES.page}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Verifikasi KYC</h1>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">KYC Verification</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Daftar pengajuan verifikasi identitas (KTP, dll) untuk Owner dan Business Admin.
+            Identity verification submissions (KTP, etc.) for Owners and Business Admins.
           </p>
         </div>
       </div>
@@ -162,7 +162,7 @@ function SupervisorKycContent() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Ketik untuk cari nama, email, NIK, toko..."
+            placeholder="Type to search name, email, NIK, store..."
             className={ADMIN_TABLE_CLASSES.searchInput}
           />
           {searchInput && (
@@ -170,7 +170,7 @@ function SupervisorKycContent() {
               type="button"
               onClick={() => setSearchInput('')}
               className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
-              title="Hapus pencarian"
+              title="Clear search"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -210,19 +210,19 @@ function SupervisorKycContent() {
         <table className={ADMIN_TABLE_CLASSES.table}>
           <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
-              <th className="px-4 py-3">Nama</th>
-              <th className="px-4 py-3">Email / Telepon</th>
+              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Email / Phone</th>
               <th className="px-4 py-3">Role</th>
               <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Diajukan</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
+              <th className="px-4 py-3">Submitted</th>
+              <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody className={ADMIN_TABLE_CLASSES.tbody}>
             {loading ? (
               <KycTableRowSkeleton count={Math.min(limit, 8)} />
             ) : displayedItems.length === 0 ? (
-              <tr><td colSpan={6} className="px-4 py-12 text-center text-gray-400">Tidak ada data KYC yang sesuai.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-12 text-center text-gray-400">No matching KYC records found.</td></tr>
             ) : (
               displayedItems.map((item, idx) => {
                 const accountId = String(pick(item, ['accountId', 'account_id', 'account.id', 'userId', 'user_id', 'id']) ?? '');
@@ -244,10 +244,10 @@ function SupervisorKycContent() {
                     <td className="px-4 py-3 text-right">
                       {accountId ? (
                         <Link href={href} className={ADMIN_TABLE_CLASSES.actionBtn}>
-                          Lihat detail
+                          View details
                         </Link>
                       ) : (
-                        <span className="text-xs text-gray-400">ID tidak ada</span>
+                        <span className="text-xs text-gray-400">Missing ID</span>
                       )}
                     </td>
                   </tr>

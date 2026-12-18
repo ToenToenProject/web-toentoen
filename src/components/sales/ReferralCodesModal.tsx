@@ -67,7 +67,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
         setItems(json.data);
       }
     } catch {
-      setErrorMsg("Gagal memuat daftar kode referral.");
+      setErrorMsg("Failed to load referral codes.");
     } finally {
       setLoading(false);
     }
@@ -97,14 +97,14 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) {
-        throw new Error(json.message || "Gagal membuat kode referral.");
+        throw new Error(json.message || "Failed to create referral code.");
       }
       setCode("");
       setLinkedSalesId("");
       setDescription("");
       await loadCodes();
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal membuat kode referral.");
+      setErrorMsg(err.message || "Failed to create referral code.");
     } finally {
       setSaving(false);
     }
@@ -147,9 +147,9 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-gray-900">Kode Referral Custom & Tracking Rekrutmen</h3>
+            <h3 className="text-sm font-bold text-gray-900">Custom Referral Codes &amp; Recruitment Tracking</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Buat kode bebas (mis. jalurlangit), link ke Sales, dan pantau jumlah Owner & Customer yang direkrut.
+              Create custom codes (e.g., jalurlangit), link them to a Sales rep, and track recruited Owners &amp; Customers.
             </p>
           </div>
           <button
@@ -165,7 +165,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
           <form onSubmit={handleCreate} className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Kode Referral Bebas</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Custom Referral Code</label>
                 <input
                   type="text"
                   required
@@ -173,18 +173,18 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                   maxLength={32}
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder="Contoh: jalurlangit"
+                  placeholder="e.g., jalurlangit"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white"
                 />
               </div>
 
               <CustomSelect
-                label="Link ke Sales (Opsional)"
+                label="Link to Sales Rep (Optional)"
                 size="sm"
                 value={linkedSalesId}
                 onChange={setLinkedSalesId}
                 options={[
-                  { value: "", label: "Tanpa Link Sales (Milik Pribadi/Executive)" },
+                  { value: "", label: "Unlinked (Personal / Executive)" },
                   ...salesReps.map((s) => ({
                     value: s.id,
                     label: `${s.name}${s.workerId ? ` (${s.workerId})` : ""}`,
@@ -193,7 +193,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
               />
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Keterangan (Opsional)</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Description (Optional)</label>
                 <input
                   type="text"
                   value={description}
@@ -213,17 +213,17 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                 className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Buat Kode Referral
+                Create Referral Code
               </button>
             </div>
           </form>
 
           <div>
             <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-              Daftar Kode & Tracking ({items.length})
+              Codes &amp; Tracking ({items.length})
             </h4>
             {loading ? (
-              <div className="text-xs text-gray-400 py-6 text-center">Memuat data referral...</div>
+              <div className="text-xs text-gray-400 py-6 text-center">Loading referral data...</div>
             ) : (
               <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
                 {items.map((item) => (
@@ -236,7 +236,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                         <span className="text-xs font-semibold text-gray-800">{item.ownerName || "-"}</span>
                         {!item.isActive && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-600">
-                            Nonaktif
+                            Inactive
                           </span>
                         )}
                       </div>
@@ -268,7 +268,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                               value={item.linkedSalesId || ""}
                               onChange={(val) => handleLinkSales(item, val)}
                               options={[
-                                { value: "", label: "Link ke Sales..." },
+                                { value: "", label: "Link to Sales..." },
                                 ...salesReps.map((s) => ({
                                   value: s.id,
                                   label: s.name,
@@ -280,7 +280,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                             type="button"
                             disabled={saving}
                             onClick={() => handleToggleActive(item)}
-                            title={item.isActive ? "Nonaktifkan" : "Aktifkan"}
+                            title={item.isActive ? "Deactivate" : "Activate"}
                             className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
                           >
                             {item.isActive ? <Ban className="w-3.5 h-3.5 text-amber-600" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}

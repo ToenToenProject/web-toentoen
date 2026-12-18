@@ -34,11 +34,11 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
         if (isMounted) setData(res);
       } catch (err: any) {
         if (isMounted) {
-          setError(err.message || 'Gagal mengambil riwayat 30 hari merchant');
+          setError(err.message || 'Failed to fetch 30-day merchant history');
           // Baseline historical compliance simulation when historical endpoint data is empty
           setData({
             merchantId,
-            storeName: storeName || 'Toko Binaan',
+            storeName: storeName || 'Managed Store',
             daysTracked: 30,
             complianceRate: 85,
             history: Array.from({ length: 14 }).map((_, idx) => {
@@ -79,9 +79,9 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
             </span>
             <div>
               <h3 className="text-sm font-bold text-gray-900 leading-tight">
-                Riwayat Kepatuhan 30 Hari: {data?.storeName || storeName || 'Merchant'}
+                30-Day Compliance History: {data?.storeName || storeName || 'Merchant'}
               </h3>
-              <p className="text-[11px] text-gray-400">Log harian operasional jam buka (≥ 6 jam), postingan & sinyal balasan</p>
+              <p className="text-[11px] text-gray-400">Daily operational log for open hours (≥ 6 hrs), posts &amp; reply signals</p>
             </div>
           </div>
           <button
@@ -104,16 +104,16 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
               {/* Summary Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl border border-gray-100 bg-gray-50/60">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">Hari Dipantau</span>
-                  <p className="text-lg font-extrabold text-gray-900 mt-0.5">{data?.daysTracked || 30} Hari</p>
+                  <span className="text-[10px] text-gray-400 font-bold uppercase">Days Tracked</span>
+                  <p className="text-lg font-extrabold text-gray-900 mt-0.5">{data?.daysTracked || 30} Days</p>
                 </div>
                 <div className="p-3 rounded-xl border border-gray-100 bg-gray-50/60">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">Tingkat Kepatuhan</span>
+                  <span className="text-[10px] text-gray-400 font-bold uppercase">Compliance Rate</span>
                   <p className="text-lg font-extrabold text-teal-600 mt-0.5">{data?.complianceRate || 85}%</p>
                 </div>
                 <div className="col-span-2 sm:col-span-1 p-3 rounded-xl border border-gray-100 bg-gray-50/60">
-                  <span className="text-[10px] text-gray-400 font-bold uppercase">Target Harian</span>
-                  <p className="text-xs font-semibold text-gray-700 mt-1">≥ 6 Jam Buka • ≥ 1 Post</p>
+                  <span className="text-[10px] text-gray-400 font-bold uppercase">Daily Target</span>
+                  <p className="text-xs font-semibold text-gray-700 mt-1">≥ 6 Open Hours • ≥ 1 Post</p>
                 </div>
               </div>
 
@@ -122,11 +122,11 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                 <table className="w-full text-left text-xs border-collapse">
                   <thead className="bg-gray-100 text-[11px] font-bold text-gray-700 uppercase border-b border-gray-200">
                     <tr>
-                      <th className="py-2.5 px-3">Tanggal</th>
-                      <th className="py-2.5 px-3 text-center">Jam Buka</th>
-                      <th className="py-2.5 px-3 text-center">Post Hari Ini</th>
-                      <th className="py-2.5 px-3 text-center">Sinyal Balasan</th>
-                      <th className="py-2.5 px-3 text-center">Status Target</th>
+                      <th className="py-2.5 px-3">Date</th>
+                      <th className="py-2.5 px-3 text-center">Open Hours</th>
+                      <th className="py-2.5 px-3 text-center">Posts Today</th>
+                      <th className="py-2.5 px-3 text-center">Reply Signal</th>
+                      <th className="py-2.5 px-3 text-center">Goal Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
@@ -136,19 +136,19 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                           <td className="py-2 px-3 font-medium text-gray-900">{h.date}</td>
                           <td className="py-2 px-3 text-center">
                             <span className={h.openHours >= 6 ? 'text-emerald-600 font-bold' : 'text-rose-500 font-bold'}>
-                              {h.openHours} Jam
+                              {h.openHours} Hrs
                             </span>
                           </td>
                           <td className="py-2 px-3 text-center">
                             {h.hasPost ? (
                               <span className="inline-flex items-center gap-1 text-emerald-600 font-bold">
                                 <Check className="w-3.5 h-3.5" />
-                                <span>Ya</span>
+                                <span>Yes</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-gray-400 font-medium">
                                 <X className="w-3.5 h-3.5" />
-                                <span>Belum</span>
+                                <span>No</span>
                               </span>
                             )}
                           </td>
@@ -156,12 +156,12 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                             {h.hasReply ? (
                               <span className="inline-flex items-center gap-1 text-emerald-600 font-bold">
                                 <Check className="w-3.5 h-3.5" />
-                                <span>Aktif</span>
+                                <span>Active</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-gray-400 font-medium">
                                 <X className="w-3.5 h-3.5" />
-                                <span>Pasif</span>
+                                <span>Inactive</span>
                               </span>
                             )}
                           </td>
@@ -169,7 +169,7 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               h.isGoalPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                             }`}>
-                              {h.isGoalPassed ? 'Tercapai' : 'Gagal'}
+                              {h.isGoalPassed ? 'Achieved' : 'Missed'}
                             </span>
                           </td>
                         </tr>
@@ -177,7 +177,7 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                     ) : (
                       <tr>
                         <td colSpan={5} className="py-8 text-center text-gray-400">
-                          Belum ada riwayat aktivitas yang tercatat untuk toko ini.
+                          No activity history recorded for this store yet.
                         </td>
                       </tr>
                     )}
@@ -195,7 +195,7 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold bg-gray-900 text-white hover:bg-gray-800 rounded-xl transition-colors"
           >
-            Tutup
+            Close
           </button>
         </div>
       </div>

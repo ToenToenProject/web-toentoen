@@ -31,10 +31,10 @@ export const CmoSocialMediaTabView: React.FC = () => {
     const now = new Date();
     const day = now.getDate();
     const months = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
-    return `Hari Ini, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    return `Today, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
   });
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
@@ -168,7 +168,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
               : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
           }`}
         >
-          Ringkasan
+          Overview
         </button>
         <button
           type="button"
@@ -424,7 +424,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
                 <h4 className="text-sm font-bold text-gray-900">{selectedCalendarPost.title}</h4>
                 <p className="text-[11px] text-gray-400 font-mono mt-0.5">
                   {selectedCalendarPost.scheduledAt
-                    ? new Date(selectedCalendarPost.scheduledAt).toLocaleString('id-ID', {
+                    ? new Date(selectedCalendarPost.scheduledAt).toLocaleString('en-US', {
                         dateStyle: 'medium',
                         timeStyle: 'short',
                       })
@@ -433,7 +433,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
               </div>
 
               <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 text-xs text-gray-700 whitespace-pre-wrap leading-relaxed max-h-40 overflow-y-auto">
-                {selectedCalendarPost.content || 'Tidak ada caption.'}
+                {selectedCalendarPost.content || 'No caption.'}
               </div>
 
               {selectedCalendarPost.postUrl && (
@@ -444,7 +444,7 @@ export const CmoSocialMediaTabView: React.FC = () => {
                     rel="noopener noreferrer"
                     className="px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg transition-colors"
                   >
-                    Buka Postingan ↗
+                    Open Post ↗
                   </a>
                 </div>
               )}

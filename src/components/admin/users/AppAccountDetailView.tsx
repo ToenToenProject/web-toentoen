@@ -173,12 +173,12 @@ function CleanDropdown<T extends string>({
 }
 
 const REASON_OPTIONS: DropdownOption<ReasonCategory>[] = [
-  { value: 'FRAUD', label: 'Fraud / Penipuan' },
+  { value: 'FRAUD', label: 'Fraud / Scam' },
   { value: 'SPAM', label: 'Spam' },
-  { value: 'POLICY_VIOLATION', label: 'Pelanggaran Kebijakan' },
-  { value: 'KYC_MISMATCH', label: 'Ketidaksesuaian KYC' },
-  { value: 'USER_REQUEST', label: 'Permintaan Pengguna' },
-  { value: 'OTHER', label: 'Lainnya' },
+  { value: 'POLICY_VIOLATION', label: 'Policy Violation' },
+  { value: 'KYC_MISMATCH', label: 'KYC Mismatch' },
+  { value: 'USER_REQUEST', label: 'User Request' },
+  { value: 'OTHER', label: 'Other' },
 ];
 
 function formatDate(v?: string) {
@@ -186,7 +186,7 @@ function formatDate(v?: string) {
   const d = new Date(v);
   return isNaN(d.getTime())
     ? v
-    : d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 interface AppAccountDetailViewProps {
@@ -239,7 +239,7 @@ export function AppAccountDetailView({
         }
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Gagal memuat detail akun');
+      setError(e instanceof Error ? e.message : 'Failed to load account details');
     } finally {
       setLoading(false);
     }
@@ -252,7 +252,7 @@ export function AppAccountDetailView({
   const handleStatusChange = async (e: React.FormEvent) => {
     e.preventDefault();
     if (reasonDetail.trim().length < 5) {
-      setError('Detail alasan wajib diisi minimal 5 karakter.');
+      setError('Reason details must be at least 5 characters.');
       return;
     }
 
@@ -267,13 +267,13 @@ export function AppAccountDetailView({
         blockIdentity: targetStatus === 'banned' ? blockIdentity : false,
       });
       setFeedback(
-        res?.message || `Status akun berhasil diubah menjadi ${targetStatus}.`
+        res?.message || `Account status successfully updated to ${targetStatus}.`
       );
       setReasonDetail('');
       setBlockIdentity(false);
       await loadDetail();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengubah status akun');
+      setError(err instanceof Error ? err.message : 'Failed to update account status');
     } finally {
       setSubmitting(false);
     }
@@ -282,18 +282,18 @@ export function AppAccountDetailView({
   const suspendPoints = detail?.suspendPoints ?? 0;
   const suspendDurationLabel =
     suspendPoints === 0
-      ? 'Durasi 1 Minggu (7 hari)'
+      ? 'Duration: 1 Week (7 days)'
       : suspendPoints === 1
-        ? 'Durasi 2 Minggu (14 hari)'
+        ? 'Duration: 2 Weeks (14 days)'
         : suspendPoints === 2
-          ? 'Durasi 1 Bulan (30 hari)'
-          : 'Auto Ban Permanen';
+          ? 'Duration: 1 Month (30 days)'
+          : 'Auto Permanent Ban';
 
   const statusOptions: DropdownOption<'active' | 'suspended' | 'banned'>[] = [
     {
       value: 'active',
       label: 'Active',
-      description: 'Aktifkan kembali akun',
+      description: 'Reactivate account',
       dotClass: 'bg-emerald-500',
     },
     {
@@ -301,7 +301,7 @@ export function AppAccountDetailView({
       label: 'Suspended',
       description:
         detail?.status === 'suspended'
-          ? 'Terkunci — akun sedang dalam masa suspend'
+          ? 'Locked — account is currently suspended'
           : suspendDurationLabel,
       dotClass: 'bg-amber-500',
       disabled: detail?.status === 'suspended',
@@ -311,7 +311,7 @@ export function AppAccountDetailView({
           {
             value: 'banned' as const,
             label: 'Banned',
-            description: 'Blokir permanen (Khusus C-Level)',
+            description: 'Permanent ban (C-Level only)',
             dotClass: 'bg-rose-500',
           },
         ]
@@ -327,13 +327,13 @@ export function AppAccountDetailView({
             className="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
           >
             <ArrowLeft className="w-4 h-4 text-gray-500" />
-            Kembali
+            Back
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Detail Akun Pengguna</h1>
+            <h1 className="text-xl font-bold text-gray-900">User Account Details</h1>
             <p className="text-xs text-gray-500 font-mono mt-0.5">
               {accountId}
-              {readOnly ? ' • Hanya Baca (Data pribadi disamarkan)' : ''}
+              {readOnly ? ' • Read-Only (Personal data masked)' : ''}
             </p>
           </div>
         </div>
@@ -360,7 +360,7 @@ export function AppAccountDetailView({
             {/* Profile Card */}
             <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               <div className="px-5 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-gray-900">Informasi Akun</h2>
+                <h2 className="text-sm font-semibold text-gray-900">Account Information</h2>
                 <div className="flex items-center gap-2.5">
                   <AppAccountRoleBadge role={detail.role} />
                   <span className="h-3.5 w-px bg-gray-200" />
@@ -369,7 +369,7 @@ export function AppAccountDetailView({
               </div>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 p-5 text-sm">
                 <div>
-                  <dt className="text-xs text-gray-500">Nama Lengkap</dt>
+                  <dt className="text-xs text-gray-500">Full Name</dt>
                   <dd className="font-semibold text-gray-900 mt-0.5">
                     {detail.fullName || detail.name || '-'}
                   </dd>
@@ -385,17 +385,17 @@ export function AppAccountDetailView({
                   <dd className="font-medium text-gray-800 mt-0.5">{detail.email || '-'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-gray-500">Nomor Telepon</dt>
+                  <dt className="text-xs text-gray-500">Phone Number</dt>
                   <dd className="font-medium text-gray-800 mt-0.5">
                     {detail.phoneNumber || detail.phone || '-'}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-gray-500">Terdaftar Pada</dt>
+                  <dt className="text-xs text-gray-500">Registered On</dt>
                   <dd className="text-gray-700 mt-0.5">{formatDate(detail.createdAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-gray-500">Login Terakhir</dt>
+                  <dt className="text-xs text-gray-500">Last Login</dt>
                   <dd className="text-gray-700 mt-0.5">{formatDate(detail.lastLoginAt)}</dd>
                 </div>
               </dl>
@@ -408,10 +408,10 @@ export function AppAccountDetailView({
               <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-gray-900">
-                    Toko / Bisnis Terkait
+                    Associated Stores / Businesses
                   </h2>
                   <span className="text-xs font-medium text-gray-500 tabular-nums">
-                    {detail.businesses?.length ?? 0} toko
+                    {detail.businesses?.length ?? 0} {detail.businesses?.length === 1 ? 'store' : 'stores'}
                   </span>
                 </div>
                 {detail.businesses && detail.businesses.length > 0 ? (
@@ -437,7 +437,7 @@ export function AppAccountDetailView({
                                 {biz.name}
                               </div>
                               <div className="text-xs text-gray-500 truncate">
-                                {biz.category || 'Bisnis'}
+                                {biz.category || 'Business'}
                                 {biz.city ? ` • ${biz.city}` : ''}
                               </div>
                             </div>
@@ -454,7 +454,7 @@ export function AppAccountDetailView({
                                 active ? 'bg-emerald-500' : 'bg-gray-400'
                               }`}
                             />
-                            {active ? 'Aktif' : 'Nonaktif'}
+                            {active ? 'Active' : 'Inactive'}
                           </span>
                         </div>
                       );
@@ -462,7 +462,7 @@ export function AppAccountDetailView({
                   </div>
                 ) : (
                   <p className="px-5 py-4 text-sm text-gray-400">
-                    Belum ada toko yang terhubung.
+                    No associated stores yet.
                   </p>
                 )}
               </section>
@@ -473,15 +473,15 @@ export function AppAccountDetailView({
               <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
                 <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-gray-900">
-                    Riwayat Audit Trail
+                    Audit Trail History
                   </h2>
                   <span className="text-xs font-medium text-gray-500 tabular-nums">
-                    {auditLogs.length} catatan
+                    {auditLogs.length} {auditLogs.length === 1 ? 'record' : 'records'}
                   </span>
                 </div>
                 {auditLogs.length === 0 ? (
                   <p className="px-5 py-4 text-sm text-gray-400">
-                    Belum ada catatan audit untuk akun ini.
+                    No audit records for this account yet.
                   </p>
                 ) : (
                   <div className="divide-y divide-gray-100">
@@ -504,7 +504,7 @@ export function AppAccountDetailView({
                         </div>
                         {(log.actorName || log.actorId || log.actor_id) && (
                           <div className="text-[11px] text-gray-400">
-                            Oleh: {log.actorName || log.actorId || log.actor_id}
+                            By: {log.actorName || log.actorId || log.actor_id}
                             {log.ipAddress || log.ip_address
                               ? ` • IP ${log.ipAddress || log.ip_address}`
                               : ''}
@@ -522,18 +522,18 @@ export function AppAccountDetailView({
           <div className="space-y-4">
             <section className="bg-white border border-gray-200 rounded-xl">
               <div className="px-5 py-3.5 border-b border-gray-100">
-                <h2 className="text-sm font-semibold text-gray-900">Tindakan Moderasi</h2>
+                <h2 className="text-sm font-semibold text-gray-900">Moderation Actions</h2>
               </div>
 
               <div className="p-5 space-y-4">
                 {/* Poin Suspend & Cooldown Info */}
                 <div className="rounded-lg border border-gray-200/80 bg-gray-50/70 p-3.5 text-xs space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-gray-700">Poin Suspend</span>
+                    <span className="font-medium text-gray-700">Suspend Points</span>
                     <span className="font-semibold text-gray-900 tabular-nums">
                       {suspendPoints} / 3{' '}
                       <span className="text-[11px] font-normal text-gray-500">
-                        (ke-4 = Auto Ban)
+                        (4th = Auto Ban)
                       </span>
                     </span>
                   </div>
@@ -556,29 +556,29 @@ export function AppAccountDetailView({
 
                   {detail.suspendedUntil && (
                     <div className="flex items-center justify-between text-amber-700 pt-0.5">
-                      <span>Ditangguhkan s/d</span>
+                      <span>Suspended until</span>
                       <span className="font-semibold">{formatDate(detail.suspendedUntil)}</span>
                     </div>
                   )}
                   {detail.cooldownResetAt && (
                     <div className="flex items-center justify-between text-gray-600">
-                      <span>Reset Poin (Cooldown 6 Bln)</span>
+                      <span>Point Reset (6-Mo Cooldown)</span>
                       <span className="font-semibold">{formatDate(detail.cooldownResetAt)}</span>
                     </div>
                   )}
                   <p className="text-[11px] text-gray-500 leading-relaxed">
-                    1: 7 hari • 2: 14 hari • 3: 30 hari • 4: Auto Ban
+                    1st: 7 days • 2nd: 14 days • 3rd: 30 days • 4th: Auto Ban
                   </p>
                 </div>
 
                 {readOnly ? (
                   <p className="text-sm text-gray-500 leading-relaxed">
-                    Mode hanya baca. Perubahan status akun hanya dapat dilakukan oleh Admin, Supervisor, atau C-Level.
+                    Read-only mode. Account status changes can only be performed by Admin, Supervisor, or C-Level.
                   </p>
                 ) : (
                   <form onSubmit={handleStatusChange} className="space-y-4">
                     <CleanDropdown
-                      label="Ubah Status Menjadi"
+                      label="Change Status To"
                       value={targetStatus}
                       options={statusOptions}
                       onChange={setTargetStatus}
@@ -586,12 +586,12 @@ export function AppAccountDetailView({
 
                     {detail.status === 'suspended' && (
                       <p className="-mt-2 text-[11px] text-amber-700">
-                        Akun sedang dalam masa suspend. Opsi suspend dikunci hingga masa suspend selesai atau dicabut.
+                        Account is currently suspended. The suspend option is locked until the suspension ends or is lifted.
                       </p>
                     )}
 
                     <CleanDropdown
-                      label="Kategori Alasan"
+                      label="Reason Category"
                       value={reasonCategory}
                       options={REASON_OPTIONS}
                       onChange={setReasonCategory}
@@ -599,7 +599,7 @@ export function AppAccountDetailView({
 
                     <div>
                       <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                        Detail Alasan <span className="text-gray-400">(minimal 5 karakter)</span>
+                        Reason Details <span className="text-gray-400">(minimum 5 characters)</span>
                       </label>
                       <textarea
                         rows={3}
@@ -607,7 +607,7 @@ export function AppAccountDetailView({
                         minLength={5}
                         value={reasonDetail}
                         onChange={(e) => setReasonDetail(e.target.value)}
-                        placeholder="Jelaskan alasan tindakan moderasi ini..."
+                        placeholder="Explain the reason for this moderation action..."
                         className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white text-gray-900 placeholder:text-gray-400 focus:border-[#00A896] focus:ring-2 focus:ring-[#00A896]/15 outline-none transition-all resize-none"
                       />
                     </div>
@@ -621,7 +621,7 @@ export function AppAccountDetailView({
                           className="mt-0.5 rounded border-gray-300 text-[#00A896] focus:ring-[#00A896]"
                         />
                         <span>
-                          Masukkan email &amp; nomor HP ke blocklist khusus role{' '}
+                          Add email &amp; phone number to blocklist for role{' '}
                           <strong className="font-semibold text-gray-900">{detail.role}</strong>
                         </span>
                       </label>
@@ -631,9 +631,9 @@ export function AppAccountDetailView({
                       <div className="flex items-start gap-2 text-[11px] text-amber-800 bg-amber-50/70 border border-amber-200/80 rounded-lg p-3 leading-relaxed">
                         <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                         <span>
-                          Mengubah status <strong>owner</strong> ke{' '}
-                          <strong>{targetStatus}</strong> otomatis menonaktifkan seluruh toko
-                          miliknya dan mencabut sesi aktif.
+                          Changing an <strong>owner</strong> status to{' '}
+                          <strong>{targetStatus}</strong> will automatically deactivate all of their stores
+                          and revoke active sessions.
                         </span>
                       </div>
                     )}
@@ -652,7 +652,7 @@ export function AppAccountDetailView({
                             : 'bg-[#00A896] hover:bg-[#008f80]'
                       }`}
                     >
-                      {submitting ? 'Memproses...' : `Terapkan Status: ${targetStatus}`}
+                      {submitting ? 'Processing...' : `Apply Status: ${targetStatus}`}
                     </button>
                   </form>
                 )}

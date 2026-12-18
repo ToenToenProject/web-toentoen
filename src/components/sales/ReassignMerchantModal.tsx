@@ -36,7 +36,7 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
   const handleReassign = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSalesId) {
-      setError('Silakan pilih staf sales pengganti.');
+      setError('Please select a replacement sales representative.');
       return;
     }
 
@@ -47,7 +47,7 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
       onSuccess();
       onClose();
     } catch (err: any) {
-      setError(err.message || 'Gagal memindahkan binaan toko.');
+      setError(err.message || 'Failed to reassign store.');
     } finally {
       setLoading(false);
     }
@@ -65,8 +65,8 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
               </svg>
             </span>
             <div>
-              <h3 className="text-sm font-bold text-gray-900 leading-tight">Pindahkan Binaan Toko</h3>
-              <p className="text-[11px] text-gray-400">Alihkan hak binaan merchant ke staf sales lain</p>
+              <h3 className="text-sm font-bold text-gray-900 leading-tight">Reassign Store</h3>
+              <p className="text-[11px] text-gray-400">Transfer merchant management to another sales representative</p>
             </div>
           </div>
           <button
@@ -91,30 +91,30 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
           {/* Info Toko */}
           <div className="p-3 bg-gray-50 rounded-xl border border-gray-200/80 text-xs space-y-1">
             <div className="flex justify-between">
-              <span className="text-gray-500">Toko:</span>
+              <span className="text-gray-500">Store:</span>
               <span className="font-bold text-gray-900">{storeName || '-'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Pemilik:</span>
+              <span className="text-gray-500">Owner:</span>
               <span className="font-semibold text-gray-800">{merchantName || '-'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500">Sales Pembina Saat Ini:</span>
+              <span className="text-gray-500">Current Sales Rep:</span>
               <span className="font-semibold text-teal-700">{currentSalesName || '-'}</span>
             </div>
           </div>
 
-          {/* Pilihan Sales Baru */}
+          {/* Select New Sales Rep */}
           <CustomSelect
-            label="Pilih Sales Pembina Baru *"
+            label="Select New Sales Rep *"
             size="sm"
             value={selectedSalesId}
             onChange={setSelectedSalesId}
-            placeholder="Pilih sales pembina..."
+            placeholder="Select sales rep..."
             options={salesOptions.map((opt) => ({
               value: opt.id,
               label: `${opt.name} (${opt.workerId})`,
-              description: `${opt.storeCount} Toko Aktif`,
+              description: `${opt.storeCount} Active Stores`,
             }))}
           />
 
@@ -126,7 +126,7 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
               disabled={loading}
               className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
@@ -139,10 +139,10 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                   </svg>
-                  <span>Menyimpan...</span>
+                  <span>Saving...</span>
                 </>
               ) : (
-                <span>Konfirmasi Pindahkan</span>
+                <span>Confirm Reassignment</span>
               )}
             </button>
           </div>

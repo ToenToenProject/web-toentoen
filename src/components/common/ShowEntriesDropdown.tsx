@@ -18,13 +18,13 @@ export const ShowEntriesDropdown: React.FC<ShowEntriesDropdownProps> = ({
 }) => {
   return (
     <div className={`flex items-center space-x-1.5 text-xs text-gray-600 font-medium ${className}`}>
-      <span>Tampilkan</span>
+      <span>Show</span>
       <CustomSelect
         size="xs"
         className="w-[70px]"
         triggerClassName="font-bold text-gray-800"
         menuClassName="min-w-[84px]"
-        ariaLabel="Jumlah data per halaman"
+        ariaLabel="Entries per page"
         value={String(value)}
         onChange={(val) => onChange(Number(val))}
         options={options.map((opt) => ({
@@ -32,7 +32,7 @@ export const ShowEntriesDropdown: React.FC<ShowEntriesDropdownProps> = ({
           label: String(opt),
         }))}
       />
-      <span>data</span>
+      <span>entries</span>
     </div>
   );
 };

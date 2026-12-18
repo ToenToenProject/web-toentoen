@@ -9,23 +9,23 @@ const QUICK_EMOJIS = ['😊', '🙏', '👍', '❤️', '🔥', '🎉', '✅', '
 
 const DM_TEMPLATES = [
   {
-    title: 'Salam Pembuka',
+    title: 'Greeting',
     text: 'Halo Kak! Terima kasih sudah menghubungi Toentoen. Ada yang bisa kami bantu hari ini? 😊',
   },
   {
-    title: 'Info Aplikasi Customer',
+    title: 'Customer App Info',
     text: 'Kakak bisa download aplikasi Toentoen Customer di Google Play Store: https://play.google.com/store/apps/details?id=com.toentoen.customer',
   },
   {
-    title: 'Info Aplikasi Merchant',
+    title: 'Merchant App Info',
     text: 'Untuk pendaftaran mitra UMKM / Merchant Toentoen, silakan unduh Toentoen Merchant di Play Store: https://play.google.com/store/apps/details?id=com.toentoen.merchant',
   },
   {
-    title: 'Follow-up Kendala',
+    title: 'Issue Follow-up',
     text: 'Mohon maaf atas ketidaknyamanannya ya Kak. Boleh dibantu info nomor pesanan / email akunnya agar kami bantu cek? 🙏',
   },
   {
-    title: 'Penutup',
+    title: 'Closing',
     text: 'Terima kasih sudah menghubungi Toentoen! Jika ada kendala lain, jangan ragu chat kami kembali ya Kak. ✨',
   },
 ];
@@ -153,9 +153,9 @@ export const SmChatView: React.FC = () => {
       );
       setMessages((prev) => [...prev, sent]);
     } catch (err) {
-      const rawMsg = err instanceof Error ? err.message : 'Gagal mengirim pesan';
+      const rawMsg = err instanceof Error ? err.message : 'Failed to send message';
       const friendlyMsg = /#10|jendela yang diizinkan|allowed window/i.test(rawMsg)
-        ? 'Tidak dapat membalas: batas waktu 24 jam sejak pesan terakhir pelanggan di Instagram/Facebook telah berakhir (aturan Meta API #10).'
+        ? 'Cannot reply: the 24-hour window since the customer\'s last message on Instagram/Facebook has expired (Meta API rule #10).'
         : rawMsg;
       setSendError(friendlyMsg);
       setReplyText(textToSend);
@@ -201,7 +201,7 @@ export const SmChatView: React.FC = () => {
               onClick={handleSyncMetaDm}
               className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 shadow-2xs"
             >
-              <span>{syncing ? 'Menyinkronkan...' : 'Sinkronkan IG/FB'}</span>
+              <span>{syncing ? 'Syncing...' : 'Sync IG/FB'}</span>
             </button>
           </div>
 
@@ -248,7 +248,7 @@ export const SmChatView: React.FC = () => {
         <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
           {filteredContacts.length === 0 ? (
             <div className="p-6 text-center text-xs text-gray-400">
-              Belum ada percakapan DM masuk.
+              No incoming DM conversations yet.
             </div>
           ) : (
             filteredContacts.map((contact) => {
@@ -311,7 +311,7 @@ export const SmChatView: React.FC = () => {
             type="button"
             onClick={() => setMobileView('list')}
             className="md:hidden p-1.5 -ml-1 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100"
-            title="Kembali ke daftar kontak"
+            title="Back to contact list"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -334,7 +334,7 @@ export const SmChatView: React.FC = () => {
 
           <div className="min-w-0">
             <h3 className="text-xs font-bold text-gray-900 leading-tight truncate">
-              {selectedContact?.name || 'Pilih percakapan'}
+              {selectedContact?.name || 'Select a conversation'}
             </h3>
             <span className="text-[11px] text-gray-500 leading-tight">
               {selectedContact?.channel || '-'}
@@ -398,7 +398,7 @@ export const SmChatView: React.FC = () => {
                 type="button"
                 onClick={() => setSendError(null)}
                 className="text-amber-600 hover:text-amber-900 font-bold shrink-0 cursor-pointer"
-                aria-label="Tutup peringatan"
+                aria-label="Dismiss warning"
               >
                 ×
               </button>
@@ -409,7 +409,7 @@ export const SmChatView: React.FC = () => {
             {showEmojiPicker && (
               <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2.5 z-30 w-64">
                 <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-gray-100">
-                  <span className="text-[11px] font-bold text-gray-600">Pilih Emoji</span>
+                  <span className="text-[11px] font-bold text-gray-600">Select Emoji</span>
                   <button
                     type="button"
                     onClick={() => setShowEmojiPicker(false)}
@@ -440,7 +440,7 @@ export const SmChatView: React.FC = () => {
             {showTemplatePicker && (
               <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-200 rounded-xl shadow-lg p-2.5 z-30 w-80 max-w-[90vw]">
                 <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-gray-100">
-                  <span className="text-[11px] font-bold text-gray-600">Template Balasan Cepat</span>
+                  <span className="text-[11px] font-bold text-gray-600">Quick Reply Templates</span>
                   <button
                     type="button"
                     onClick={() => setShowTemplatePicker(false)}
@@ -514,7 +514,7 @@ export const SmChatView: React.FC = () => {
                   handleSendMessage();
                 }
               }}
-              placeholder="Tulis balasan..."
+              placeholder="Write a reply..."
               className="w-full bg-transparent resize-none text-xs text-gray-800 placeholder-gray-400 focus:outline-none"
             />
 
@@ -529,7 +529,7 @@ export const SmChatView: React.FC = () => {
                     attachmentInputRef.current?.click();
                   }}
                   className="hover:text-gray-700 p-1 rounded-md hover:bg-gray-200/60 transition-colors cursor-pointer"
-                  title="Lampirkan Gambar/Video"
+                  title="Attach Image/Video"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -544,7 +544,7 @@ export const SmChatView: React.FC = () => {
                   className={`p-1 rounded-md transition-colors cursor-pointer ${
                     showEmojiPicker ? 'text-[#00A896] bg-teal-50' : 'hover:text-gray-700 hover:bg-gray-200/60'
                   }`}
-                  title="Sisipkan Emoji"
+                  title="Insert Emoji"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -559,7 +559,7 @@ export const SmChatView: React.FC = () => {
                   className={`p-1 rounded-md transition-colors cursor-pointer ${
                     showTemplatePicker ? 'text-[#00A896] bg-teal-50' : 'hover:text-gray-700 hover:bg-gray-200/60'
                   }`}
-                  title="Template Balasan Cepat"
+                  title="Quick Reply Templates"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -573,7 +573,7 @@ export const SmChatView: React.FC = () => {
                 onClick={handleSendMessage}
                 className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 bg-gray-900 hover:bg-black text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors shrink-0"
               >
-                <span>Kirim</span>
+                <span>Send</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>

@@ -14,7 +14,7 @@ interface ConfirmSolveModalProps {
 
 export function ConfirmSolveModal({
   open,
-  title = 'Konfirmasi Selesaikan Kasus (Solved)',
+  title = 'Confirm Mark as Solved',
   itemLabel,
   loading = false,
   onCancel,
@@ -55,10 +55,10 @@ export function ConfirmSolveModal({
             </div>
           )}
           <p>
-            Apakah Anda yakin kasus ini <strong>benar-benar sudah selesai (Solved)</strong>?
+            Are you sure this case is <strong>completely resolved (Solved)</strong>?
           </p>
           <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-amber-900">
-            <strong>Perhatian:</strong> Tindakan ini <strong>tidak dapat dibatalkan</strong>. Setelah berstatus <strong>Solved</strong>, status tidak dapat dikembalikan ke <strong>In Progress</strong> maupun <strong>Pending</strong>, dan balasan/transfer akan terkunci. Mohon periksa kembali sebelum melanjutkan.
+            <strong>Warning:</strong> This action <strong>cannot be undone</strong>. Once marked as <strong>Solved</strong>, the status cannot be reverted to <strong>In Progress</strong> or <strong>Pending</strong>, and replies/transfers will be locked. Please double-check before proceeding.
           </div>
         </div>
 
@@ -69,7 +69,7 @@ export function ConfirmSolveModal({
             onClick={onCancel}
             className="px-4 py-2 rounded-lg text-xs font-semibold border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
           >
-            Periksa Kembali
+            Review Again
           </button>
           <button
             type="button"
@@ -78,7 +78,7 @@ export function ConfirmSolveModal({
             className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            {loading ? 'Memproses...' : 'Ya, Tandai Solved'}
+            {loading ? 'Processing...' : 'Yes, Mark as Solved'}
           </button>
         </div>
       </div>

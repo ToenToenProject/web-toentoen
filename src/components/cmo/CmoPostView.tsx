@@ -23,7 +23,7 @@ export const CmoPostView: React.FC = () => {
       const data = await smmService.getAnalyticsPosts(selectedChannel, sortBy);
       setPosts(data);
     } catch (err: any) {
-      setError(err?.message || 'Gagal memuat data postingan');
+      setError(err?.message || 'Failed to load posts');
     } finally {
       setLoading(false);
     }
@@ -137,7 +137,7 @@ export const CmoPostView: React.FC = () => {
                   onClick={handleSelectAllSort}
                   className="text-xs font-semibold text-[#00A896] hover:underline"
                 >
-                  Pilih Semua
+                  Select All
                 </button>
               </div>
 
@@ -182,7 +182,7 @@ export const CmoPostView: React.FC = () => {
 
       {/* Loading / Error / Empty State */}
       {loading && (
-        <div className="py-12 text-center text-sm text-gray-500">Memuat postingan...</div>
+        <div className="py-12 text-center text-sm text-gray-500">Loading posts...</div>
       )}
       {!loading && error && (
         <div className="py-10 text-center text-sm text-red-600 bg-red-50 rounded-xl border border-red-100">
@@ -191,7 +191,7 @@ export const CmoPostView: React.FC = () => {
       )}
       {!loading && !error && sortedPosts.length === 0 && (
         <div className="py-12 text-center text-sm text-gray-500 bg-white rounded-xl border border-gray-200">
-          Belum ada postingan pada kanal ini.
+          No posts on this channel yet.
         </div>
       )}
 

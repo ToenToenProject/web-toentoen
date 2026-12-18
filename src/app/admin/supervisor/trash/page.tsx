@@ -11,7 +11,7 @@ export default function LegacyTrashRedirectPage() {
 
   return (
     <div className="p-6 text-xs text-gray-500">
-      Mengalihkan ke halaman Daftar Ban...
+      Redirecting to Ban List...
     </div>
   );
 }

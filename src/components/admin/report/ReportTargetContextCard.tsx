@@ -66,10 +66,10 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
   const stateBadge =
     ctx.contentState === "DELETED"
-      ? { label: ctx.hasSnapshot ? "Sudah Dihapus (Arsip)" : "Konten Dihapus", cls: "bg-rose-50 text-rose-700 border-rose-200" }
+      ? { label: ctx.hasSnapshot ? "Deleted (Archived)" : "Content Deleted", cls: "bg-rose-50 text-rose-700 border-rose-200" }
       : ctx.contentState === "EDITED"
-        ? { label: "Diedit setelah dilaporkan", cls: "bg-amber-50 text-amber-700 border-amber-200" }
-        : { label: "Masih Tayang", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+        ? { label: "Edited after report", cls: "bg-amber-50 text-amber-700 border-amber-200" }
+        : { label: "Live", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
@@ -77,7 +77,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
       <div className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-semibold text-gray-900">Konteks Laporan</span>
+            <span className="font-semibold text-gray-900">Report Context</span>
             <span className="text-gray-300">&bull;</span>
             <span className="text-gray-500">{ctx.sourceLabel}</span>
             <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${stateBadge.cls}`}>
@@ -87,7 +87,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
           {ctx.relatedReportsCount > 0 && (
             <span className="text-[11px] font-medium text-rose-600">
-              +{ctx.relatedReportsCount} laporan serupa
+              +{ctx.relatedReportsCount} similar reports
             </span>
           )}
         </div>
@@ -97,7 +97,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
           <div className="flex items-baseline justify-between gap-3 text-xs pt-0.5">
             <div className="min-w-0">
               <span className="text-gray-400 mr-1.5">
-                {ctx.parentContext.label === "Bisnis Pembuat" ? "Dari Toko" : ctx.parentContext.label}:
+                {ctx.parentContext.label === "Bisnis Pembuat" ? "From Store" : ctx.parentContext.label}:
               </span>
               <span className="font-semibold text-gray-800">{ctx.parentContext.title}</span>
               {ctx.parentContext.preview && (
@@ -132,14 +132,14 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
             </p>
           ) : (
             <p className="text-gray-400 italic text-[11px]">
-              Tidak ada teks konten.
+              No content text.
             </p>
           )}
 
           {ctx.contentState === "EDITED" && ctx.snapshotContent && (
             <div className="rounded-lg bg-amber-50/60 border border-amber-200/70 p-2.5 space-y-1">
               <span className="text-[10px] font-semibold uppercase text-amber-800 block">
-                Isi Asli Saat Dilaporkan
+                Original Content When Reported
               </span>
               <p className="text-[11px] text-amber-900 whitespace-pre-wrap">{ctx.snapshotContent}</p>
             </div>
@@ -153,9 +153,9 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
                   type="button"
                   onClick={() => onPreviewImage?.(url)}
                   className="block rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:border-teal-400 transition-colors cursor-pointer"
-                  title="Klik untuk memperbesar media konten"
+                  title="Click to enlarge media"
                 >
-                  <img src={url} alt={`Konten ${idx + 1}`} className="w-full h-16 object-cover" />
+                  <img src={url} alt={`Content ${idx + 1}`} className="w-full h-16 object-cover" />
                 </button>
               ))}
             </div>
@@ -169,7 +169,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
           <div className="p-3.5 space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
-                Akun yang Dilaporkan
+                Reported Account
               </span>
               <span
                 className={`text-[10px] font-semibold ${
@@ -181,29 +181,29 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
                 }`}
               >
                 {ctx.reportedAccount.status === "banned"
-                  ? "Diblokir"
+                  ? "Banned"
                   : ctx.reportedAccount.status === "suspended"
-                    ? "Ditangguhkan"
-                    : "Aktif"}
+                    ? "Suspended"
+                    : "Active"}
               </span>
             </div>
             <p className="font-semibold text-gray-900 truncate">{ctx.reportedAccount.name}</p>
             <div className="flex items-center justify-between gap-2 text-[11px] text-gray-500">
               <span>
                 {ctx.reportedAccount.role === "owner"
-                  ? "Pemilik Toko"
+                  ? "Store Owner"
                   : ctx.reportedAccount.role === "business_admin"
-                    ? "Admin Toko"
+                    ? "Store Admin"
                     : ctx.reportedAccount.role === "customer"
-                      ? "Pengguna"
+                      ? "User"
                       : ctx.reportedAccount.role}{" "}
-                &bull; Poin Pelanggaran {ctx.reportedAccount.suspendPoints}/3
+                &bull; Violation Points {ctx.reportedAccount.suspendPoints}/3
               </span>
               <Link
                 href={`${userDetailBaseHref}/${encodeURIComponent(ctx.reportedAccount.accountId)}`}
                 className="text-teal-700 hover:underline font-medium shrink-0"
               >
-                Kelola Akun &rarr;
+                Manage Account &rarr;
               </Link>
             </div>
           </div>
@@ -211,13 +211,13 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
         <div className="p-3.5 space-y-1">
           <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider block">
-            Aktivitas Pelapor
+            Reporter Activity
           </span>
           <p className="text-gray-700 font-medium">
-            {ctx.reporterStats.totalReports} kali melapor
+            {ctx.reporterStats.totalReports} {ctx.reporterStats.totalReports === 1 ? 'report' : 'reports'} submitted
           </p>
           <p className="text-[11px] text-gray-500">
-            Laporan ditolak:{" "}
+            Rejected reports:{" "}
             <span className={ctx.reporterStats.rejectedReports > 0 ? "text-rose-600 font-semibold" : "text-gray-700 font-medium"}>
               {ctx.reporterStats.rejectedReports}
             </span>

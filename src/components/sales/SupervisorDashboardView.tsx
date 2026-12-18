@@ -87,10 +87,10 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
     const now = new Date();
     const day = now.getDate();
     const months = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
-    return `Hari Ini, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    return `Today, ${months[now.getMonth()]} ${day}, ${now.getFullYear()}`;
   });
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
@@ -210,7 +210,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
       await salesService.exportReport(selectedDate);
     } catch (err) {
       console.error("Export report failed:", err);
-      alert("Gagal mengunduh laporan sales. Silakan coba lagi.");
+      alert("Failed to download sales report. Please try again.");
     } finally {
       setIsExporting(false);
     }
@@ -246,7 +246,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
         )
       );
     } catch (err: any) {
-      alert(`Gagal mengubah status toko: ${err.message || 'Error server'}`);
+      alert(`Failed to update store status: ${err.message || 'Server error'}`);
     }
   };
   const isServerPaginated = Boolean(serverPagination);
@@ -279,7 +279,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
     {
       label: overview.merchantAcquisition?.label || 'MERCHANT ACQUISITION',
       value: overview.merchantAcquisition?.value ?? overview.managedMerchants?.value ?? 0,
-      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchant diundang`,
+      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchants invited`,
       isHighlight: false,
     },
     {
@@ -328,7 +328,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
             className="flex items-center gap-1.5 bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 text-xs font-semibold px-3.5 py-2 rounded-lg shadow-2xs transition-colors cursor-pointer"
           >
             <Tag className="w-3.5 h-3.5 text-teal-600" />
-            <span>Kode Referral & Tracking</span>
+            <span>Referral Codes &amp; Tracking</span>
           </button>
           <button
             type="button"
@@ -338,7 +338,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
             </svg>
-            <span>Daftarkan Toko Baru</span>
+            <span>Register New Store</span>
           </button>
         </div>
       </div>
@@ -353,7 +353,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
               type="button"
               onClick={() => setIsDatePickerOpen(true)}
               className="w-full sm:w-auto border border-gray-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 text-gray-800 font-semibold flex items-center justify-between sm:justify-start gap-2.5 transition-all shadow-2xs cursor-pointer group"
-              title="Klik untuk memilih tanggal"
+              title="Click to select date"
             >
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-teal-600 group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -372,9 +372,9 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
               onClick={handleExportReport}
               disabled={isExporting}
               className="bg-teal-500 hover:bg-teal-600 disabled:opacity-60 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs"
-              title="Unduh laporan kinerja tim sales format CSV"
+              title="Download sales team performance report (CSV)"
             >
-              <span>{isExporting ? 'Mengunduh...' : 'Export report'}</span>
+              <span>{isExporting ? 'Downloading...' : 'Export report'}</span>
               <svg className={`w-4 h-4 ${isExporting ? 'animate-bounce' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
@@ -417,7 +417,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
           <div>
             <h3 className="font-bold text-gray-900 text-base">Team Capacity</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Pengawasan kinerja tim, penugasan ulang binaan toko, dan pemenuhan target harian
+              Team performance oversight, store reassignment, and daily goal fulfillment
             </p>
           </div>
 
@@ -432,21 +432,21 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
               </span>
               <input
                 type="text"
-                placeholder="Cari Merchant, Toko, Sales..."
+                placeholder="Search merchant, store, sales rep..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white shadow-2xs font-medium"
               />
             </div>
 
-            {/* Filter Multi-Select Checklist Sales ("Semua Sales") */}
+            {/* Filter Multi-Select Checklist Sales ("All Sales Reps") */}
             <div className="relative" ref={dropdownRef}>
               <button
                 type="button"
                 onClick={() => setShowFilterDropdown((prev) => !prev)}
                 className="flex items-center gap-2 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-2xs transition-colors cursor-pointer"
               >
-                <span>{selectedSalesIds.length > 0 ? `${selectedSalesIds.length} Sales Terpilih` : 'Semua Sales'}</span>
+                <span>{selectedSalesIds.length > 0 ? `${selectedSalesIds.length} Sales Selected` : 'All Sales Reps'}</span>
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -456,21 +456,21 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
               {showFilterDropdown && (
                 <div className="absolute right-0 sm:left-0 mt-2 w-72 bg-white border border-gray-200 rounded-2xl shadow-xl z-30 p-4 animate-in fade-in slide-in-from-top-1">
                   <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                    <span className="text-xs font-bold text-gray-900">Filter Perwakilan Sales</span>
+                    <span className="text-xs font-bold text-gray-900">Filter Sales Representatives</span>
                     <button
                       type="button"
                       onClick={handleSelectAll}
                       className="text-[11px] font-semibold text-teal-600 hover:underline cursor-pointer"
                     >
                       {selectedSalesIds.length === salesOptions.length
-                        ? 'Batal Pilih'
-                        : 'Pilih Semua'}
+                        ? 'Clear All'
+                        : 'Select All'}
                     </button>
                   </div>
 
                   <div className="py-2 space-y-2 max-h-56 overflow-y-auto custom-scrollbar">
                     {salesOptions.length === 0 ? (
-                      <p className="text-xs text-gray-400 py-2 text-center">Memuat opsi tim sales...</p>
+                      <p className="text-xs text-gray-400 py-2 text-center">Loading sales team options...</p>
                     ) : (
                       salesOptions.map((member) => (
                         <label
@@ -490,7 +490,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                             </div>
                           </div>
                           <span className="text-[11px] text-teal-700 font-bold bg-teal-50 px-2 py-0.5 rounded-md">
-                            {member.storeCount} Toko
+                            {member.storeCount} Stores
                           </span>
                         </label>
                       ))
@@ -509,7 +509,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                   statusFilter === 'ALL' ? 'bg-white text-gray-900 shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Semua
+                All
               </button>
               <button
                 type="button"
@@ -527,7 +527,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                   statusFilter === 'CLOSED' ? 'bg-rose-600 text-white shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Tutup
+                Closed
               </button>
             </div>
           </div>
@@ -538,13 +538,13 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
           <table className={`${ADMIN_TABLE_CLASSES.table} min-w-[950px]`}>
             <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
-                <th className="py-3 px-4">Pemilik / Merchant</th>
-                <th className="py-3 px-4">Nama Toko &amp; Kategori</th>
+                <th className="py-3 px-4">Owner / Merchant</th>
+                <th className="py-3 px-4">Store Name &amp; Category</th>
                 <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-center">Target Bulanan</th>
-                <th className="py-3 px-4 text-center">Target Mingguan</th>
-                <th className="py-3 px-4 text-center">Target Harian</th>
-                <th className="py-3 px-4 text-right">Aksi</th>
+                <th className="py-3 px-4 text-center">Monthly Goals</th>
+                <th className="py-3 px-4 text-center">Weekly Goals</th>
+                <th className="py-3 px-4 text-center">Daily Goals</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -553,7 +553,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
               ) : displayedMerchants.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400">
-                    Tidak ada data merchant yang sesuai dengan filter.
+                    No merchant data matches the selected filters.
                   </td>
                 </tr>
               ) : (
@@ -574,7 +574,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                         {/* Store Name & Category */}
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-gray-900">{m.store?.name || '-'}</div>
-                          <div className="text-[11px] text-gray-500 font-medium">({m.store?.category || 'Umum'})</div>
+                          <div className="text-[11px] text-gray-500 font-medium">({m.store?.category || 'General'})</div>
                         </td>
 
                         {/* Store Status with Toggle */}
@@ -583,10 +583,10 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                             type="button"
                             onClick={() => handleToggleStoreStatus(m.id, m.status)}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
-                            title="Klik untuk mengubah status Buka / Tutup toko"
+                            title="Click to toggle store Open / Closed status"
                           >
                             <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
-                            <span>{isOnline ? 'Online' : 'Tutup'}</span>
+                            <span>{isOnline ? 'Online' : 'Closed'}</span>
                           </button>
                         </td>
 
@@ -594,7 +594,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                         <td className="py-3.5 px-4 text-center">
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
                             <span className={`w-2 h-2 rounded-full shrink-0 ${m.monthlyGoals === 'Achieved' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                            <span>{m.monthlyGoals === 'Achieved' ? 'Tercapai' : 'Belum'}</span>
+                            <span>{m.monthlyGoals === 'Achieved' ? 'Achieved' : 'Pending'}</span>
                           </span>
                         </td>
 
@@ -602,24 +602,24 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                         <td className="py-3.5 px-4 text-center">
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
                             <span className={`w-2 h-2 rounded-full shrink-0 ${m.weeklyGoals === 'Achieved' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                            <span>{m.weeklyGoals === 'Achieved' ? 'Tercapai' : 'Belum'}</span>
+                            <span>{m.weeklyGoals === 'Achieved' ? 'Achieved' : 'Pending'}</span>
                           </span>
                         </td>
 
-                        {/* Daily Goals (Tampilan Ringkas, Intuitif & Elegan) */}
+                        {/* Daily Goals */}
                         <td className="py-3.5 px-4 text-center">
                           <div className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200/90 rounded-xl px-2 py-1 shadow-2xs">
                             <span
-                              title={`Jam Buka: ${daily?.minimumOpenHours?.value ?? 0} Jam (Target ≥ 6 Jam)`}
+                              title={`Open Hours: ${daily?.minimumOpenHours?.value ?? 0} Hrs (Target ≥ 6 Hrs)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.minimumOpenHours?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
                             >
                               <Clock className="w-3 h-3 text-current opacity-80" />
-                              <span>{daily?.minimumOpenHours?.value ?? 0}j</span>
+                              <span>{daily?.minimumOpenHours?.value ?? 0}h</span>
                             </span>
                             <span
-                              title={`Postingan: ${daily?.numberOfPostsToday?.value ?? 0} (Target ≥ 1 Post)`}
+                              title={`Posts: ${daily?.numberOfPostsToday?.value ?? 0} (Target ≥ 1 Post)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.numberOfPostsToday?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
@@ -628,30 +628,30 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                               <span>{daily?.numberOfPostsToday?.value ?? 0}p</span>
                             </span>
                             <span
-                              title={`Balasan Sinyal: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 1)`}
+                              title={`Reply Signals: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 1)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.signalPostReplyToday?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
                             >
                               <MessageSquare className="w-3 h-3 text-current opacity-80" />
-                              <span>{daily?.signalPostReplyToday?.value ?? 0}b</span>
+                              <span>{daily?.signalPostReplyToday?.value ?? 0}r</span>
                             </span>
 
-                            {/* Tombol Rincian Harian yang Halus */}
+                            {/* Subtle Daily Breakdown Toggle */}
                             <button
                               type="button"
                               onClick={() => toggleExpand(m.id)}
                               className={`ml-1 p-1 rounded-md transition-colors ${
                                 isExpanded ? 'bg-teal-600 text-white' : 'text-gray-400 hover:text-teal-600 hover:bg-teal-50'
                               }`}
-                              title={isExpanded ? 'Tutup rincian harian' : 'Buka rincian harian'}
+                              title={isExpanded ? 'Hide daily breakdown' : 'Show daily breakdown'}
                             >
                               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                             </button>
                           </div>
                         </td>
 
-                        {/* Aksi: Follow-up WA, Pindahkan Binaan (Reassign), Riwayat 30H */}
+                        {/* Actions: WA Follow-up, Reassign, 30D History */}
                         <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                           {m.whatsappReminderUrl && (
                             <a
@@ -659,7 +659,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-2xs transition-colors"
-                              title="Kirim pesan pengingat ke pemilik via WhatsApp"
+                              title="Send reminder message to owner via WhatsApp"
                             >
                               <span>WA</span>
                             </a>
@@ -668,22 +668,22 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                             type="button"
                             onClick={() => setSelectedReassignMerchant(m)}
                             className={ADMIN_TABLE_CLASSES.actionBtn}
-                            title="Pindahkan binaan toko ke sales lain"
+                            title="Reassign store to another sales rep"
                           >
-                            Pindahkan
+                            Reassign
                           </button>
                           <button
                             type="button"
                             onClick={() => setSelectedHistoryMerchant({ id: m.id, name: m.store?.name || m.merchantInvited?.name })}
                             className={ADMIN_TABLE_CLASSES.actionBtn}
-                            title="Lihat riwayat kepatuhan 30 hari"
+                            title="View 30-day compliance history"
                           >
-                            Riwayat 30H
+                            30D History
                           </button>
                         </td>
                       </tr>
 
-                      {/* Sub-Kolom Harian yang Di-expand (Desain Elegan) */}
+                      {/* Expanded Daily Sub-Columns */}
                       {isExpanded && daily && (
                         <tr className="bg-teal-50/20">
                           <td colSpan={7} className="p-4">
@@ -691,7 +691,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                               <div className="flex items-center justify-between pb-2 mb-3 border-b border-gray-100">
                                 <span className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                                   <Calendar className="w-4 h-4 text-teal-600" />
-                                  <span>Rincian Kepatuhan Harian: {m.store?.name}</span>
+                                  <span>Daily Compliance Breakdown: {m.store?.name}</span>
                                 </span>
                                 <span className="text-[10px] text-gray-400 font-mono">
                                   {daily.date || selectedDate}
@@ -703,10 +703,10 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <Clock className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Jam Buka (Target ≥ 6 Jam)</span>
+                                    <span>Open Hours (Target ≥ 6 Hrs)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.minimumOpenHours.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
-                                    <span>{daily.minimumOpenHours.value} Jam</span>
+                                    <span>{daily.minimumOpenHours.value} Hrs</span>
                                     {daily.minimumOpenHours.passed ? (
                                       <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                                     ) : (
@@ -719,7 +719,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <FileText className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Postingan (Target ≥ 1 Post)</span>
+                                    <span>Posts (Target ≥ 1 Post)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.numberOfPostsToday.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
                                     <span>{daily.numberOfPostsToday.value} Post</span>
@@ -735,7 +735,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Sinyal Balasan (Target ≥ 1)</span>
+                                    <span>Reply Signals (Target ≥ 1)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.signalPostReplyToday.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
                                     <span>{daily.signalPostReplyToday.value} Reply</span>

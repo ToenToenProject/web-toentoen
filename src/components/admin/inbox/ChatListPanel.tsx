@@ -124,7 +124,7 @@ export const ChatListPanel: React.FC<ChatListPanelProps> = ({
             ))}
           </div>
         ) : filteredChatList.length === 0 ? (
-            <div className="text-center p-6 text-gray-500 text-sm">Belum ada tiket masuk</div>
+            <div className="text-center p-6 text-gray-500 text-sm">No incoming tickets yet</div>
         ) : (
           filteredChatList.map((chat) => (
             <div 

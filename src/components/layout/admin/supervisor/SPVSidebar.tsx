@@ -56,7 +56,7 @@ const ITEMS = [
   },
   {
     href: '/admin/supervisor/contact',
-    label: 'Pesan Website',
+    label: 'Website Messages',
     icon: Mail,
   },
   {
@@ -66,7 +66,7 @@ const ITEMS = [
   },
   {
     href: '/profile?from=admin-spv',
-    label: 'Profil',
+    label: 'Profile',
     icon: UserCircle,
   },
 ];

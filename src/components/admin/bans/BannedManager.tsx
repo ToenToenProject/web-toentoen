@@ -16,20 +16,20 @@ function formatDate(v?: string | null) {
   const d = new Date(v);
   return isNaN(d.getTime())
     ? v
-    : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    : d.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 const BAN_SOURCE_META: Record<string, { label: string; className: string }> = {
   AUTO_SUSPEND_4: {
-    label: 'Auto-Ban (Suspend ke-4)',
+    label: 'Auto-Ban (4th Suspend)',
     className: 'bg-amber-50 text-amber-800 border-amber-200',
   },
   MANUAL_C_LEVEL: {
-    label: 'Ban Manual C-Level',
+    label: 'Manual C-Level Ban',
     className: 'bg-rose-50 text-rose-700 border-rose-200',
   },
   OWNER_BAN_CASCADE: {
-    label: 'Owner Di-ban',
+    label: 'Owner Banned',
     className: 'bg-purple-50 text-purple-700 border-purple-200',
   },
 };
@@ -75,7 +75,7 @@ export function BannedManager() {
       setTotal(res.pagination?.total ?? 0);
       setTotalPages(res.pagination?.totalPages ?? 1);
     } catch (err: any) {
-      setError(err?.message || 'Gagal memuat daftar ban');
+      setError(err?.message || 'Failed to load banned list');
       setItems([]);
     } finally {
       setLoading(false);
@@ -94,8 +94,8 @@ export function BannedManager() {
     if ((modalAction.mode === 'request' || modalAction.mode === 'reject') && !trimmed) {
       setModalError(
         modalAction.mode === 'request'
-          ? 'Alasan permohonan pencabutan ban wajib diisi.'
-          : 'Alasan penolakan permohonan wajib diisi.'
+          ? 'Unban request reason is required.'
+          : 'Rejection reason is required.'
       );
       return;
     }
@@ -114,7 +114,7 @@ export function BannedManager() {
       setModalNote('');
       await loadBanned();
     } catch (err: any) {
-      setModalError(err?.message || 'Gagal memproses permintaan');
+      setModalError(err?.message || 'Failed to process request');
     } finally {
       setSubmitting(false);
     }
@@ -126,9 +126,9 @@ export function BannedManager() {
       <div className="bg-amber-50/80 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900 flex items-start gap-2.5">
         <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <div>
-          <p className="font-semibold">Masa Tunggu 30 Hari Sebelum Penghapusan Otomatis</p>
+          <p className="font-semibold">30-Day Grace Period Before Permanent Deletion</p>
           <p className="text-amber-800/90 mt-0.5">
-            Akun atau merchant yang di-ban akan otomatis terhapus setelah 30 hari. Dalam masa tunggu ini, Admin/SPV dapat mengajukan permohonan pencabutan ban ke C-Level, atau C-Level dapat langsung mencabut status ban (poin suspend akun kembali ke 0).
+            Banned accounts or merchants are automatically deleted after 30 days. During this grace period, Admins/Supervisors can submit an unban request to C-Level, or C-Level can lift the ban directly (account suspend points reset to 0).
           </p>
         </div>
       </div>
@@ -149,7 +149,7 @@ export function BannedManager() {
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            <span>Akun Di-ban</span>
+            <span>Banned Accounts</span>
             <span
               className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                 entityType === 'ACCOUNT' ? 'bg-rose-100 text-rose-700' : 'bg-gray-200 text-gray-600'
@@ -171,7 +171,7 @@ export function BannedManager() {
             }`}
           >
             <Store className="w-3.5 h-3.5" />
-            <span>Merchant Di-ban</span>
+            <span>Banned Merchants</span>
             <span
               className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                 entityType === 'MERCHANT' ? 'bg-rose-100 text-rose-700' : 'bg-gray-200 text-gray-600'
@@ -197,7 +197,7 @@ export function BannedManager() {
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder={entityType === 'ACCOUNT' ? 'Cari nama, email, ID akun...' : 'Cari nama toko, handle, ID...'}
+                placeholder={entityType === 'ACCOUNT' ? 'Search name, email, account ID...' : 'Search store name, handle, ID...'}
                 className="w-56 sm:w-64 pl-8 pr-7 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500"
               />
               {searchInput && (
@@ -218,7 +218,7 @@ export function BannedManager() {
               type="submit"
               className="px-3.5 py-2 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg cursor-pointer"
             >
-              Cari
+              Search
             </button>
           </form>
 
@@ -226,7 +226,7 @@ export function BannedManager() {
             type="button"
             onClick={loadBanned}
             className="p-2 border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 cursor-pointer"
-            title="Muat ulang"
+            title="Refresh"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
@@ -261,12 +261,12 @@ export function BannedManager() {
           <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
               <th className="px-4 py-3 text-left">
-                {entityType === 'ACCOUNT' ? 'Akun' : 'Merchant'}
+                {entityType === 'ACCOUNT' ? 'Account' : 'Merchant'}
               </th>
-              <th className="px-4 py-3 text-left">Sumber &amp; Alasan Ban</th>
-              <th className="px-4 py-3 text-left">Masa Tunggu (30 Hari)</th>
-              <th className="px-4 py-3 text-left">Permohonan Unban</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
+              <th className="px-4 py-3 text-left">Source &amp; Ban Reason</th>
+              <th className="px-4 py-3 text-left">Grace Period (30 Days)</th>
+              <th className="px-4 py-3 text-left">Unban Request</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -275,7 +275,7 @@ export function BannedManager() {
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-xs text-gray-400">
-                  Tidak ada {entityType === 'ACCOUNT' ? 'akun' : 'merchant'} yang sedang dalam masa ban.
+                  No {entityType === 'ACCOUNT' ? 'accounts' : 'merchants'} are currently banned.
                 </td>
               </tr>
             ) : (
@@ -311,7 +311,7 @@ export function BannedManager() {
                       </span>
                       <p className="text-xs text-gray-800 line-clamp-2">{item.banReason}</p>
                       <p className="text-[10px] text-gray-400 mt-0.5">
-                        Oleh: {item.bannedByName} • {formatDate(item.bannedAt)}
+                        By: {item.bannedByName} • {formatDate(item.bannedAt)}
                       </p>
                     </td>
 
@@ -324,31 +324,31 @@ export function BannedManager() {
                         }`}
                       >
                         <Clock className="w-3 h-3" />
-                        Sisa {item.daysRemaining} hari
+                        {item.daysRemaining} days left
                       </span>
                       <p className="text-[10px] text-gray-400 mt-1">
-                        Hapus otomatis: {formatDate(item.scheduledDeleteAt)}
+                        Auto-delete: {formatDate(item.scheduledDeleteAt)}
                       </p>
                     </td>
 
                     <td className="px-4 py-3 max-w-[260px]">
                       {item.pendingUnbanRequest ? (
                         <div className="bg-blue-50/80 border border-blue-200 rounded-lg p-2 text-[11px] space-y-0.5">
-                          <p className="font-bold text-blue-800">Menunggu Persetujuan C-Level</p>
+                          <p className="font-bold text-blue-800">Awaiting C-Level Approval</p>
                           <p className="text-blue-900 line-clamp-2">{item.pendingUnbanRequest.reason}</p>
                           <p className="text-[10px] text-blue-700/80">
-                            Diajukan oleh {item.pendingUnbanRequest.requestedByName} ({formatDate(item.pendingUnbanRequest.createdAt)})
+                            Requested by {item.pendingUnbanRequest.requestedByName} ({formatDate(item.pendingUnbanRequest.createdAt)})
                           </p>
                         </div>
                       ) : item.latestUnbanRequest?.status === 'REJECTED' ? (
                         <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 text-[11px] space-y-0.5">
-                          <p className="font-semibold text-rose-600">Permohonan Sebelumnya Ditolak</p>
+                          <p className="font-semibold text-rose-600">Previous Request Rejected</p>
                           {item.latestUnbanRequest.reviewNote && (
                             <p className="text-gray-600 line-clamp-2">{item.latestUnbanRequest.reviewNote}</p>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-gray-400">Belum ada permohonan</span>
+                        <span className="text-[11px] text-gray-400">No requests yet</span>
                       )}
                     </td>
 
@@ -366,7 +366,7 @@ export function BannedManager() {
                               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 cursor-pointer"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              {item.pendingUnbanRequest ? 'Setujui Unban' : 'Cabut Ban'}
+                              {item.pendingUnbanRequest ? 'Approve Unban' : 'Lift Ban'}
                             </button>
                             {item.pendingUnbanRequest && (
                               <button
@@ -379,13 +379,13 @@ export function BannedManager() {
                                 className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <XCircle className="w-3.5 h-3.5" />
-                                Tolak
+                                Reject
                               </button>
                             )}
                           </>
                         ) : item.pendingUnbanRequest ? (
                           <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
-                            Menunggu C-Level
+                            Awaiting C-Level
                           </span>
                         ) : (
                           <button
@@ -398,7 +398,7 @@ export function BannedManager() {
                             className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white inline-flex items-center gap-1 cursor-pointer"
                           >
                             <ShieldAlert className="w-3.5 h-3.5" />
-                            Ajukan Unban
+                            Request Unban
                           </button>
                         )}
                       </div>
@@ -426,12 +426,12 @@ export function BannedManager() {
               <div>
                 <h3 className="text-sm font-bold text-gray-900">
                   {modalAction.mode === 'request'
-                    ? 'Ajukan Penghapusan Status Ban'
+                    ? 'Request Ban Removal'
                     : modalAction.mode === 'unban'
                       ? modalAction.item.pendingUnbanRequest
-                        ? 'Setujui Permohonan & Cabut Ban'
-                        : 'Cabut Status Ban Langsung'
-                      : 'Tolak Permohonan Unban'}
+                        ? 'Approve Request & Lift Ban'
+                        : 'Lift Ban Directly'
+                      : 'Reject Unban Request'}
                 </h3>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {modalAction.item.title} ({modalAction.item.entityId})
@@ -448,20 +448,20 @@ export function BannedManager() {
 
             {modalAction.mode === 'unban' && (
               <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-800">
-                Status ban akan dicabut dan kembali <strong>Active</strong>.{' '}
+                The ban will be lifted and status restored to <strong>Active</strong>.{' '}
                 {modalAction.item.entityType === 'ACCOUNT'
-                  ? 'Poin suspend akun akan otomatis direset menjadi 0 (dan merchant yang ikut ter-ban karena owner juga dipulihkan).'
-                  : 'Merchant akan kembali aktif.'}
+                  ? 'Account suspend points will automatically reset to 0 (and any merchants banned due to the owner ban will also be restored).'
+                  : 'The merchant will be reactivated.'}
               </div>
             )}
 
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 {modalAction.mode === 'request'
-                  ? 'Alasan Permohonan ke C-Level'
+                  ? 'Reason for C-Level Review'
                   : modalAction.mode === 'reject'
-                    ? 'Alasan Penolakan'
-                    : 'Catatan Pencabutan Ban (Opsional)'}{' '}
+                    ? 'Rejection Reason'
+                    : 'Unban Note (Optional)'}{' '}
                 {(modalAction.mode === 'request' || modalAction.mode === 'reject') && (
                   <span className="text-rose-500">*</span>
                 )}
@@ -475,10 +475,10 @@ export function BannedManager() {
                 rows={3}
                 placeholder={
                   modalAction.mode === 'request'
-                    ? 'Jelaskan mengapa status ban layak dicabut...'
+                    ? 'Explain why this ban should be lifted...'
                     : modalAction.mode === 'reject'
-                      ? 'Jelaskan alasan penolakan permohonan...'
-                      : 'Tulis catatan pencabutan ban (opsional)...'
+                      ? 'Explain why this request is rejected...'
+                      : 'Add an unban note (optional)...'
                 }
                 className={`w-full border rounded-xl px-3 py-2 text-xs focus:outline-none ${
                   modalError
@@ -498,7 +498,7 @@ export function BannedManager() {
                 onClick={() => setModalAction(null)}
                 className="px-4 py-2 rounded-lg text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 cursor-pointer"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="submit"
@@ -512,12 +512,12 @@ export function BannedManager() {
                 }`}
               >
                 {submitting
-                  ? 'Memproses...'
+                  ? 'Processing...'
                   : modalAction.mode === 'request'
-                    ? 'Kirim ke C-Level'
+                    ? 'Submit to C-Level'
                     : modalAction.mode === 'unban'
-                      ? 'Ya, Cabut Ban'
-                      : 'Tolak Permohonan'}
+                      ? 'Yes, Lift Ban'
+                      : 'Reject Request'}
               </button>
             </div>
           </form>

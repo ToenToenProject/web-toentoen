@@ -13,11 +13,11 @@ interface CmoRoleSwitcherProps {
 }
 
 const ROLE_LINKS: { id: CmoRoleTab; label: string; href: string; title: string; ceoOnly?: boolean }[] = [
-  { id: 'ceo', label: 'CEO Hub', href: '/ceo', title: 'Dashboard Eksekutif CEO', ceoOnly: true },
-  { id: 'cmo', label: 'COO Hub', href: '/coo', title: 'Kembali ke COO Hub' },
-  { id: 'admin', label: 'Admin & CS', href: '/admin/supervisor', title: 'Buka Dashboard Operasional Admin & CS' },
-  { id: 'sales', label: 'Sales', href: '/sales/supervisor', title: 'Buka Dashboard Monitoring Tim Sales' },
-  { id: 'social-media', label: 'Social Media', href: '/social-media', title: 'Buka Dashboard Tim Social Media' },
+  { id: 'ceo', label: 'CEO Hub', href: '/ceo', title: 'CEO Executive Dashboard', ceoOnly: true },
+  { id: 'cmo', label: 'COO Hub', href: '/coo', title: 'Back to COO Hub' },
+  { id: 'admin', label: 'Admin & CS', href: '/admin/supervisor', title: 'Open Admin & CS Operations Dashboard' },
+  { id: 'sales', label: 'Sales', href: '/sales/supervisor', title: 'Open Sales Team Monitoring Dashboard' },
+  { id: 'social-media', label: 'Social Media', href: '/social-media', title: 'Open Social Media Team Dashboard' },
 ];
 
 export const CmoRoleSwitcher: React.FC<CmoRoleSwitcherProps> = ({ active }) => {

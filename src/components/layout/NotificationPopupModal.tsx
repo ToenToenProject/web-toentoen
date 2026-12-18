@@ -57,7 +57,7 @@ export const NotificationPopupModal: React.FC = () => {
             </div>
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-400 block">
-                Pemberitahuan Penting
+                Important Notice
               </span>
               <h3 className="text-sm font-bold text-gray-900 leading-tight">{activePopup.title}</h3>
             </div>
@@ -65,7 +65,7 @@ export const NotificationPopupModal: React.FC = () => {
           <button
             type="button"
             onClick={() => dismissPopup(activePopup.id)}
-            aria-label="Tutup"
+            aria-label="Close"
             className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -85,7 +85,7 @@ export const NotificationPopupModal: React.FC = () => {
                 onClick={() => handleTransferDecision(false)}
                 className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 cursor-pointer"
               >
-                Tolak Transfer
+                Decline Transfer
               </button>
               <button
                 type="button"
@@ -104,7 +104,7 @@ export const NotificationPopupModal: React.FC = () => {
             onClick={() => dismissPopup(activePopup.id)}
             className="px-4 py-2 rounded-lg text-xs font-semibold border border-gray-300 text-gray-700 bg-white hover:bg-gray-100 transition-colors cursor-pointer"
           >
-            OK / Tutup
+            OK / Close
           </button>
           {activePopup.actionUrl && (
             <button
@@ -113,7 +113,7 @@ export const NotificationPopupModal: React.FC = () => {
               onClick={() => navigateToNotification(activePopup)}
               className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white transition-colors cursor-pointer"
             >
-              Lihat Detail
+              View Details
             </button>
           )}
         </div>

@@ -38,21 +38,21 @@ function AdminStaffDashboardContent() {
       title: "AVG RESPONSE TIME",
       mainValue: "-",
       trend: "0%",
-      trendText: "belum ada data",
+      trendText: "no data yet",
       trendColor: "text-gray-500"
     },
     {
       title: "AVG RESOLUTION TIME",
       mainValue: "-",
       trend: "0%",
-      trendText: "belum ada data",
+      trendText: "no data yet",
       trendColor: "text-gray-500"
     },
     {
       title: "CSAT SCORE",
       mainValue: "0%",
       trend: "0 pts",
-      trendText: "dari 0 ulasan",
+      trendText: "from 0 reviews",
       trendColor: "text-gray-500"
     },
     {
@@ -80,7 +80,7 @@ function AdminStaffDashboardContent() {
             ? userAvatar
             : "/assets/avatars/starter-photo-profile.jpg"
         });
-        setCurrentDate(new Date().toLocaleDateString("id-ID", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
+        setCurrentDate(new Date().toLocaleDateString("en-US", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }));
 
         const apiData: any = await adminService.getCsDashboard().catch(() => null);
 
@@ -105,21 +105,21 @@ function AdminStaffDashboardContent() {
               title: "AVG RESPONSE TIME",
               mainValue: "24s",
               trend: "↗ 95% faster",
-              trendText: "dalam batas SLA",
+              trendText: "within SLA",
               trendColor: "text-green-500"
             },
             {
               title: "CSAT SCORE",
               mainValue: `${s.averageCsat ?? 4.8} / 5.0`,
               trend: "+0.3 pts",
-              trendText: "kepuasan pelanggan",
+              trendText: "customer satisfaction",
               trendColor: "text-green-500"
             },
             {
               title: "SLA COMPLIANCE",
               mainValue: `${s.slaComplianceRate ?? 96.5}%`,
               trend: "96.5%",
-              trendText: "target terpenuhi",
+              trendText: "target met",
               trendColor: "text-green-500",
               isBreach: false
             }
@@ -132,8 +132,8 @@ function AdminStaffDashboardContent() {
                 id: t.ticket_id || t.id || "TKT-URGENT",
                 type: t.type,
                 action_url: t.action_url,
-                timeRemaining: t.time_remaining || (t.priority === "VIP" ? "Prioritas VIP" : "Mendesak"),
-                issue: t.issue_type || t.subject || "Tiket Perlu Penanganan",
+                timeRemaining: t.time_remaining || (t.priority === "VIP" ? "VIP Priority" : "Urgent"),
+                issue: t.issue_type || t.subject || "Ticket Requires Attention",
               }))
             );
           } else {

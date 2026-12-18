@@ -156,20 +156,20 @@ export const CooScorecardsSection: React.FC<{ selectedDate?: string; embedded?: 
     if (val > 0) {
       return (
         <span className="text-[10px] text-emerald-600 mt-0.5 font-semibold tabular-nums">
-          ↗ +{val}% vs periode lalu
+          ↗ +{val}% vs last period
         </span>
       );
     }
     if (val < 0) {
       return (
         <span className="text-[10px] text-rose-600 mt-0.5 font-semibold tabular-nums">
-          ↘ {val}% vs periode lalu
+          ↘ {val}% vs last period
         </span>
       );
     }
     return (
       <span className="text-[10px] text-gray-400 mt-0.5 font-medium tabular-nums">
-        0% vs periode lalu
+        0% vs last period
       </span>
     );
   };
@@ -190,10 +190,10 @@ export const CooScorecardsSection: React.FC<{ selectedDate?: string; embedded?: 
       <div>
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-bold text-gray-900">
-            Ringkasan Performa
+            Performance Summary
           </h3>
           <span className="text-[11px] font-medium text-gray-500">
-            Periode {data.period} &bull; Skor Maks 100
+            Period {data.period} &bull; Max Score 100
           </span>
         </div>
 
@@ -218,7 +218,7 @@ export const CooScorecardsSection: React.FC<{ selectedDate?: string; embedded?: 
       <div className="pt-4 border-t border-gray-100">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-gray-900">
-            Ringkasan Performa Per-Divisi
+            Performance Summary by Division
           </h3>
         </div>
 
@@ -248,7 +248,7 @@ export const CooScorecardsSection: React.FC<{ selectedDate?: string; embedded?: 
                           type="button"
                           onClick={() => toggleRow(row.key)}
                           className="p-1 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer shrink-0"
-                          title={isExpanded ? "Tutup detail pegawai" : "Lihat per pegawai"}
+                          title={isExpanded ? "Hide employee details" : "View by employee"}
                         >
                           {isExpanded ? (
                             <ChevronDown className="w-4 h-4" />

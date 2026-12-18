@@ -81,7 +81,7 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
 
         <Link
           href="/profile?from=social-media"
-          aria-label="Profil"
+          aria-label="Profile"
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
             isProfile
               ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
@@ -89,9 +89,9 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
           }`}
         >
           <UserCircle className="h-5 w-5" />
-          <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+          <span className="text-[10px] font-medium leading-none md:hidden">Profile</span>
           <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
-            Profil Saya
+            My Profile
           </span>
         </Link>
       </nav>

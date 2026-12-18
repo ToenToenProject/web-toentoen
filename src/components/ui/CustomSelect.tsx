@@ -42,7 +42,7 @@ export function CustomSelect<T extends string = string>({
   value,
   options,
   onChange,
-  placeholder = 'Pilih...',
+  placeholder = 'Select...',
   disabled = false,
   size = 'md',
   align = 'left',
@@ -202,7 +202,7 @@ export function CustomSelect<T extends string = string>({
             className={`z-[9999] overflow-y-auto rounded-xl border border-gray-200 bg-white py-1.5 shadow-lg shadow-gray-900/10 ${menuClassName}`}
           >
             {options.length === 0 ? (
-              <div className="px-3.5 py-2 text-xs text-gray-400">Tidak ada opsi</div>
+              <div className="px-3.5 py-2 text-xs text-gray-400">No options available</div>
             ) : (
               options.map((opt) => {
                 const isSelected = opt.value === value;

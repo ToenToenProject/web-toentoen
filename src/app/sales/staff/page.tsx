@@ -18,7 +18,7 @@ export default function SalesStaffPage() {
         const dynamicProfile: SalesProfile = {
           ...profile,
           name: user?.name || profile.name,
-          role: user?.role === 'SALES_SPV' ? 'Supervisor Sales' : (user?.role || 'Sales'),
+          role: user?.role === 'SALES_SPV' ? 'Sales Supervisor' : (user?.role || 'Sales'),
           registeredEmail: user?.email || profile.registeredEmail,
         };
 

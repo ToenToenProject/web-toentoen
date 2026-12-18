@@ -101,7 +101,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
       await fn();
       onUpdated?.();
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal memproses aksi.");
+      setErrorMsg(err.message || "Failed to process action.");
     } finally {
       setBusy(false);
     }
@@ -142,23 +142,23 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">
             <Lock className="w-3.5 h-3.5" />
             {takenOverBadge ||
-              `Diambil alih oleh ${assignment?.taken_over_by_name || "Supervisor"}`}
+              `Taken over by ${assignment?.taken_over_by_name || "Supervisor"}`}
           </span>
         ) : assignment?.owner_name ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 font-semibold">
-            Ditangani: {assignment.owner_name}
-            {isOwner ? " (Anda)" : ""}
+            Assigned to: {assignment.owner_name}
+            {isOwner ? " (You)" : ""}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-200 text-gray-700 font-semibold">
-            Belum Ditangani
+            Unassigned
           </span>
         )}
 
         {pendingTransfer && (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-medium">
             <ArrowRightLeft className="w-3.5 h-3.5" />
-            Menunggu Persetujuan Supervisor: {pendingTransfer.from_user_name} →{" "}
+            Awaiting Supervisor Approval: {pendingTransfer.from_user_name} →{" "}
             {pendingTransfer.to_user_name}
           </span>
         )}
@@ -180,7 +180,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <Hand className="w-3.5 h-3.5" />
-            Tangani Sekarang
+            Claim Case
           </button>
         )}
 
@@ -192,7 +192,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
           >
             <ArrowRightLeft className="w-3.5 h-3.5" />
-            Alihkan Tugas
+            Transfer Case
           </button>
         )}
 
@@ -208,7 +208,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-            Batalkan Pengalihan
+            Cancel Transfer
           </button>
         )}
 
@@ -225,7 +225,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
-              Setujui Pengalihan
+              Approve Transfer
             </button>
             <button
               type="button"
@@ -238,7 +238,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
-              Tolak
+              Decline
             </button>
           </>
         )}
@@ -254,7 +254,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
-              Ambil Alih
+              Take Over
             </button>
             <button
               type="button"
@@ -263,7 +263,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
               className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <ArrowRightLeft className="w-3.5 h-3.5" />
-              Pindahkan Tugas
+              Reassign
             </button>
           </>
         )}
@@ -279,8 +279,8 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-gray-900">
                 {modalMode === "transfer"
-                  ? "Ajukan Pengalihan Tugas (Persetujuan Supervisor)"
-                  : "Pindahkan Tugas ke Admin Lain"}
+                  ? "Request Case Transfer (Supervisor Approval)"
+                  : "Reassign Case to Another Admin"}
               </h4>
               <button
                 type="button"
@@ -292,11 +292,11 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             </div>
 
             <CustomSelect
-              label="Admin Tujuan"
+              label="Target Admin"
               size="sm"
               value={selectedUserId}
               onChange={setSelectedUserId}
-              placeholder="Pilih admin tujuan..."
+              placeholder="Select target admin..."
               options={staffOptions.map((s) => ({
                 value: String(s.user_id || s.id),
                 label: `${s.name} (${s.role})`,
@@ -306,8 +306,8 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 {modalMode === "transfer"
-                  ? "Alasan Pengalihan (Wajib)"
-                  : "Catatan Pemindahan (Opsional)"}
+                  ? "Transfer Reason (Required)"
+                  : "Reassignment Note (Optional)"}
               </label>
               <textarea
                 value={reason}
@@ -315,7 +315,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
                 required={modalMode === "transfer"}
                 minLength={modalMode === "transfer" ? 3 : 0}
                 rows={3}
-                placeholder="Jelaskan alasan pengalihan tugas..."
+                placeholder="Explain the reason for transferring this case..."
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
@@ -326,7 +326,7 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
                 onClick={() => setModalMode(null)}
                 className="px-4 py-2 rounded-lg text-xs font-semibold border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer"
               >
-                Batal
+                Cancel
               </button>
               <button
                 type="submit"
@@ -334,8 +334,8 @@ export const CaseAssignmentBar: React.FC<CaseAssignmentBarProps> = ({
                 className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white disabled:opacity-50 cursor-pointer"
               >
                 {modalMode === "transfer"
-                  ? "Kirim ke SPV"
-                  : "Pindahkan Sekarang"}
+                  ? "Send to Supervisor"
+                  : "Reassign Now"}
               </button>
             </div>
           </form>

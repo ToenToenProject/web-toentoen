@@ -231,8 +231,8 @@ export default function CeoPage() {
   if (!authorized) return null;
 
   const filterTabs: { id: DivisionFilter; label: string }[] = [
-    { id: "ALL", label: "Semua Pegawai" },
-    { id: "OPERATIONAL", label: "Operasional (COO)" },
+    { id: "ALL", label: "All Employees" },
+    { id: "OPERATIONAL", label: "Operations (COO)" },
     { id: "op-support", label: "Customer Support" },
     { id: "op-sales", label: "Sales & Partnership" },
     { id: "op-smm", label: "Social Media" },
@@ -269,13 +269,13 @@ export default function CeoPage() {
           </Link>
           <Link
             href="/profile?from=ceo"
-            aria-label="Profil Saya"
+            aria-label="My Profile"
             className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
           >
             <UserCircle className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+            <span className="text-[10px] font-medium leading-none md:hidden">Profile</span>
             <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
-              Profil Saya
+              My Profile
             </span>
           </Link>
         </nav>
@@ -300,7 +300,7 @@ export default function CeoPage() {
                   Executive Directory
                 </p>
                 <h1 className="text-xl font-bold text-gray-900 tracking-tight mt-0.5">
-                  Struktur Organisasi &amp; Performa Tim
+                  Organization Structure &amp; Team Performance
                 </h1>
               </div>
               <div className="relative w-full sm:w-72">
@@ -309,7 +309,7 @@ export default function CeoPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama, Worker ID, jabatan..."
+                  placeholder="Search name, Worker ID, title..."
                   className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                 />
               </div>
@@ -326,7 +326,7 @@ export default function CeoPage() {
               <div className="bg-white border border-gray-200/90 rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-100 shadow-2xs">
                 <div className="p-4 sm:px-5">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                    Pegawai Aktif
+                    Active Employees
                   </span>
                   <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.totalActiveEmployees}
@@ -335,7 +335,7 @@ export default function CeoPage() {
 
                 <div className="p-4 sm:px-5">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                    Skor Operasional COO
+                    COO Operational Score
                   </span>
                   <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.cooOperationalAvgScore}
@@ -345,7 +345,7 @@ export default function CeoPage() {
 
                 <div className="p-4 sm:px-5">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-                    Divisi Operasional
+                    Operational Divisions
                   </span>
                   <p className="text-2xl font-bold text-gray-900 tabular-nums mt-1">
                     {orgData.summary.operationalCount}
@@ -394,10 +394,10 @@ export default function CeoPage() {
                     <div className="px-5 py-3.5 bg-gray-50/70 border-b border-gray-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <h2 className="text-sm font-bold text-gray-900">
-                          Divisi Operasional (COO)
+                          Operational Divisions (COO)
                         </h2>
                         <p className="text-[11px] text-gray-500">
-                          Customer Support, Sales &amp; Partnership, serta Social Media
+                          Customer Support, Sales &amp; Partnership, and Social Media
                         </p>
                       </div>
 
@@ -450,7 +450,7 @@ export default function CeoPage() {
                                   <div className="flex items-center gap-2">
                                     <h3 className="text-xs sm:text-sm font-bold text-gray-900">{div.name}</h3>
                                     <span className="text-[11px] text-gray-400 tabular-nums">
-                                      ({div.members.length} anggota)
+                                      ({div.members.length} members)
                                     </span>
                                   </div>
                                   {spv && (
@@ -466,7 +466,7 @@ export default function CeoPage() {
                               </div>
 
                               <span className="text-xs font-bold text-[#007A74] bg-teal-50 border border-teal-200/70 px-2.5 py-1 rounded-md tabular-nums">
-                                Skor {div.divisionScore}/100
+                                Score {div.divisionScore}/100
                               </span>
                             </div>
 
@@ -557,7 +557,7 @@ export default function CeoPage() {
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pl-6">
                                 {div.members.length === 0 ? (
                                   <p className="text-xs text-gray-400 py-1">
-                                    Tidak ada anggota yang cocok dengan pencarian.
+                                    No members match your search.
                                   </p>
                                 ) : (
                                   div.members.map((m) => (
@@ -643,10 +643,10 @@ export default function CeoPage() {
                 <div className="flex items-center gap-2 text-gray-700">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                   <span>
-                    Login terakhir:{" "}
+                    Last login:{" "}
                     {selectedMember.lastLoginAt
-                      ? new Date(selectedMember.lastLoginAt).toLocaleDateString("id-ID")
-                      : "Belum ada"}
+                      ? new Date(selectedMember.lastLoginAt).toLocaleDateString("en-US")
+                      : "Never"}
                   </span>
                 </div>
               </div>
@@ -654,7 +654,7 @@ export default function CeoPage() {
               {selectedMember.score !== null && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-800">Skor Performa Bulan Ini</span>
+                    <span className="font-bold text-gray-800">This Month&apos;s Performance Score</span>
                     <span className="text-sm font-extrabold text-[#00A896]">
                       {selectedMember.score} / {selectedMember.maxScore}
                     </span>
@@ -675,7 +675,7 @@ export default function CeoPage() {
               {selectedMember.bio && (
                 <div className="p-3.5 rounded-xl bg-teal-50/50 border border-teal-100">
                   <span className="text-[10px] font-bold uppercase text-teal-700 block mb-1">
-                    Bio Web
+                    Web Bio
                   </span>
                   <p className="text-gray-700 italic leading-relaxed">{selectedMember.bio}</p>
                 </div>
@@ -689,7 +689,7 @@ export default function CeoPage() {
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A66C2] hover:underline"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Buka Profil LinkedIn</span>
+                  <span>Open LinkedIn Profile</span>
                 </a>
               )}
             </div>

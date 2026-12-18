@@ -29,7 +29,7 @@ export default function LoginPage() {
           id: u.id,
           workerId: u.workerId || "",
           email: u.email,
-          name: u.name || "Pengguna",
+          name: u.name || "User",
           role: u.role,
           permissions: u.permissions || [],
           passwordChangeCount: u.passwordChangeCount || 0,
@@ -53,7 +53,7 @@ export default function LoginPage() {
       if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError("Terjadi kesalahan pada server. Silakan coba lagi nanti.");
+        setError("A server error occurred. Please try again later.");
       }
     } finally {
       setIsLoading(false);

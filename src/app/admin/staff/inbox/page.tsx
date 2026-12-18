@@ -52,7 +52,7 @@ function InboxPageContent() {
           role: item.customer?.tier || item.requester?.role || "User",
           isVip: item.priority === "VIP" || item.requester?.is_vip || false,
           avatar: custAvatar,
-          lastTime: item.updatedAt ? new Date(item.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : (item.date || "00:00"),
+          lastTime: item.updatedAt ? new Date(item.updatedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : (item.date || "00:00"),
           lastMessage: item.lastMessage || item.last_message || item.subject || "No message",
           status: mapStatusToUI(item.status),
           isInactive: false,
@@ -131,7 +131,7 @@ function InboxPageContent() {
               sender: isSystem ? 'system' : (isAdmin ? 'admin' : 'user'),
               text: m.message || m.text || "",
               attachments: Array.isArray(m.attachments) ? m.attachments : (m.attachmentUrl ? [m.attachmentUrl] : []),
-              time: m.timestamp || (m.createdAt ? new Date(m.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : "00:00"),
+              time: m.timestamp || (m.createdAt ? new Date(m.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : "00:00"),
               senderName: m.senderName || m.sender_name,
             };
           });
@@ -139,7 +139,7 @@ function InboxPageContent() {
                     mappedMessages = [
             {
               sender: 'user',
-              text: baseChatItem?.ticketTitle || "Halo, saya membutuhkan bantuan terkait pesanan.",
+              text: baseChatItem?.ticketTitle || "Hello, I need help with my order.",
               time: baseChatItem?.lastTime || "00:00",
             }
           ];
@@ -180,7 +180,7 @@ function InboxPageContent() {
         setActiveChat(currentSession);
 
       } catch (error) {
-        console.error("Gagal mengambil detail tiket", error);
+        console.error("Failed to fetch ticket details", error);
       } finally {
         setIsLoadingDetail(false);
       }
@@ -214,7 +214,7 @@ function InboxPageContent() {
         time:
           msg.timestamp ||
           (msg.created_at
-            ? new Date(msg.created_at).toLocaleTimeString('id-ID', {
+            ? new Date(msg.created_at).toLocaleTimeString('en-US', {
                 hour: '2-digit',
                 minute: '2-digit',
               })
@@ -296,7 +296,7 @@ function InboxPageContent() {
       await fetchTickets(); 
     } catch (error: any) {
       console.error(error);
-      alert(`Gagal memperbarui status tiket: ${error.message || 'Error server'}`);
+      alert(`Failed to update ticket status: ${error.message || 'Server error'}`);
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -310,7 +310,7 @@ function InboxPageContent() {
       id: tempId,
       sender: 'admin',
       text: text,
-      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
     };
 
     setActiveChat(prev => prev ? {
@@ -330,7 +330,7 @@ function InboxPageContent() {
       }
     } catch (error: any) {
       console.error("Send Message Error:", error);
-      alert(`Pesan gagal dikirim ke server: ${error.message}`);
+      alert(`Failed to send message to server: ${error.message}`);
     }
   };
 
@@ -374,7 +374,7 @@ function InboxPageContent() {
         </section>
       ) : (
         <section className="flex-1 flex items-center justify-center bg-gray-50/50 text-gray-400 text-sm">
-          Pilih percakapan untuk memulai
+          Select a conversation to start
         </section>
       )}
       </div>

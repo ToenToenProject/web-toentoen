@@ -12,14 +12,14 @@ interface RegisterMerchantModalProps {
 }
 
 const CATEGORIES = [
-  'Kelontong',
-  'Kuliner',
-  'Fashion',
-  'Elektronik',
-  'Jasa',
-  'Kesehatan & Kecantikan',
-  'Otomotif',
-  'Lainnya'
+  { value: 'Kelontong', label: 'Grocery / Convenience' },
+  { value: 'Kuliner', label: 'Food & Beverage' },
+  { value: 'Fashion', label: 'Fashion' },
+  { value: 'Elektronik', label: 'Electronics' },
+  { value: 'Jasa', label: 'Services' },
+  { value: 'Kesehatan & Kecantikan', label: 'Health & Beauty' },
+  { value: 'Otomotif', label: 'Automotive' },
+  { value: 'Lainnya', label: 'Other' },
 ];
 
 export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
@@ -57,7 +57,7 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
       });
 
       if (res.isDuplicate) {
-        setDuplicateWarning(res.message || 'Toko atau nomor HP ini sudah terdaftar.');
+        setDuplicateWarning(res.message || 'This store or phone number is already registered.');
       } else {
         setDuplicateWarning(null);
       }
@@ -70,12 +70,12 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.storeName.trim() || !formData.ownerPhone.trim()) {
-      setErrorMessage('Mohon lengkapi seluruh field yang wajib diisi.');
+      setErrorMessage('Please fill in all required fields.');
       return;
     }
 
     if (duplicateWarning) {
-      setErrorMessage('Toko atau nomor HP terdeteksi duplikat. Mohon periksa kembali data.');
+      setErrorMessage('Duplicate store or phone number detected. Please review your details.');
       return;
     }
 
@@ -86,7 +86,7 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
       onSuccess();
       onClose();
     } catch (err: any) {
-      setErrorMessage(err.message || 'Gagal mendaftarkan merchant baru.');
+      setErrorMessage(err.message || 'Failed to register new merchant.');
     } finally {
       setLoading(false);
     }
@@ -104,8 +104,8 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
               </svg>
             </span>
             <div>
-              <h3 className="text-sm font-bold text-gray-900 leading-tight">Daftarkan Merchant Baru</h3>
-              <p className="text-[11px] text-gray-400">Registrasi toko binaan baru ke sistem ToenToen</p>
+              <h3 className="text-sm font-bold text-gray-900 leading-tight">Register New Merchant</h3>
+              <p className="text-[11px] text-gray-400">Register a new managed store into the ToenToen system</p>
             </div>
           </div>
           <button
@@ -139,30 +139,30 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
             </div>
           )}
 
-          {/* Nama Pemilik */}
+          {/* Owner Name */}
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">
-              Nama Pemilik Toko <span className="text-red-500">*</span>
+              Store Owner Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               required
-              placeholder="Contoh: Budi Raharja"
+              placeholder="e.g., Budi Raharja"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40"
             />
           </div>
 
-          {/* Nama Toko */}
+          {/* Store Name */}
           <div>
             <label className="block text-xs font-bold text-gray-700 mb-1">
-              Nama Toko / Outlet <span className="text-red-500">*</span>
+              Store / Outlet Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               required
-              placeholder="Contoh: Warung Kopi Nusantara"
+              placeholder="e.g., Warung Kopi Nusantara"
               value={formData.storeName}
               onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
               onBlur={handleCheckDuplicate}
@@ -170,56 +170,53 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
             />
           </div>
 
-          {/* Kategori & Status */}
+          {/* Category & Status */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <CustomSelect
-              label="Kategori Toko"
+              label="Store Category"
               size="sm"
               value={formData.category}
               onChange={(val) => setFormData({ ...formData, category: val })}
-              options={CATEGORIES.map((cat) => ({
-                value: cat,
-                label: cat,
-              }))}
+              options={CATEGORIES}
             />
 
             <CustomSelect<'OPEN' | 'CLOSED'>
-              label="Status Awal"
+              label="Initial Status"
               size="sm"
               value={formData.status as 'OPEN' | 'CLOSED'}
               onChange={(val) => setFormData({ ...formData, status: val })}
               options={[
-                { value: 'OPEN', label: 'Buka (Online)', dotClass: 'bg-emerald-500' },
-                { value: 'CLOSED', label: 'Tutup (Closed)', dotClass: 'bg-gray-400' },
+                { value: 'OPEN', label: 'Open (Online)', dotClass: 'bg-emerald-500' },
+                { value: 'CLOSED', label: 'Closed', dotClass: 'bg-gray-400' },
               ]}
             />
           </div>
 
-          {/* Nomor WhatsApp Pemilik */}
+          {/* Owner WhatsApp Number */}
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-bold text-gray-700">
-                Nomor WhatsApp Pemilik <span className="text-red-500">*</span>
+                Owner WhatsApp Number <span className="text-red-500">*</span>
               </label>
               {checkingDuplicate && (
-                <span className="text-[10px] text-teal-600 animate-pulse font-medium">Memeriksa duplikasi...</span>
+                <span className="text-[10px] text-teal-600 animate-pulse font-medium">Checking for duplicates...</span>
               )}
             </div>
             <input
               type="tel"
               required
-              placeholder="Contoh: 081298765432"
+              placeholder="e.g., 081298765432"
               value={formData.ownerPhone}
               onChange={(e) => setFormData({ ...formData, ownerPhone: e.target.value })}
               onBlur={handleCheckDuplicate}
               className="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40"
             />
-            <p className="text-[10px] text-gray-400 mt-1">Digunakan untuk follow-up dan notifikasi otomatis WhatsApp.</p>
+            <p className="text-[10px] text-gray-400 mt-1">Used for follow-ups and automated WhatsApp notifications.</p>
           </div>
 
-          {/* Kode Referral */}
+          {/* Referral Code */}
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">Kode Referral Sales</label>
+            <label className="block text-xs font-bold text-gray-700 mb-1">Sales Referral Code</label>
             <input
               type="text"
               readOnly
@@ -236,7 +233,7 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
               disabled={loading}
               className="px-4 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
@@ -249,10 +246,10 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                   </svg>
-                  <span>Mendaftarkan...</span>
+                  <span>Registering...</span>
                 </>
               ) : (
-                <span>Simpan Merchant</span>
+                <span>Save Merchant</span>
               )}
             </button>
           </div>

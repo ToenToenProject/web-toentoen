@@ -82,12 +82,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             {/* Bottom: Typography */}
             <div className="relative z-10 mt-16 lg:mt-auto">
               <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white leading-[1.18] mb-4 tracking-tight">
-                Temukan Apapun di<br />
-                Sekitarmu bersama<br />
+                Discover Everything<br />
+                Around You with<br />
                 ToenToen
               </h1>
               <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-md pb-6 border-b border-white/20 font-normal">
-                Hubungkan kebutuhanmu dengan berbagai bisnis lokal terdekat. Cepat, tepat, dan mudah.
+                Connect your needs with nearby local businesses. Fast, accurate, and effortless.
               </p>
             </div>
           </div>
@@ -103,10 +103,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
               {/* Header Teks Form */}
               <h2 className="text-2xl sm:text-3xl lg:text-[32px] font-extrabold text-gray-900 tracking-tight mb-2">
-                Masukan Akun Anda
+                Sign In to Your Account
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 leading-relaxed mb-8">
-                Masuk untuk mengelola bisnis, melihat sinyal permintaan, dan terhubung dengan komunitas lokal Anda.
+                Sign in to manage businesses, monitor demand signals, and connect with your local community.
               </p>
 
               {/* Form Input */}
@@ -117,7 +117,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                     htmlFor="identifier"
                     className="block text-xs sm:text-sm font-semibold text-gray-700 mb-2"
                   >
-                    Email atau Nomor Ponsel
+                    Email or Phone Number
                   </label>
                   <input
                     id="identifier"
@@ -138,14 +138,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                       htmlFor="password"
                       className="block text-xs sm:text-sm font-semibold text-gray-700"
                     >
-                      Kata Sandi
+                      Password
                     </label>
                     <button
                       type="button"
-                      onClick={() => alert("Silakan hubungi administrator Toentoen jika Anda lupa kata sandi akun.")}
+                      onClick={() => alert("Please contact the ToenToen administrator if you forgot your account password.")}
                       className="text-xs font-semibold text-[#00c2a8] hover:text-[#009b86] transition-colors cursor-pointer"
                     >
-                      Lupa sandi?
+                      Forgot password?
                     </button>
                   </div>
                   <div className="relative">
@@ -163,7 +163,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 cursor-pointer transition-colors"
-                      aria-label={showPassword ? "Sembunyikan sandi" : "Lihat sandi"}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       <EyeIcon open={showPassword} />
                     </button>
@@ -184,7 +184,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                     disabled={isLoading}
                     className="w-full rounded-2xl bg-[#00c2a8] hover:bg-[#00a892] text-white py-3.5 px-6 font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#00c2a8]/25 hover:shadow-[#00c2a8]/40 transition-all disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                   >
-                    <span>{isLoading ? "Memproses..." : "Masuk Sekarang"}</span>
+                    <span>{isLoading ? "Signing in..." : "Sign In"}</span>
                     {!isLoading && (
                       <svg
                         viewBox="0 0 24 24"

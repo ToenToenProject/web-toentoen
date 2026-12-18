@@ -42,7 +42,7 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
   const handleProfileClick =
     onProfileClick ||
     (() => router.push(`/profile?from=${profileContextByTab[activeTab] || 'cmo'}`));
-  const resolvedProfileTitle = profileTitle || 'Kelola Profil Saya';
+  const resolvedProfileTitle = profileTitle || 'Manage My Profile';
   const displayName = user?.name || name;
   const rawRole =
     user?.jobTitle ||
@@ -116,7 +116,7 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
           type="button"
           onClick={onLogout}
           aria-label="Log Out"
-          title="Keluar dari akun"
+          title="Log out of account"
           className="shrink-0 h-9 bg-[#00A896] hover:bg-[#008f80] text-white px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
         >
           <span className="hidden sm:inline">Log Out</span>

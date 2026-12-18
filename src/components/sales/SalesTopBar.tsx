@@ -55,17 +55,17 @@ export const SalesTopBar: React.FC<SalesTopBarProps> = ({
         type="button"
         onClick={handleCopy}
         className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-teal-300 text-teal-700 hover:bg-teal-100 transition-colors shadow-2xs inline-flex items-center gap-1 cursor-pointer"
-        title="Salin Kode Referral"
+        title="Copy Referral Code"
       >
         {copied ? (
           <>
             <Check className="w-3 h-3 text-emerald-600" />
-            <span>Tersalin</span>
+            <span>Copied</span>
           </>
         ) : (
           <>
             <Copy className="w-3 h-3 text-teal-600" />
-            <span>Salin</span>
+            <span>Copy</span>
           </>
         )}
       </button>
@@ -80,7 +80,7 @@ export const SalesTopBar: React.FC<SalesTopBarProps> = ({
       activeTab="sales"
       onLogout={onLogout}
       onProfileClick={onOpenAccount}
-      profileTitle="Buka Pengaturan Akun"
+      profileTitle="Open Account Settings"
       rightSlot={referralCard}
     />
   );

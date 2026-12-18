@@ -79,10 +79,10 @@ export const SalesDashboardView: React.FC = () => {
     const now = new Date();
     const day = now.getDate();
     const months = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
-    return `Hari Ini, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    return `Today, ${months[now.getMonth()]} ${day}, ${now.getFullYear()}`;
   });
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -166,7 +166,7 @@ export const SalesDashboardView: React.FC = () => {
       await salesService.exportReport(selectedDate);
     } catch (err) {
       console.error("Export report failed:", err);
-      alert("Gagal mengunduh laporan sales. Silakan coba lagi.");
+      alert("Failed to download sales report. Please try again.");
     } finally {
       setIsExporting(false);
     }
@@ -189,7 +189,7 @@ export const SalesDashboardView: React.FC = () => {
         )
       );
     } catch (err: any) {
-      alert(`Gagal mengubah status toko: ${err.message || 'Error server'}`);
+      alert(`Failed to update store status: ${err.message || 'Server error'}`);
     }
   };
   const isServerPaginated = Boolean(serverPagination);
@@ -221,7 +221,7 @@ export const SalesDashboardView: React.FC = () => {
     {
       label: overview.merchantAcquisition?.label || 'MERCHANT ACQUISITION',
       value: overview.merchantAcquisition?.value ?? overview.managedMerchants?.value ?? 0,
-      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchant diundang`,
+      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchants invited`,
       isHighlight: false,
     },
     {
@@ -271,7 +271,7 @@ export const SalesDashboardView: React.FC = () => {
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
           </svg>
-          <span>Daftarkan Toko Baru</span>
+          <span>Register New Store</span>
         </button>
       </div>
 
@@ -285,7 +285,7 @@ export const SalesDashboardView: React.FC = () => {
               type="button"
               onClick={() => setIsDatePickerOpen(true)}
               className="w-full sm:w-auto border border-gray-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 text-gray-800 font-semibold flex items-center justify-between sm:justify-start gap-2.5 transition-all shadow-2xs cursor-pointer group"
-              title="Klik untuk memilih tanggal"
+              title="Click to select date"
             >
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-teal-600 group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -304,9 +304,9 @@ export const SalesDashboardView: React.FC = () => {
               onClick={handleExportReport}
               disabled={isExporting}
               className="bg-teal-500 hover:bg-teal-600 disabled:opacity-60 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs"
-              title="Unduh laporan kinerja format CSV"
+              title="Download performance report (CSV)"
             >
-              <span>{isExporting ? 'Mengunduh...' : 'Export report'}</span>
+              <span>{isExporting ? 'Downloading...' : 'Export report'}</span>
               <svg className={`w-4 h-4 ${isExporting ? 'animate-bounce' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
@@ -349,7 +349,7 @@ export const SalesDashboardView: React.FC = () => {
           <div>
             <h3 className="font-bold text-gray-900 text-base">Team Capacity</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Status operasional langsung, target mingguan/bulanan, dan pemenuhan tugas harian
+              Live operational status, weekly/monthly goals, and daily task compliance
             </p>
           </div>
 
@@ -363,7 +363,7 @@ export const SalesDashboardView: React.FC = () => {
                   statusFilter === 'ALL' ? 'bg-white text-gray-900 shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Semua
+                All
               </button>
               <button
                 type="button"
@@ -381,7 +381,7 @@ export const SalesDashboardView: React.FC = () => {
                   statusFilter === 'CLOSED' ? 'bg-rose-600 text-white shadow-2xs font-bold' : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Tutup
+                Closed
               </button>
             </div>
 
@@ -394,7 +394,7 @@ export const SalesDashboardView: React.FC = () => {
               </span>
               <input
                 type="text"
-                placeholder="Cari Merchant, Toko..."
+                placeholder="Search merchant, store..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
@@ -408,13 +408,13 @@ export const SalesDashboardView: React.FC = () => {
           <table className={`${ADMIN_TABLE_CLASSES.table} min-w-[950px]`}>
             <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
-                <th className="py-3 px-4">Pemilik / Merchant</th>
-                <th className="py-3 px-4">Nama Toko &amp; Kategori</th>
+                <th className="py-3 px-4">Owner / Merchant</th>
+                <th className="py-3 px-4">Store Name &amp; Category</th>
                 <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-center">Target Bulanan</th>
-                <th className="py-3 px-4 text-center">Target Mingguan</th>
-                <th className="py-3 px-4 text-center">Target Harian</th>
-                <th className="py-3 px-4 text-right">Aksi</th>
+                <th className="py-3 px-4 text-center">Monthly Goals</th>
+                <th className="py-3 px-4 text-center">Weekly Goals</th>
+                <th className="py-3 px-4 text-center">Daily Goals</th>
+                <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -423,7 +423,7 @@ export const SalesDashboardView: React.FC = () => {
               ) : displayedMerchants.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-gray-400">
-                    Belum ada data merchant yang ditemukan.
+                    No merchant data found.
                   </td>
                 </tr>
               ) : (
@@ -444,7 +444,7 @@ export const SalesDashboardView: React.FC = () => {
                         {/* Store Name & Category */}
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-gray-900">{m.store?.name || '-'}</div>
-                          <div className="text-[11px] text-gray-500 font-medium">({m.store?.category || 'Umum'})</div>
+                          <div className="text-[11px] text-gray-500 font-medium">({m.store?.category || 'General'})</div>
                         </td>
 
                         {/* Store Status with Toggle (only COO / Supervisor / Manager) */}
@@ -454,18 +454,18 @@ export const SalesDashboardView: React.FC = () => {
                               type="button"
                               onClick={() => handleToggleStoreStatus(m.id, m.status)}
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-2xs transition-colors cursor-pointer"
-                              title="Klik untuk mengubah status Buka / Tutup toko"
+                              title="Click to toggle store Open / Closed status"
                             >
                               <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
-                              <span>{isOnline ? 'Online' : 'Tutup'}</span>
+                              <span>{isOnline ? 'Online' : 'Closed'}</span>
                             </button>
                           ) : (
                             <span
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-gray-50 text-gray-700 border border-gray-200"
-                              title="Hanya COO / Supervisor / Manager yang dapat mengubah status Buka / Tutup toko"
+                              title="Only COO / Supervisor / Manager can change store Open / Closed status"
                             >
                               <span className={`w-2 h-2 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500' : 'bg-gray-400'}`}></span>
-                              <span>{isOnline ? 'Online' : 'Tutup'}</span>
+                              <span>{isOnline ? 'Online' : 'Closed'}</span>
                             </span>
                           )}
                         </td>
@@ -474,7 +474,7 @@ export const SalesDashboardView: React.FC = () => {
                         <td className="py-3.5 px-4 text-center">
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
                             <span className={`w-2 h-2 rounded-full shrink-0 ${m.monthlyGoals === 'Achieved' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                            <span>{m.monthlyGoals === 'Achieved' ? 'Tercapai' : 'Belum'}</span>
+                            <span>{m.monthlyGoals === 'Achieved' ? 'Achieved' : 'Pending'}</span>
                           </span>
                         </td>
 
@@ -482,24 +482,24 @@ export const SalesDashboardView: React.FC = () => {
                         <td className="py-3.5 px-4 text-center">
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700">
                             <span className={`w-2 h-2 rounded-full shrink-0 ${m.weeklyGoals === 'Achieved' ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                            <span>{m.weeklyGoals === 'Achieved' ? 'Tercapai' : 'Belum'}</span>
+                            <span>{m.weeklyGoals === 'Achieved' ? 'Achieved' : 'Pending'}</span>
                           </span>
                         </td>
 
-                        {/* Daily Goals (Tampilan Ringkas, Intuitif & Elegan) */}
+                        {/* Daily Goals */}
                         <td className="py-3.5 px-4 text-center">
                           <div className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200/90 rounded-xl px-2 py-1 shadow-2xs">
                             <span
-                              title={`Jam Buka: ${daily?.minimumOpenHours?.value ?? 0} Jam (Target ≥ 6 Jam)`}
+                              title={`Open Hours: ${daily?.minimumOpenHours?.value ?? 0} Hrs (Target ≥ 6 Hrs)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.minimumOpenHours?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
                             >
                               <Clock className="w-3 h-3 text-current opacity-80" />
-                              <span>{daily?.minimumOpenHours?.value ?? 0}j</span>
+                              <span>{daily?.minimumOpenHours?.value ?? 0}h</span>
                             </span>
                             <span
-                              title={`Postingan: ${daily?.numberOfPostsToday?.value ?? 0} (Target ≥ 1 Post)`}
+                              title={`Posts: ${daily?.numberOfPostsToday?.value ?? 0} (Target ≥ 1 Post)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.numberOfPostsToday?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
@@ -508,30 +508,30 @@ export const SalesDashboardView: React.FC = () => {
                               <span>{daily?.numberOfPostsToday?.value ?? 0}p</span>
                             </span>
                             <span
-                              title={`Balasan Sinyal: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 1)`}
+                              title={`Reply Signals: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 1)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.signalPostReplyToday?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
                             >
                               <MessageSquare className="w-3 h-3 text-current opacity-80" />
-                              <span>{daily?.signalPostReplyToday?.value ?? 0}b</span>
+                              <span>{daily?.signalPostReplyToday?.value ?? 0}r</span>
                             </span>
 
-                            {/* Tombol Rincian Harian yang Halus */}
+                            {/* Subtle Daily Breakdown Toggle */}
                             <button
                               type="button"
                               onClick={() => toggleExpand(m.id)}
                               className={`ml-1 p-1 rounded-md transition-colors ${
                                 isExpanded ? 'bg-teal-600 text-white' : 'text-gray-400 hover:text-teal-600 hover:bg-teal-50'
                               }`}
-                              title={isExpanded ? 'Tutup rincian harian' : 'Buka rincian harian'}
+                              title={isExpanded ? 'Hide daily breakdown' : 'Show daily breakdown'}
                             >
                               <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                             </button>
                           </div>
                         </td>
 
-                        {/* Aksi: Follow-up WA & Riwayat 30 Hari */}
+                        {/* Actions: WA Follow-up & 30D History */}
                         <td className="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
                           {m.whatsappReminderUrl && (
                             <a
@@ -539,7 +539,7 @@ export const SalesDashboardView: React.FC = () => {
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-2xs transition-colors"
-                              title="Kirim pesan pengingat ke pemilik via WhatsApp"
+                              title="Send reminder message to owner via WhatsApp"
                             >
                               <span>WA</span>
                             </a>
@@ -548,14 +548,14 @@ export const SalesDashboardView: React.FC = () => {
                             type="button"
                             onClick={() => setSelectedHistoryMerchant({ id: m.id, name: m.store?.name || m.merchantInvited?.name })}
                             className={ADMIN_TABLE_CLASSES.actionBtn}
-                            title="Lihat riwayat kepatuhan 30 hari"
+                            title="View 30-day compliance history"
                           >
-                            Riwayat 30H
+                            30D History
                           </button>
                         </td>
                       </tr>
 
-                      {/* Sub-Kolom Harian yang Di-expand */}
+                      {/* Expanded Daily Sub-Columns */}
                       {isExpanded && daily && (
                         <tr className="bg-teal-50/20">
                           <td colSpan={7} className="p-4">
@@ -563,7 +563,7 @@ export const SalesDashboardView: React.FC = () => {
                               <div className="flex items-center justify-between pb-2 mb-3 border-b border-gray-100">
                                 <span className="text-xs font-bold text-gray-900 flex items-center gap-1.5">
                                   <Calendar className="w-4 h-4 text-teal-600" />
-                                  <span>Rincian Kepatuhan Harian: {m.store?.name}</span>
+                                  <span>Daily Compliance Breakdown: {m.store?.name}</span>
                                 </span>
                                 <span className="text-[10px] text-gray-400 font-mono">
                                   {daily.date || selectedDate}
@@ -575,10 +575,10 @@ export const SalesDashboardView: React.FC = () => {
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <Clock className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Jam Buka (Target ≥ 6 Jam)</span>
+                                    <span>Open Hours (Target ≥ 6 Hrs)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.minimumOpenHours.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
-                                    <span>{daily.minimumOpenHours.value} Jam</span>
+                                    <span>{daily.minimumOpenHours.value} Hrs</span>
                                     {daily.minimumOpenHours.passed ? (
                                       <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                                     ) : (
@@ -591,7 +591,7 @@ export const SalesDashboardView: React.FC = () => {
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <FileText className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Postingan (Target ≥ 1 Post)</span>
+                                    <span>Posts (Target ≥ 1 Post)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.numberOfPostsToday.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
                                     <span>{daily.numberOfPostsToday.value} Post</span>
@@ -607,7 +607,7 @@ export const SalesDashboardView: React.FC = () => {
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Sinyal Balasan (Target ≥ 1)</span>
+                                    <span>Reply Signals (Target ≥ 1)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.signalPostReplyToday.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
                                     <span>{daily.signalPostReplyToday.value} Reply</span>

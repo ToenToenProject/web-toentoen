@@ -19,16 +19,16 @@ interface DatePickerModalProps {
 }
 
 const MONTH_NAMES = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
 ];
 
 const SHORT_MONTH_NAMES = [
-  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-  "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
 ];
 
-const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function normalizeDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -154,11 +154,11 @@ export function DatePickerModal({
 
   const formatSingleLabel = (date: Date) => {
     const isToday = date.toDateString() === today.toDateString();
-    const dayName = new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(date);
+    const dayName = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(date);
     const day = date.getDate();
     const month = MONTH_NAMES[date.getMonth()];
     const year = date.getFullYear();
-    return isToday ? `Hari Ini, ${day} ${month} ${year}` : `${dayName}, ${day} ${month} ${year}`;
+    return isToday ? `Today, ${day} ${month} ${year}` : `${dayName}, ${day} ${month} ${year}`;
   };
 
   const formatRangeOutput = (start: Date, end: Date) => {
@@ -234,13 +234,13 @@ export function DatePickerModal({
         {/* Header Modal */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/80">
           <div>
-            <h3 className="text-base font-bold text-gray-900">Pilih Tanggal Dashboard</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Pilih tanggal tunggal atau rentang tanggal &amp; bulan</p>
+            <h3 className="text-base font-bold text-gray-900">Select Dashboard Date</h3>
+            <p className="text-xs text-gray-500 mt-0.5">Select a single date or date range</p>
           </div>
           <button
             onClick={onClose}
             className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 rounded-full transition-colors cursor-pointer"
-            aria-label="Tutup"
+            aria-label="Close"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -253,10 +253,10 @@ export function DatePickerModal({
           {/* Preset Cepat */}
           <div className="grid grid-cols-4 gap-2 mb-4">
             {[
-              { id: 'today', label: 'Hari Ini' },
-              { id: 'yesterday', label: 'Kemarin' },
-              { id: 'this_week', label: '7 Hari' },
-              { id: 'this_month', label: 'Bulan Ini' },
+              { id: 'today', label: 'Today' },
+              { id: 'yesterday', label: 'Yesterday' },
+              { id: 'this_week', label: '7 Days' },
+              { id: 'this_month', label: 'This Month' },
             ].map((p) => (
               <button
                 key={p.id}
@@ -275,7 +275,7 @@ export function DatePickerModal({
           {/* Input Rentang Tanggal (Dari - Sampai) */}
           <div className="grid grid-cols-2 gap-2.5 mb-4">
             <div>
-              <label className="block text-[11px] font-semibold text-gray-500 mb-1">Dari Tanggal</label>
+              <label className="block text-[11px] font-semibold text-gray-500 mb-1">Start Date</label>
               <input
                 type="date"
                 value={toIsoDate(rangeStart)}
@@ -284,7 +284,7 @@ export function DatePickerModal({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-gray-500 mb-1">Sampai Tanggal</label>
+              <label className="block text-[11px] font-semibold text-gray-500 mb-1">End Date</label>
               <input
                 type="date"
                 value={toIsoDate(rangeEnd)}
@@ -330,7 +330,7 @@ export function DatePickerModal({
               <button
                 onClick={handlePrevMonth}
                 className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-                aria-label="Bulan Sebelumnya"
+                aria-label="Previous Month"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
@@ -339,7 +339,7 @@ export function DatePickerModal({
               <button
                 onClick={handleNextMonth}
                 className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-                aria-label="Bulan Berikutnya"
+                aria-label="Next Month"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
@@ -411,13 +411,13 @@ export function DatePickerModal({
 
           {pickingEnd && (
             <p className="mt-2.5 text-[11px] text-teal-700 font-medium text-center">
-              Klik tanggal akhir di kalender (boleh pindah bulan/tahun)
+              Click an end date on the calendar (you can switch month/year)
             </p>
           )}
 
-          {/* Info Tanggal Terpilih */}
+          {/* Selected Date Info */}
           <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between gap-2 text-xs">
-            <span className="text-gray-500 shrink-0">Periode dipilih:</span>
+            <span className="text-gray-500 shrink-0">Selected period:</span>
             <span className="font-bold text-teal-800 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-200/60 truncate">
               {previewOutput.formattedLabel}
             </span>
@@ -430,13 +430,13 @@ export function DatePickerModal({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-800 hover:bg-gray-200/60 rounded-lg transition-colors cursor-pointer"
           >
-            Batal
+            Cancel
           </button>
           <button
             onClick={handleConfirm}
             className="px-5 py-2 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 active:scale-95 rounded-lg shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
           >
-            <span>Terapkan Periode</span>
+            <span>Apply Period</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
             </svg>

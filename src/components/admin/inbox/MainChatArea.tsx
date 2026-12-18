@@ -60,7 +60,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
               type="button"
               onClick={onBack}
               className="md:hidden -ml-1 p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 shrink-0"
-              aria-label="Kembali ke daftar"
+              aria-label="Back to list"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
@@ -155,11 +155,11 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
                             type="button"
                             onClick={() => setPreviewAttachmentUrl(url)}
                             className="block rounded-lg overflow-hidden border border-gray-200 hover:opacity-90 cursor-pointer"
-                            title="Klik untuk memperbesar gambar"
+                            title="Click to enlarge image"
                           >
                             <img
                               src={url}
-                              alt={`Lampiran ${attIdx + 1}`}
+                              alt={`Attachment ${attIdx + 1}`}
                               className="max-h-48 max-w-[240px] object-cover"
                             />
                           </button>
@@ -203,7 +203,7 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isSending || assignmentMeta?.can_reply === false}
-              placeholder={assignmentMeta?.can_reply === false ? "Hanya bisa dibaca (sedang ditangani admin lain)" : "Tulis balasan untuk pengguna..."} 
+              placeholder={assignmentMeta?.can_reply === false ? "Read-only (handled by another admin)" : "Write a reply to the user..."} 
               className="w-full bg-gray-50 rounded-xl p-3 sm:p-4 pb-14 sm:pb-4 sm:pr-32 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-28 sm:h-24 text-sm disabled:opacity-50"
             ></textarea>
             
@@ -272,19 +272,19 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-              <h3 className="text-sm font-bold text-gray-900">Pratinjau Lampiran</h3>
+              <h3 className="text-sm font-bold text-gray-900">Attachment Preview</h3>
               <button
                 type="button"
                 onClick={() => setPreviewAttachmentUrl(null)}
                 className="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
               >
-                Tutup
+                Close
               </button>
             </div>
             <div className="p-4 flex items-center justify-center bg-gray-900/5 max-h-[75vh] overflow-auto">
               <img
                 src={previewAttachmentUrl}
-                alt="Pratinjau Lampiran"
+                alt="Attachment Preview"
                 className="max-h-[68vh] w-auto rounded-lg object-contain shadow-sm"
               />
             </div>

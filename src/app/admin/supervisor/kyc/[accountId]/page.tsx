@@ -21,28 +21,28 @@ function isImageValue(key: string, value: unknown) {
 
 function humanize(key: string) {
   const map: Record<string, string> = {
-    kycSubmittedAt: 'Waktu Pengajuan KYC',
-    kyc_submitted_at: 'Waktu Pengajuan KYC',
-    submittedAt: 'Waktu Pengajuan KYC',
-    submitted_at: 'Waktu Pengajuan KYC',
-    createdAt: 'Waktu Dibuat',
-    created_at: 'Waktu Dibuat',
-    kycStatus: 'Status KYC',
-    kyc_status: 'Status KYC',
-    fullName: 'Nama Lengkap',
-    full_name: 'Nama Lengkap',
-    storeName: 'Nama Toko',
-    store_name: 'Nama Toko',
-    accountId: 'ID Akun',
-    account_id: 'ID Akun',
-    phoneNumber: 'Nomor Telepon',
-    phone: 'Nomor Telepon',
-    email: 'Alamat Email',
-    role: 'Peran Akun',
-    'ktp.number': 'Nomor KTP (NIK)',
-    'ktp.name': 'Nama di KTP',
-    'ktp.imageUrl': 'Foto KTP',
-    'selfie.imageUrl': 'Foto Selfie',
+    kycSubmittedAt: 'KYC Submitted At',
+    kyc_submitted_at: 'KYC Submitted At',
+    submittedAt: 'KYC Submitted At',
+    submitted_at: 'KYC Submitted At',
+    createdAt: 'Created At',
+    created_at: 'Created At',
+    kycStatus: 'KYC Status',
+    kyc_status: 'KYC Status',
+    fullName: 'Full Name',
+    full_name: 'Full Name',
+    storeName: 'Store Name',
+    store_name: 'Store Name',
+    accountId: 'Account ID',
+    account_id: 'Account ID',
+    phoneNumber: 'Phone Number',
+    phone: 'Phone Number',
+    email: 'Email Address',
+    role: 'Account Role',
+    'ktp.number': 'ID Card Number (NIK)',
+    'ktp.name': 'Name on ID Card',
+    'ktp.imageUrl': 'ID Card Photo',
+    'selfie.imageUrl': 'Selfie Photo',
   };
   if (map[key]) return map[key];
   return key
@@ -67,11 +67,11 @@ function flatten(obj: AnyRecord, prefix = ''): [string, unknown][] {
 
 function renderValue(v: unknown) {
   if (v === null || v === undefined || v === '') return <span className="text-gray-400">-</span>;
-  if (typeof v === 'boolean') return v ? 'Ya' : 'Tidak';
+  if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v)) {
     const d = new Date(v);
     if (!isNaN(d.getTime())) {
-      return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+      return d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
     }
   }
   if (Array.isArray(v)) return v.length ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join(', ') : '-';
@@ -108,7 +108,7 @@ function KycDetailContent() {
       const r = pick(data, ['role', 'kycRole', 'type']);
       if (!initialRole && (r === 'owner' || r === 'business_admin')) setReviewRole(r);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Gagal memuat detail KYC');
+      setError(e instanceof Error ? e.message : 'Failed to load KYC details');
     } finally {
       setLoading(false);
     }
@@ -127,36 +127,36 @@ function KycDetailContent() {
   const wordCount = reason.trim().split(/\s+/).filter(Boolean).length;
 
   const handleApprove = async () => {
-    if (!confirm('Setujui pengajuan KYC ini?')) return;
+    if (!confirm('Approve this KYC submission?')) return;
     setSubmitting(true);
     setActionMsg(null);
     try {
       await kycApi.approve(accountId, reviewRole);
-      setActionMsg({ type: 'ok', text: 'KYC berhasil disetujui. Mengalihkan...' });
+      setActionMsg({ type: 'ok', text: 'KYC approved successfully. Redirecting...' });
       // Redirect to KYC submission queue following approval
       router.push('/admin/supervisor/kyc');
     } catch (e) {
-      setActionMsg({ type: 'err', text: e instanceof Error ? e.message : 'Gagal menyetujui KYC' });
+      setActionMsg({ type: 'err', text: e instanceof Error ? e.message : 'Failed to approve KYC' });
       setSubmitting(false);
     }
   };
 
   const handleReject = async () => {
     if (wordCount < 5) {
-      setActionMsg({ type: 'err', text: 'Alasan penolakan minimal 5 kata.' });
+      setActionMsg({ type: 'err', text: 'Rejection reason must be at least 5 words.' });
       return;
     }
     setSubmitting(true);
     setActionMsg(null);
     try {
       await kycApi.reject(accountId, reviewRole, reason);
-      setActionMsg({ type: 'ok', text: 'KYC berhasil ditolak. Mengalihkan...' });
+      setActionMsg({ type: 'ok', text: 'KYC rejected successfully. Redirecting...' });
       setShowReject(false);
       setReason('');
       // Redirect to KYC submission queue following rejection
       router.push('/admin/supervisor/kyc');
     } catch (e) {
-      setActionMsg({ type: 'err', text: e instanceof Error ? e.message : 'Gagal menolak KYC' });
+      setActionMsg({ type: 'err', text: e instanceof Error ? e.message : 'Failed to reject KYC' });
       setSubmitting(false);
     }
   };
@@ -176,12 +176,12 @@ function KycDetailContent() {
     <main className="w-full bg-white min-h-screen p-6 space-y-4">
       <Link href="/admin/supervisor/kyc" className="text-sm text-teal-600 hover:underline inline-flex items-center gap-1.5 font-medium">
         <span>&larr;</span>
-        <span>Kembali ke daftar KYC</span>
+        <span>Back to KYC list</span>
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Detail KYC {name ? `- ${String(name)}` : ''}</h1>
+          <h1 className="text-xl font-bold text-gray-900">KYC Details {name ? `- ${String(name)}` : ''}</h1>
           <p className="text-xs text-gray-500">Account ID: {accountId}</p>
         </div>
         {rawStatus !== undefined && <KycStatusBadge status={rawStatus} />}
@@ -206,7 +206,7 @@ function KycDetailContent() {
           <div className="lg:col-span-2 space-y-4">
             {images.length > 0 && (
               <div className="border border-gray-300 rounded-xl p-4">
-                <h3 className="font-semibold text-sm text-gray-900 mb-3">Dokumen</h3>
+                <h3 className="font-semibold text-sm text-gray-900 mb-3">Documents</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {images.map(([k, src]) => (
                     <button key={k} onClick={() => setPreviewImg(src)} className="text-left cursor-pointer group">
@@ -220,7 +220,7 @@ function KycDetailContent() {
             )}
 
             <div className="border border-gray-300 rounded-xl p-4">
-              <h3 className="font-semibold text-sm text-gray-900 mb-3">Data Pengajuan</h3>
+              <h3 className="font-semibold text-sm text-gray-900 mb-3">Submission Data</h3>
               <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3">
                 {fields.map(([k, v]) => (
                   <div key={k} className="border-b border-gray-100 pb-2">
@@ -234,7 +234,7 @@ function KycDetailContent() {
 
           {/* AKSI / STATUS TINDAKAN */}
           <div className="border border-gray-300 rounded-xl p-4 h-fit space-y-3">
-            <h3 className="font-semibold text-sm text-gray-900">Tindakan</h3>
+            <h3 className="font-semibold text-sm text-gray-900">Actions</h3>
 
             {isApproved ? (
                             <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4 text-center space-y-2">
@@ -244,9 +244,9 @@ function KycDetailContent() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-emerald-900">Pengajuan Telah Disetujui</p>
+                  <p className="text-xs font-bold text-emerald-900">Submission Approved</p>
                   <p className="text-[11px] text-emerald-700 mt-1 leading-relaxed">
-                    Berkas KYC akun ini telah disetujui. Aksi verifikasi ditutup dan tidak dapat diubah lagi.
+                    This account&apos;s KYC documents have been approved. Verification actions are closed and can no longer be modified.
                   </p>
                 </div>
               </div>
@@ -258,16 +258,16 @@ function KycDetailContent() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-rose-900">Pengajuan Telah Ditolak</p>
+                  <p className="text-xs font-bold text-rose-900">Submission Rejected</p>
                   <p className="text-[11px] text-rose-700 mt-1 leading-relaxed">
-                    Berkas KYC akun ini telah ditolak. Aksi review ditutup dan pemohon dapat mengajukan verifikasi baru.
+                    This account&apos;s KYC documents have been rejected. Review is closed and the applicant may submit a new verification request.
                   </p>
                 </div>
               </div>
             ) : (
                             <>
                 <label className="block text-xs text-gray-600">
-                  Role yang direview
+                  Role under review
                   <select
                     value={reviewRole}
                     onChange={(e) => setReviewRole(e.target.value as KycReviewRole)}
@@ -284,7 +284,7 @@ function KycDetailContent() {
                   disabled={submitting}
                   className="w-full bg-teal-500 hover:bg-teal-600 text-white py-2 rounded-lg text-sm font-semibold disabled:opacity-50 cursor-pointer transition-colors shadow-2xs"
                 >
-                  {submitting ? 'Memproses...' : 'Setujui'}
+                  {submitting ? 'Processing...' : 'Approve'}
                 </button>
 
                 {!showReject ? (
@@ -294,7 +294,7 @@ function KycDetailContent() {
                     disabled={submitting}
                     className="w-full border border-red-500 text-red-600 hover:bg-red-50 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 cursor-pointer transition-colors"
                   >
-                    Tolak
+                    Reject
                   </button>
                 ) : (
                   <div className="space-y-2">
@@ -302,11 +302,11 @@ function KycDetailContent() {
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                       rows={4}
-                      placeholder="Contoh: Foto KTP buram dan NIK tidak terbaca jelas. Mohon unggah ulang."
+                      placeholder="Example: ID card photo is blurry and NIK is unreadable. Please re-upload."
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-red-500"
                     />
                     <p className={`text-xs ${wordCount < 5 ? 'text-red-500 font-medium' : 'text-gray-500'}`}>
-                      {wordCount} kata (minimal 5)
+                      {wordCount} words (minimum 5)
                     </p>
                     <div className="flex gap-2">
                       <button
@@ -314,7 +314,7 @@ function KycDetailContent() {
                         onClick={() => { setShowReject(false); setReason(''); }}
                         className="flex-1 border border-gray-300 hover:bg-gray-50 py-2 rounded-lg text-sm text-gray-700 cursor-pointer"
                       >
-                        Batal
+                        Cancel
                       </button>
                       <button
                         type="button"
@@ -322,7 +322,7 @@ function KycDetailContent() {
                         disabled={submitting || wordCount < 5}
                         className="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg text-sm font-semibold disabled:opacity-50 cursor-pointer"
                       >
-                        {submitting ? 'Memproses...' : 'Kirim penolakan'}
+                        {submitting ? 'Processing...' : 'Submit rejection'}
                       </button>
                     </div>
                   </div>
@@ -349,7 +349,7 @@ export default function SupervisorKycDetailPage() {
       allowedRoles={['ADMIN_SPV', 'SUPERVISOR_ADMIN', 'C_LEVEL', 'CMO']}
       requiredPermission={PERMISSIONS.KYC_REVIEW}
     >
-      <Suspense fallback={<main className="p-6 text-sm text-gray-500">Memuat...</main>}>
+      <Suspense fallback={<main className="p-6 text-sm text-gray-500">Loading...</main>}>
         <KycDetailContent />
       </Suspense>
     </RoleGuard>

@@ -37,7 +37,7 @@ function formatDate(v?: string) {
   const d = new Date(v);
   return isNaN(d.getTime())
     ? v
-    : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    : d.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
@@ -78,7 +78,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
       setTotal(res.pagination?.total ?? 0);
       setTotalPages(res.pagination?.totalPages ?? 1);
     } catch (err: any) {
-      setError(err?.message || 'Gagal memuat daftar merchant');
+      setError(err?.message || 'Failed to load merchant list');
       setItems([]);
     } finally {
       setLoading(false);
@@ -98,7 +98,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
       const d = await merchantsApi.detail(businessId);
       setDetail(d);
     } catch (err: any) {
-      alert(err?.message || 'Gagal memuat detail merchant');
+      alert(err?.message || 'Failed to load merchant details');
     } finally {
       setLoadingDetail(false);
     }
@@ -108,7 +108,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
     if (!detail || updatingStatus || readOnly) return;
     const trimmedReason = reasonDetail.trim();
     if (!trimmedReason) {
-      setReasonError('Keterangan wajib diisi sebelum mengubah status merchant.');
+      setReasonError('A reason is required before changing merchant status.');
       return;
     }
     setReasonError(null);
@@ -122,7 +122,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
       setReasonDetail('');
       await loadMerchants();
     } catch (err: any) {
-      alert(err?.message || 'Gagal memperbarui status merchant');
+      alert(err?.message || 'Failed to update merchant status');
     } finally {
       setUpdatingStatus(false);
     }
@@ -130,14 +130,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
   const handleMoveToTrash = async () => {
     if (!detail || updatingStatus || readOnly) return;
-    if (!confirm(`Pindahkan "${detail.business_name}" ke Trash? (Disimpan 30 hari dan bisa dipulihkan.)`)) return;
+    if (!confirm(`Move "${detail.business_name}" to Trash? (Kept for 30 days and can be restored.)`)) return;
     setUpdatingStatus(true);
     try {
       await merchantsApi.softDelete(detail.business_id);
       setDetail(null);
       await loadMerchants();
     } catch (err: any) {
-      alert(err?.message || 'Gagal memindahkan merchant ke Trash');
+      alert(err?.message || 'Failed to move merchant to Trash');
     } finally {
       setUpdatingStatus(false);
     }
@@ -159,14 +159,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Cari nama merchant, handle, kota, atau pemilik..."
+            placeholder="Search merchant name, handle, city, or owner..."
             className="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
           />
           <button
             type="submit"
             className="px-3.5 py-2 bg-[#007A74] hover:bg-[#00615c] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shrink-0"
           >
-            Cari
+            Search
           </button>
         </form>
 
@@ -180,7 +180,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
               setPage(1);
             }}
             options={[
-              { value: 'all', label: 'Semua Status' },
+              { value: 'all', label: 'All Statuses' },
               { value: 'active', label: 'Active', dotClass: 'bg-emerald-500' },
               { value: 'draft', label: 'Draft', dotClass: 'bg-gray-400' },
               { value: 'suspended', label: 'Suspended', dotClass: 'bg-amber-500' },
@@ -197,7 +197,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
               setPage(1);
             }}
             options={[
-              { value: 'all', label: 'Semua Paket' },
+              { value: 'all', label: 'All Plans' },
               { value: 'free', label: 'Free' },
               { value: 'basic', label: 'Basic' },
               { value: 'premium', label: 'Premium' },
@@ -234,13 +234,13 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
             <thead className={ADMIN_TABLE_CLASSES.thead}>
               <tr>
                 <th className="px-4 py-3">Merchant</th>
-                <th className="px-3 py-3">Pemilik</th>
-                <th className="px-3 py-3">Lokasi</th>
-                <th className="px-3 py-3">Paket</th>
-                <th className="px-3 py-3">Produk</th>
+                <th className="px-3 py-3">Owner</th>
+                <th className="px-3 py-3">Location</th>
+                <th className="px-3 py-3">Plan</th>
+                <th className="px-3 py-3">Products</th>
                 <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Terdaftar</th>
-                <th className="px-4 py-3 text-right">Aksi</th>
+                <th className="px-3 py-3">Registered</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -249,7 +249,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
               ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-12 text-center text-gray-400">
-                    Tidak ada merchant terdaftar yang sesuai filter.
+                    No registered merchants match the selected filters.
                   </td>
                 </tr>
               ) : (
@@ -321,7 +321,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                         }}
                         className={ADMIN_TABLE_CLASSES.actionBtn}
                       >
-                        Detail
+                        Details
                       </button>
                     </td>
                   </tr>
@@ -343,7 +343,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
           >
             {loadingDetail ? (
               <div className="flex-1 flex items-center justify-center text-sm text-gray-500">
-                Memuat detail merchant...
+                Loading merchant details...
               </div>
             ) : detail ? (
               <>
@@ -368,7 +368,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 mt-0.5 truncate">
-                        @{detail.handle || detail.business_id} • {detail.store_type || 'Merchant'} • ★ {detail.average_rating.toFixed(1)} ({detail.review_count} ulasan)
+                        @{detail.handle || detail.business_id} • {detail.store_type || 'Merchant'} • ★ {detail.average_rating.toFixed(1)} ({detail.review_count} reviews)
                       </p>
                     </div>
                   </div>
@@ -384,11 +384,11 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                 {/* Tab Bar */}
                 <div className="px-5 pt-2.5 border-b border-gray-200 bg-gray-50/70 flex items-center gap-1 overflow-x-auto shrink-0">
                   {[
-                    { key: 'overview' as const, label: 'Ringkasan', count: null },
-                    { key: 'products' as const, label: 'Produk', count: detail.products?.length ?? detail.product_count ?? 0 },
-                    { key: 'posts' as const, label: 'Postingan', count: detail.posts?.length ?? detail.post_count ?? 0 },
-                    { key: 'reviews' as const, label: 'Ulasan', count: detail.reviews?.length ?? detail.review_count ?? 0 },
-                    { key: 'reports' as const, label: 'Laporan', count: detail.reports?.length ?? detail.report_count ?? 0 },
+                    { key: 'overview' as const, label: 'Overview', count: null },
+                    { key: 'products' as const, label: 'Products', count: detail.products?.length ?? detail.product_count ?? 0 },
+                    { key: 'posts' as const, label: 'Posts', count: detail.posts?.length ?? detail.post_count ?? 0 },
+                    { key: 'reviews' as const, label: 'Reviews', count: detail.reviews?.length ?? detail.review_count ?? 0 },
+                    { key: 'reports' as const, label: 'Reports', count: detail.reports?.length ?? detail.report_count ?? 0 },
                   ].map((tab) => (
                     <button
                       key={tab.key}
@@ -422,19 +422,19 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                     <>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3">
-                          <span className="text-gray-400 block mb-0.5">Pemilik</span>
+                          <span className="text-gray-400 block mb-0.5">Owner</span>
                           <span className="font-semibold text-gray-900 block">{detail.owner?.name}</span>
                           <span className="text-[11px] text-gray-500 block break-all">
                             {detail.owner?.email || detail.owner?.phone || '-'}
                           </span>
                         </div>
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3">
-                          <span className="text-gray-400 block mb-0.5">Kontak Toko</span>
+                          <span className="text-gray-400 block mb-0.5">Store Contact</span>
                           <span className="font-semibold text-gray-900 block">{detail.phone_contact || '-'}</span>
                           <span className="text-[11px] text-gray-500 block">WA: {detail.whatsapp_contact || '-'}</span>
                         </div>
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3">
-                          <span className="text-gray-400 block mb-0.5">Lokasi &amp; Verifikasi</span>
+                          <span className="text-gray-400 block mb-0.5">Location &amp; Verification</span>
                           <span className="font-semibold text-gray-900 block">
                             {[detail.city, detail.province].filter(Boolean).join(', ') || '-'}
                           </span>
@@ -443,21 +443,21 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                           </span>
                         </div>
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3">
-                          <span className="text-gray-400 block mb-0.5">Ringkasan Konten</span>
+                          <span className="text-gray-400 block mb-0.5">Content Summary</span>
                           <span className="font-semibold text-gray-900 block">
-                            {detail.products?.length ?? detail.product_count} Produk • {detail.posts?.length ?? 0} Postingan
+                            {detail.products?.length ?? detail.product_count} Products • {detail.posts?.length ?? 0} Posts
                           </span>
                           <span className="text-[11px] text-gray-500 block">
-                            {detail.reviews?.length ?? detail.review_count} Ulasan • {detail.reports?.length ?? detail.report_count} Laporan
+                            {detail.reviews?.length ?? detail.review_count} Reviews • {detail.reports?.length ?? detail.report_count} Reports
                           </span>
                         </div>
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3">
-                          <span className="text-gray-400 block mb-0.5">Sosial Media</span>
+                          <span className="text-gray-400 block mb-0.5">Social Media</span>
                           <span className="text-[11px] text-gray-700 block truncate">IG: {detail.social_instagram || '-'}</span>
                           <span className="text-[11px] text-gray-700 block truncate">TikTok: {detail.social_tiktok || '-'}</span>
                         </div>
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3">
-                          <span className="text-gray-400 block mb-0.5">Terdaftar</span>
+                          <span className="text-gray-400 block mb-0.5">Registered</span>
                           <span className="font-semibold text-gray-900 block">{formatDate(detail.created_at)}</span>
                           <span className="text-[11px] text-gray-500 block font-mono">{detail.business_id}</span>
                         </div>
@@ -465,14 +465,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
                       {detail.address_detail && (
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 text-xs">
-                          <span className="text-gray-400 block mb-1">Alamat Lengkap</span>
+                          <span className="text-gray-400 block mb-1">Full Address</span>
                           <p className="text-gray-800">{detail.address_detail}</p>
                         </div>
                       )}
 
                       {detail.business_details && (
                         <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 text-xs">
-                          <span className="text-gray-400 block mb-1">Deskripsi Toko</span>
+                          <span className="text-gray-400 block mb-1">Store Description</span>
                           <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">{detail.business_details}</p>
                         </div>
                       )}
@@ -480,7 +480,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                       {!readOnly && (
                         <div className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5">
                           <label className="text-xs font-semibold text-gray-700 block">
-                            Ubah Status &amp; Alasan Perubahan <span className="text-rose-500">*</span>
+                            Change Status &amp; Reason <span className="text-rose-500">*</span>
                           </label>
                           <div>
                             <input
@@ -491,7 +491,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 setReasonDetail(e.target.value);
                                 if (reasonError && e.target.value.trim()) setReasonError(null);
                               }}
-                              placeholder="Tulis alasan perubahan status untuk merchant..."
+                              placeholder="Enter reason for merchant status change..."
                               className={`w-full px-3 py-2 text-xs border rounded-lg focus:outline-none ${
                                 reasonError
                                   ? 'border-rose-400 focus:border-rose-500'
@@ -510,7 +510,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 onClick={() => handleUpdateStatus('active')}
                                 className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
                               >
-                                {detail.status === 'banned' ? 'Cabut Ban & Aktifkan' : 'Aktifkan'}
+                                {detail.status === 'banned' ? 'Lift Ban & Activate' : 'Activate'}
                               </button>
                             )}
                             {detail.status !== 'suspended' && detail.status !== 'banned' && (
@@ -530,12 +530,12 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 onClick={() => handleUpdateStatus('banned')}
                                 className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
                               >
-                                Ban Permanen
+                                Permanent Ban
                               </button>
                             )}
                             {detail.status === 'banned' && !isCLevelUser && (
                               <p className="text-[11px] text-amber-700">
-                                Merchant sedang dalam status Ban. Ajukan pencabutan ban melalui menu <strong>Banned</strong>.
+                                This merchant is currently banned. Submit an unban request via the <strong>Banned</strong> menu.
                               </p>
                             )}
                           </div>
@@ -548,7 +548,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                     <div className="h-full space-y-3">
                       {!detail.products || detail.products.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
-                          Merchant ini belum memiliki produk.
+                          This merchant has no products yet.
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -586,14 +586,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                           : 'bg-gray-100 text-gray-600'
                                     }`}
                                   >
-                                    {p.is_deleted ? 'Dihapus' : p.is_active ? 'Aktif' : 'Nonaktif'}
+                                    {p.is_deleted ? 'Deleted' : p.is_active ? 'Active' : 'Inactive'}
                                   </span>
                                 </div>
                                 <p className="font-semibold text-teal-700">
                                   Rp {p.price.toLocaleString('id-ID')}
                                   {p.discount > 0 && (
                                     <span className="ml-1.5 text-[10px] text-amber-600 font-medium">
-                                      (Diskon {p.discount}%)
+                                      ({p.discount}% off)
                                     </span>
                                   )}
                                 </p>
@@ -601,9 +601,9 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                   <p className="text-[11px] text-gray-500 line-clamp-2">{p.product_description}</p>
                                 )}
                                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-gray-400 pt-0.5">
-                                  <span>Stok: {p.stock_quantity != null ? p.stock_quantity : p.stock_type || '-'}</span>
-                                  <span>• Terjual: {p.sold_count}</span>
-                                  <span>• Dilihat: {p.view_count}</span>
+                                  <span>Stock: {p.stock_quantity != null ? p.stock_quantity : p.stock_type || '-'}</span>
+                                  <span>• Sold: {p.sold_count}</span>
+                                  <span>• Views: {p.view_count}</span>
                                   <span>• ★ {p.average_rating.toFixed(1)}</span>
                                 </div>
                               </div>
@@ -618,7 +618,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                     <div className="h-full space-y-3">
                       {!detail.posts || detail.posts.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
-                          Merchant ini belum memiliki postingan.
+                          This merchant has no posts yet.
                         </div>
                       ) : (
                         detail.posts.map((post) => (
@@ -633,14 +633,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 </span>
                                 {post.is_promotion && (
                                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-                                    Promosi
+                                    Promotion
                                   </span>
                                 )}
                               </div>
                               <span className="text-[11px] text-gray-400">{formatDate(post.created_at)}</span>
                             </div>
                             <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
-                              {post.content || '(Tanpa caption)'}
+                              {post.content || '(No caption)'}
                             </p>
                             {post.images && post.images.length > 0 && (
                               <div className="flex flex-wrap gap-2">
@@ -663,12 +663,12 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 rel="noreferrer"
                                 className="inline-block text-[11px] font-semibold text-teal-700 hover:underline"
                               >
-                                Lihat Video Postingan ↗
+                                View Post Video ↗
                               </a>
                             )}
                             <div className="text-[11px] text-gray-400 pt-1 border-t border-gray-100 flex items-center gap-3">
-                              <span>{post.like_count} Suka</span>
-                              <span>• {post.comment_count} Komentar</span>
+                              <span>{post.like_count} Likes</span>
+                              <span>• {post.comment_count} Comments</span>
                             </div>
                           </div>
                         ))
@@ -680,7 +680,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                     <div className="h-full space-y-3">
                       {!detail.reviews || detail.reviews.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
-                          Belum ada ulasan untuk merchant atau produknya.
+                          No reviews yet for this merchant or its products.
                         </div>
                       ) : (
                         detail.reviews.map((rv) => (
@@ -694,8 +694,8 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                 <span className="text-amber-500 font-bold">★ {rv.rating}</span>
                                 <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">
                                   {rv.review_type === 'product'
-                                    ? `Produk: ${rv.product_name || rv.product_id}`
-                                    : 'Ulasan Toko'}
+                                    ? `Product: ${rv.product_name || rv.product_id}`
+                                    : 'Store Review'}
                                 </span>
                               </div>
                               <span className="text-[11px] text-gray-400 shrink-0">{formatDate(rv.created_at)}</span>
@@ -710,14 +710,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                     onClick={() => setPreviewImg(url)}
                                     className="w-16 h-16 rounded-lg overflow-hidden border border-gray-200 hover:border-teal-400 cursor-pointer"
                                   >
-                                    <img src={url} alt={`Ulasan ${idx + 1}`} className="w-full h-full object-cover" />
+                                    <img src={url} alt={`Review ${idx + 1}`} className="w-full h-full object-cover" />
                                   </button>
                                 ))}
                               </div>
                             )}
                             {rv.reply_comment && (
                               <div className="bg-teal-50/70 border border-teal-200/70 rounded-lg p-2.5 text-[11px] text-gray-700">
-                                <span className="font-semibold text-teal-800 block mb-0.5">Balasan Merchant:</span>
+                                <span className="font-semibold text-teal-800 block mb-0.5">Merchant Reply:</span>
                                 {rv.reply_comment}
                               </div>
                             )}
@@ -731,7 +731,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                     <div className="h-full space-y-3">
                       {!detail.reports || detail.reports.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
-                          Tidak ada riwayat laporan untuk merchant ini.
+                          No report history for this merchant.
                         </div>
                       ) : (
                         detail.reports.map((rp) => (
@@ -753,14 +753,14 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                               </div>
                               <span className="text-[11px] text-gray-400">{formatDate(rp.created_at)}</span>
                             </div>
-                            <p className="font-semibold text-gray-900">Alasan: {rp.reason}</p>
+                            <p className="font-semibold text-gray-900">Reason: {rp.reason}</p>
                             {rp.description && (
                               <p className="text-gray-700 whitespace-pre-wrap">{rp.description}</p>
                             )}
-                            <p className="text-[11px] text-gray-500">Pelapor: {rp.reporter_name}</p>
+                            <p className="text-[11px] text-gray-500">Reporter: {rp.reporter_name}</p>
                             {rp.admin_note && (
                               <div className="bg-teal-50/70 border border-teal-200/70 rounded-lg p-2.5 text-[11px] text-gray-700 whitespace-pre-wrap">
-                                <span className="font-semibold text-teal-800 block mb-0.5">Keterangan Penanganan:</span>
+                                <span className="font-semibold text-teal-800 block mb-0.5">Handling Note:</span>
                                 {rp.admin_note}
                               </div>
                             )}
@@ -792,7 +792,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
             </button>
             <img
               src={previewImg}
-              alt="Pratinjau"
+              alt="Preview"
               className="max-h-[82vh] max-w-full rounded-xl object-contain bg-white"
             />
           </div>

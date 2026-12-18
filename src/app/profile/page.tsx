@@ -302,7 +302,7 @@ export default function TeamProfilePage() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) {
-        throw new Error(json.message || "Gagal mengunggah gambar.");
+        throw new Error(json.message || "Failed to upload image.");
       }
       if (json.data) {
         setProfile((prev) => ({ ...prev, ...json.data }));
@@ -311,11 +311,11 @@ export default function TeamProfilePage() {
       setFeedback({
         type: "success",
         text: isAvatar
-          ? "Foto profil internal berhasil dipotong dan diunggah!"
-          : "Gambar tampilan web (/team) berhasil dipotong (4:5) dan diunggah!",
+          ? "Internal profile photo cropped and uploaded successfully!"
+          : "Public web image (/team) cropped (4:5) and uploaded successfully!",
       });
     } catch (err: any) {
-      setFeedback({ type: "error", text: err?.message || "Gagal mengunggah gambar." });
+      setFeedback({ type: "error", text: err?.message || "Failed to upload image." });
     } finally {
       if (isAvatar) setUploadingAvatar(false);
       else setUploadingTeamPhoto(false);
@@ -352,7 +352,7 @@ export default function TeamProfilePage() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) {
-        throw new Error(json.message || "Gagal menyimpan profil.");
+        throw new Error(json.message || "Failed to save profile.");
       }
       if (json.data) {
         setProfile((prev) => ({ ...prev, ...json.data }));
@@ -361,11 +361,11 @@ export default function TeamProfilePage() {
       setFeedback({
         type: "success",
         text: canPublishToTeam
-          ? "Data profil berhasil disimpan dan disinkronkan ke halaman /team!"
-          : "Data profil internal Anda berhasil disimpan.",
+          ? "Profile saved and synced to the /team page!"
+          : "Your internal profile details have been saved.",
       });
     } catch (err: any) {
-      setFeedback({ type: "error", text: err?.message || "Terjadi kesalahan saat menyimpan profil." });
+      setFeedback({ type: "error", text: err?.message || "An error occurred while saving your profile." });
     } finally {
       setSaving(false);
     }
@@ -433,13 +433,13 @@ export default function TeamProfilePage() {
         </Link>
         <Link
           href="/profile?from=ceo"
-          aria-label="Profil Saya"
+          aria-label="My Profile"
           className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
         >
           <UserCircle className="h-5 w-5" />
-          <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+          <span className="text-[10px] font-medium leading-none md:hidden">Profile</span>
           <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
-            Profil Saya
+            My Profile
           </span>
         </Link>
       </nav>
@@ -541,13 +541,13 @@ export default function TeamProfilePage() {
           )}
           <Link
             href="/profile"
-            aria-label="Profil"
+            aria-label="Profile"
             className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
           >
             <UserCircle className="h-5 w-5" />
-            <span className="text-[10px] font-medium leading-none md:hidden">Profil</span>
+            <span className="text-[10px] font-medium leading-none md:hidden">Profile</span>
             <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
-              Profil Saya
+              My Profile
             </span>
           </Link>
         </nav>
@@ -564,14 +564,14 @@ export default function TeamProfilePage() {
         <div className="max-w-7xl mx-auto">
           <OperationalTopBar
             activeTab={activeTopBarTab}
-            name={profile.name || "Anggota Tim"}
+            name={profile.name || "Team Member"}
             role={profile.jobTitle || profile.roleLabel || profile.role}
             avatarUrl={profile.avatarUrl}
             onLogout={() => logoutUser()}
           />
 
           <div className="px-3 sm:px-4 mt-2 max-w-4xl mx-auto">
-            {/* Form Manajemen Data Diri */}
+            {/* Personal Data Management Form */}
             <form
               onSubmit={handleSave}
               className="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-5"
@@ -579,19 +579,19 @@ export default function TeamProfilePage() {
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-4">
                 <div className="min-w-0 flex-1">
                   <h1 className="text-lg sm:text-xl font-bold text-gray-900">
-                    {canPublishToTeam ? "Manajemen Profil Web Tim" : "Profil Saya (Internal)"}
+                    {canPublishToTeam ? "Team Web Profile Management" : "My Profile (Internal)"}
                   </h1>
                   <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
                     {canPublishToTeam ? (
                       <>
-                        Kelola profil internal &amp; tampilan publik Anda di{" "}
+                        Manage your internal profile &amp; public appearance on{" "}
                         <Link href="/team" target="_blank" className="text-teal-600 font-semibold hover:underline">
                           /team
                         </Link>
                         .
                       </>
                     ) : (
-                      "Kelola data diri akun internal Anda (tidak ditampilkan di /team)."
+                      "Manage your internal account details (not displayed on /team)."
                     )}
                   </p>
                 </div>
@@ -603,7 +603,7 @@ export default function TeamProfilePage() {
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-lg transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>Lihat Halaman Team</span>
+                      <span>View Team Page</span>
                     </Link>
                   )}
                 </div>
@@ -622,22 +622,22 @@ export default function TeamProfilePage() {
                 </div>
               )}
 
-              {/* Foto Profil Akun (Internal / Topbar) - 1:1 Crop */}
+              {/* Account Profile Photo (Internal / Topbar) - 1:1 Crop */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-gray-50 border border-gray-200/80">
                 <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
                   <img
                     src={previewAvatar}
-                    alt={profile.name || "Foto Profil"}
+                    alt={profile.name || "Profile Photo"}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="space-y-2 flex-1">
                   <div>
                     <p className="text-xs font-semibold text-gray-800">
-                      Foto Profil Akun
+                      Account Profile Photo
                     </p>
                     <p className="text-[11px] text-gray-500">
-                      Rasio 1:1 (400×400 px) untuk avatar dashboard internal.
+                      1:1 ratio (400×400 px) for your internal dashboard avatar.
                     </p>
                   </div>
                   <div>
@@ -659,17 +659,17 @@ export default function TeamProfilePage() {
                       ) : (
                         <Camera className="w-3.5 h-3.5 text-teal-600" />
                       )}
-                      <span>{uploadingAvatar ? "Mengunggah..." : "Upload & Crop Foto"}</span>
+                      <span>{uploadingAvatar ? "Uploading..." : "Upload & Crop Photo"}</span>
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Info Dasar (Semua Role) */}
+              {/* Basic Info (All Roles) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Nama Lengkap *
+                    Full Name *
                   </label>
                   <div className="relative">
                     <UserIcon className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -678,7 +678,7 @@ export default function TeamProfilePage() {
                       required
                       value={profile.name}
                       onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-                      placeholder="Contoh: Budi Santoso"
+                      placeholder="e.g., Budi Santoso"
                       className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
@@ -686,7 +686,7 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    {canPublishToTeam ? "Jabatan Akun (Internal)" : "Peran di ToenToen"}
+                    {canPublishToTeam ? "Account Title (Internal)" : "Role at ToenToen"}
                   </label>
                   <div className="relative">
                     <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -695,7 +695,7 @@ export default function TeamProfilePage() {
                       disabled={canPublishToTeam}
                       value={canPublishToTeam ? (profile.jobTitle || profile.roleLabel) : profile.jobTitle}
                       onChange={(e) => setProfile({ ...profile, jobTitle: e.target.value })}
-                      placeholder={profile.roleLabel || "Contoh: Customer Support Specialist"}
+                      placeholder={profile.roleLabel || "e.g., Customer Support Specialist"}
                       className={`w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500 ${
                         canPublishToTeam ? "bg-gray-100 text-gray-500 cursor-not-allowed" : ""
                       }`}
@@ -705,7 +705,7 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Nomor HP / WhatsApp
+                    Phone / WhatsApp Number
                   </label>
                   <div className="relative">
                     <Phone className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -721,7 +721,7 @@ export default function TeamProfilePage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Alamat / Domisili
+                    Address / Location
                   </label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -729,7 +729,7 @@ export default function TeamProfilePage() {
                       type="text"
                       value={profile.address}
                       onChange={(e) => setProfile({ ...profile, address: e.target.value })}
-                      placeholder="Jakarta Selatan"
+                      placeholder="South Jakarta"
                       className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
@@ -740,28 +740,28 @@ export default function TeamProfilePage() {
                 <div className="rounded-xl bg-gray-50 border border-gray-200/80 p-3.5 flex items-center gap-3 text-xs text-gray-600">
                   <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
                   <div>
-                    <span className="font-semibold text-gray-800">Akun Internal:</span>{" "}
+                    <span className="font-semibold text-gray-800">Internal Account:</span>{" "}
                     Email <span className="font-mono">{profile.email || "-"}</span> • Role{" "}
                     <span className="font-semibold">{profile.roleLabel || profile.role}</span>
                   </div>
                 </div>
               )}
 
-              {/* Bagian Khusus Halaman /team (Hanya untuk Business/IT/Design/QA/Leadership) */}
+              {/* Public /team Page Section (Business/IT/Design/QA/Leadership only) */}
               {canPublishToTeam && (
                 <div className="border-t border-gray-100 pt-5 space-y-4">
                   <div className="flex items-center gap-2">
                     <ImageIcon className="w-4 h-4 text-teal-600" />
                     <h2 className="text-sm font-bold text-gray-900">
-                      Tampilan Publik Website (/team)
+                      Public Website Appearance (/team)
                     </h2>
                   </div>
 
-                  {/* Live Preview Identik dengan Tampilan /team (tepat di bawah title) */}
+                  {/* Live Preview Identical to /team View */}
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-500">
                       <Eye className="w-3.5 h-3.5 text-teal-600" />
-                      <span>Preview Tampilan di /team</span>
+                      <span>Live Preview on /team</span>
                     </div>
 
                     <div className="relative overflow-hidden rounded-2xl bg-[#0d4f47] p-5 sm:p-6 text-white shadow-lg border border-white/10">
@@ -800,15 +800,15 @@ export default function TeamProfilePage() {
                           </div>
 
                           <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-1 tracking-tight">
-                            {profile.name || "Nama Lengkap"}
+                            {profile.name || "Full Name"}
                           </h3>
                           <p className="text-sm font-semibold text-[#5fd9c4] mb-3">
-                            {profile.teamJobTitle || profile.jobTitle || profile.roleLabel || "Jabatan"}
+                            {profile.teamJobTitle || profile.jobTitle || profile.roleLabel || "Job Title"}
                           </p>
 
                           <blockquote className="rounded-xl bg-white/10 p-3.5 border-l-4 border-[#00c2a8] mb-4 backdrop-blur-xs text-left">
                             <p className="text-xs italic text-teal-100 leading-relaxed whitespace-pre-line">
-                              {profile.bio || "Bio / kutipan Anda akan tampil di sini."}
+                              {profile.bio || "Your bio / quote will appear here."}
                             </p>
                           </blockquote>
 
@@ -821,7 +821,7 @@ export default function TeamProfilePage() {
                                 className="inline-flex items-center gap-2 rounded-full bg-[#00c2a8] px-4 py-1.5 text-xs font-bold text-white shadow-md hover:bg-[#00a892] transition-colors"
                               >
                                 <LinkedInIcon className="w-3.5 h-3.5" />
-                                <span>Profil LinkedIn</span>
+                                <span>LinkedIn Profile</span>
                               </a>
                             </div>
                           )}
@@ -830,7 +830,7 @@ export default function TeamProfilePage() {
                     </div>
                   </div>
 
-                  {/* Gambar Tampilan Web (/team) - Fixed 4:5 (600x750) Crop */}
+                  {/* Web Display Image (/team) - Fixed 4:5 (600x750) Crop */}
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-xl bg-teal-50/40 border border-teal-200/70">
                     <div
                       className="rounded-xl overflow-hidden bg-gray-200 border border-teal-200 shrink-0"
@@ -838,17 +838,17 @@ export default function TeamProfilePage() {
                     >
                       <img
                         src={previewTeamPhoto}
-                        alt={profile.name || "Foto Team"}
+                        alt={profile.name || "Team Photo"}
                         className="w-full h-full object-cover"
                       />
                     </div>
                     <div className="space-y-2 flex-1">
                       <div>
                         <p className="text-xs font-semibold text-gray-800">
-                          Foto Halaman Team (/team)
+                          Team Page Photo (/team)
                         </p>
                         <p className="text-[11px] text-gray-500">
-                          Rasio 4:5 (600×750 px) untuk kartu profil publik.
+                          4:5 ratio (600×750 px) for the public profile card.
                         </p>
                       </div>
                       <div>
@@ -870,7 +870,7 @@ export default function TeamProfilePage() {
                           ) : (
                             <Camera className="w-3.5 h-3.5 text-teal-600" />
                           )}
-                          <span>{uploadingTeamPhoto ? "Mengunggah..." : "Upload & Crop Foto"}</span>
+                          <span>{uploadingTeamPhoto ? "Uploading..." : "Upload & Crop Photo"}</span>
                         </button>
                       </div>
                     </div>
@@ -879,7 +879,7 @@ export default function TeamProfilePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                        Jabatan / Role di Web (/team) *
+                        Public Title / Role (/team) *
                       </label>
                       <div className="relative">
                         <Briefcase className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
@@ -888,14 +888,14 @@ export default function TeamProfilePage() {
                           required
                           value={profile.teamJobTitle}
                           onChange={(e) => setProfile({ ...profile, teamJobTitle: e.target.value })}
-                          placeholder="Contoh: Founder & CEO / Partnership Lead / Fullstack Developer"
+                          placeholder="e.g., Founder & CEO / Partnership Lead / Fullstack Developer"
                           className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                         />
                       </div>
                     </div>
 
                     <CustomSelect
-                      label="Divisi di Halaman Team"
+                      label="Team Page Division"
                       value={profile.division}
                       onChange={(val) => setProfile({ ...profile, division: val })}
                       options={DIVISIONS.map((div) => ({
@@ -906,7 +906,7 @@ export default function TeamProfilePage() {
 
                     <div>
                       <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                        URL Profil LinkedIn
+                        LinkedIn Profile URL
                       </label>
                       <div className="relative">
                         <LinkedInIcon className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
@@ -923,13 +923,13 @@ export default function TeamProfilePage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                      Bio / Kutipan Bebas
+                      Bio / Quote
                     </label>
                     <textarea
                       rows={4}
                       value={profile.bio}
                       onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                      placeholder="Tulis bio atau kutipan singkat yang ingin ditampilkan pada profil Anda di /team..."
+                      placeholder="Write a short bio or quote to display on your /team profile..."
                       className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
                   </div>
@@ -946,12 +946,12 @@ export default function TeamProfilePage() {
                       className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-gray-300"
                     />
                     <span className="text-xs sm:text-sm font-medium text-gray-700">
-                      Tampilkan profil saya di halaman publik <strong>/team</strong>
+                      Show my profile on the public <strong>/team</strong> page
                     </span>
                   </label>
                 ) : (
                   <span className="text-xs text-gray-400">
-                    Data tersimpan aman untuk sistem internal ToenToen.
+                    Your details are securely saved for ToenToen internal systems.
                   </span>
                 )}
 
@@ -961,7 +961,7 @@ export default function TeamProfilePage() {
                   className="inline-flex items-center gap-2 bg-[#00c2a8] hover:bg-[#00aa93] disabled:opacity-60 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  <span>{saving ? "Menyimpan..." : "Simpan Profil"}</span>
+                  <span>{saving ? "Saving..." : "Save Profile"}</span>
                 </button>
               </div>
             </form>
@@ -969,7 +969,7 @@ export default function TeamProfilePage() {
         </div>
       </div>
 
-      {/* Modal Crop Gambar Ukuran Terkunci */}
+      {/* Fixed-Size Image Crop Modal */}
       <ImageCropModal
         isOpen={cropState.isOpen}
         imageSrc={cropState.imageSrc}
@@ -978,8 +978,8 @@ export default function TeamProfilePage() {
         outputHeight={cropState.target === "avatar" ? 400 : 750}
         title={
           cropState.target === "avatar"
-            ? "Potong Foto Profil (1:1)"
-            : "Potong Gambar Tampilan Web /team (4:5)"
+            ? "Crop Profile Photo (1:1)"
+            : "Crop /team Web Photo (4:5)"
         }
         onClose={closeCropModal}
         onCropComplete={handleCroppedUpload}

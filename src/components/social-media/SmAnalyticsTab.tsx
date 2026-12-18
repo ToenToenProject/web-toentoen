@@ -136,7 +136,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
   const formatShortDate = (iso: string) => {
     const dt = new Date(`${iso}T00:00:00`);
     if (Number.isNaN(dt.getTime())) return iso;
-    return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    return dt.toLocaleDateString("en-US", { day: "numeric", month: "short" });
   };
 
   const contentRows = [
@@ -226,7 +226,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         </div>
 
         <span className="text-[11px] text-gray-500 font-medium">
-          Data analitik ditampilkan terpisah per platform (tidak digabung).
+          Analytics data is displayed separately per platform (not combined).
         </span>
       </div>
 
@@ -236,22 +236,22 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
               {selectedPlatform === "instagram"
-                ? "IG VIEWS (30 HARI)"
+                ? "IG VIEWS (30 DAYS)"
                 : selectedPlatform === "facebook"
-                ? "FB IMPRESSIONS / VIEWS (30 HARI)"
-                : "TIKTOK VIDEO VIEWS (30 HARI)"}
+                ? "FB IMPRESSIONS / VIEWS (30 DAYS)"
+                : "TIKTOK VIDEO VIEWS (30 DAYS)"}
             </span>
             <span className="w-2 h-2 rounded-full bg-[#00A896]" />
           </div>
           <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums mt-1">
-            {totalViews.toLocaleString("id-ID")}
+            {totalViews.toLocaleString("en-US")}
           </div>
           <span className="text-xs text-gray-500 block mt-1">
             {selectedPlatform === "instagram"
-              ? "Total tayangan Story, Post, & Reels 30 hari"
+              ? "Total Story, Post, & Reels views in the last 30 days"
               : selectedPlatform === "facebook"
-              ? "Total tayangan / impresi Halaman Facebook 30 hari"
-              : "Total tayangan video yang dipublish 30 hari"}
+              ? "Total Facebook Page views / impressions in the last 30 days"
+              : "Total views on videos published in the last 30 days"}
           </span>
         </div>
 
@@ -259,30 +259,30 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
           <div className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                {selectedPlatform === "instagram" ? "IG UNIQUE VIEWERS (30 HARI)" : "FB UNIQUE VIEWERS (30 HARI)"}
+                {selectedPlatform === "instagram" ? "IG UNIQUE VIEWERS (30 DAYS)" : "FB UNIQUE VIEWERS (30 DAYS)"}
               </span>
               <span className="w-2 h-2 rounded-full bg-indigo-500" />
             </div>
             <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums mt-1">
-              {uniqueViewers.toLocaleString("id-ID")}
+              {uniqueViewers.toLocaleString("en-US")}
             </div>
             <span className="text-xs text-gray-500 block mt-1">
-              Akun unik (Reach) dalam 30 hari terakhir
+              Unique accounts reached in the last 30 days
             </span>
           </div>
         ) : (
           <div className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                TIKTOK LIKES &amp; VIDEO
+                TIKTOK LIKES &amp; VIDEOS
               </span>
               <span className="w-2 h-2 rounded-full bg-rose-500" />
             </div>
             <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums mt-1">
-              {(activeData.likesCount || 0).toLocaleString("id-ID")}
+              {(activeData.likesCount || 0).toLocaleString("en-US")}
             </div>
             <span className="text-xs text-gray-500 block mt-1">
-              Dari {(activeData.videoCount || 0).toLocaleString("id-ID")} total video di akun
+              Across {(activeData.videoCount || 0).toLocaleString("en-US")} total videos on account
             </span>
           </div>
         )}
@@ -292,7 +292,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
             FOLLOWERS ({selectedPlatform === "instagram" ? "INSTAGRAM" : selectedPlatform === "facebook" ? "FACEBOOK" : "TIKTOK"})
           </span>
           <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums mt-1">
-            {(activeData.followers || 0).toLocaleString("id-ID")}
+            {(activeData.followers || 0).toLocaleString("en-US")}
           </div>
           <span
             className={`text-xs font-semibold block mt-1 ${
@@ -300,7 +300,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
             }`}
           >
             {(activeData.followerGrowthPct || 0) >= 0 ? "+" : ""}
-            {activeData.followerGrowthPct || 0}% pertumbuhan (30 hari)
+            {activeData.followerGrowthPct || 0}% growth (30 days)
           </span>
         </div>
       </div>
@@ -310,15 +310,15 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h3 className="text-sm font-bold text-gray-900">
-              Grafik Garis Koordinat — {selectedPlatform === "instagram" ? "Instagram" : selectedPlatform === "facebook" ? "Facebook" : "TikTok"}
+              Coordinate Line Chart — {selectedPlatform === "instagram" ? "Instagram" : selectedPlatform === "facebook" ? "Facebook" : "TikTok"}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
               {activeData.insightsSyncedAt
-                ? `Terakhir disinkronkan: ${new Date(activeData.insightsSyncedAt).toLocaleString("id-ID", {
+                ? `Last synced: ${new Date(activeData.insightsSyncedAt).toLocaleString("en-US", {
                     dateStyle: "medium",
                     timeStyle: "short",
                   })}`
-                : "Sumbu X = Tanggal, Sumbu Y = Jumlah Views / Viewers"}
+                : "X-Axis = Date, Y-Axis = Views / Viewers"}
             </p>
           </div>
 
@@ -351,12 +351,12 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         {daily.length === 0 ? (
           <div className="py-12 text-center border border-dashed border-gray-200 rounded-xl bg-gray-50/60">
             <p className="text-xs font-semibold text-gray-600">
-              Belum ada data koordinat harian untuk {selectedPlatform === "instagram" ? "Instagram" : selectedPlatform === "facebook" ? "Facebook" : "TikTok"}.
+              No daily coordinate data yet for {selectedPlatform === "instagram" ? "Instagram" : selectedPlatform === "facebook" ? "Facebook" : "TikTok"}.
             </p>
             <p className="text-[11px] text-gray-400 mt-1">
               {selectedPlatform === "tiktok"
-                ? "Pastikan scope user.info.stats & video.list aktif di TikTok Developer Portal, lalu klik Sync Insights."
-                : "Klik tombol Sync Insights untuk menarik data views & viewers harian 30 hari terakhir."}
+                ? "Ensure user.info.stats & video.list scopes are active in TikTok Developer Portal, then click Sync Insights."
+                : "Click Sync Insights to fetch daily views & viewers data for the last 30 days."}
             </p>
             {onSync && (
               <button
@@ -365,7 +365,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                 onClick={onSync}
                 className="mt-3 px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-60 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
               >
-                {syncing ? "Menyinkronkan..." : "Sync Insights Sekarang"}
+                {syncing ? "Syncing..." : "Sync Insights Now"}
               </button>
             )}
           </div>
@@ -376,23 +376,23 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
               {hoveredItem ? (
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="font-bold text-gray-800">
-                    Koordinat ({formatShortDate(hoveredItem.date)})
+                    Point ({formatShortDate(hoveredItem.date)})
                   </span>
                   {(effectiveSeries === "both" || effectiveSeries === "views") && (
                     <span className="text-[#00A896] font-semibold">
-                      Y (Views): {hoveredItem.views.toLocaleString("id-ID")}
+                      Y (Views): {hoveredItem.views.toLocaleString("en-US")}
                     </span>
                   )}
                   {(selectedPlatform === "instagram" || selectedPlatform === "facebook") &&
                     (effectiveSeries === "both" || effectiveSeries === "viewers") && (
                       <span className="text-indigo-600 font-semibold">
-                        Y (Viewers): {hoveredItem.viewers.toLocaleString("id-ID")}
+                        Y (Viewers): {hoveredItem.viewers.toLocaleString("en-US")}
                       </span>
                     )}
                 </div>
               ) : (
                 <span className="text-gray-500">
-                  Arahkan kursor ke titik koordinat pada grafik untuk melihat detail nilai (X, Y).
+                  Hover over any data point on the chart to inspect (X, Y) values.
                 </span>
               )}
               <div className="flex items-center gap-3 text-[11px] font-semibold">
@@ -507,7 +507,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                   textAnchor="middle"
                   className="fill-gray-400 text-[10px] font-semibold"
                 >
-                  Tanggal (Sumbu X)
+                  Date (X-Axis)
                 </text>
 
                 {/* Coordinate Lines */}
@@ -608,10 +608,10 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
         <div className="bg-white rounded-xl border border-gray-200/90 p-5 shadow-2xs">
           <div className="mb-4">
             <h3 className="text-sm font-bold text-gray-900">
-              Views berdasarkan Tipe Konten (Instagram)
+              Views by Content Type (Instagram)
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Distribusi tayangan 30 hari terakhir (Stories, Posts, Reels, Live)
+              30-day view distribution (Stories, Posts, Reels, Live)
             </p>
           </div>
 
@@ -623,7 +623,7 @@ export const SmAnalyticsTab: React.FC<SmAnalyticsTabProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-gray-700">{row.label}</span>
                     <span className="font-bold text-gray-900 tabular-nums">
-                      {row.value.toLocaleString("id-ID")}{" "}
+                      {row.value.toLocaleString("en-US")}{" "}
                       <span className="text-gray-400 font-medium">({pct}%)</span>
                     </span>
                   </div>

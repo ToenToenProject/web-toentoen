@@ -76,31 +76,31 @@ interface CannedResponse {
 const CANNED_RESPONSES: CannedResponse[] = [
   {
     id: 'greeting',
-    title: 'Konfirmasi Penerimaan',
-    category: 'Salam',
+    title: 'Receipt Confirmation',
+    category: 'Greeting',
     badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
-    text: 'Halo Kak, terima kasih atas laporannya. Tim kami sedang meninjau kendala ini.'
+    text: 'Hello, thank you for reaching out. Our team is currently reviewing this issue.'
   },
   {
     id: 'investigation',
-    title: 'Investigasi Sistem',
-    category: 'Pengecekan',
+    title: 'System Investigation',
+    category: 'Checking',
     badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
-    text: 'Mohon ditunggu sebentar ya Kak, kami sedang memeriksa sistem pembayaran terkait.'
+    text: 'Please hold on for a moment while we check the related payment system.'
   },
   {
     id: 'resolved',
-    title: 'Penyelesaian Transaksi',
-    category: 'Solusi',
+    title: 'Transaction Resolved',
+    category: 'Solution',
     badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    text: 'Laporan transaksi telah berhasil kami selesaikan. Silakan cek saldo akun Kakak kembali ya.'
+    text: 'We have resolved the transaction issue. Please check your account balance again.'
   },
   {
     id: 'closing',
-    title: 'Konfirmasi Penutup',
+    title: 'Closing Confirmation',
     category: 'Follow-up',
     badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
-    text: 'Apakah ada hal lain yang bisa kami bantu sebelum tiket ini kami selesaikan?'
+    text: 'Is there anything else we can help you with before we mark this ticket as resolved?'
   }
 ];
 
@@ -282,7 +282,7 @@ function SupervisorInboxContent() {
           if (sanitized.startsWith('-')) sanitized = sanitized.slice(1);
           const displayCode = `#${sanitized.toUpperCase()}`;
           const isVip = t.is_vip || t.priority === 'VIP' || t.customer?.is_vip || t.requester?.is_vip || false;
-          const customerName = t.customer?.name || t.requester?.name || 'Pelanggan';
+          const customerName = t.customer?.name || t.requester?.name || 'Customer';
           const rawCustAvatar = t.customer?.avatar_url || t.requester?.avatar_url || t.customer?.avatar || t.avatar;
           const customerAvatar = (rawCustAvatar && !rawCustAvatar.includes('unsplash.com') && !rawCustAvatar.includes('pravatar.cc'))
             ? rawCustAvatar
@@ -296,7 +296,7 @@ function SupervisorInboxContent() {
             ticketId: ticketId,
             rawId: ticketId,
             agent: t.assignedTo || "Layla (Admin CS)",
-            date: t.date || (t.updatedAt ? new Date(t.updatedAt).toLocaleDateString('id-ID', { month: 'short', day: 'numeric', year: 'numeric' }) : "Hari ini"),
+            date: t.date || (t.updatedAt ? new Date(t.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : "Today"),
             rating: t.customer?.rating ?? t.rating ?? null,
             waitingTime: t.waiting_time || "5m 12s",
             chatTime: t.chat_time || "8m 30s",
@@ -306,10 +306,10 @@ function SupervisorInboxContent() {
             flag: t.flag,
             flagMeta: normalizePriorityFlag((t as any).flag, (t as any).flag_meta),
             status: t.status || statusParam,
-            subject: t.subject || "Pertanyaan Pelanggan",
-            category: t.category || "Kendala Transaksi",
+            subject: t.subject || "Customer Inquiry",
+            category: t.category || "Transaction Issue",
             channel: t.channel || "Web Chat",
-            lastMessage: t.last_message || t.lastMessage || "Pesan tiket...",
+            lastMessage: t.last_message || t.lastMessage || "Ticket message...",
             customer: {
               id: customerId,
               name: customerName,
@@ -381,7 +381,7 @@ function SupervisorInboxContent() {
         }
       }
     } catch (err) {
-      console.error("Gagal load supervisor tickets", err);
+      console.error("Failed to load supervisor tickets", err);
     } finally {
       if (append) setLoadingMore(false);
       else if (!silent) setLoading(false);
@@ -420,8 +420,8 @@ function SupervisorInboxContent() {
             {
               id: 'initial',
               sender: 'CUSTOMER',
-              senderName: selectedTicket.customer?.name || 'Pelanggan',
-              message: selectedTicket.lastMessage || selectedTicket.subject || 'Halo admin, saya butuh bantuan terkait kendala transaksi saya.',
+              senderName: selectedTicket.customer?.name || 'Customer',
+              message: selectedTicket.lastMessage || selectedTicket.subject || 'Hello admin, I need help with my transaction issue.',
               createdAt: new Date().toISOString()
             }
           ]);
@@ -432,7 +432,7 @@ function SupervisorInboxContent() {
         const profileAvatar = rawProfile?.avatar_url || selectedTicket.customer?.avatar || selectedTicket.avatar;
         setCustomerDetail({
           id: rawProfile?.customer_id || rawProfile?.id || selectedTicket.customer?.id || 'ACC-001',
-          name: rawProfile?.name || selectedTicket.customer?.name || 'Pengguna ToenToen',
+          name: rawProfile?.name || selectedTicket.customer?.name || 'ToenToen User',
           email: rawProfile?.email || selectedTicket.customer?.email || 'user@toentoen.com',
           phone: rawProfile?.phone || selectedTicket.customer?.phone || '-',
           avatar_url: (profileAvatar && !profileAvatar.includes('unsplash.com') && !profileAvatar.includes('pravatar.cc')) 
@@ -442,7 +442,7 @@ function SupervisorInboxContent() {
           tier: 'STANDARD',
           account_overview: rawProfile?.account_overview || {
             account_since: 'August 17, 2026',
-            subscription: 'Standar',
+            subscription: 'Standard',
             current_status: 'Active',
             total_tickets_filed: 1,
             lifetime_csat_avg: null,
@@ -454,7 +454,7 @@ function SupervisorInboxContent() {
                 {
                   id: selectedTicket.id,
                   date: selectedTicket.date || 'Aug 2026',
-                  title: selectedTicket.subject?.slice(0, 30) || 'Kendala Transaksi',
+                  title: selectedTicket.subject?.slice(0, 30) || 'Transaction Issue',
                   status: selectedTicket.status === 'SOLVED' ? 'Solved' : 'Pending'
                 }
               ]
@@ -492,7 +492,7 @@ function SupervisorInboxContent() {
       const mappedMsg: TicketMessage = {
         id: msg.id,
         sender: msg.sender_type || 'CUSTOMER',
-        senderName: msg.sender_name || (msg.sender_type === 'AGENT' ? 'Admin' : 'Pelanggan'),
+        senderName: msg.sender_name || (msg.sender_type === 'AGENT' ? 'Admin' : 'Customer'),
         message: msg.message || '',
         attachments: Array.isArray(msg.attachments) ? msg.attachments : [],
         createdAt: msg.created_at || new Date().toISOString(),
@@ -602,8 +602,8 @@ function SupervisorInboxContent() {
       setSelectedTicket((prev: any) => prev ? { ...prev, status: nextStatus } : prev);
       setTickets((prev) => prev.map((t) => t.id === selectedTicket.id ? { ...t, status: nextStatus } : t));
     } catch (err: any) {
-      console.error("Gagal update status tiket", err);
-      alert(`Gagal mengubah status: ${err.message || 'Error server'}`);
+      console.error("Failed to update ticket status", err);
+      alert(`Failed to update status: ${err.message || 'Server error'}`);
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -636,7 +636,7 @@ function SupervisorInboxContent() {
           t.id === selectedTicket.id ? { ...t, flag: prevMeta.level, flagMeta: prevMeta } : t
         )
       );
-      alert(`Gagal memperbarui flag prioritas: ${err?.message || 'Error server'}`);
+      alert(`Failed to update priority flag: ${err?.message || 'Server error'}`);
     }
   };
 
@@ -671,9 +671,9 @@ function SupervisorInboxContent() {
         fetchSupervisorTickets(true);
       }
     } catch (err: any) {
-      console.error("Gagal kirim pesan", err);
+      console.error("Failed to send message", err);
       setReplyText(currentText);
-      alert(err?.message || "Pesan gagal dikirim ke server. Silakan coba lagi.");
+      alert(err?.message || "Failed to send message to server. Please try again.");
     } finally {
       setSendingReply(false);
     }
@@ -707,8 +707,8 @@ function SupervisorInboxContent() {
                   type="button"
                   onClick={() => setLeftSidebarOpen(false)}
                   className="hidden md:inline-flex p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
-                  title="Tutup sidebar tiket"
-                  aria-label="Tutup sidebar tiket"
+                  title="Collapse ticket sidebar"
+                  aria-label="Collapse ticket sidebar"
                 >
                   <PanelLeftClose className="w-4 h-4" />
                 </button>
@@ -723,7 +723,7 @@ function SupervisorInboxContent() {
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari tiket atau pelanggan..." 
+              placeholder="Search tickets or customers..." 
               className="w-full pl-9 pr-7 py-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/50"
             />
             {searchQuery && (
@@ -780,23 +780,23 @@ function SupervisorInboxContent() {
           <div className="grid grid-cols-2 gap-2 pt-0.5">
             <CustomSelect
               size="sm"
-              ariaLabel="Filter Tipe Pelanggan"
+              ariaLabel="Filter Customer Tier"
               value={filterType}
               onChange={setFilterType}
               options={[
-                { value: 'All', label: 'Tipe: Semua' },
-                { value: 'VIP', label: 'Tipe: VIP' },
-                { value: 'Standard', label: 'Tipe: Standard' },
+                { value: 'All', label: 'Tier: All' },
+                { value: 'VIP', label: 'Tier: VIP' },
+                { value: 'Standard', label: 'Tier: Standard' },
               ]}
             />
 
             <CustomSelect<'all' | PriorityFlag>
               size="sm"
-              ariaLabel="Filter Prioritas Flag"
+              ariaLabel="Filter Priority Flag"
               value={flagFilter}
               onChange={setFlagFilter}
               options={[
-                { value: 'all', label: 'Prioritas: Semua' },
+                { value: 'all', label: 'Priority: All' },
                 ...PRIORITY_FLAG_OPTIONS.slice()
                   .reverse()
                   .map((opt) => ({
@@ -823,7 +823,7 @@ function SupervisorInboxContent() {
           )}
           {!loading && tickets.length === 0 && (
             <div className="text-center py-12 text-xs text-gray-400">
-              Tidak ada tiket dalam daftar ini.
+              No tickets in this list.
             </div>
           )}
           {!loading && tickets
@@ -900,7 +900,7 @@ function SupervisorInboxContent() {
               onClick={() => fetchSupervisorTickets(true, page + 1, true)}
               className="w-full py-2 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {loadingMore ? 'Memuat tiket berikutnya...' : 'Muat Lebih Banyak'}
+              {loadingMore ? 'Loading more tickets...' : 'Load More'}
             </button>
           )}
         </div>
@@ -909,7 +909,7 @@ function SupervisorInboxContent() {
           {/* Resize Handle: Left Sidebar */}
           <div
             onPointerDown={startResizeLeft}
-            title="Geser untuk mengubah lebar sidebar kiri"
+            title="Drag to resize left sidebar"
             className="hidden md:flex w-1.5 cursor-col-resize bg-transparent hover:bg-teal-400/50 active:bg-teal-500 transition-colors shrink-0 items-center justify-center group"
           >
             <div className="w-px h-8 bg-gray-200 group-hover:bg-teal-500 rounded-full" />
@@ -927,7 +927,7 @@ function SupervisorInboxContent() {
               type="button"
               onClick={() => setMobileView('list')}
               className="md:hidden -ml-1 p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 shrink-0"
-              aria-label="Kembali ke daftar"
+              aria-label="Back to list"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" /></svg>
             </button>
@@ -935,8 +935,8 @@ function SupervisorInboxContent() {
               type="button"
               onClick={() => setLeftSidebarOpen((prev) => !prev)}
               className="hidden md:inline-flex p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-gray-200/80 transition-colors shrink-0 cursor-pointer"
-              title={leftSidebarOpen ? 'Tutup sidebar kiri' : 'Buka sidebar kiri'}
-              aria-label={leftSidebarOpen ? 'Tutup sidebar kiri' : 'Buka sidebar kiri'}
+              title={leftSidebarOpen ? 'Collapse left sidebar' : 'Expand left sidebar'}
+              aria-label={leftSidebarOpen ? 'Collapse left sidebar' : 'Expand left sidebar'}
             >
               {leftSidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
             </button>
@@ -944,11 +944,11 @@ function SupervisorInboxContent() {
               <div className="flex items-center space-x-2">
                 <h2 className="text-sm sm:text-base font-bold text-gray-900 truncate">{selectedTicket.subject}</h2>
                 <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 border border-gray-200 shrink-0">
-                  {selectedTicket.category || 'Transaksi'}
+                  {selectedTicket.category || 'Transaction'}
                 </span>
               </div>
               <p className="text-xs text-gray-500 font-medium mt-0.5">
-                <span className="font-semibold text-gray-700">{selectedTicket.id}</span> • Pelanggan: <span className="font-semibold text-gray-800">{selectedTicket.customer?.name || 'Customer'}</span>
+                <span className="font-semibold text-gray-700">{selectedTicket.id}</span> • Customer: <span className="font-semibold text-gray-800">{selectedTicket.customer?.name || 'Customer'}</span>
               </p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -962,8 +962,8 @@ function SupervisorInboxContent() {
                 type="button"
                 onClick={() => setRightSidebarOpen((prev) => !prev)}
                 className="hidden md:inline-flex p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-gray-200/80 transition-colors cursor-pointer"
-                title={rightSidebarOpen ? 'Tutup sidebar kanan (Profil)' : 'Buka sidebar kanan (Profil)'}
-                aria-label={rightSidebarOpen ? 'Tutup sidebar kanan (Profil)' : 'Buka sidebar kanan (Profil)'}
+                title={rightSidebarOpen ? 'Collapse right sidebar (Profile)' : 'Expand right sidebar (Profile)'}
+                aria-label={rightSidebarOpen ? 'Collapse right sidebar (Profile)' : 'Expand right sidebar (Profile)'}
               >
                 {rightSidebarOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
               </button>
@@ -976,11 +976,11 @@ function SupervisorInboxContent() {
                 type="button"
                 onClick={() => setLeftSidebarOpen((prev) => !prev)}
                 className="hidden md:inline-flex p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-gray-200/80 transition-colors cursor-pointer"
-                title={leftSidebarOpen ? 'Tutup sidebar kiri' : 'Buka sidebar kiri'}
+                title={leftSidebarOpen ? 'Collapse left sidebar' : 'Expand left sidebar'}
               >
                 {leftSidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
               </button>
-              <span>Pilih tiket untuk melihat percakapan</span>
+              <span>Select a ticket to view the conversation</span>
             </div>
           </div>
         )}
@@ -1008,14 +1008,14 @@ function SupervisorInboxContent() {
           {/* Date Separator Pill */}
           <div className="flex items-center justify-center my-3">
             <span className="bg-gray-200/80 text-gray-600 text-[10px] font-semibold px-3 py-1 rounded-full shadow-2xs">
-              {selectedTicket?.date ? `Sesi ${selectedTicket.date}` : 'Hari ini'} • Waktu lokal Anda ({adminTimezone})
+              {selectedTicket?.date ? `Session ${selectedTicket.date}` : 'Today'} • Your local time ({adminTimezone})
             </span>
           </div>
 
           {loadingChat ? (
             <ChatBubbleSkeleton />
           ) : messages.length === 0 ? (
-            <div className="text-center py-12 text-xs text-gray-400">Belum ada riwayat pesan dalam tiket ini.</div>
+            <div className="text-center py-12 text-xs text-gray-400">No message history in this ticket yet.</div>
           ) : (
             messages.map((msg, idx) => {
             const isSystem = msg.sender === 'SYSTEM' || msg.sender_type === 'SYSTEM' || msg.is_auto_reply || (msg.senderName && msg.senderName.includes('Auto-Responder'));
@@ -1031,7 +1031,7 @@ function SupervisorInboxContent() {
                   className="w-8 h-8 rounded-full object-cover shrink-0 border border-gray-200 shadow-2xs" 
                 />
                 <div className="bg-white border border-gray-200/90 rounded-2xl rounded-tl-sm p-4 shadow-2xs text-gray-800 space-y-1">
-                  <h5 className="font-bold text-gray-900 text-xs">{msg.senderName || customerDetail?.name || 'Pelanggan'}</h5>
+                  <h5 className="font-bold text-gray-900 text-xs">{msg.senderName || customerDetail?.name || 'Customer'}</h5>
                   {msg.attachments && msg.attachments.length > 0 && (
                     <div className="pt-1 flex flex-wrap gap-2">
                       {msg.attachments.map((url, attIdx) => (
@@ -1040,11 +1040,11 @@ function SupervisorInboxContent() {
                           type="button"
                           onClick={() => setPreviewAttachmentUrl(url)}
                           className="block rounded-lg overflow-hidden border border-gray-200 hover:opacity-90 cursor-pointer"
-                          title="Klik untuk memperbesar lampiran"
+                          title="Click to enlarge attachment"
                         >
                           <img
                             src={url}
-                            alt={`Lampiran ${attIdx + 1}`}
+                            alt={`Attachment ${attIdx + 1}`}
                             className="max-h-48 max-w-[240px] object-cover"
                           />
                         </button>
@@ -1066,7 +1066,7 @@ function SupervisorInboxContent() {
                     </h5>
                     {isSystem && (
                       <span className="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.2 rounded-full bg-teal-200 text-teal-800">
-                        SISTEM
+                        SYSTEM
                       </span>
                     )}
                   </div>
@@ -1078,11 +1078,11 @@ function SupervisorInboxContent() {
                           type="button"
                           onClick={() => setPreviewAttachmentUrl(url)}
                           className="block rounded-lg overflow-hidden border border-teal-200 hover:opacity-90 cursor-pointer"
-                          title="Klik untuk memperbesar lampiran"
+                          title="Click to enlarge attachment"
                         >
                           <img
                             src={url}
-                            alt={`Lampiran ${attIdx + 1}`}
+                            alt={`Attachment ${attIdx + 1}`}
                             className="max-h-48 max-w-[240px] object-cover"
                           />
                         </button>
@@ -1120,15 +1120,15 @@ function SupervisorInboxContent() {
                       </svg>
                     </span>
                     <div>
-                      <h4 className="text-xs font-bold text-gray-900 leading-tight">Template Balasan Cepat</h4>
-                      <p className="text-[10px] text-gray-400">Pilih pesan instan untuk mengisi balasan</p>
+                      <h4 className="text-xs font-bold text-gray-900 leading-tight">Quick Reply Templates</h4>
+                      <p className="text-[10px] text-gray-400">Select an instant message to fill your reply</p>
                     </div>
                   </div>
                   <button 
                     type="button"
                     onClick={() => setShowTemplates(false)} 
                     className="text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-                    title="Tutup (Esc)"
+                    title="Close (Esc)"
                   >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -1164,7 +1164,7 @@ function SupervisorInboxContent() {
                 <div className="px-4 py-2 bg-gray-50/80 border-t border-gray-100 text-[10px] text-gray-500 flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span>Klik salah satu untuk mengisi ke kotak input</span>
+                    <span>Click one to insert into the reply box</span>
                   </span>
                   <kbd className="px-1.5 py-0.5 bg-white border border-gray-200 rounded text-[9px] font-mono text-gray-400 shadow-2xs">ESC</kbd>
                 </div>
@@ -1183,7 +1183,7 @@ function SupervisorInboxContent() {
                     ? 'text-teal-600 bg-teal-50 ring-2 ring-teal-500/30 shadow-2xs' 
                     : 'text-gray-500 hover:text-teal-600 hover:bg-teal-50'
                 }`}
-                title="Pilih balasan template cepat"
+                title="Choose a quick reply template"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -1197,10 +1197,10 @@ function SupervisorInboxContent() {
                 disabled={selectedTicket?.can_reply === false || selectedTicket.status === 'SOLVED'}
                 placeholder={
                   selectedTicket.status === 'SOLVED'
-                    ? "Tiket sudah Solved dan tidak dapat dibalas lagi."
+                    ? "This ticket is Solved and can no longer be replied to."
                     : selectedTicket?.can_reply === false
-                      ? "Hanya bisa dibaca (ambil alih percakapan terlebih dahulu untuk membalas)"
-                      : "Tulis instruksi supervisor atau balasan tiket..."
+                      ? "Read-only (take over the conversation first to reply)"
+                      : "Write supervisor instructions or a ticket reply..."
                 }
                 className="flex-1 min-w-[200px] border border-gray-300 rounded-lg px-3.5 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 bg-gray-50/40 disabled:opacity-60"
               />
@@ -1210,7 +1210,7 @@ function SupervisorInboxContent() {
                 disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false || selectedTicket.status === 'SOLVED'}
                 className="bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-semibold transition-colors shadow-2xs"
               >
-                {sendingReply ? 'Mengirim...' : 'Kirim'}
+                {sendingReply ? 'Sending...' : 'Send'}
               </button>
 
               {selectedTicket.status !== 'SOLVED' && (
@@ -1219,12 +1219,12 @@ function SupervisorInboxContent() {
                   onClick={() => setConfirmSolveOpen(true)}
                   disabled={sendingReply || !replyText.trim() || selectedTicket?.can_reply === false}
                   className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap flex items-center space-x-1 shadow-2xs cursor-pointer"
-                  title="Kirim pesan balasan sekaligus tandai tiket SOLVED"
+                  title="Send reply and mark ticket as SOLVED"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                   </svg>
-                  <span>Kirim & Selesaikan</span>
+                  <span>Send &amp; Solve</span>
                 </button>
               )}
             </form>
@@ -1248,7 +1248,7 @@ function SupervisorInboxContent() {
           {/* Resize Handle: Right Sidebar */}
           <div
             onPointerDown={startResizeRight}
-            title="Geser untuk mengubah lebar sidebar kanan"
+            title="Drag to resize right sidebar"
             className="hidden md:flex w-1.5 cursor-col-resize bg-transparent hover:bg-teal-400/50 active:bg-teal-500 transition-colors shrink-0 items-center justify-center group"
           >
             <div className="w-px h-8 bg-gray-200 group-hover:bg-teal-500 rounded-full" />
@@ -1261,12 +1261,12 @@ function SupervisorInboxContent() {
             
             {/* Header Panel Profil dengan Tombol Tutup */}
             <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Profil Pelanggan</span>
+              <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Customer Profile</span>
               <button
                 type="button"
                 onClick={() => setRightSidebarOpen(false)}
                 className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
-                title="Tutup panel profil"
+                title="Close profile panel"
               >
                 <PanelRightClose className="w-4 h-4" />
               </button>
@@ -1294,7 +1294,7 @@ function SupervisorInboxContent() {
               </span>
             </div>
             <h3 className="font-bold text-gray-900 text-sm mt-1">
-              {customerDetail?.name || selectedTicket?.customer?.name || "Pengguna ToenToen"}
+              {customerDetail?.name || selectedTicket?.customer?.name || "ToenToen User"}
             </h3>
 
             {/* Email dengan tombol Copy 1-klik */}
@@ -1304,7 +1304,7 @@ function SupervisorInboxContent() {
                 type="button"
                 onClick={() => handleCopy(customerDetail?.email || selectedTicket?.customer?.email, 'email')}
                 className="p-1 text-gray-400 hover:text-teal-600 transition-colors"
-                title="Salin email"
+                title="Copy email"
               >
                 {copiedField === 'email' ? (
                   <Check className="w-3 h-3 text-emerald-600" />
@@ -1321,7 +1321,7 @@ function SupervisorInboxContent() {
                 type="button"
                 onClick={() => handleCopy(customerDetail?.phone || selectedTicket?.customer?.phone, 'phone')}
                 className="p-1 text-gray-400 hover:text-teal-600 transition-colors"
-                title="Salin nomor telepon"
+                title="Copy phone number"
               >
                 {copiedField === 'phone' ? (
                   <Check className="w-3 h-3 text-emerald-600" />
@@ -1337,36 +1337,36 @@ function SupervisorInboxContent() {
             <h4 className="font-bold text-gray-900 text-xs mb-2">Account Overview</h4>
             
             <div className="flex justify-between text-gray-600">
-              <span>Terdaftar Sejak</span>
+              <span>Registered Since</span>
               <span className="font-semibold text-gray-900">{customerDetail?.account_overview?.account_since || '-'}</span>
             </div>
             <div className="flex justify-between items-start text-gray-600 gap-2">
-              <span className="shrink-0">Paket Langganan</span>
-              <span className="font-semibold text-gray-900 text-right">{customerDetail?.account_overview?.subscription || 'Standar'}</span>
+              <span className="shrink-0">Subscription Plan</span>
+              <span className="font-semibold text-gray-900 text-right">{customerDetail?.account_overview?.subscription || 'Standard'}</span>
             </div>
             <div className="flex justify-between text-gray-600">
-              <span>Status Akun</span>
+              <span>Account Status</span>
               <span className="font-semibold text-emerald-700 bg-emerald-100/60 px-2 py-0.2 rounded-full text-[11px]">
                 {customerDetail?.account_overview?.current_status || 'Active'}
               </span>
             </div>
             <div className="flex justify-between text-gray-600">
-              <span>Zona Waktu Pelanggan</span>
+              <span>Customer Timezone</span>
               <span className="font-semibold text-gray-900">{customerDetail?.account_overview?.timezone || 'WIB (UTC+7)'}</span>
             </div>
             <div className="flex justify-between text-gray-600">
-              <span>Total Tiket Masuk</span>
+              <span>Total Tickets Filed</span>
               <span className="font-semibold text-gray-900">{customerDetail?.account_overview?.total_tickets_filed ?? 1}</span>
             </div>
             <div className="flex justify-between text-gray-600">
-              <span>Rata-rata Kepuasan</span>
+              <span>Average CSAT</span>
               {customerDetail?.account_overview?.lifetime_csat_avg ? (
                 <span className="font-bold text-amber-600 flex items-center space-x-1">
                   <span>★</span>
                   <span>{customerDetail.account_overview.lifetime_csat_avg} / 5.0</span>
                 </span>
               ) : (
-                <span className="font-medium text-gray-400">Belum ada rating</span>
+                <span className="font-medium text-gray-400">No ratings yet</span>
               )}
             </div>
           </div>
@@ -1375,7 +1375,7 @@ function SupervisorInboxContent() {
           <div className="border border-gray-200 rounded-xl p-4 space-y-3 text-xs bg-white shadow-2xs">
             <div className="flex justify-between items-start">
               <div>
-                <h4 className="font-bold text-gray-900 text-xs">Tiket Saat Ini</h4>
+                <h4 className="font-bold text-gray-900 text-xs">Current Ticket</h4>
                 <p className="text-gray-500 text-[11px] font-medium">{selectedTicket.id}</p>
               </div>
               <span className={`inline-flex items-center space-x-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
@@ -1386,7 +1386,7 @@ function SupervisorInboxContent() {
                 <span className={`w-1.5 h-1.5 rounded-full ${
                   selectedTicket.status === 'SOLVED' ? 'bg-emerald-500' : 'bg-teal-500'
                 }`}></span>
-                <span>{selectedTicket.status === 'SOLVED' ? 'Terselesaikan' : 'Aktif'}</span>
+                <span>{selectedTicket.status === 'SOLVED' ? 'Solved' : 'Active'}</span>
               </span>
             </div>
 
@@ -1402,10 +1402,10 @@ function SupervisorInboxContent() {
                   className="w-full py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all shadow-2xs cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
                 >
                   {isUpdatingStatus ? (
-                    <span>Memproses...</span>
+                    <span>Processing...</span>
                   ) : (
                     <>
-                      <span>Selesaikan Tiket</span>
+                      <span>Resolve Ticket</span>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                       </svg>
@@ -1419,7 +1419,7 @@ function SupervisorInboxContent() {
           {/* Recent Activity Box (Live dari Backend) */}
           {customerDetail?.recent_activity && customerDetail.recent_activity.length > 0 && (
             <div className="border border-gray-200 rounded-xl p-4 space-y-3 text-xs bg-white shadow-2xs">
-              <h4 className="font-bold text-gray-900 text-xs">Aktivitas Terakhir</h4>
+              <h4 className="font-bold text-gray-900 text-xs">Recent Activity</h4>
               
               <div className="space-y-2 text-[11px]">
                 {customerDetail.recent_activity.map((act, idx) => (
@@ -1450,19 +1450,19 @@ function SupervisorInboxContent() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-              <h3 className="text-sm font-bold text-gray-900">Pratinjau Lampiran</h3>
+              <h3 className="text-sm font-bold text-gray-900">Attachment Preview</h3>
               <button
                 type="button"
                 onClick={() => setPreviewAttachmentUrl(null)}
                 className="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
               >
-                Tutup
+                Close
               </button>
             </div>
             <div className="p-4 flex items-center justify-center bg-gray-900/5 max-h-[75vh] overflow-auto">
               <img
                 src={previewAttachmentUrl}
-                alt="Pratinjau Lampiran"
+                alt="Attachment Preview"
                 className="max-h-[68vh] w-auto rounded-lg object-contain shadow-sm"
               />
             </div>
@@ -1476,7 +1476,7 @@ function SupervisorInboxContent() {
 export default function SupervisorInboxPage() {
   return (
     <RoleGuard allowedRoles={['ADMIN_SPV', 'C_LEVEL', 'CMO']}>
-      <Suspense fallback={<div className="p-8 text-center text-xs text-gray-400">Memuat Inbox...</div>}>
+      <Suspense fallback={<div className="p-8 text-center text-xs text-gray-400">Loading Inbox...</div>}>
         <SupervisorInboxContent />
       </Suspense>
     </RoleGuard>

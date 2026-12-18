@@ -23,14 +23,14 @@ import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 
 const ROLE_OPTIONS: { value: AppAccountRole | 'all'; label: string }[] = [
-  { value: 'all', label: 'Semua role' },
+  { value: 'all', label: 'All roles' },
   { value: 'customer', label: 'Customer' },
   { value: 'owner', label: 'Owner' },
   { value: 'business_admin', label: 'Business Admin' },
 ];
 
 const STATUS_OPTIONS: { value: AppAccountStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'Semua status' },
+  { value: 'all', label: 'All statuses' },
   { value: 'active', label: 'Active' },
   { value: 'inactive', label: 'Inactive' },
   { value: 'suspended', label: 'Suspended' },
@@ -39,12 +39,12 @@ const STATUS_OPTIONS: { value: AppAccountStatus | 'all'; label: string }[] = [
 ];
 
 const REASON_OPTIONS: { value: ReasonCategory; label: string }[] = [
-  { value: 'FRAUD', label: 'Fraud / Penipuan' },
+  { value: 'FRAUD', label: 'Fraud / Scam' },
   { value: 'SPAM', label: 'Spam' },
-  { value: 'POLICY_VIOLATION', label: 'Pelanggaran Kebijakan' },
-  { value: 'KYC_MISMATCH', label: 'Ketidaksesuaian KYC' },
-  { value: 'USER_REQUEST', label: 'Permintaan Pengguna' },
-  { value: 'OTHER', label: 'Lainnya' },
+  { value: 'POLICY_VIOLATION', label: 'Policy Violation' },
+  { value: 'KYC_MISMATCH', label: 'KYC Mismatch' },
+  { value: 'USER_REQUEST', label: 'User Request' },
+  { value: 'OTHER', label: 'Other' },
 ];
 
 function formatDate(v?: string) {
@@ -52,7 +52,7 @@ function formatDate(v?: string) {
   const d = new Date(v);
   return isNaN(d.getTime())
     ? v
-    : d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 interface AppAccountsManagerProps {
@@ -114,7 +114,7 @@ export function AppAccountsManager({
       setTotal(res.total);
       setTotalPages(res.totalPages);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Gagal memuat daftar akun aplikasi');
+      setError(e instanceof Error ? e.message : 'Failed to load app accounts list');
       setItems([]);
     } finally {
       setLoading(false);
@@ -129,7 +129,7 @@ export function AppAccountsManager({
       const rows = await appAccountsApi.getBlocklist(blockRoleFilter);
       setBlocklist(rows);
     } catch (e) {
-      setBlockError(e instanceof Error ? e.message : 'Gagal memuat daftar blokir');
+      setBlockError(e instanceof Error ? e.message : 'Failed to load blocklist');
       setBlocklist([]);
     } finally {
       setBlockLoading(false);
@@ -157,7 +157,7 @@ export function AppAccountsManager({
   const handleAddBlocklist = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newIdValue.trim() || newReasonDetail.trim().length < 5) {
-      setBlockError('Identitas wajib diisi dan detail alasan minimal 5 karakter.');
+      setBlockError('Identity is required and reason details must be at least 5 characters.');
       return;
     }
     setSubmittingBlock(true);
@@ -175,7 +175,7 @@ export function AppAccountsManager({
       setNewReasonDetail('');
       await loadBlocklist();
     } catch (err) {
-      setBlockError(err instanceof Error ? err.message : 'Gagal menambahkan ke blocklist');
+      setBlockError(err instanceof Error ? err.message : 'Failed to add to blocklist');
     } finally {
       setSubmittingBlock(false);
     }
@@ -184,7 +184,7 @@ export function AppAccountsManager({
   const handleUnblock = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!unblockTarget || unblockReason.trim().length < 5) {
-      setBlockError('Alasan buka blokir wajib diisi minimal 5 karakter.');
+      setBlockError('Unblock reason must be at least 5 characters.');
       return;
     }
     setSubmittingUnblock(true);
@@ -196,7 +196,7 @@ export function AppAccountsManager({
       setUnblockReason('');
       await loadBlocklist();
     } catch (err) {
-      setBlockError(err instanceof Error ? err.message : 'Gagal membuka blokir identitas');
+      setBlockError(err instanceof Error ? err.message : 'Failed to unblock identity');
     } finally {
       setSubmittingUnblock(false);
     }
@@ -208,10 +208,10 @@ export function AppAccountsManager({
     <main className={ADMIN_TABLE_CLASSES.page}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Manajemen Akun Pengguna</h1>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">User Account Management</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Tata kelola akun aplikasi mobile ToenToen (Customer, Owner, dan Business Admin).
-            {readOnly ? ' Mode Hanya Baca (Data pribadi disamarkan).' : ''}
+            Manage ToenToen mobile app accounts (Customer, Owner, and Business Admin).
+            {readOnly ? ' Read-Only Mode (Personal data masked).' : ''}
           </p>
         </div>
 
@@ -226,7 +226,7 @@ export function AppAccountsManager({
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              Daftar Akun
+              Accounts List
             </button>
             <button
               type="button"
@@ -237,7 +237,7 @@ export function AppAccountsManager({
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              Blocklist Identitas
+              Identity Blocklist
             </button>
           </div>
         )}
@@ -284,7 +284,7 @@ export function AppAccountsManager({
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Cari Account ID, email, username, atau nomor HP..."
+                placeholder="Search Account ID, email, username, or phone number..."
                 className={ADMIN_TABLE_CLASSES.searchInput}
               />
               {searchInput && (
@@ -292,7 +292,7 @@ export function AppAccountsManager({
                   type="button"
                   onClick={() => setSearchInput('')}
                   className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
-                  title="Hapus pencarian"
+                  title="Clear search"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
@@ -350,12 +350,12 @@ export function AppAccountsManager({
             <table className={ADMIN_TABLE_CLASSES.table}>
               <thead className={ADMIN_TABLE_CLASSES.thead}>
                 <tr>
-                  <th className="px-4 py-3">Akun</th>
-                  <th className="px-4 py-3">Email / Telepon</th>
+                  <th className="px-4 py-3">Account</th>
+                  <th className="px-4 py-3">Email / Phone</th>
                   <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Terdaftar</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                  <th className="px-4 py-3">Registered</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -364,7 +364,7 @@ export function AppAccountsManager({
                 ) : items.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
-                      Tidak ada akun yang sesuai filter.
+                      No accounts match the selected filters.
                     </td>
                   </tr>
                 ) : (
@@ -399,10 +399,10 @@ export function AppAccountsManager({
                               href={href}
                               className={ADMIN_TABLE_CLASSES.actionBtn}
                             >
-                              Lihat detail
+                              View details
                             </Link>
                           ) : (
-                            <span className="text-xs text-gray-400">ID tidak ada</span>
+                            <span className="text-xs text-gray-400">No ID</span>
                           )}
                         </td>
                       </tr>
@@ -439,7 +439,7 @@ export function AppAccountsManager({
               onClick={() => setShowAddBlock((v) => !v)}
               className="bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer"
             >
-              {showAddBlock ? 'Tutup Form' : '+ Tambah ke Blocklist'}
+              {showAddBlock ? 'Close Form' : '+ Add to Blocklist'}
             </button>
           </div>
 
@@ -455,7 +455,7 @@ export function AppAccountsManager({
               className="border border-gray-300 rounded-xl p-4 bg-gray-50/50 space-y-3"
             >
               <h3 className="text-sm font-bold text-gray-900">
-                Tambah Identitas ke Blocklist (Per Role Group)
+                Add Identity to Blocklist (Per Role Group)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <CustomSelect<AppAccountRole>
@@ -469,7 +469,7 @@ export function AppAccountsManager({
                   ]}
                 />
                 <CustomSelect<'EMAIL' | 'PHONE'>
-                  label="Tipe Identitas"
+                  label="Identity Type"
                   value={newIdType}
                   onChange={setNewIdType}
                   options={[
@@ -479,7 +479,7 @@ export function AppAccountsManager({
                 />
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1.5">
-                    Email / Nomor HP
+                    Email / Phone Number
                   </label>
                   <input
                     type="text"
@@ -491,7 +491,7 @@ export function AppAccountsManager({
                   />
                 </div>
                 <CustomSelect<ReasonCategory>
-                  label="Kategori Alasan"
+                  label="Reason Category"
                   value={newReasonCat}
                   onChange={setNewReasonCat}
                   options={REASON_OPTIONS}
@@ -499,7 +499,7 @@ export function AppAccountsManager({
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">
-                  Detail Alasan (minimal 5 karakter)
+                  Reason Details (minimum 5 characters)
                 </label>
                 <input
                   type="text"
@@ -507,7 +507,7 @@ export function AppAccountsManager({
                   minLength={5}
                   value={newReasonDetail}
                   onChange={(e) => setNewReasonDetail(e.target.value)}
-                  placeholder="Contoh: Spam berulang pada ulasan merchant"
+                  placeholder="e.g., Repeated spam on merchant reviews"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
                 />
               </div>
@@ -517,14 +517,14 @@ export function AppAccountsManager({
                   onClick={() => setShowAddBlock(false)}
                   className="border border-gray-300 px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingBlock}
                   className="bg-[#00A896] hover:bg-[#008f80] text-white px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
-                  {submittingBlock ? 'Menyimpan...' : 'Simpan Blocklist'}
+                  {submittingBlock ? 'Saving...' : 'Save Blocklist'}
                 </button>
               </div>
             </form>
@@ -536,7 +536,7 @@ export function AppAccountsManager({
               className="border border-amber-300 rounded-xl p-4 bg-amber-50/40 space-y-3"
             >
               <h3 className="text-sm font-bold text-gray-900">
-                Buka Blokir: {unblockTarget.identifierValue} ({unblockTarget.roleGroup})
+                Unblock: {unblockTarget.identifierValue} ({unblockTarget.roleGroup})
               </h3>
               <input
                 type="text"
@@ -544,7 +544,7 @@ export function AppAccountsManager({
                 minLength={5}
                 value={unblockReason}
                 onChange={(e) => setUnblockReason(e.target.value)}
-                placeholder="Masukkan alasan buka blokir (minimal 5 karakter)..."
+                placeholder="Enter unblock reason (minimum 5 characters)..."
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white"
               />
               <div className="flex justify-end gap-2">
@@ -556,14 +556,14 @@ export function AppAccountsManager({
                   }}
                   className="border border-gray-300 px-4 py-2 rounded-lg text-xs font-semibold text-gray-700 bg-white cursor-pointer"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingUnblock}
                   className="bg-gray-900 text-white px-4 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
-                  {submittingUnblock ? 'Memproses...' : 'Konfirmasi Buka Blokir'}
+                  {submittingUnblock ? 'Processing...' : 'Confirm Unblock'}
                 </button>
               </div>
             </form>
@@ -573,12 +573,12 @@ export function AppAccountsManager({
             <table className={ADMIN_TABLE_CLASSES.table}>
               <thead className={ADMIN_TABLE_CLASSES.thead}>
                 <tr>
-                  <th className="px-4 py-3">Identitas</th>
-                  <th className="px-4 py-3">Tipe</th>
+                  <th className="px-4 py-3">Identity</th>
+                  <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Role Group</th>
-                  <th className="px-4 py-3">Alasan</th>
-                  <th className="px-4 py-3">Dibuat</th>
-                  <th className="px-4 py-3 text-right">Aksi</th>
+                  <th className="px-4 py-3">Reason</th>
+                  <th className="px-4 py-3">Created</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -587,7 +587,7 @@ export function AppAccountsManager({
                 ) : blocklist.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
-                      Tidak ada identitas di blocklist.
+                      No identities in blocklist.
                     </td>
                   </tr>
                 ) : (
@@ -614,10 +614,10 @@ export function AppAccountsManager({
                             onClick={() => setUnblockTarget(b)}
                             className={ADMIN_TABLE_CLASSES.actionBtn}
                           >
-                            Buka Blokir
+                            Unblock
                           </button>
                         ) : (
-                          <span className="text-xs text-gray-400">Sudah dibuka</span>
+                          <span className="text-xs text-gray-400">Unblocked</span>
                         )}
                       </td>
                     </tr>

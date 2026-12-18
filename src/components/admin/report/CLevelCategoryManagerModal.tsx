@@ -59,7 +59,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
         setItems(json.data);
       }
     } catch {
-      setErrorMsg("Gagal memuat daftar kategori.");
+      setErrorMsg("Failed to load categories.");
     } finally {
       setLoading(false);
     }
@@ -93,14 +93,14 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.success === false) {
-        throw new Error(json.message || "Gagal menambahkan kategori.");
+        throw new Error(json.message || "Failed to add category.");
       }
       setName("");
       setDescription("");
       await loadCategories();
       onChanged?.();
     } catch (err: any) {
-      setErrorMsg(err.message || "Gagal menambahkan kategori.");
+      setErrorMsg(err.message || "Failed to add category.");
     } finally {
       setSaving(false);
     }
@@ -116,7 +116,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
         headers: getHeaders(),
         body: JSON.stringify({ is_active: !item.is_active }),
       });
-      if (!res.ok) throw new Error("Gagal mengubah status kategori.");
+      if (!res.ok) throw new Error("Failed to update category status.");
       await loadCategories();
       onChanged?.();
     } catch (err: any) {
@@ -135,7 +135,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
         credentials: "include",
         headers: getHeaders(),
       });
-      if (!res.ok) throw new Error("Gagal menonaktifkan kategori.");
+      if (!res.ok) throw new Error("Failed to deactivate category.");
       await loadCategories();
       onChanged?.();
     } catch (err: any) {
@@ -150,9 +150,9 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
       <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-gray-900">Kelola Kategori Report & Support Ticket (C-Level)</h3>
+            <h3 className="text-sm font-bold text-gray-900">Manage Report &amp; Support Ticket Categories (C-Level)</h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              Kategori aktif otomatis tersinkron ke Web Ops dan Aplikasi Mobile.
+              Active categories automatically sync to Web Ops and the Mobile App.
             </p>
           </div>
           <button
@@ -168,19 +168,19 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
           <form onSubmit={handleCreate} className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <CustomSelect<"REPORT" | "SUPPORT_TICKET">
-                label="Jenis"
+                label="Type"
                 size="sm"
                 value={type}
                 onChange={(val) => setType(val)}
                 options={[
-                  { value: "REPORT", label: "Report Moderasi" },
+                  { value: "REPORT", label: "Moderation Report" },
                   { value: "SUPPORT_TICKET", label: "Support Ticket" },
                 ]}
               />
 
               {type === "REPORT" && (
                 <CustomSelect
-                  label="Target Report"
+                  label="Report Target"
                   size="sm"
                   value={targetType}
                   onChange={(val) => setTargetType(val as any)}
@@ -195,13 +195,13 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
               )}
 
               <CustomSelect<"GREEN" | "YELLOW" | "RED">
-                label="Default Flag SLA"
+                label="Default SLA Flag"
                 size="sm"
                 value={defaultFlag}
                 onChange={(val) => setDefaultFlag(val)}
                 options={[
                   { value: "GREEN", label: "GREEN (Normal)", dotClass: "bg-emerald-500" },
-                  { value: "YELLOW", label: "YELLOW (Perhatian)", dotClass: "bg-amber-400" },
+                  { value: "YELLOW", label: "YELLOW (Attention)", dotClass: "bg-amber-400" },
                   { value: "RED", label: "RED (Urgent)", dotClass: "bg-rose-500" },
                 ]}
               />
@@ -209,24 +209,24 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Nama Kategori</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Category Name</label>
                 <input
                   type="text"
                   required
                   minLength={2}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Penipuan Pembayaran QRIS"
+                  placeholder="e.g., QRIS Payment Fraud"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Deskripsi (Opsional)</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Description (Optional)</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Keterangan singkat kategori..."
+                  placeholder="Brief category description..."
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white"
                 />
               </div>
@@ -241,20 +241,20 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
                 className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#00A896] hover:bg-[#008f80] text-white inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Tambah Kategori
+                Add Category
               </button>
             </div>
           </form>
 
           <div>
             <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-              Daftar Kategori Custom ({items.length})
+              Custom Categories ({items.length})
             </h4>
             {loading ? (
-              <div className="text-xs text-gray-400 py-6 text-center">Memuat kategori...</div>
+              <div className="text-xs text-gray-400 py-6 text-center">Loading categories...</div>
             ) : items.length === 0 ? (
               <div className="text-xs text-gray-400 py-6 text-center border border-dashed border-gray-200 rounded-xl">
-                Belum ada kategori custom yang ditambahkan oleh C-Level.
+                No custom categories added by C-Level yet.
               </div>
             ) : (
               <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
@@ -276,7 +276,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
                         </span>
                         {!item.is_active && (
                           <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-600">
-                            Nonaktif
+                            Inactive
                           </span>
                         )}
                       </div>
@@ -287,7 +287,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
                         type="button"
                         disabled={saving}
                         onClick={() => handleToggleActive(item)}
-                        title={item.is_active ? "Nonaktifkan" : "Aktifkan"}
+                        title={item.is_active ? "Deactivate" : "Activate"}
                         className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-600 cursor-pointer"
                       >
                         {item.is_active ? <Ban className="w-3.5 h-3.5 text-amber-600" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
@@ -297,7 +297,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
                           type="button"
                           disabled={saving}
                           onClick={() => handleDelete(item.id)}
-                          title="Hapus / Nonaktifkan"
+                          title="Delete / Deactivate"
                           className="p-1.5 rounded-lg border border-gray-200 hover:bg-red-50 text-red-600 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

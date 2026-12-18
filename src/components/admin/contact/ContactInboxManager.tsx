@@ -20,19 +20,19 @@ import { getOpsSocket } from '@/lib/socket';
 import { Send } from 'lucide-react';
 
 const STATUS_OPTIONS: { value: ContactStatus | 'ALL'; label: string }[] = [
-  { value: 'ALL', label: 'Semua Status' },
+  { value: 'ALL', label: 'All Statuses' },
   { value: 'PENDING', label: 'Pending' },
   { value: 'IN_PROGRESS', label: 'In Progress' },
   { value: 'SOLVED', label: 'Solved' },
 ];
 
-const CATEGORY_OPTIONS = [
-  'ALL',
-  'Pertanyaan Umum',
-  'Kemitraan Merchant',
-  'Kendala Akun & Aplikasi',
-  'Laporan Konten / Toko',
-  'Saran & Masukan',
+const CATEGORY_OPTIONS: { value: string; label: string }[] = [
+  { value: 'ALL', label: 'All Categories' },
+  { value: 'Pertanyaan Umum', label: 'General Inquiries' },
+  { value: 'Kemitraan Merchant', label: 'Merchant Partnership' },
+  { value: 'Kendala Akun & Aplikasi', label: 'Account & App Issues' },
+  { value: 'Laporan Konten / Toko', label: 'Content / Store Reports' },
+  { value: 'Saran & Masukan', label: 'Feedback & Suggestions' },
 ];
 
 const STATUS_BADGE: Record<string, { label: string; dotClass: string }> = {
@@ -56,7 +56,7 @@ function formatDate(v?: string | null) {
   const d = new Date(v);
   return isNaN(d.getTime())
     ? v
-    : d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    : d.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export function ContactInboxManager() {
@@ -119,7 +119,7 @@ export function ContactInboxManager() {
         return prev;
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memuat pesan Contact Us');
+      setError(err instanceof Error ? err.message : 'Failed to load Contact Us messages');
       setItems([]);
     } finally {
       setLoading(false);
@@ -166,7 +166,7 @@ export function ContactInboxManager() {
   const handleReplyEmail = async () => {
     if (!selected || replying) return;
     if (replyMessage.trim().length < 5) {
-      setError('Isi balasan email minimal 5 karakter.');
+      setError('Email reply must be at least 5 characters.');
       return;
     }
     setReplying(true);
@@ -184,8 +184,8 @@ export function ContactInboxManager() {
       setReplySubject('');
       setModalFeedback(
         res?.data?.emailDelivered
-          ? `Balasan berhasil dikirim via email ke ${selected.email}.`
-          : 'Balasan berhasil disimpan.'
+          ? `Reply sent via email to ${selected.email}.`
+          : 'Reply saved.'
       );
       const updatedFromRes = res?.data;
       setSelected((prev) =>
@@ -200,7 +200,7 @@ export function ContactInboxManager() {
       setNextStatus('IN_PROGRESS');
       await loadContacts();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengirim balasan email');
+      setError(err instanceof Error ? err.message : 'Failed to send email reply');
     } finally {
       setReplying(false);
     }
@@ -215,10 +215,10 @@ export function ContactInboxManager() {
       const imported = Number(res?.data?.imported ?? 0);
       await loadContacts();
       if (imported > 0) {
-        setModalFeedback(`${imported} balasan email baru berhasil disinkronkan.`);
+        setModalFeedback(`${imported} new email replies synced.`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal menyinkronkan email masuk');
+      setError(err instanceof Error ? err.message : 'Failed to sync incoming emails');
     } finally {
       setSyncingInbox(false);
     }
@@ -237,7 +237,7 @@ export function ContactInboxManager() {
       setSelected(null);
       await loadContacts();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memperbarui status pesan');
+      setError(err instanceof Error ? err.message : 'Failed to update message status');
     } finally {
       setSaving(false);
     }
@@ -258,9 +258,9 @@ export function ContactInboxManager() {
     <main className={ADMIN_TABLE_CLASSES.page}>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Pesan Website</h1>
+          <h1 className="text-xl font-bold text-gray-900 tracking-tight">Website Messages</h1>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Kelola pertanyaan, kemitraan, dan balasan email 2 arah dari formulir website ToenToen.
+            Manage inquiries, partnerships, and two-way email replies from the ToenToen website form.
           </p>
         </div>
         <button
@@ -269,14 +269,14 @@ export function ContactInboxManager() {
           onClick={handleSyncEmailInbox}
           className="self-start sm:self-auto px-3.5 py-2 rounded-lg text-xs font-semibold border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 disabled:opacity-50 transition-colors cursor-pointer"
         >
-          {syncingInbox ? 'Menyinkronkan Email...' : 'Sinkronkan Balasan Email'}
+          {syncingInbox ? 'Syncing Emails...' : 'Sync Email Replies'}
         </button>
       </div>
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Total Pesan</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Total Messages</span>
           <p className="text-2xl font-bold text-gray-900 mt-1 tabular-nums">{stats.total}</p>
         </div>
         <div className="border border-gray-200/90 rounded-xl p-4 bg-white shadow-2xs">
@@ -314,10 +314,7 @@ export function ContactInboxManager() {
             setCategory(val);
             setPage(1);
           }}
-          options={CATEGORY_OPTIONS.map((c) => ({
-            value: c,
-            label: c === 'ALL' ? 'Semua Kategori' : c,
-          }))}
+          options={CATEGORY_OPTIONS}
         />
 
         <div className="relative flex-1 min-w-[240px]">
@@ -330,7 +327,7 @@ export function ContactInboxManager() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Cari nama, email, subjek, atau referensi (CS-...)..."
+            placeholder="Search name, email, subject, or reference (CS-...)..."
             className={ADMIN_TABLE_CLASSES.searchInput}
           />
           {searchInput && (
@@ -338,7 +335,7 @@ export function ContactInboxManager() {
               type="button"
               onClick={() => setSearchInput('')}
               className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
-              title="Hapus pencarian"
+              title="Clear search"
             >
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
@@ -386,11 +383,11 @@ export function ContactInboxManager() {
         <table className={ADMIN_TABLE_CLASSES.table}>
           <thead className={ADMIN_TABLE_CLASSES.thead}>
             <tr>
-              <th className="px-4 py-3">Pengirim</th>
-              <th className="px-4 py-3">Subjek &amp; Kategori</th>
+              <th className="px-4 py-3">Sender</th>
+              <th className="px-4 py-3">Subject &amp; Category</th>
               <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Masuk</th>
-              <th className="px-4 py-3 text-right">Aksi</th>
+              <th className="px-4 py-3">Received</th>
+              <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -399,7 +396,7 @@ export function ContactInboxManager() {
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-12 text-center text-gray-400">
-                  Belum ada pesan website yang sesuai filter.
+                  No website messages match the selected filters.
                 </td>
               </tr>
             ) : (
@@ -432,7 +429,7 @@ export function ContactInboxManager() {
                         onClick={() => openDetail(item)}
                         className={ADMIN_TABLE_CLASSES.actionBtn}
                       >
-                        Lihat detail
+                        View details
                       </button>
                     </td>
                   </tr>
@@ -459,7 +456,7 @@ export function ContactInboxManager() {
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="inline-flex items-center gap-2 bg-teal-50/90 border border-teal-200/90 border-l-4 border-l-[#00A896] rounded-lg px-2.5 py-1 max-w-full">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 shrink-0">
-                      Subjek
+                      Subject
                     </span>
                     <h2 className="text-sm font-bold text-gray-900 truncate">{selected.subject}</h2>
                   </div>
@@ -492,7 +489,7 @@ export function ContactInboxManager() {
                 type="button"
                 onClick={() => setSelected(null)}
                 className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
-                title="Tutup"
+                title="Close"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -564,7 +561,7 @@ export function ContactInboxManager() {
                                     : 'bg-gray-100 text-gray-700'
                                 }`}
                               >
-                                Subjek: {rep.subject}
+                                Subject: {rep.subject}
                               </p>
                             )}
                             <p className="text-[13px] whitespace-pre-wrap leading-relaxed break-words">
@@ -585,7 +582,7 @@ export function ContactInboxManager() {
                     return (
                       <div className="px-4 py-3 bg-emerald-50/80 border-t border-emerald-200 text-xs font-medium text-emerald-800 flex items-center gap-2 shrink-0">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                        <span>Pesan ini sudah berstatus Solved dan tidak dapat dibalas lagi.</span>
+                        <span>This message is marked as Solved and can no longer receive replies.</span>
                       </div>
                     );
                   }
@@ -594,7 +591,7 @@ export function ContactInboxManager() {
                     return (
                       <div className="px-4 py-3 bg-amber-50/80 border-t border-amber-200 text-xs font-medium text-amber-900 flex items-center gap-2 shrink-0">
                         <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                        <span>Klik &ldquo;Tangani Sekarang&rdquo; di panel kanan sebelum mengirim balasan email.</span>
+                        <span>Click &ldquo;Claim Case&rdquo; in the right panel before sending an email reply.</span>
                       </div>
                     );
                   }
@@ -602,7 +599,7 @@ export function ContactInboxManager() {
                   if (selected.can_reply === false) {
                     return (
                       <div className="px-4 py-2.5 bg-amber-50/70 border-t border-amber-200 text-xs text-amber-800 shrink-0">
-                        Pesan ini sedang ditangani admin lain atau sudah diambil alih (hanya bisa dibaca).
+                        This message is currently being handled by another admin or has been taken over (read-only).
                       </div>
                     );
                   }
@@ -611,7 +608,7 @@ export function ContactInboxManager() {
                     <div className="px-3.5 py-2.5 bg-white border-t border-gray-200 space-y-2 shrink-0">
                       <div className="flex items-center justify-between gap-2 text-[11px]">
                         <span className="text-gray-500 truncate">
-                          Balas ke <span className="font-semibold text-teal-700">{selected.email}</span>
+                          Reply to <span className="font-semibold text-teal-700">{selected.email}</span>
                         </span>
                         <div className="flex items-center gap-2.5 shrink-0">
                           <button
@@ -619,7 +616,7 @@ export function ContactInboxManager() {
                             onClick={() => setShowSubjectInput((v) => !v)}
                             className="font-medium text-gray-500 hover:text-gray-800 cursor-pointer"
                           >
-                            {showSubjectInput ? '− Sembunyikan Subjek' : '+ Subjek'}
+                            {showSubjectInput ? '− Hide Subject' : '+ Subject'}
                           </button>
                           <a
                             href={`mailto:${selected.email}?subject=${encodeURIComponent(
@@ -637,7 +634,7 @@ export function ContactInboxManager() {
                           type="text"
                           value={replySubject}
                           onChange={(e) => setReplySubject(e.target.value)}
-                          placeholder={`Subjek opsional (default: Re: [${selected.referenceId}] ${selected.subject})`}
+                          placeholder={`Optional subject (default: Re: [${selected.referenceId}] ${selected.subject})`}
                           className="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs bg-gray-50/70 focus:bg-white focus:outline-none focus:border-[#00A896] transition-colors"
                         />
                       )}
@@ -647,12 +644,12 @@ export function ContactInboxManager() {
                           rows={2}
                           value={replyMessage}
                           onChange={(e) => setReplyMessage(e.target.value)}
-                          placeholder="Tulis balasan email (minimal 5 karakter)..."
+                          placeholder="Write email reply (minimum 5 characters)..."
                           className="w-full bg-transparent text-[13px] text-gray-800 placeholder:text-gray-400 focus:outline-none resize-none"
                         />
                         <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-gray-200/70 mt-1">
                           <span className="text-[10px] text-gray-400">
-                            Status tetap In Progress hingga diubah ke Solved secara manual
+                            Status stays In Progress until manually changed to Solved
                           </span>
                           <button
                             type="button"
@@ -661,7 +658,7 @@ export function ContactInboxManager() {
                             className="inline-flex items-center gap-1.5 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                           >
                             <Send className="w-3 h-3" />
-                            {replying ? 'Mengirim...' : 'Kirim'}
+                            {replying ? 'Sending...' : 'Send'}
                           </button>
                         </div>
                       </div>
@@ -698,11 +695,11 @@ export function ContactInboxManager() {
                       return (
                         <div>
                           <label className="block text-xs font-semibold text-gray-700 mb-1">
-                            Status Penanganan
+                            Handling Status
                           </label>
                           <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                            <span>Solved (Final — tidak dapat dikembalikan)</span>
+                            <span>Solved (Final — cannot be reverted)</span>
                           </div>
                         </div>
                       );
@@ -720,7 +717,7 @@ export function ContactInboxManager() {
                           ];
                     return (
                       <CustomSelect<ContactStatus>
-                        label="Status Penanganan"
+                        label="Handling Status"
                         size="sm"
                         value={nextStatus}
                         onChange={setNextStatus}
@@ -732,16 +729,16 @@ export function ContactInboxManager() {
                   {/* Internal Note */}
                   <div>
                     <label className="block text-xs font-semibold text-gray-700 mb-0.5">
-                      Catatan Internal Tim
+                      Internal Team Note
                     </label>
                     <p className="text-[11px] text-gray-400 mb-1.5">
-                      Hanya terlihat oleh tim internal (tidak dikirim ke email pengirim).
+                      Visible only to internal team members (not sent to the sender&apos;s email).
                     </p>
                     <textarea
                       rows={4}
                       value={internalNote}
                       onChange={(e) => setInternalNote(e.target.value)}
-                      placeholder="Tulis catatan internal penanganan..."
+                      placeholder="Write internal handling notes..."
                       className="w-full border border-gray-200 rounded-xl px-3 py-2 text-xs sm:text-sm bg-gray-50/70 focus:bg-white focus:outline-none focus:border-[#00A896] resize-none transition-colors"
                     />
                   </div>
@@ -754,7 +751,7 @@ export function ContactInboxManager() {
                     onClick={() => setSelected(null)}
                     className="border border-gray-300 bg-white px-3.5 py-1.5 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
                   >
-                    Tutup
+                    Close
                   </button>
                   {selected.can_reply !== false && (
                     <button
@@ -762,7 +759,7 @@ export function ContactInboxManager() {
                       disabled={saving}
                       className="bg-gray-900 hover:bg-gray-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
                     >
-                      {saving ? 'Menyimpan...' : 'Simpan Status & Catatan'}
+                      {saving ? 'Saving...' : 'Save Status & Note'}
                     </button>
                   )}
                 </div>

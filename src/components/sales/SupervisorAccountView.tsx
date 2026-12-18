@@ -25,7 +25,7 @@ export const SupervisorAccountView: React.FC<SupervisorAccountViewProps> = ({
 
   const handleRequestPassword = () => {
     setRequestSent(true);
-    alert("Permintaan ganti password telah dikirim ke CTO / Tech Lead untuk persetujuan.");
+    alert("Password change request has been sent to the CTO / Tech Lead for approval.");
   };
 
   return (
@@ -149,7 +149,7 @@ export const SupervisorAccountView: React.FC<SupervisorAccountViewProps> = ({
                 onClick={handleRequestPassword}
                 className="bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-2xs transition-colors shrink-0"
               >
-                {requestSent ? 'Permintaan Terkirim' : 'Request password change'}
+                {requestSent ? 'Request Sent' : 'Request password change'}
               </button>
             </div>
 
@@ -215,7 +215,7 @@ export const SupervisorAccountView: React.FC<SupervisorAccountViewProps> = ({
               }}
             />
             <div className="text-gray-500 font-medium">
-              <span>Menampilkan </span>
+              <span>Showing </span>
               <span className="font-bold text-gray-900">
                 {LOGIN_HISTORY_DATA.length === 0 ? 0 : (currentPage - 1) * pageSize + 1}
               </span>
@@ -223,9 +223,9 @@ export const SupervisorAccountView: React.FC<SupervisorAccountViewProps> = ({
               <span className="font-bold text-gray-900">
                 {Math.min(currentPage * pageSize, LOGIN_HISTORY_DATA.length)}
               </span>
-              <span> dari </span>
+              <span> of </span>
               <span className="font-bold text-gray-900">{LOGIN_HISTORY_DATA.length}</span>
-              <span> riwayat</span>
+              <span> entries</span>
             </div>
           </div>
 
@@ -237,7 +237,7 @@ export const SupervisorAccountView: React.FC<SupervisorAccountViewProps> = ({
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
               >
-                Sebelumnya
+                Previous
               </button>
               <div className="flex items-center gap-1">
                 {Array.from({ length: totalPages }).map((_, idx) => {
@@ -264,7 +264,7 @@ export const SupervisorAccountView: React.FC<SupervisorAccountViewProps> = ({
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 className="px-2.5 py-1 rounded-md border border-gray-300 bg-white hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-gray-700 transition-colors"
               >
-                Selanjutnya
+                Next
               </button>
             </div>
           )}

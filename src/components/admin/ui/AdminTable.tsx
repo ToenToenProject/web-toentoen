@@ -117,14 +117,14 @@ export function AdminPagination({
         <span className="text-gray-500 tabular-nums">
           {total != null ? (
             <>
-              Menampilkan <strong className="text-gray-800">{startIndex}–{endIndex}</strong> dari{' '}
-              <strong className="text-gray-800">{total}</strong> data
+              Showing <strong className="text-gray-800">{startIndex}–{endIndex}</strong> of{' '}
+              <strong className="text-gray-800">{total}</strong> entries
             </>
           ) : (
             <>
-              Halaman <strong className="text-gray-800">{page}</strong>
-              {computedTotalPages ? ` dari ${computedTotalPages}` : ''}
-              {itemCount > 0 ? ` · ${itemCount} data` : ''}
+              Page <strong className="text-gray-800">{page}</strong>
+              {computedTotalPages ? ` of ${computedTotalPages}` : ''}
+              {itemCount > 0 ? ` · ${itemCount} entries` : ''}
             </>
           )}
         </span>
@@ -137,7 +137,7 @@ export function AdminPagination({
           onClick={() => onPageChange(Math.max(1, page - 1))}
           className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
-          Sebelumnya
+          Previous
         </button>
 
         {computedTotalPages != null &&
@@ -169,12 +169,12 @@ export function AdminPagination({
           onClick={() => onPageChange(page + 1)}
           className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
         >
-          Berikutnya
+          Next
         </button>
 
         {computedTotalPages != null && computedTotalPages > 4 && (
           <form onSubmit={handleJump} className="flex items-center gap-1 ml-1 pl-2 border-l border-gray-200">
-            <span className="text-[11px] text-gray-400">Hal:</span>
+            <span className="text-[11px] text-gray-400">Page:</span>
             <input
               type="number"
               min={1}

@@ -106,13 +106,13 @@ function parseBoardColumns(cols: any): BoardItem[] {
     items.forEach((item: any, idx: number) => {
       const def = DEFAULT_CATEGORIES[(idx + (group === 'pending' ? 1 : group === 'solved' ? 2 : 0)) % DEFAULT_CATEGORIES.length];
       const assignedId = item.assignment?.owner_user_id || item.assigned_staff?.id || item.assignedTo || item.assigned_to || 'UNASSIGNED';
-      const assignedName = item.assignment?.owner_name || item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || 'Belum ditangani';
-      const reporterName = item.reporter?.name || item.customerName || item.reporterName || item.customer?.name || 'Pelanggan';
+      const assignedName = item.assignment?.owner_name || item.assigned_staff?.name || item.assignedStaffName || item.assigned_staff_name || 'Unassigned';
+      const reporterName = item.reporter?.name || item.customerName || item.reporterName || item.customer?.name || 'Customer';
       const reporterAvatar = getSafeAvatar(item.reporter?.avatar_url || item.avatar || item.customer?.avatar);
-      const rawIssueText = item.description || item.reason || item.issue || item.subject || 'Laporan Pengguna';
+      const rawIssueText = item.description || item.reason || item.issue || item.subject || 'User Report';
       const issueText =
         typeof rawIssueText === 'string' && rawIssueText.startsWith('enc::')
-          ? (item.reason || item.subject || 'Pesan terenkripsi')
+          ? (item.reason || item.subject || 'Encrypted message')
           : rawIssueText;
       const rawType = (item.type || (item.report_code ? 'report' : def.type)).toLowerCase();
       const finalType: 'report' | 'ticket' = rawType === 'support_ticket' || rawType === 'ticket' ? 'ticket' : 'report';
@@ -138,7 +138,7 @@ function parseBoardColumns(cols: any): BoardItem[] {
         type: finalType,
         evidence: Array.isArray(item.evidence) ? item.evidence : [],
         adminNote: item.admin_note || item.resolution_note || null,
-        time: item.elapsed_time || item.time || (item.created_at || item.createdAt ? new Date(item.created_at || item.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '10.00'),
+        time: item.elapsed_time || item.time || (item.created_at || item.createdAt ? new Date(item.created_at || item.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '10.00'),
         avatar: reporterAvatar,
         duration: String(item.elapsed_time || item.duration || '10m'),
         flag: item.flag,
@@ -432,7 +432,7 @@ function SupervisorReportContent() {
           setTickets([]);
         }
       } catch (err) {
-        console.error('Gagal memuat supervisor report board', err);
+        console.error('Failed to load supervisor report board', err);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -644,7 +644,7 @@ function SupervisorReportContent() {
     if (!selectedTicket || submittingAction) return;
     const trimmedNote = notesInput.trim();
     if (!trimmedNote) {
-      setNotesError('Keterangan untuk pengguna wajib diisi sebelum memproses laporan.');
+      setNotesError('A note for the user is required before processing the report.');
       return;
     }
     setNotesError(null);
@@ -674,7 +674,7 @@ function SupervisorReportContent() {
       setSelectedTicket((prev) => (prev ? { ...prev, statusGroup: nextGroup } : prev));
       await refetchBoard();
     } catch (err: any) {
-      alert(`Gagal memperbarui status: ${err?.message || 'Error server'}`);
+      alert(`Failed to update status: ${err?.message || 'Server error'}`);
     } finally {
       setSubmittingAction(false);
     }
@@ -683,7 +683,7 @@ function SupervisorReportContent() {
   const handleAction = async (actionName: 'InProgress' | 'Solve' | 'Decline') => {
     if (!selectedTicket || submittingAction) return;
     if (!notesInput.trim()) {
-      setNotesError('Keterangan untuk pengguna wajib diisi sebelum memproses laporan.');
+      setNotesError('A note for the user is required before processing the report.');
       return;
     }
     setNotesError(null);
@@ -696,7 +696,7 @@ function SupervisorReportContent() {
 
   const handleBulkAction = async (decision: 'pending' | 'agree' | 'decline') => {
     if (checkedIds.length === 0 || bulkProcessing) return;
-    const bulkNote = window.prompt('Masukkan keterangan untuk pengguna (wajib diisi):')?.trim();
+    const bulkNote = window.prompt('Enter a note for the user (required):')?.trim();
     if (!bulkNote) return;
     setBulkProcessing(true);
     try {
@@ -742,7 +742,7 @@ function SupervisorReportContent() {
           prev ? { ...prev, flag: prevMeta.level, flagMeta: prevMeta } : prev
         );
       }
-      alert(`Gagal memperbarui flag prioritas: ${err?.message || 'Error server'}`);
+      alert(`Failed to update priority flag: ${err?.message || 'Server error'}`);
     }
   };
 
@@ -897,7 +897,7 @@ function SupervisorReportContent() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Cari ID, pelapor, atau deskripsi ${headerTab === 'TICKET' ? 'tiket' : 'laporan'}...`}
+              placeholder={`Search ID, reporter, or ${headerTab === 'TICKET' ? 'ticket' : 'report'} description...`}
               className="w-full border border-gray-300 rounded-lg pl-3 pr-8 py-1.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 bg-white"
             />
             {searchQuery && (
@@ -919,7 +919,7 @@ function SupervisorReportContent() {
               className="flex items-center justify-between border border-gray-300 rounded-lg px-3 py-1.5 bg-white text-xs font-medium w-44 hover:border-gray-400 text-left cursor-pointer"
             >
               <span className="truncate text-gray-800">
-                {selectedStaff ? selectedStaff.name : 'Semua Staff Admin'}
+                {selectedStaff ? selectedStaff.name : 'All Admin Staff'}
               </span>
               <svg
                 className={`w-3.5 h-3.5 ml-1.5 text-gray-400 transition-transform shrink-0 ${
@@ -937,7 +937,7 @@ function SupervisorReportContent() {
                 <div className="px-2 pb-2 pt-1.5 border-b border-gray-100">
                   <input
                     type="text"
-                    placeholder="Cari staff..."
+                    placeholder="Search staff..."
                     value={staffSearchQuery}
                     onChange={(e) => setStaffSearchQuery(e.target.value)}
                     className="w-full px-2.5 py-1 text-xs border border-gray-300 rounded bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500"
@@ -955,7 +955,7 @@ function SupervisorReportContent() {
                       !selectedStaff ? 'bg-teal-50 text-teal-700' : 'hover:bg-gray-50 text-gray-700'
                     }`}
                   >
-                    Semua Staff Admin
+                    All Admin Staff
                   </div>
                   {combinedStaffList
                     .filter((s) =>
@@ -990,8 +990,8 @@ function SupervisorReportContent() {
             value={sortBy}
             onChange={setSortBy}
             options={[
-              { value: 'priority', label: 'Urutkan: Prioritas Tertinggi' },
-              { value: 'default', label: 'Urutkan: Default Server' },
+              { value: 'priority', label: 'Sort: Highest Priority' },
+              { value: 'default', label: 'Sort: Server Default' },
             ]}
           />
         </div>
@@ -1006,7 +1006,7 @@ function SupervisorReportContent() {
         <div className="hidden lg:flex w-56 xl:w-60 flex-col shrink-0 bg-white border border-gray-300 rounded-xl p-3 overflow-y-auto">
           <div className="flex items-center justify-between mb-2.5">
             <h2 className="font-bold text-gray-900 text-sm">
-              {headerTab === 'REPORT' ? 'Kategori Laporan' : 'Kategori Ticket'}
+              {headerTab === 'REPORT' ? 'Report Categories' : 'Ticket Categories'}
             </h2>
             {isCLevel && (
               <div className="flex items-center gap-0.5">
@@ -1017,7 +1017,7 @@ function SupervisorReportContent() {
                     setInlineAddName('');
                     setInlineAddFlag('GREEN');
                   }}
-                  title="Tambah Folder Kategori Baru (C-Level)"
+                  title="Add New Category Folder (C-Level)"
                   className="p-1 rounded-md text-gray-500 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
@@ -1025,7 +1025,7 @@ function SupervisorReportContent() {
                 <button
                   type="button"
                   onClick={() => setShowCategoryModal(true)}
-                  title="Pengaturan Lengkap Kategori (C-Level)"
+                  title="Full Category Settings (C-Level)"
                   className="p-1 rounded-md text-gray-400 hover:text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
                 >
                   <Settings2 className="w-3.5 h-3.5" />
@@ -1038,7 +1038,7 @@ function SupervisorReportContent() {
             <div className="mb-2.5 p-2 rounded-lg border border-teal-400 bg-teal-50/40 space-y-1.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-teal-800">
                 <FolderPlus className="w-3.5 h-3.5 shrink-0" />
-                <span>Folder Baru</span>
+                <span>New Folder</span>
               </div>
               <input
                 type="text"
@@ -1055,7 +1055,7 @@ function SupervisorReportContent() {
                     setInlineAddName('');
                   }
                 }}
-                placeholder="Nama folder + Enter..."
+                placeholder="Folder name + Enter..."
                 className="w-full px-2 py-1 text-xs border border-teal-300 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <div className="flex items-center justify-end gap-1">
@@ -1064,7 +1064,7 @@ function SupervisorReportContent() {
                   onClick={() => setInlineAddTarget(null)}
                   className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="button"
@@ -1072,7 +1072,7 @@ function SupervisorReportContent() {
                   onClick={() => handleInlineCreateCategory(headerTab === 'REPORT' ? 'REPORT_FOLDER' : 'TICKET_FOLDER')}
                   className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
                 >
-                  Buat Folder
+                  Create Folder
                 </button>
               </div>
             </div>
@@ -1089,7 +1089,7 @@ function SupervisorReportContent() {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                <span>Semua Laporan</span>
+                <span>All Reports</span>
                 <span className="text-[11px] font-bold">
                   {reportCategoryBaseCount}
                 </span>
@@ -1157,7 +1157,7 @@ function SupervisorReportContent() {
                               setInlineAddName('');
                               setInlineAddFlag('GREEN');
                             }}
-                            title={`Tambah kategori di ${menu.title}`}
+                            title={`Add category in ${menu.title}`}
                             className="p-0.5 rounded text-gray-400 hover:text-teal-700 hover:bg-teal-100/70 opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
                           >
                             <FilePlus2 className="w-3.5 h-3.5" />
@@ -1215,7 +1215,7 @@ function SupervisorReportContent() {
                                 <button
                                   type="button"
                                   onClick={() => handleInlineDeleteCategory(customId)}
-                                  title="Nonaktifkan kategori"
+                                  title="Disable category"
                                   className="p-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -1242,7 +1242,7 @@ function SupervisorReportContent() {
                                   setInlineAddName('');
                                 }
                               }}
-                              placeholder="Nama kategori + Enter..."
+                              placeholder="Category name + Enter..."
                               className="w-full px-2 py-1 text-xs border border-teal-400 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
                             />
                             <div className="flex items-center justify-end gap-1">
@@ -1251,7 +1251,7 @@ function SupervisorReportContent() {
                                 onClick={() => setInlineAddTarget(null)}
                                 className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
                               >
-                                Batal
+                                Cancel
                               </button>
                               <button
                                 type="button"
@@ -1259,7 +1259,7 @@ function SupervisorReportContent() {
                                 onClick={() => handleInlineCreateCategory('REPORT', folderTargetType)}
                                 className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
                               >
-                                Simpan
+                                Save
                               </button>
                             </div>
                           </div>
@@ -1281,7 +1281,7 @@ function SupervisorReportContent() {
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
-                <span>Semua Ticket</span>
+                <span>All Tickets</span>
                 <span className="text-[11px] font-bold">{tickets.filter((t) => t.type === 'ticket').length}</span>
               </button>
 
@@ -1316,7 +1316,7 @@ function SupervisorReportContent() {
                                 setInlineAddName('');
                                 setInlineAddFlag('GREEN');
                               }}
-                              title="Tambah kategori Support Ticket"
+                              title="Add Support Ticket category"
                               className="p-0.5 rounded text-gray-500 hover:text-teal-700 hover:bg-teal-100 cursor-pointer"
                             >
                               <FilePlus2 className="w-3.5 h-3.5" />
@@ -1366,7 +1366,7 @@ function SupervisorReportContent() {
                                 <button
                                   type="button"
                                   onClick={() => handleInlineDeleteCategory(customId)}
-                                  title="Nonaktifkan kategori"
+                                  title="Disable category"
                                   className="p-1 text-gray-400 hover:text-red-600 opacity-0 group-hover/item:opacity-100 transition-opacity cursor-pointer"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -1393,7 +1393,7 @@ function SupervisorReportContent() {
                             setInlineAddName('');
                           }
                         }}
-                        placeholder="Kategori ticket + Enter..."
+                        placeholder="Ticket category + Enter..."
                         className="w-full px-2 py-1 text-xs border border-teal-400 rounded-md bg-white focus:outline-none focus:ring-1 focus:ring-teal-500"
                       />
                       <div className="flex items-center justify-end gap-1">
@@ -1402,7 +1402,7 @@ function SupervisorReportContent() {
                           onClick={() => setInlineAddTarget(null)}
                           className="px-1.5 py-0.5 text-[10px] text-gray-500 hover:text-gray-800 cursor-pointer"
                         >
-                          Batal
+                          Cancel
                         </button>
                         <button
                           type="button"
@@ -1410,7 +1410,7 @@ function SupervisorReportContent() {
                           onClick={() => handleInlineCreateCategory('SUPPORT_TICKET')}
                           className="px-2 py-0.5 rounded bg-[#00A896] text-white text-[10px] font-semibold disabled:opacity-50 cursor-pointer"
                         >
-                          Simpan
+                          Save
                         </button>
                       </div>
                     </div>
@@ -1430,7 +1430,7 @@ function SupervisorReportContent() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                 {[
-                  { key: 'all', label: 'Semua', count: filteredBase.length, badge: 'bg-gray-200 text-gray-800' },
+                  { key: 'all', label: 'All', count: filteredBase.length, badge: 'bg-gray-200 text-gray-800' },
                   { key: 'unsolved', label: 'Pending', count: unsolvedTickets.length, badge: 'bg-red-100 text-red-700' },
                   { key: 'pending', label: 'In Progress', count: pendingTickets.length, badge: 'bg-amber-100 text-amber-700' },
                   { key: 'solved', label: 'Solved', count: solvedTickets.length, badge: 'bg-emerald-100 text-emerald-700' },
@@ -1460,14 +1460,14 @@ function SupervisorReportContent() {
               {/* Bulk Action Bar */}
               {checkedIds.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 text-xs">
-                  <span className="font-bold text-teal-900">{checkedIds.length} dipilih</span>
+                  <span className="font-bold text-teal-900">{checkedIds.length} selected</span>
                   <button
                     type="button"
                     disabled={bulkProcessing}
                     onClick={() => handleBulkAction('pending')}
                     className="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-700 text-white font-semibold disabled:opacity-50 cursor-pointer"
                   >
-                    Tinjau
+                    Review
                   </button>
                   <button
                     type="button"
@@ -1475,7 +1475,7 @@ function SupervisorReportContent() {
                     onClick={() => handleBulkAction('agree')}
                     className="px-2.5 py-1 rounded bg-[#00A896] hover:bg-[#008f80] text-white font-semibold disabled:opacity-50 cursor-pointer"
                   >
-                    Selesaikan
+                    Resolve
                   </button>
                   <button
                     type="button"
@@ -1483,14 +1483,14 @@ function SupervisorReportContent() {
                     onClick={() => handleBulkAction('decline')}
                     className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white font-semibold disabled:opacity-50 cursor-pointer"
                   >
-                    Tolak
+                    Decline
                   </button>
                   <button
                     type="button"
                     onClick={() => setCheckedIds([])}
                     className="text-gray-500 hover:text-gray-800 font-medium cursor-pointer"
                   >
-                    Batal
+                    Cancel
                   </button>
                 </div>
               )}
@@ -1515,11 +1515,11 @@ function SupervisorReportContent() {
                           className="rounded border-gray-300 text-teal-600 focus:ring-teal-500 cursor-pointer"
                         />
                       </th>
-                      <th className="px-3 py-3">Pelapor</th>
-                      <th className="px-3 py-3">Deskripsi &amp; Kategori</th>
+                      <th className="px-3 py-3">Reporter</th>
+                      <th className="px-3 py-3">Description &amp; Category</th>
                       <th className="px-3 py-3">Status</th>
                       <th className="px-3 py-3">Admin</th>
-                      <th className="px-3 py-3 text-right">Aksi</th>
+                      <th className="px-3 py-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className={ADMIN_TABLE_CLASSES.tbody}>
@@ -1528,7 +1528,7 @@ function SupervisorReportContent() {
                     ) : paginatedTableItems.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
-                          Tidak ada {headerTab === 'TICKET' ? 'support ticket' : 'laporan'} yang sesuai filter.
+                          No {headerTab === 'TICKET' ? 'support tickets' : 'reports'} match the current filter.
                         </td>
                       </tr>
                     ) : (
@@ -1681,7 +1681,7 @@ function SupervisorReportContent() {
                   type="button"
                   onClick={() => setSelectedTicket(null)}
                   className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer shrink-0"
-                  title="Tutup Detail"
+                  title="Close Details"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -1696,7 +1696,7 @@ function SupervisorReportContent() {
                   <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
                       <span className="text-xs font-semibold text-gray-900">
-                        Detail {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Laporan'}
+                        {selectedTicket.type === 'ticket' ? 'Support Ticket' : 'Report'} Details
                       </span>
                       <span className="text-[11px] text-gray-500">
                         {selectedTicket.category}
@@ -1712,7 +1712,7 @@ function SupervisorReportContent() {
                         </div>
                       )}
                       <div>
-                        <span className="text-gray-400 block mb-1">Alasan Laporan</span>
+                        <span className="text-gray-400 block mb-1">Report Reason</span>
                         <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 rounded-lg px-3 py-2.5">
                           {selectedTicket.issue || '-'}
                         </p>
@@ -1722,7 +1722,7 @@ function SupervisorReportContent() {
                     {selectedTicket.evidence.length > 0 && (
                       <div className="pt-2 border-t border-gray-100">
                         <span className="text-xs font-semibold text-gray-600 block mb-2">
-                          Bukti Lampiran Pelapor ({selectedTicket.evidence.length})
+                          Reporter Evidence Attachments ({selectedTicket.evidence.length})
                         </span>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                           {selectedTicket.evidence.map((url, i) => {
@@ -1736,17 +1736,17 @@ function SupervisorReportContent() {
                                   setPreviewAttachmentUrl(url);
                                 }}
                                 className="group relative block w-full text-left border border-gray-200 rounded-lg overflow-hidden bg-gray-50 hover:border-teal-400 hover:shadow-xs transition-all cursor-pointer"
-                                title="Klik untuk memperbesar lampiran"
+                                title="Click to enlarge attachment"
                               >
                                 {isBroken ? (
                                   <div className="flex flex-col items-center justify-center h-24 px-2 text-center bg-gray-50 text-gray-400">
-                                    <span className="text-[11px] font-semibold text-gray-600">Bukti {i + 1}</span>
-                                    <span className="text-[10px] text-gray-400 mt-0.5">Klik untuk lihat detail</span>
+                                    <span className="text-[11px] font-semibold text-gray-600">Evidence {i + 1}</span>
+                                    <span className="text-[10px] text-gray-400 mt-0.5">Click to view details</span>
                                   </div>
                                 ) : (
                                   <img
                                     src={url}
-                                    alt={`Bukti ${i + 1}`}
+                                    alt={`Evidence ${i + 1}`}
                                     onError={() =>
                                       setFailedThumbnails((prev) => ({ ...prev, [url]: true }))
                                     }
@@ -1793,7 +1793,7 @@ function SupervisorReportContent() {
 
                     <div>
                       <span className="text-xs font-semibold text-gray-600 block mb-2">
-                        Catatan Penanganan
+                        Handling Notes
                       </span>
                       {selectedTicket.adminNote ? (
                         <div className="bg-teal-50/70 border border-teal-200/80 rounded-xl p-3.5 text-xs text-gray-800 space-y-2">
@@ -1813,7 +1813,7 @@ function SupervisorReportContent() {
                         </div>
                       ) : (
                         <div className="bg-gray-50 border border-dashed border-gray-200 rounded-xl p-3.5 text-xs text-gray-400">
-                          Belum ada catatan penanganan untuk laporan ini.
+                          No handling notes for this report yet.
                         </div>
                       )}
                     </div>
@@ -1829,22 +1829,22 @@ function SupervisorReportContent() {
                     <div className="p-5 bg-gray-50/60 shrink-0 border-t border-gray-200/80 space-y-3">
                       {!isCaseClaimed && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                          Klik &ldquo;Tangani Sekarang&rdquo; di atas sebelum memproses, menolak, atau mengubah prioritas laporan.
+                          Click &ldquo;Handle Now&rdquo; above before processing, declining, or changing the priority of this report.
                         </div>
                       )}
                       {selectedTicket.statusGroup === 'pending' && selectedTicket.type !== 'ticket' && (
                         <div>
                           <CustomSelect
-                            label="Tindakan"
+                            label="Action"
                             size="sm"
                             value={actionTaken}
                             onChange={setActionTaken}
                             options={[
-                              { value: 'resolved', label: 'Selesaikan Laporan', dotClass: 'bg-emerald-500' },
-                              { value: 'warning', label: 'Beri Peringatan', dotClass: 'bg-amber-400' },
-                              { value: 'remove_content', label: 'Hapus Konten / Produk', dotClass: 'bg-orange-500' },
-                              { value: 'suspend_account', label: 'Tangguhkan Akun (+1 Poin Suspend)', dotClass: 'bg-rose-500' },
-                              { value: 'suspend_business', label: 'Tangguhkan Bisnis / Toko (+1 Poin Owner)', dotClass: 'bg-rose-600' },
+                              { value: 'resolved', label: 'Resolve Report', dotClass: 'bg-emerald-500' },
+                              { value: 'warning', label: 'Issue Warning', dotClass: 'bg-amber-400' },
+                              { value: 'remove_content', label: 'Remove Content / Product', dotClass: 'bg-orange-500' },
+                              { value: 'suspend_account', label: 'Suspend Account (+1 Suspend Point)', dotClass: 'bg-rose-500' },
+                              { value: 'suspend_business', label: 'Suspend Business / Store (+1 Owner Point)', dotClass: 'bg-rose-600' },
                             ]}
                           />
                           {activeReportContext && activeReportContext.relatedPendingCount > 0 && (
@@ -1856,7 +1856,7 @@ function SupervisorReportContent() {
                                 className="rounded border-gray-300 text-teal-600 focus:ring-teal-500"
                               />
                               <span>
-                                Sekaligus selesaikan <strong>{activeReportContext.relatedPendingCount}</strong> laporan lain pada target yang sama
+                                Also resolve <strong>{activeReportContext.relatedPendingCount}</strong> other reports for the same target
                               </span>
                             </label>
                           )}
@@ -1865,7 +1865,7 @@ function SupervisorReportContent() {
 
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                          Pesan untuk Pelapor <span className="text-rose-500">*</span>
+                          Message for Reporter <span className="text-rose-500">*</span>
                         </label>
                         <textarea
                           required
@@ -1875,7 +1875,7 @@ function SupervisorReportContent() {
                             setNotesInput(e.target.value);
                             if (notesError && e.target.value.trim()) setNotesError(null);
                           }}
-                          placeholder={isCaseClaimed ? "Tulis tanggapan atau hasil pemeriksaan untuk pelapor..." : "Klik \"Tangani Sekarang\" terlebih dahulu untuk menulis pesan..."}
+                          placeholder={isCaseClaimed ? "Write a response or investigation result for the reporter..." : "Click \"Handle Now\" first to write a message..."}
                           className={`w-full border rounded-xl px-3 py-2 bg-white resize-none text-xs focus:outline-none focus:ring-2 text-gray-800 h-20 transition-colors disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed ${
                             notesError
                               ? 'border-rose-400 focus:ring-rose-500/20 focus:border-rose-500'
@@ -1896,7 +1896,7 @@ function SupervisorReportContent() {
                               onClick={() => handleAction('InProgress')}
                               className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
                             >
-                              {submittingAction ? 'Memproses...' : 'Proses Laporan'}
+                              {submittingAction ? 'Processing...' : 'Process Report'}
                             </button>
                             <button
                               type="button"
@@ -1904,7 +1904,7 @@ function SupervisorReportContent() {
                               onClick={() => handleAction('Decline')}
                               className="h-9 bg-white hover:bg-rose-50 disabled:opacity-50 disabled:cursor-not-allowed text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors cursor-pointer"
                             >
-                              Tolak Laporan
+                              Decline Report
                             </button>
                           </>
                         )}
@@ -1915,7 +1915,7 @@ function SupervisorReportContent() {
                             onClick={() => handleAction('Solve')}
                             className="h-9 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold px-3.5 rounded-lg flex-1 flex items-center justify-center whitespace-nowrap transition-colors shadow-2xs cursor-pointer"
                           >
-                            {submittingAction ? 'Memproses...' : 'Selesaikan'}
+                            {submittingAction ? 'Processing...' : 'Resolve'}
                           </button>
                         )}
 
@@ -1932,7 +1932,7 @@ function SupervisorReportContent() {
                   })() : selectedTicket.statusGroup === 'solved' ? (
                     <div className="px-5 py-3.5 bg-emerald-50/70 border-t border-emerald-200/70 text-xs font-medium text-emerald-800 flex items-center gap-2 shrink-0">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                      <span>Kasus ini telah diselesaikan.</span>
+                      <span>This case has been resolved.</span>
                     </div>
                   ) : null}
                 </div>
@@ -1952,23 +1952,23 @@ function SupervisorReportContent() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
-                <h3 className="text-sm font-bold text-gray-900">Pratinjau Bukti Lampiran</h3>
+                <h3 className="text-sm font-bold text-gray-900">Evidence Attachment Preview</h3>
                 <button
                   type="button"
                   onClick={() => setPreviewAttachmentUrl(null)}
                   className="px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-200 transition-colors"
                 >
-                  Tutup
+                  Close
                 </button>
               </div>
               <div className="p-4 flex flex-col items-center justify-center bg-gray-900/5 min-h-[260px] max-h-[75vh] overflow-auto">
                 {previewLoadError ? (
                   <div className="text-center py-10 px-4 max-w-md">
                     <p className="text-sm font-semibold text-gray-800 mb-1">
-                      Gambar tidak dapat dimuat
+                      Unable to load image
                     </p>
                     <p className="text-xs text-gray-500 mb-3">
-                      Server media tidak dapat dijangkau atau file belum tersedia di storage.
+                      The media server is unreachable or the file is not yet available in storage.
                     </p>
                     <p className="text-[11px] font-mono text-gray-500 bg-white border border-gray-200 rounded-lg px-3 py-2 break-all">
                       {previewAttachmentUrl}
@@ -1977,7 +1977,7 @@ function SupervisorReportContent() {
                 ) : (
                   <img
                     src={previewAttachmentUrl}
-                    alt="Pratinjau Bukti Lampiran"
+                    alt="Evidence Attachment Preview"
                     onError={() => setPreviewLoadError(true)}
                     className="max-h-[68vh] w-auto rounded-lg object-contain shadow-sm"
                   />
@@ -1991,8 +1991,8 @@ function SupervisorReportContent() {
           open={Boolean(pendingSolveAction)}
           title={
             pendingSolveAction === 'Decline'
-              ? 'Konfirmasi Tolak & Selesaikan Laporan'
-              : 'Konfirmasi Selesaikan Laporan (Solved)'
+              ? 'Confirm Decline & Resolve Report'
+              : 'Confirm Resolve Report (Solved)'
           }
           itemLabel={selectedTicket ? `${selectedTicket.id} • ${selectedTicket.category}` : undefined}
           loading={submittingAction}
@@ -2009,7 +2009,7 @@ function SupervisorReportContent() {
 export default function SupervisorReportPage() {
   return (
     <RoleGuard allowedRoles={['ADMIN_SPV', 'C_LEVEL', 'CMO']}>
-      <Suspense fallback={<div className="p-6 text-sm text-gray-400">Memuat...</div>}>
+      <Suspense fallback={<div className="p-6 text-sm text-gray-400">Loading...</div>}>
         <SupervisorReportContent />
       </Suspense>
     </RoleGuard>

@@ -139,18 +139,18 @@ export default function ReportTicketComponent() {
       await adminApi.postAdjudication(selectedTicketId, action.toLowerCase(), trimmedNote);
       setPendingConfirmAction(null);
       setChatInput("");
-      alert(`Berhasil: ${action}`);
+      alert(`Success: ${action}`);
     } catch (error) {
       console.error("Adjudicate failed:", error);
-      alert(`Gagal memproses laporan`);
+      alert(`Failed to process report`);
     }
   };
 
   const handleActionClick = async (action: string) => {
-    if (!selectedTicketId) return alert("Pilih tiket terlebih dahulu");
+    if (!selectedTicketId) return alert("Please select a ticket first");
     const trimmedNote = chatInput.trim();
     if (!trimmedNote) {
-      return alert("Keterangan untuk pengguna wajib diisi terlebih dahulu.");
+      return alert("A note for the user is required before proceeding.");
     }
     if (action === 'Agree' || action === 'Decline') {
       setPendingConfirmAction(action);
@@ -258,7 +258,7 @@ export default function ReportTicketComponent() {
                       ? pendingTickets
                       : solvedTickets;
                 if (list.length === 0) {
-                  return <div className="text-center py-12 text-xs text-gray-400">Tidak ada laporan pada status ini.</div>;
+                  return <div className="text-center py-12 text-xs text-gray-400">No reports in this status.</div>;
                 }
                 return list.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} isActive={selectedTicketId === ticket.id} onClick={() => setSelectedTicketId(ticket.id)} />
@@ -298,7 +298,7 @@ export default function ReportTicketComponent() {
                   type="button"
                   onClick={() => setSelectedTicketId(null)}
                   className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors shrink-0 cursor-pointer"
-                  aria-label="Tutup detail tiket"
+                  aria-label="Close ticket details"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
@@ -308,7 +308,7 @@ export default function ReportTicketComponent() {
                 <div className="lg:col-span-7 p-5 overflow-y-auto space-y-4 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200">
                   <div className="bg-white border border-gray-200 p-4 rounded-xl shadow-2xs">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
-                      Deskripsi Pelapor
+                      Reporter Description
                     </span>
                     <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">{activeTicket.message}</p>
                   </div>
@@ -346,7 +346,7 @@ export default function ReportTicketComponent() {
                     <div className="p-5 bg-gray-50/70 border-t border-gray-200 space-y-3 shrink-0">
                       {!isCaseClaimed && (
                         <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-800">
-                          Klik &ldquo;Tangani Sekarang&rdquo; terlebih dahulu sebelum memproses atau membalas laporan ini.
+                          Click &ldquo;Claim Case&rdquo; first before processing or replying to this report.
                         </div>
                       )}
                       <div className="flex space-x-2 items-center">
@@ -356,7 +356,7 @@ export default function ReportTicketComponent() {
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                          Pesan untuk Pelapor <span className="text-rose-500">*</span>
+                          Message to Reporter <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
                           <textarea 
@@ -364,11 +364,11 @@ export default function ReportTicketComponent() {
                             disabled={!isCaseClaimed}
                             value={chatInput}
                             onChange={(e) => setChatInput(e.target.value)}
-                            placeholder={isCaseClaimed ? "Tulis tanggapan atau hasil pemeriksaan untuk pelapor..." : "Klik \"Tangani Sekarang\" terlebih dahulu untuk menulis pesan..."}
+                            placeholder={isCaseClaimed ? "Write a response or investigation result for the reporter..." : "Click \"Claim Case\" first to write a message..."}
                             spellCheck={false}
                             className="w-full bg-white rounded-xl p-3 pb-12 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-24 text-xs text-gray-900 overflow-y-auto break-words disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                           ></textarea>
-                          <button type="button" disabled={!isCaseClaimed} onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Kirim</button>
+                          <button type="button" disabled={!isCaseClaimed} onClick={handleSendMessage} className="absolute bottom-3 right-3 bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-1.5 rounded-md text-xs font-bold cursor-pointer">Send</button>
                         </div>
                       </div>
                     </div>

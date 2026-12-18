@@ -23,10 +23,10 @@ export const CmoAdminTabView: React.FC = () => {
     const now = new Date();
     const day = now.getDate();
     const months = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
-    return `Hari Ini, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    return `Today, ${day} ${months[now.getMonth()]} ${now.getFullYear()}`;
   });
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [expandedDivisions, setExpandedDivisions] = useState<Record<string, boolean>>({
@@ -154,7 +154,7 @@ export const CmoAdminTabView: React.FC = () => {
       {/* Overview Header row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-gray-900">Ringkasan Operasional Support</h2>
+          <h2 className="text-base font-bold text-gray-900">Support Operations Summary</h2>
         </div>
 
         <div className="flex items-center gap-3 self-end sm:self-auto">
@@ -178,7 +178,7 @@ export const CmoAdminTabView: React.FC = () => {
             onClick={handleExportReport}
             className="flex items-center gap-2 px-3.5 py-1.5 bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
           >
-            <span>Ekspor Laporan</span>
+            <span>Export Report</span>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -192,7 +192,7 @@ export const CmoAdminTabView: React.FC = () => {
           <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center z-10 rounded-xl">
             <div className="flex items-center gap-2 text-xs font-medium text-teal-700 bg-white px-3 py-1.5 rounded-full shadow-sm border border-gray-100">
               <div className="w-3.5 h-3.5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin" />
-              <span>Memuat data overview...</span>
+              <span>Loading overview data...</span>
             </div>
           </div>
         )}
