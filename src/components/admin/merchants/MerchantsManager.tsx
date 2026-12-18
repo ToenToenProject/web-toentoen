@@ -14,6 +14,10 @@ import {
 import { KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { usePermission } from '@/hooks/usePermission';
+import {
+  MerchantMediaDetailModal,
+  type MerchantMediaModalTarget,
+} from '@/components/admin/merchants/MerchantMediaDetailModal';
 
 interface MerchantsManagerProps {
   readOnly?: boolean;
@@ -58,6 +62,7 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
   const [detail, setDetail] = useState<RegisteredMerchantDetail | null>(null);
   const [detailTab, setDetailTab] = useState<'overview' | 'products' | 'posts' | 'reviews' | 'reports'>('overview');
   const [previewImg, setPreviewImg] = useState<string | null>(null);
+  const [mediaModal, setMediaModal] = useState<MerchantMediaModalTarget | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [reasonDetail, setReasonDetail] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
@@ -555,20 +560,25 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                           {detail.products.map((p) => (
                             <div
                               key={p.product_id}
-                              className="bg-white border border-gray-200/80 rounded-xl p-3 flex gap-3 shadow-2xs"
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => setMediaModal({ type: 'product', item: p })}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setMediaModal({ type: 'product', item: p });
+                                }
+                              }}
+                              className="bg-white border border-gray-200/80 rounded-xl p-3 flex gap-3 shadow-2xs cursor-pointer hover:border-teal-300 hover:shadow-sm transition-all text-left"
                             >
                               {p.images?.[0] ? (
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewImg(p.images[0])}
-                                  className="w-18 h-18 rounded-lg overflow-hidden border border-gray-200 shrink-0 cursor-pointer hover:opacity-90"
-                                >
+                                <div className="w-18 h-18 rounded-lg overflow-hidden border border-gray-200 shrink-0">
                                   <img
                                     src={p.images[0]}
                                     alt={p.product_name}
                                     className="w-full h-full object-cover"
                                   />
-                                </button>
+                                </div>
                               ) : (
                                 <div className="w-18 h-18 rounded-lg bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center text-[10px] text-gray-400">
                                   No Img
@@ -624,7 +634,16 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                         detail.posts.map((post) => (
                           <div
                             key={post.post_id}
-                            className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5 text-xs shadow-2xs"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setMediaModal({ type: 'post', item: post })}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setMediaModal({ type: 'post', item: post });
+                              }
+                            }}
+                            className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2.5 text-xs shadow-2xs cursor-pointer hover:border-teal-300 hover:shadow-sm transition-all"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
@@ -639,32 +658,25 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                               </div>
                               <span className="text-[11px] text-gray-400">{formatDate(post.created_at)}</span>
                             </div>
-                            <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
+                            <p className="text-gray-800 whitespace-pre-wrap leading-relaxed line-clamp-3">
                               {post.content || '(No caption)'}
                             </p>
                             {post.images && post.images.length > 0 && (
                               <div className="flex flex-wrap gap-2">
                                 {post.images.map((url, idx) => (
-                                  <button
+                                  <div
                                     key={idx}
-                                    type="button"
-                                    onClick={() => setPreviewImg(url)}
-                                    className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200 hover:border-teal-400 cursor-pointer"
+                                    className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200"
                                   >
                                     <img src={url} alt={`Post ${idx + 1}`} className="w-full h-full object-cover" />
-                                  </button>
+                                  </div>
                                 ))}
                               </div>
                             )}
                             {post.video_url && (
-                              <a
-                                href={post.video_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-block text-[11px] font-semibold text-teal-700 hover:underline"
-                              >
-                                View Post Video ↗
-                              </a>
+                              <span className="inline-block text-[11px] font-semibold text-teal-700">
+                                Video tersedia • Klik untuk putar ↗
+                              </span>
                             )}
                             <div className="text-[11px] text-gray-400 pt-1 border-t border-gray-100 flex items-center gap-3">
                               <span>{post.like_count} Likes</span>
@@ -774,6 +786,15 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
             ) : null}
           </div>
         </div>
+      )}
+
+      {/* IG-style Post & Product Detail Modal */}
+      {detail && mediaModal && (
+        <MerchantMediaDetailModal
+          merchant={detail}
+          target={mediaModal}
+          onClose={() => setMediaModal(null)}
+        />
       )}
 
       {/* Image Preview Modal */}

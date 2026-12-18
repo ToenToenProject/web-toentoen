@@ -32,6 +32,18 @@ export interface RegisteredMerchantItem {
   };
 }
 
+export interface MerchantMediaComment {
+  comment_id: string;
+  content: string;
+  replied_to_account_name?: string | null;
+  like_count: number;
+  rating?: number | null;
+  author_name: string;
+  author_username?: string | null;
+  author_avatar?: string | null;
+  created_at: string;
+}
+
 export interface MerchantProductItem {
   product_id: string;
   product_name: string;
@@ -48,6 +60,7 @@ export interface MerchantProductItem {
   like_count: number;
   average_rating: number;
   review_count: number;
+  comments?: MerchantMediaComment[];
   created_at: string;
 }
 
@@ -60,6 +73,7 @@ export interface MerchantPostItem {
   comment_count: number;
   is_promotion: boolean;
   promotion_end_at?: string | null;
+  comments?: MerchantMediaComment[];
   created_at: string;
 }
 
