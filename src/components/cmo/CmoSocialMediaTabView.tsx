@@ -414,7 +414,19 @@ export const CmoSocialMediaTabView: React.FC = () => {
                     <img
                       src={selectedCalendarPost.mediaUrl}
                       alt={selectedCalendarPost.title}
-                      className="w-full max-h-64 object-cover"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.style.display = 'none';
+                        const parent = target.parentElement;
+                        if (parent && !parent.querySelector('[data-img-fallback]')) {
+                          const fb = document.createElement('div');
+                          fb.setAttribute('data-img-fallback', 'true');
+                          fb.className = 'py-8 px-4 text-center text-xs text-gray-400';
+                          fb.textContent = 'Pratinjau media tidak tersedia atau tautan CDN telah kedaluwarsa.';
+                          parent.appendChild(fb);
+                        }
+                      }}
+                      className="w-full max-h-64 object-contain bg-neutral-50"
                     />
                   )}
                 </div>
