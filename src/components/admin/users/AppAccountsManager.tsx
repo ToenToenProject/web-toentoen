@@ -351,7 +351,8 @@ export function AppAccountsManager({
               <thead className={ADMIN_TABLE_CLASSES.thead}>
                 <tr>
                   <th className="px-4 py-3">Account</th>
-                  <th className="px-4 py-3">Email / Phone</th>
+                  <th className="px-4 py-3">Email</th>
+                  <th className="px-4 py-3">Phone</th>
                   <th className="px-4 py-3">Role</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Registered</th>
@@ -363,7 +364,7 @@ export function AppAccountsManager({
                   <KycTableRowSkeleton count={Math.min(limit, 8)} />
                 ) : items.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-12 text-center text-gray-400">
+                    <td colSpan={7} className="px-4 py-12 text-center text-gray-400">
                       No accounts match the selected filters.
                     </td>
                   </tr>
@@ -379,12 +380,13 @@ export function AppAccountsManager({
                           </div>
                           <div className="text-[11px] text-gray-500 font-mono">
                             {accountId}
-                            {item.username ? ` • @${item.username}` : ''}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-gray-600">
-                          <div>{item.email || '-'}</div>
-                          <div className="text-xs text-gray-400">{item.phoneNumber || '-'}</div>
+                          {item.email || '-'}
+                        </td>
+                        <td className="px-4 py-3 text-gray-500 whitespace-nowrap">
+                          {item.phoneNumber || item.phone || '-'}
                         </td>
                         <td className="px-4 py-3">
                           <AppAccountRoleBadge role={item.role} />
