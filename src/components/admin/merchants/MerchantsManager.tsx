@@ -680,9 +680,9 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                             <p className="text-gray-800 whitespace-pre-wrap leading-relaxed line-clamp-3">
                               {post.content || '(No caption)'}
                             </p>
-                            {post.images && post.images.length > 0 && (
+                            {((post.images && post.images.length > 0) || post.video_url) && (
                               <div className="flex flex-wrap gap-2">
-                                {post.images.map((url, idx) => (
+                                {(post.images || []).map((url, idx) => (
                                   <div
                                     key={idx}
                                     className="w-20 h-20 rounded-lg overflow-hidden border border-gray-200"
@@ -690,12 +690,23 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                     <img src={url} alt={`Post ${idx + 1}`} className="w-full h-full object-cover" />
                                   </div>
                                 ))}
+                                {post.video_url && (
+                                  <div className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200 bg-neutral-900">
+                                    <video
+                                      src={`${post.video_url}#t=0.1`}
+                                      muted
+                                      playsInline
+                                      preload="metadata"
+                                      className="w-full h-full object-cover opacity-90"
+                                    />
+                                    <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                                      <span className="w-7 h-7 rounded-full bg-black/65 text-white flex items-center justify-center text-[11px] pl-0.5 shadow">
+                                        ▶
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
-                            )}
-                            {post.video_url && (
-                              <span className="inline-block text-[11px] font-semibold text-teal-700">
-                                Video tersedia • Klik untuk putar ↗
-                              </span>
                             )}
                             <div className="text-[11px] text-gray-400 pt-1 border-t border-gray-100 flex items-center gap-3">
                               <span>{post.like_count} Likes</span>
