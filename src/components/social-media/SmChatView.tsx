@@ -272,15 +272,15 @@ export const SmChatView: React.FC = () => {
                       }}
                       className="w-9 h-9 rounded-full object-cover border border-gray-200"
                     />
-                    <span
-                      className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full text-white flex items-center justify-center text-[9px] font-bold ${
+                    <img
+                      src={
                         (contact.channel || '').toLowerCase() === 'instagram'
-                          ? 'bg-pink-600'
-                          : 'bg-blue-600'
-                      }`}
-                    >
-                      {(contact.channel || 'F').charAt(0).toUpperCase()}
-                    </span>
+                          ? '/assets/icons/instagram.svg'
+                          : '/assets/icons/facebook.svg'
+                      }
+                      alt={contact.channel || 'Social'}
+                      className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ring-2 ring-white shadow-xs object-cover"
+                    />
                   </div>
 
                   <div className="flex-1 min-w-0">
@@ -327,9 +327,15 @@ export const SmChatView: React.FC = () => {
               }}
               className="w-9 h-9 rounded-full object-cover border border-gray-200"
             />
-            <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold">
-              {(selectedContact?.channel || 'F').charAt(0).toUpperCase()}
-            </span>
+            <img
+              src={
+                (selectedContact?.channel || '').toLowerCase() === 'instagram'
+                  ? '/assets/icons/instagram.svg'
+                  : '/assets/icons/facebook.svg'
+              }
+              alt={selectedContact?.channel || 'Social'}
+              className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full ring-2 ring-white shadow-xs object-cover"
+            />
           </div>
 
           <div className="min-w-0">
