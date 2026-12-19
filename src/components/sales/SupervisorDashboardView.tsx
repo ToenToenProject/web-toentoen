@@ -278,40 +278,39 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
   const overviewCards = [
     {
       label: overview.merchantAcquisition?.label || 'MERCHANT ACQUISITION',
-      value: overview.merchantAcquisition?.value ?? overview.managedMerchants?.value ?? 0,
-      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchants invited`,
+      value: overview.merchantAcquisition?.value ?? 0,
+      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchant diundang`,
       isHighlight: false,
     },
     {
       label: overview.managedMerchants?.label || 'MANAGED MERCHANTS',
       value: overview.managedMerchants?.value ?? 0,
-      subtitle: overview.managedMerchants?.subtitle || '+2 added this week',
+      subtitle: overview.managedMerchants?.subtitle || '0 ditambah bulan ini',
       isHighlight: false,
     },
     {
-      label: overview.openStores?.label || 'OPEN STORES',
-      value: overview.openStores?.value ?? 0,
-      subtitle: overview.openStores?.subtitle || '12% portofolio health',
+      label: overview.managedStores?.label || 'MANAGED STORES',
+      value: overview.managedStores?.value ?? overview.managedMerchants?.value ?? 0,
+      subtitle: overview.managedStores?.subtitle || `${overview.openStores?.value ?? 0} open`,
       isHighlight: false,
+    },
+    {
+      label: 'OPEN STORES & RATE',
+      value: `${overview.openStores?.value ?? 0} (${overview.storeOpenRate?.value ?? '0%'})`,
+      subtitle: `${overview.storeOpenRate?.value ?? '0%'} store open rate • ${overview.openStores?.value ?? 0} active outlets`,
+      isHighlight: true,
     },
     {
       label: overview.weeklyGoals?.label || 'WEEKLY GOALS',
       value: overview.weeklyGoals?.value ?? '0%',
-      subtitle: overview.weeklyGoals?.subtitle || 'vs last week',
+      subtitle: overview.weeklyGoals?.subtitle || '0/0 stores achieved',
       isHighlight: false,
     },
     {
       label: overview.monthlyGoals?.label || 'MONTHLY GOALS',
       value: overview.monthlyGoals?.value ?? '0%',
-      subtitle: overview.monthlyGoals?.subtitle || 'vs last month',
+      subtitle: overview.monthlyGoals?.subtitle || '0/0 stores achieved',
       isHighlight: false,
-    },
-    {
-      label: overview.storeOpenRate?.label || 'STORE OPEN RATE',
-      value: overview.storeOpenRate?.value ?? '0%',
-      subtitle: overview.storeOpenRate?.subtitle || 'Live outlets',
-      isHighlight: true,
-      activeOutlets: overview.storeOpenRate?.activeOutlets,
     },
   ];
 
