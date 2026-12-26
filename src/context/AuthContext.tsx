@@ -85,7 +85,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                   p.startsWith("/ceo") ||
                   p.startsWith("/coo") ||
                   p.startsWith("/cmo") ||
-                  p.startsWith("/social-media")
+                  p.startsWith("/social-media") ||
+                  p.startsWith("/work-hours")
                 ) {
                   window.location.replace(`/login?redirect=${encodeURIComponent(p)}`);
                 }
@@ -113,7 +114,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         p.startsWith("/ceo") ||
         p.startsWith("/coo") ||
         p.startsWith("/cmo") ||
-        p.startsWith("/social-media");
+        p.startsWith("/social-media") ||
+        p.startsWith("/work-hours");
       if (!isProtected) return;
 
       const hasCookieToken = /(?:^|;\s*)(auth_token|token|toentoen_session)=/.test(document.cookie);

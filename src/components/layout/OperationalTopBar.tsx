@@ -4,8 +4,10 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkHours } from '@/context/WorkHoursContext';
 import { CmoRoleSwitcher, type CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
 import { NotificationBell } from '@/components/layout/NotificationBell';
+import { WorkHoursTopBarWidget } from '@/components/work-hours/WorkHoursTopBarWidget';
 
 const STARTER_AVATAR = '/assets/avatars/starter-photo-profile.jpg';
 
@@ -32,6 +34,7 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
 }) => {
   const router = useRouter();
   const { user } = useAuth();
+  const { guardLogout } = useWorkHours();
   const profileContextByTab: Record<CmoRoleTab, string> = {
     admin: 'admin-spv',
     sales: 'sales',
@@ -108,13 +111,14 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
         <CmoRoleSwitcher active={activeTab} />
       </div>
 
-      {/* Right: Optional Slot + Notification Bell + Log Out */}
+      {/* Right: Optional Slot + Work Hours Widget + Notification Bell + Log Out */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0 md:justify-self-end">
         {rightSlot}
+        <WorkHoursTopBarWidget />
         <NotificationBell />
         <button
           type="button"
-          onClick={onLogout}
+          onClick={() => guardLogout(async () => { await onLogout(); })}
           aria-label="Log Out"
           title="Log out of account"
           className="shrink-0 h-9 bg-[#00A896] hover:bg-[#008f80] text-white px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"

@@ -5,9 +5,11 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/context/AuthContext";
 import { NotificationProvider } from "@/context/NotificationContext";
+import { WorkHoursProvider } from "@/context/WorkHoursContext";
 import { EarlyAccessProvider } from "@/context/EarlyAccessContext";
 import { EarlyAccessModal } from "@/components/common/EarlyAccessModal";
 import { NotificationPopupModal } from "@/components/layout/NotificationPopupModal";
+import { WorkHoursGlobalGuard } from "@/components/work-hours/WorkHoursGlobalGuard";
 
 const INTERNAL_PREFIXES = [
   "/admin",
@@ -18,6 +20,7 @@ const INTERNAL_PREFIXES = [
   "/social-media",
   "/customer-service",
   "/profile",
+  "/work-hours",
 ];
 
 export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {
@@ -33,8 +36,11 @@ export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {
       <EarlyAccessProvider>
         {hideChrome ? (
           <NotificationProvider>
-            <main className="min-h-screen bg-white">{children}</main>
-            <NotificationPopupModal />
+            <WorkHoursProvider>
+              <main className="min-h-screen bg-white">{children}</main>
+              <NotificationPopupModal />
+              <WorkHoursGlobalGuard />
+            </WorkHoursProvider>
           </NotificationProvider>
         ) : (
           <div className="flex min-h-screen flex-col bg-white">

@@ -1,0 +1,164 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useAuth } from '@/context/AuthContext';
+import { workHoursService, type WorkHoursStatus } from '@/services/workHoursService';
+
+interface WorkHoursContextType {
+  status: WorkHoursStatus | null;
+  loading: boolean;
+  busy: boolean;
+  liveWorkSeconds: number;
+  liveBreakSeconds: number;
+  liveOverBreakSeconds: number;
+  liveRemainingBreakSeconds: number;
+  earlyLogoutModalOpen: boolean;
+  setEarlyLogoutModalOpen: (open: boolean) => void;
+  refreshStatus: () => Promise<void>;
+  handleStartBreak: () => Promise<void>;
+  handleEndBreak: () => Promise<void>;
+  guardLogout: (proceedLogout: () => Promise<void>) => Promise<void>;
+}
+
+const WorkHoursContext = createContext<WorkHoursContextType>({
+  status: null,
+  loading: false,
+  busy: false,
+  liveWorkSeconds: 0,
+  liveBreakSeconds: 0,
+  liveOverBreakSeconds: 0,
+  liveRemainingBreakSeconds: 3600,
+  earlyLogoutModalOpen: false,
+  setEarlyLogoutModalOpen: () => {},
+  refreshStatus: async () => {},
+  handleStartBreak: async () => {},
+  handleEndBreak: async () => {},
+  guardLogout: async (fn) => fn(),
+});
+
+export function formatDurationHMS(totalSec: number): string {
+  const safe = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(safe / 3600);
+  const m = Math.floor((safe % 3600) / 60);
+  const s = safe % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
+  const [status, setStatus] = useState<WorkHoursStatus | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [tickDelta, setTickDelta] = useState(0);
+  const [earlyLogoutModalOpen, setEarlyLogoutModalOpen] = useState(false);
+
+  const refreshStatus = useCallback(async () => {
+    if (!user?.id) {
+      setStatus(null);
+      return;
+    }
+    try {
+      setLoading(true);
+      const data = await workHoursService.getMyStatus();
+      setStatus(data);
+      setTickDelta(0);
+    } catch {
+      // Suppress transient errors so dashboard stays usable
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setStatus(null);
+      return;
+    }
+    refreshStatus();
+    const poll = setInterval(refreshStatus, 30_000);
+    return () => clearInterval(poll);
+  }, [user?.id, refreshStatus]);
+
+  // 1-second local ticker for smooth live timer
+  useEffect(() => {
+    if (!status?.activeSession) return;
+    const timer = setInterval(() => {
+      setTickDelta((d) => d + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [status?.activeSession?.id, status?.activeBreak?.id]);
+
+  const isOnBreak = Boolean(status?.activeBreak);
+  const isWorking = Boolean(status?.activeSession) && !isOnBreak;
+
+  const liveWorkSeconds = (status?.todayNetWorkSeconds ?? 0) + (isWorking ? tickDelta : 0);
+  const liveBreakSeconds = (status?.todayBreakSeconds ?? 0) + (isOnBreak ? tickDelta : 0);
+  const maxBreakSec = (status?.policy?.dailyBreakMinutes ?? 60) * 60;
+  const liveOverBreakSeconds = Math.max(0, liveBreakSeconds - maxBreakSec);
+  const liveRemainingBreakSeconds = Math.max(0, maxBreakSec - liveBreakSeconds);
+
+  const handleStartBreak = useCallback(async () => {
+    setBusy(true);
+    try {
+      const res = await workHoursService.startBreak();
+      setStatus(res.status);
+      setTickDelta(0);
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memulai waktu istirahat.');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const handleEndBreak = useCallback(async () => {
+    setBusy(true);
+    try {
+      const res = await workHoursService.endBreak();
+      setStatus(res.status);
+      setTickDelta(0);
+    } catch (err: any) {
+      alert(err?.message || 'Gagal mengakhiri waktu istirahat.');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const guardLogout = useCallback(
+    async (proceedLogout: () => Promise<void>) => {
+      if (
+        status?.isEarlyForLogout &&
+        status?.activeSession &&
+        status?.earlyLogoutRequest?.status !== 'APPROVED'
+      ) {
+        setEarlyLogoutModalOpen(true);
+        return;
+      }
+      await proceedLogout();
+    },
+    [status]
+  );
+
+  return (
+    <WorkHoursContext.Provider
+      value={{
+        status,
+        loading,
+        busy,
+        liveWorkSeconds,
+        liveBreakSeconds,
+        liveOverBreakSeconds,
+        liveRemainingBreakSeconds,
+        earlyLogoutModalOpen,
+        setEarlyLogoutModalOpen,
+        refreshStatus,
+        handleStartBreak,
+        handleEndBreak,
+        guardLogout,
+      }}
+    >
+      {children}
+    </WorkHoursContext.Provider>
+  );
+};
+
+export const useWorkHours = () => useContext(WorkHoursContext);

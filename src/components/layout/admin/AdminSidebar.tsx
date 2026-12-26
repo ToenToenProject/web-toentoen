@@ -13,6 +13,7 @@ import {
   Store,
   Ban,
   Mail,
+  Clock,
   UserCircle,
 } from 'lucide-react';
 
@@ -49,6 +50,11 @@ const ITEMS = [
     href: '/admin/staff/banned',
     label: 'Banned',
     icon: <Ban className="h-5 w-5" />,
+  },
+  {
+    href: '/work-hours',
+    label: 'Jam Kerja',
+    icon: <Clock className="h-5 w-5" />,
   },
   {
     href: '/profile?from=admin-staff',
