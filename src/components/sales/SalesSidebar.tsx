@@ -54,7 +54,7 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
         </button>
 
         <Link
-          href="/work-hours"
+          href="/work-hours?from=sales"
           aria-label="Jam Kerja"
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
             pathname === '/work-hours'

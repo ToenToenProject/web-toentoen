@@ -66,7 +66,7 @@ const ITEMS = [
     icon: Ban,
   },
   {
-    href: '/work-hours',
+    href: '/work-hours?from=admin-spv',
     label: 'Jam Kerja',
     icon: Clock,
   },

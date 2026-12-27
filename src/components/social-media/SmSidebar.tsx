@@ -81,7 +81,7 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
         })}
 
         <Link
-          href="/work-hours"
+          href="/work-hours?from=social-media"
           aria-label="Jam Kerja"
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
             pathname === '/work-hours'

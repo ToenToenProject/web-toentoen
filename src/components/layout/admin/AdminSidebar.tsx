@@ -52,7 +52,7 @@ const ITEMS = [
     icon: <Ban className="h-5 w-5" />,
   },
   {
-    href: '/work-hours',
+    href: '/work-hours?from=admin-staff',
     label: 'Jam Kerja',
     icon: <Clock className="h-5 w-5" />,
   },

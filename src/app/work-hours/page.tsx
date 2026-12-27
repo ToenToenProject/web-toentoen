@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   CalendarClock,
@@ -22,6 +22,7 @@ import {
   type WorkScheduleItem,
 } from '@/services/workHoursService';
 import { OperationalTopBar } from '@/components/layout/OperationalTopBar';
+import type { CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
 
 type TabKey = 'my' | 'history' | 'approvals' | 'recap' | 'policies';
 
@@ -37,9 +38,50 @@ function getTomorrowWib(): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-export default function WorkHoursPage() {
+function resolveWorkHoursActiveTab(fromParam: string | null, role?: string | null): CmoRoleTab {
+  const from = String(fromParam || '').toLowerCase();
+  if (from === 'coo' || from === 'cmo') return 'cmo';
+  if (from === 'ceo') return 'ceo';
+  if (from === 'sales') return 'sales';
+  if (from === 'social-media') return 'social-media';
+  if (from === 'admin' || from === 'admin-spv' || from === 'admin-staff') return 'admin';
+
+  const r = String(role || '').toUpperCase();
+  if (r === 'COO' || r === 'CMO' || r === 'C_LEVEL') return 'cmo';
+  if (r === 'CEO') return 'ceo';
+  if (r.includes('SALES')) return 'sales';
+  if (r === 'CONTENT_CREATOR') return 'social-media';
+  return 'admin';
+}
+
+function resolveBackHref(fromParam: string | null, role?: string | null): string {
+  const from = String(fromParam || '').toLowerCase();
+  if (from === 'coo') return '/coo';
+  if (from === 'cmo') return '/cmo';
+  if (from === 'ceo') return '/ceo';
+  if (from === 'sales') return '/sales';
+  if (from === 'social-media') return '/social-media';
+  if (from === 'admin-spv') return '/admin/supervisor';
+  if (from === 'admin-staff') return '/admin/staff';
+
+  const r = String(role || '').toUpperCase();
+  if (r === 'COO' || r === 'C_LEVEL') return '/coo';
+  if (r === 'CMO') return '/cmo';
+  if (r === 'CEO') return '/ceo';
+  if (r === 'SALES_SPV' || r === 'SALES_MARKETING_SPV') return '/sales/supervisor';
+  if (r === 'SALES') return '/sales/staff';
+  if (r === 'CONTENT_CREATOR') return '/social-media';
+  if (r === 'ADMIN_SPV' || r === 'SUPERVISOR_ADMIN') return '/admin/supervisor';
+  return '/admin/staff';
+}
+
+function WorkHoursPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const fromParam = searchParams.get('from');
   const { user, logout } = useAuth();
+  const activeTab = resolveWorkHoursActiveTab(fromParam, user?.role);
+  const backHref = resolveBackHref(fromParam, user?.role);
   const {
     status,
     busy,
@@ -266,7 +308,7 @@ export default function WorkHoursPage() {
         name={user?.name || 'Staff'}
         role={user?.role || ''}
         avatarUrl={(user as any)?.avatar_url}
-        activeTab="admin"
+        activeTab={activeTab}
         onLogout={async () => {
           await logout();
           router.push('/login');
@@ -279,7 +321,7 @@ export default function WorkHoursPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={() => router.push(backHref)}
               className="w-9 h-9 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-600 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -1033,5 +1075,13 @@ export default function WorkHoursPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function WorkHoursPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFB]" />}>
+      <WorkHoursPageContent />
+    </Suspense>
   );
 }
