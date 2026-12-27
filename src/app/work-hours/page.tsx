@@ -384,7 +384,7 @@ function WorkHoursPageContent() {
               icon: ShieldAlert,
               show: isSupervisor,
             },
-            { key: 'recap' as const, label: isCLevel ? 'Rekap Tim & CEO' : 'Rekap Tim', icon: Users, show: isSupervisor },
+            { key: 'recap' as const, label: isCLevel ? 'Rekap Tim & C-Level' : 'Rekap Tim', icon: Users, show: isSupervisor },
             { key: 'policies' as const, label: 'Standar Jam Kerja (C-Level)', icon: Settings, show: isCLevel },
           ]
             .filter((t) => t.show)
@@ -460,7 +460,11 @@ function WorkHoursPageContent() {
                 <p className="text-xs text-teal-700 font-medium">
                   {status.todaySchedule?.bypassGranted
                     ? 'Akses Bypass C-Level'
-                    : status.todaySchedule?.status || (status.isCLevel ? 'Rekap CEO' : '-')}
+                    : status.todaySchedule?.status
+                      ? `${status.todaySchedule.status}${status.isCLevel ? ' (Otomatis)' : ''}`
+                      : status.isCLevel
+                        ? `Rekap ${status.user.role === 'C_LEVEL' ? 'C-Level' : status.user.role} (Tanpa Approval)`
+                        : '-'}
                 </p>
               </div>
             </div>
@@ -474,7 +478,9 @@ function WorkHoursPageContent() {
                     : 'Pengajuan Jadwal Kerja (H-1 atau Perubahan Hari-H)'}
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  Jadwal fleksibel dapat dimulai jam berapa pun dalam rentang 1 hari (00:00–23:59 WIB) dan memerlukan persetujuan atasan langsung.
+                  {status.isCLevel
+                    ? 'Untuk C-Level (COO/CMO/CTO/CEO), pengajuan jadwal otomatis disetujui & tercatat di rekap pribadi Anda (dapat dilihat oleh CEO).'
+                    : 'Jadwal fleksibel dapat dimulai jam berapa pun dalam rentang 1 hari (00:00–23:59 WIB) dan memerlukan persetujuan atasan langsung.'}
                 </p>
               </div>
 
