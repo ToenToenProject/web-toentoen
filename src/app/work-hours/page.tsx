@@ -202,7 +202,7 @@ function WorkHoursPageContent() {
         workDate: schDate,
         plannedStartTime: schStart,
         plannedEndTime: computedSchEnd,
-        isChangeRequest: schDate === status?.workDate,
+        isChangeRequest: Boolean(status?.isAdminStaff),
         changeReason: schReason.trim() || undefined,
       });
       flash('ok', `Schedule proposal for ${schDate} submitted.`);
