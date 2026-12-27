@@ -188,7 +188,7 @@ function WorkHoursPageContent() {
   useEffect(() => {
     if (!status) return;
     setAssignDate((prev) => prev || status.workDate);
-    if (tab === 'history') loadHistory();
+    if (tab === 'my' || tab === 'history') loadHistory();
     if (tab === 'approvals') loadApprovals();
     if (tab === 'recap') loadRecap();
     if (tab === 'policies') loadPolicies();
@@ -541,6 +541,80 @@ function WorkHoursPageContent() {
                   />
                 </div>
               </form>
+            </div>
+
+            {/* Submitted / Requested Work Schedules */}
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900">Submitted Work Schedules</h3>
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    Your recent schedule requests and their approval status.
+                  </p>
+                </div>
+                <span className="text-[11px] font-semibold text-gray-400">
+                  {history.schedules.length} {history.schedules.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </div>
+              {history.schedules.length === 0 ? (
+                <div className="px-5 py-7 text-center text-xs text-gray-400">
+                  No work schedules submitted yet.
+                </div>
+              ) : (
+                <div className="divide-y divide-gray-100">
+                  {history.schedules.map((sc) => (
+                    <div
+                      key={sc.id}
+                      className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono font-bold text-gray-900">{sc.workDate}</span>
+                          <span className="font-semibold text-teal-700">
+                            {sc.plannedStartTime} – {sc.plannedEndTime} WIB
+                          </span>
+                          {sc.isCompanyAssigned && (
+                            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">
+                              Assigned
+                            </span>
+                          )}
+                          {sc.isChangeRequest && (
+                            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-semibold">
+                              Change Request
+                            </span>
+                          )}
+                          {sc.bypassGranted && (
+                            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-semibold">
+                              C-Level Bypass
+                            </span>
+                          )}
+                        </div>
+                        {sc.changeReason && (
+                          <p className="text-[11px] text-gray-500">Note: {sc.changeReason}</p>
+                        )}
+                        {sc.reviewNotes && (
+                          <p className="text-[11px] text-teal-700">Manager Note: {sc.reviewNotes}</p>
+                        )}
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                          sc.status === 'APPROVED'
+                            ? 'bg-emerald-100 text-emerald-700'
+                            : sc.status === 'REJECTED'
+                              ? 'bg-rose-100 text-rose-700'
+                              : 'bg-amber-100 text-amber-800'
+                        }`}
+                      >
+                        {sc.status === 'APPROVED'
+                          ? 'Approved'
+                          : sc.status === 'REJECTED'
+                            ? 'Rejected'
+                            : 'Pending Approval'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
