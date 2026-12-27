@@ -14,6 +14,7 @@ interface WorkHoursContextType {
   liveRemainingBreakSeconds: number;
   earlyLogoutModalOpen: boolean;
   setEarlyLogoutModalOpen: (open: boolean) => void;
+  autoLoggingOut: boolean;
   refreshStatus: () => Promise<void>;
   handleStartBreak: () => Promise<void>;
   handleEndBreak: () => Promise<void>;
@@ -30,6 +31,7 @@ const WorkHoursContext = createContext<WorkHoursContextType>({
   liveRemainingBreakSeconds: 3600,
   earlyLogoutModalOpen: false,
   setEarlyLogoutModalOpen: () => {},
+  autoLoggingOut: false,
   refreshStatus: async () => {},
   handleStartBreak: async () => {},
   handleEndBreak: async () => {},
@@ -63,12 +65,13 @@ export function computeAutoEndTime(
 }
 
 export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [status, setStatus] = useState<WorkHoursStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tickDelta, setTickDelta] = useState(0);
   const [earlyLogoutModalOpen, setEarlyLogoutModalOpen] = useState(false);
+  const [autoLoggingOut, setAutoLoggingOut] = useState(false);
 
   const refreshStatus = useCallback(async () => {
     if (!user?.id) {
@@ -80,22 +83,35 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const data = await workHoursService.getMyStatus();
       setStatus(data);
       setTickDelta(0);
+      if (data?.shouldAutoLogout) {
+        setAutoLoggingOut(true);
+        setEarlyLogoutModalOpen(false);
+        setTimeout(async () => {
+          try {
+            await logout();
+          } finally {
+            window.location.href = '/login';
+          }
+        }, 1200);
+      }
     } catch {
       // Suppress transient errors so dashboard stays usable
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [user?.id, logout]);
 
   useEffect(() => {
     if (!user?.id) {
       setStatus(null);
+      setAutoLoggingOut(false);
       return;
     }
     refreshStatus();
-    const poll = setInterval(refreshStatus, 30_000);
+    const intervalMs = status?.earlyLogoutRequest?.status === 'PENDING' ? 10_000 : 30_000;
+    const poll = setInterval(refreshStatus, intervalMs);
     return () => clearInterval(poll);
-  }, [user?.id, refreshStatus]);
+  }, [user?.id, refreshStatus, status?.earlyLogoutRequest?.status]);
 
   // 1-second local ticker for smooth live timer
   useEffect(() => {
@@ -168,6 +184,7 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         liveRemainingBreakSeconds,
         earlyLogoutModalOpen,
         setEarlyLogoutModalOpen,
+        autoLoggingOut,
         refreshStatus,
         handleStartBreak,
         handleEndBreak,

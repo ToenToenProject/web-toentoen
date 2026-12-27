@@ -111,6 +111,7 @@ export interface WorkHoursStatus {
   weeklyNetWorkSeconds: number;
   weeklyTargetSeconds: number;
   isEarlyForLogout: boolean;
+  shouldAutoLogout?: boolean;
   earlyLogoutRequest: WorkApprovalItem | null;
   todayOvertimeRequest: WorkApprovalItem | null;
   todaySessionCount: number;

@@ -16,6 +16,7 @@ export const WorkHoursGlobalGuard: React.FC = () => {
     liveRemainingBreakSeconds,
     earlyLogoutModalOpen,
     setEarlyLogoutModalOpen,
+    autoLoggingOut,
     refreshStatus,
     handleEndBreak,
   } = useWorkHours();
@@ -31,6 +32,25 @@ export const WorkHoursGlobalGuard: React.FC = () => {
   const [earlySuccess, setEarlySuccess] = useState<string | null>(null);
 
   if (!user || !status) return null;
+
+  // 0. AUTO-LOGOUT OVERLAY WHEN MANAGER APPROVES EARLY LOGOUT
+  if (autoLoggingOut) {
+    return (
+      <div className="fixed inset-0 z-[130] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-sm w-full p-7 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emerald-600">
+            <CheckCircle2 className="w-7 h-7" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-gray-900">Early Logout Approved</h2>
+            <p className="text-xs text-gray-500 mt-1">
+              Your manager has approved your early logout request and ended your work session. Signing you out automatically...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const totalShiftMinutes = (status.policy.dailyWorkMinutes || 480) + (status.policy.dailyBreakMinutes || 60);
   const totalShiftHoursLabel = Number((totalShiftMinutes / 60).toFixed(1));
