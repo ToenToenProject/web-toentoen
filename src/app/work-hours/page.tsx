@@ -80,6 +80,7 @@ function WorkHoursPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const fromParam = searchParams.get('from');
+  const tabParam = searchParams.get('tab') as TabKey | null;
   const { user, logout } = useAuth();
   const activeTab = resolveWorkHoursActiveTab(fromParam, user?.role);
   const backHref = resolveBackHref(fromParam, user?.role);
@@ -96,7 +97,16 @@ function WorkHoursPageContent() {
     handleEndBreak,
   } = useWorkHours();
 
-  const [tab, setTab] = useState<TabKey>('my');
+  const validTabs: TabKey[] = ['my', 'history', 'approvals', 'recap', 'policies'];
+  const [tab, setTab] = useState<TabKey>(
+    tabParam && validTabs.includes(tabParam) ? tabParam : 'my'
+  );
+
+  useEffect(() => {
+    if (tabParam && validTabs.includes(tabParam)) {
+      setTab(tabParam);
+    }
+  }, [tabParam]);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [schDate, setSchDate] = useState(getTomorrowWib());
