@@ -14,7 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useWorkHours, formatDurationHMS } from '@/context/WorkHoursContext';
+import { useWorkHours, formatDurationHMS, computeAutoEndTime } from '@/context/WorkHoursContext';
 import {
   workHoursService,
   type WorkApprovalItem,
@@ -100,7 +100,6 @@ function WorkHoursPageContent() {
 
   const [schDate, setSchDate] = useState(getTomorrowWib());
   const [schStart, setSchStart] = useState('09:00');
-  const [schEnd, setSchEnd] = useState('18:00');
   const [schReason, setSchReason] = useState('');
   const [submittingSch, setSubmittingSch] = useState(false);
 
@@ -128,7 +127,6 @@ function WorkHoursPageContent() {
   const [assignUserId, setAssignUserId] = useState('');
   const [assignDate, setAssignDate] = useState(() => status?.workDate || getTomorrowWib());
   const [assignStart, setAssignStart] = useState('09:00');
-  const [assignEnd, setAssignEnd] = useState('18:00');
   const [assignNotes, setAssignNotes] = useState('');
 
   const [recapStart, setRecapStart] = useState('');
@@ -140,6 +138,11 @@ function WorkHoursPageContent() {
   const isCLevel = Boolean(status?.isCLevel);
   const isCeo = Boolean(status?.isCeo);
   const isSupervisor = Boolean(status?.isSupervisor || status?.isCLevel);
+
+  const myShiftMinutes = (status?.policy?.dailyWorkMinutes || 480) + (status?.policy?.dailyBreakMinutes || 60);
+  const myShiftHoursLabel = Number((myShiftMinutes / 60).toFixed(1));
+  const { endTime: computedSchEnd, cappedAtMidnight: schCappedAtMidnight } = computeAutoEndTime(schStart, myShiftMinutes);
+  const { endTime: computedAssignEnd, cappedAtMidnight: assignCappedAtMidnight } = computeAutoEndTime(assignStart, 540);
 
   const flash = (type: 'ok' | 'err', text: string) => {
     setFeedback({ type, text });
@@ -198,7 +201,7 @@ function WorkHoursPageContent() {
       await workHoursService.submitSchedule({
         workDate: schDate,
         plannedStartTime: schStart,
-        plannedEndTime: schEnd,
+        plannedEndTime: computedSchEnd,
         isChangeRequest: schDate === status?.workDate,
         changeReason: schReason.trim() || undefined,
       });
@@ -251,7 +254,7 @@ function WorkHoursPageContent() {
         targetUserId: assignUserId,
         workDate: assignDate,
         plannedStartTime: assignStart,
-        plannedEndTime: assignEnd,
+        plannedEndTime: computedAssignEnd,
         notes: assignNotes,
       });
       flash('ok', 'Staff work schedule assigned.');
@@ -503,13 +506,15 @@ function WorkHoursPageContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">End Time (WIB)</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                    End Time (Auto +{myShiftHoursLabel}h)
+                  </label>
                   <input
                     type="time"
-                    required
-                    value={schEnd}
-                    onChange={(e) => setSchEnd(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-900"
+                    readOnly
+                    disabled
+                    value={computedSchEnd}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600 cursor-not-allowed"
                   />
                 </div>
                 <div>
@@ -521,6 +526,11 @@ function WorkHoursPageContent() {
                     {submittingSch ? 'Submitting...' : 'Submit Schedule'}
                   </button>
                 </div>
+                {schCappedAtMidnight && (
+                  <div className="sm:col-span-4 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+                    Exceeds 00:00 WIB daily cutoff — auto-capped at 23:59 WIB (subject to manager approval).
+                  </div>
+                )}
                 <div className="sm:col-span-4">
                   <input
                     type="text"
@@ -685,14 +695,20 @@ function WorkHoursPageContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">End</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">End (Auto +9h)</label>
                   <input
                     type="time"
-                    value={assignEnd}
-                    onChange={(e) => setAssignEnd(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs"
+                    readOnly
+                    disabled
+                    value={computedAssignEnd}
+                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600 cursor-not-allowed"
                   />
                 </div>
+                {assignCappedAtMidnight && (
+                  <div className="sm:col-span-5 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5">
+                    Exceeds 00:00 WIB daily cutoff — auto-capped at 23:59 WIB.
+                  </div>
+                )}
                 <div className="sm:col-span-3">
                   <input
                     type="text"

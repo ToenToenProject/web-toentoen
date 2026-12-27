@@ -44,6 +44,24 @@ export function formatDurationHMS(totalSec: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+export function computeAutoEndTime(
+  startTime: string,
+  totalMinutes = 540
+): { endTime: string; cappedAtMidnight: boolean } {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
+    return { endTime: '18:00', cappedAtMidnight: false };
+  }
+  const [hStr, mStr] = startTime.split(':');
+  const startTotalMin = Number(hStr) * 60 + Number(mStr);
+  const rawEndMin = startTotalMin + Math.max(0, totalMinutes);
+  const maxDayMin = 23 * 60 + 59;
+  const cappedAtMidnight = rawEndMin > maxDayMin;
+  const clamped = Math.min(rawEndMin, maxDayMin);
+  const eh = String(Math.floor(clamped / 60)).padStart(2, '0');
+  const em = String(clamped % 60).padStart(2, '0');
+  return { endTime: `${eh}:${em}`, cappedAtMidnight };
+}
+
 export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [status, setStatus] = useState<WorkHoursStatus | null>(null);

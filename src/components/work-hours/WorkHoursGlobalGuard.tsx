@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Coffee, Clock, AlertTriangle, Lock, Send, RefreshCw, LogOut, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useWorkHours, formatDurationHMS } from '@/context/WorkHoursContext';
+import { useWorkHours, formatDurationHMS, computeAutoEndTime } from '@/context/WorkHoursContext';
 import { workHoursService } from '@/services/workHoursService';
 
 export const WorkHoursGlobalGuard: React.FC = () => {
@@ -21,7 +21,6 @@ export const WorkHoursGlobalGuard: React.FC = () => {
   } = useWorkHours();
 
   const [plannedStart, setPlannedStart] = useState('09:00');
-  const [plannedEnd, setPlannedEnd] = useState('18:00');
   const [submittingSchedule, setSubmittingSchedule] = useState(false);
   const [scheduleMsg, setScheduleMsg] = useState<string | null>(null);
   const [scheduleErr, setScheduleErr] = useState<string | null>(null);
@@ -33,6 +32,10 @@ export const WorkHoursGlobalGuard: React.FC = () => {
 
   if (!user || !status) return null;
 
+  const totalShiftMinutes = (status.policy.dailyWorkMinutes || 480) + (status.policy.dailyBreakMinutes || 60);
+  const totalShiftHoursLabel = Number((totalShiftMinutes / 60).toFixed(1));
+  const { endTime: computedEnd, cappedAtMidnight } = computeAutoEndTime(plannedStart, totalShiftMinutes);
+
   const handleSubmitTodaySchedule = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingSchedule(true);
@@ -42,7 +45,7 @@ export const WorkHoursGlobalGuard: React.FC = () => {
       await workHoursService.submitSchedule({
         workDate: status.workDate,
         plannedStartTime: plannedStart,
-        plannedEndTime: plannedEnd,
+        plannedEndTime: computedEnd,
       });
       setScheduleMsg('Schedule proposal submitted to your direct manager. Waiting for approval.');
       await refreshStatus();
@@ -131,16 +134,23 @@ export const WorkHoursGlobalGuard: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-gray-600 mb-1">End Time (WIB)</label>
+                    <label className="block text-[11px] font-semibold text-gray-600 mb-1">
+                      End Time (Auto +{totalShiftHoursLabel}h)
+                    </label>
                     <input
                       type="time"
-                      required
-                      value={plannedEnd}
-                      onChange={(e) => setPlannedEnd(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-900 focus:outline-none focus:border-teal-500"
+                      readOnly
+                      disabled
+                      value={computedEnd}
+                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600 cursor-not-allowed"
                     />
                   </div>
                 </div>
+                {cappedAtMidnight && (
+                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                    Exceeds 00:00 WIB daily cutoff — auto-capped at 23:59 WIB (subject to manager approval).
+                  </p>
+                )}
                 {scheduleErr && <p className="text-xs text-rose-600 font-medium">{scheduleErr}</p>}
                 {scheduleMsg && <p className="text-xs text-emerald-700 font-medium">{scheduleMsg}</p>}
                 <button

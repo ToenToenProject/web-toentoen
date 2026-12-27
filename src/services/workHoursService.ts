@@ -114,7 +114,7 @@ export const workHoursService = {
   submitSchedule: (payload: {
     workDate: string;
     plannedStartTime: string;
-    plannedEndTime: string;
+    plannedEndTime?: string;
     isChangeRequest?: boolean;
     changeReason?: string;
   }) =>
@@ -126,7 +126,7 @@ export const workHoursService = {
     targetUserId: string;
     workDate: string;
     plannedStartTime: string;
-    plannedEndTime: string;
+    plannedEndTime?: string;
     notes?: string;
   }) =>
     request<WorkScheduleItem>('/work-hours/schedules/assign', {
