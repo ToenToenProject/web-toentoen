@@ -82,6 +82,7 @@ export interface WorkHoursStatus {
   todaySchedule: WorkScheduleItem | null;
   canAccessWorkspace: boolean;
   isCLevel: boolean;
+  isCeo?: boolean;
   isAdminStaff: boolean;
   isSupervisor: boolean;
   activeSession: { id: string; loginAt: string; status: string } | null;

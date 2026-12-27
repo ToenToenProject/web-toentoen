@@ -142,6 +142,7 @@ function WorkHoursPageContent() {
   const [policies, setPolicies] = useState<WorkHourPolicy[]>([]);
 
   const isCLevel = Boolean(status?.isCLevel);
+  const isCeo = Boolean(status?.isCeo);
   const isSupervisor = Boolean(status?.isSupervisor || status?.isCLevel);
 
   const flash = (type: 'ok' | 'err', text: string) => {
@@ -384,7 +385,7 @@ function WorkHoursPageContent() {
               icon: ShieldAlert,
               show: isSupervisor,
             },
-            { key: 'recap' as const, label: isCLevel ? 'Rekap Tim & C-Level' : 'Rekap Tim', icon: Users, show: isSupervisor },
+            { key: 'recap' as const, label: isCeo ? 'Rekap Seluruh Tim (CEO)' : 'Rekap Tim', icon: Users, show: isSupervisor },
             { key: 'policies' as const, label: 'Standar Jam Kerja (C-Level)', icon: Settings, show: isCLevel },
           ]
             .filter((t) => t.show)
@@ -922,9 +923,13 @@ function WorkHoursPageContent() {
             <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-gray-900">
-                  {isCLevel ? 'Rekap Jam Kerja Seluruh Tim & C-Level (Tampilan CEO)' : 'Rekap Jam Kerja Tim'}
+                  {isCeo ? 'Rekap Jam Kerja Seluruh Tim & C-Level (CEO)' : 'Rekap Jam Kerja Tim & Pribadi'}
                 </h3>
-                <p className="text-[11px] text-gray-500">Pantau total jam kerja, kelebihan istirahat, lupa logout, &amp; overtime.</p>
+                <p className="text-[11px] text-gray-500">
+                  {isCeo
+                    ? 'Pantau total jam kerja, kelebihan istirahat, lupa logout, & overtime seluruh divisi dan C-Level.'
+                    : 'Pantau total jam kerja tim di bawah wewenang Anda beserta rekap pribadi Anda.'}
+                </p>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <input
@@ -1020,10 +1025,19 @@ function WorkHoursPageContent() {
             </div>
 
             <div className="space-y-3">
-              {policies.map((p, idx) => (
-                <div key={p.roleKey} className="border border-gray-200 rounded-xl p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end text-xs">
+              {policies.map((p, idx) => {
+                const lockedForNonCeo = p.roleKey === 'C_LEVEL' && !isCeo;
+                return (
+                <div key={p.roleKey} className={`border rounded-xl p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end text-xs ${lockedForNonCeo ? 'border-gray-200 bg-gray-50/70' : 'border-gray-200 bg-white'}`}>
                   <div className="md:col-span-2">
-                    <div className="font-bold text-gray-900">{p.label}</div>
+                    <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
+                      <span>{p.label}</span>
+                      {lockedForNonCeo && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                          Khusus CEO
+                        </span>
+                      )}
+                    </div>
                     <div className="text-[11px] font-mono text-gray-400">{p.roleKey}</div>
                   </div>
                   <div>
@@ -1031,12 +1045,13 @@ function WorkHoursPageContent() {
                     <input
                       type="number"
                       min={60}
+                      disabled={lockedForNonCeo}
                       value={p.dailyWorkMinutes}
                       onChange={(e) => {
                         const val = Number(e.target.value);
                         setPolicies((prev) => prev.map((it, i) => (i === idx ? { ...it, dailyWorkMinutes: val } : it)));
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 font-mono"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 font-mono disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div>
@@ -1044,12 +1059,13 @@ function WorkHoursPageContent() {
                     <input
                       type="number"
                       min={0}
+                      disabled={lockedForNonCeo}
                       value={p.dailyBreakMinutes}
                       onChange={(e) => {
                         const val = Number(e.target.value);
                         setPolicies((prev) => prev.map((it, i) => (i === idx ? { ...it, dailyBreakMinutes: val } : it)));
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 font-mono"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 font-mono disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div>
@@ -1057,25 +1073,28 @@ function WorkHoursPageContent() {
                     <input
                       type="number"
                       min={60}
+                      disabled={lockedForNonCeo}
                       value={p.weeklyWorkMinutes}
                       onChange={(e) => {
                         const val = Number(e.target.value);
                         setPolicies((prev) => prev.map((it, i) => (i === idx ? { ...it, weeklyWorkMinutes: val } : it)));
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 font-mono"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 font-mono disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed"
                     />
                   </div>
                   <div>
                     <button
                       type="button"
+                      disabled={lockedForNonCeo}
                       onClick={() => handleSavePolicy(p)}
-                      className="w-full h-8 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white font-bold cursor-pointer"
+                      className="w-full h-8 rounded-lg bg-[#00A896] hover:bg-[#008f80] disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold cursor-pointer"
                     >
-                      Simpan
+                      {lockedForNonCeo ? 'Terkunci' : 'Simpan'}
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
