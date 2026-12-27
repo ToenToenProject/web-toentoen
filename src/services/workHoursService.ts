@@ -22,7 +22,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json.success === false) {
-    const err: any = new Error(json.message || 'Permintaan gagal diproses.');
+    const err: any = new Error(json.message || 'Request failed.');
     err.code = json.code;
     err.status = res.status;
     throw err;

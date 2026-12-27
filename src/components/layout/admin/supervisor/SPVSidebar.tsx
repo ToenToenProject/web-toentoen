@@ -67,7 +67,7 @@ const ITEMS = [
   },
   {
     href: '/work-hours?from=admin-spv',
-    label: 'Jam Kerja',
+    label: 'Work Hours',
     icon: Clock,
   },
   {

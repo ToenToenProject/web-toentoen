@@ -30,7 +30,7 @@ function formatHoursMin(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
   const h = Math.floor(safe / 3600);
   const m = Math.floor((safe % 3600) / 60);
-  return `${h}j ${m}m`;
+  return `${h}h ${m}m`;
 }
 
 function getTomorrowWib(): string {
@@ -82,6 +82,7 @@ function WorkHoursPageContent() {
   const { user, logout } = useAuth();
   const activeTab = resolveWorkHoursActiveTab(fromParam, user?.role);
   const backHref = resolveBackHref(fromParam, user?.role);
+
   const {
     status,
     busy,
@@ -97,21 +98,18 @@ function WorkHoursPageContent() {
   const [tab, setTab] = useState<TabKey>('my');
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // My Schedule form
   const [schDate, setSchDate] = useState(getTomorrowWib());
   const [schStart, setSchStart] = useState('09:00');
   const [schEnd, setSchEnd] = useState('18:00');
   const [schReason, setSchReason] = useState('');
   const [submittingSch, setSubmittingSch] = useState(false);
 
-  // History
   const [history, setHistory] = useState<{ schedules: WorkScheduleItem[]; sessions: any[]; approvals: WorkApprovalItem[] }>({
     schedules: [],
     sessions: [],
     approvals: [],
   });
 
-  // Approvals queue
   const [queue, setQueue] = useState<{
     pendingSchedules: WorkScheduleItem[];
     pendingEarlyLogouts: WorkApprovalItem[];
@@ -133,12 +131,10 @@ function WorkHoursPageContent() {
   const [assignEnd, setAssignEnd] = useState('18:00');
   const [assignNotes, setAssignNotes] = useState('');
 
-  // Recap
   const [recapStart, setRecapStart] = useState('');
   const [recapEnd, setRecapEnd] = useState('');
   const [recapRows, setRecapRows] = useState<any[]>([]);
 
-  // Policies (C-Level only)
   const [policies, setPolicies] = useState<WorkHourPolicy[]>([]);
 
   const isCLevel = Boolean(status?.isCLevel);
@@ -206,11 +202,11 @@ function WorkHoursPageContent() {
         isChangeRequest: schDate === status?.workDate,
         changeReason: schReason.trim() || undefined,
       });
-      flash('ok', `Pengajuan jadwal untuk ${schDate} berhasil dikirim ke atasan.`);
+      flash('ok', `Schedule proposal for ${schDate} submitted.`);
       setSchReason('');
       await Promise.all([refreshStatus(), loadHistory()]);
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal mengajukan jadwal.');
+      flash('err', err?.message || 'Failed to submit schedule.');
     } finally {
       setSubmittingSch(false);
     }
@@ -219,31 +215,31 @@ function WorkHoursPageContent() {
   const handleReviewSchedule = async (id: string, decision: 'APPROVED' | 'REJECTED') => {
     try {
       await workHoursService.reviewSchedule(id, decision, reviewNotes[id]);
-      flash('ok', `Jadwal berhasil ${decision === 'APPROVED' ? 'disetujui' : 'ditolak'}.`);
+      flash('ok', `Schedule ${decision === 'APPROVED' ? 'approved' : 'rejected'}.`);
       await loadApprovals();
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal memproses jadwal.');
+      flash('err', err?.message || 'Failed to review schedule.');
     }
   };
 
   const handleReviewApproval = async (id: string, decision: 'APPROVED' | 'REJECTED') => {
     try {
       await workHoursService.reviewApproval(id, decision, reviewNotes[id]);
-      flash('ok', `Pengajuan berhasil ${decision === 'APPROVED' ? 'disetujui' : 'ditolak'}.`);
+      flash('ok', `Request ${decision === 'APPROVED' ? 'approved' : 'rejected'}.`);
       await loadApprovals();
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal memproses pengajuan.');
+      flash('err', err?.message || 'Failed to review request.');
     }
   };
 
   const handleCorrectForgotLogout = async (sessionId: string) => {
     const t = correctionTimes[sessionId] || '18:00';
     try {
-      await workHoursService.correctForgotLogout(sessionId, t, reviewNotes[sessionId] || 'Dikoreksi oleh atasan');
-      flash('ok', 'Jam selesai kerja berhasil dikoreksi.');
+      await workHoursService.correctForgotLogout(sessionId, t, reviewNotes[sessionId] || 'Corrected by manager');
+      flash('ok', 'Logout time corrected successfully.');
       await loadApprovals();
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal mengoreksi sesi.');
+      flash('err', err?.message || 'Failed to correct session.');
     }
   };
 
@@ -258,11 +254,11 @@ function WorkHoursPageContent() {
         plannedEndTime: assignEnd,
         notes: assignNotes,
       });
-      flash('ok', 'Jadwal kerja staff berhasil ditetapkan.');
+      flash('ok', 'Staff work schedule assigned.');
       setAssignNotes('');
       await loadApprovals();
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal menetapkan jadwal.');
+      flash('err', err?.message || 'Failed to assign schedule.');
     }
   };
 
@@ -272,12 +268,12 @@ function WorkHoursPageContent() {
       await workHoursService.grantBypass({
         targetUserId: assignUserId,
         workDate: status?.workDate,
-        notes: assignNotes || 'Akses bypass C-Level',
+        notes: assignNotes || 'C-Level login bypass',
       });
-      flash('ok', 'Akses bypass login hari ini berhasil diberikan.');
+      flash('ok', 'Today\'s login bypass granted.');
       await loadApprovals();
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal memberikan akses bypass.');
+      flash('err', err?.message || 'Failed to grant bypass.');
     }
   };
 
@@ -290,10 +286,10 @@ function WorkHoursPageContent() {
         requiresScheduleApproval: p.requiresScheduleApproval,
         requireLogoutApprovalIfEarly: p.requireLogoutApprovalIfEarly,
       });
-      flash('ok', `Standar jam kerja ${p.label} berhasil disimpan.`);
+      flash('ok', `Work hour policy for ${p.label} saved.`);
       await Promise.all([loadPolicies(), refreshStatus()]);
     } catch (err: any) {
-      flash('err', err?.message || 'Gagal menyimpan pengaturan.');
+      flash('err', err?.message || 'Failed to save policy.');
     }
   };
 
@@ -328,9 +324,9 @@ function WorkHoursPageContent() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Jam Kerja &amp; Absensi Internal</h1>
+              <h1 className="text-xl font-bold text-gray-900">Work Hours &amp; Internal Attendance</h1>
               <p className="text-xs text-gray-500">
-                Pelacakan sesi login–logout, istirahat terbagi, pengajuan jadwal, overtime, &amp; rekap tim.
+                Track login–logout sessions, split breaks, schedule proposals, overtime reviews, and team recaps.
               </p>
             </div>
           </div>
@@ -345,7 +341,7 @@ function WorkHoursPageContent() {
                   className="h-9 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Coffee className="w-4 h-4" />
-                  <span>Selesai / End Break</span>
+                  <span>End Break</span>
                 </button>
               ) : (
                 <button
@@ -355,7 +351,7 @@ function WorkHoursPageContent() {
                   className="h-9 px-4 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:cursor-not-allowed text-amber-900 text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Coffee className="w-4 h-4" />
-                  <span>Istirahat / Break</span>
+                  <span>Break</span>
                 </button>
               )}
             </div>
@@ -377,16 +373,16 @@ function WorkHoursPageContent() {
         {/* Tabs */}
         <div className="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
           {[
-            { key: 'my' as const, label: 'Jam Kerja & Jadwal', icon: Clock, show: true },
-            { key: 'history' as const, label: 'Riwayat Saya', icon: CalendarClock, show: true },
+            { key: 'my' as const, label: 'Work Hours & Schedule', icon: Clock, show: true },
+            { key: 'history' as const, label: 'My History', icon: CalendarClock, show: true },
             {
               key: 'approvals' as const,
-              label: `Persetujuan Atasan${pendingBadgeCount > 0 ? ` (${pendingBadgeCount})` : ''}`,
+              label: `Manager Approvals${pendingBadgeCount > 0 ? ` (${pendingBadgeCount})` : ''}`,
               icon: ShieldAlert,
               show: isSupervisor,
             },
-            { key: 'recap' as const, label: isCeo ? 'Rekap Seluruh Tim (CEO)' : 'Rekap Tim', icon: Users, show: isSupervisor },
-            { key: 'policies' as const, label: 'Standar Jam Kerja (C-Level)', icon: Settings, show: isCLevel },
+            { key: 'recap' as const, label: isCeo ? 'Company Recap (CEO)' : 'Team Recap', icon: Users, show: isSupervisor },
+            { key: 'policies' as const, label: 'Work Hour Policies (C-Level)', icon: Settings, show: isCLevel },
           ]
             .filter((t) => t.show)
             .map((t) => {
@@ -414,27 +410,27 @@ function WorkHoursPageContent() {
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Jam Kerja Hari Ini</span>
+                <span className="text-[11px] font-bold uppercase text-gray-400">Work Hours Today</span>
                 <div className="text-2xl font-mono font-extrabold text-gray-900">
                   {formatDurationHMS(liveWorkSeconds)}
                 </div>
                 <p className="text-xs text-teal-700 font-medium">
-                  Target: {Math.round(status.dailyTargetSeconds / 3600)} jam • {status.todaySessionCount} sesi
+                  Target: {Math.round(status.dailyTargetSeconds / 3600)}h • {status.todaySessionCount} session{status.todaySessionCount === 1 ? '' : 's'}
                 </p>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Akumulasi Mingguan</span>
+                <span className="text-[11px] font-bold uppercase text-gray-400">Weekly Total</span>
                 <div className="text-2xl font-mono font-extrabold text-gray-900">
                   {formatHoursMin(status.weeklyNetWorkSeconds)}
                 </div>
                 <p className="text-xs text-gray-500">
-                  Target mingguan: {Math.round(status.weeklyTargetSeconds / 3600)} jam
+                  Weekly target: {Math.round(status.weeklyTargetSeconds / 3600)}h
                 </p>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Istirahat Hari Ini</span>
+                <span className="text-[11px] font-bold uppercase text-gray-400">Break Today</span>
                 <div
                   className={`text-2xl font-mono font-extrabold ${
                     liveOverBreakSeconds > 0 ? 'text-rose-600' : 'text-gray-900'
@@ -444,27 +440,27 @@ function WorkHoursPageContent() {
                 </div>
                 <p className="text-xs text-gray-500">
                   {liveOverBreakSeconds > 0
-                    ? `Kelebihan +${formatDurationHMS(liveOverBreakSeconds)}`
-                    : `Sisa kuota: ${formatDurationHMS(liveRemainingBreakSeconds)}`}
+                    ? `Over-break +${formatDurationHMS(liveOverBreakSeconds)}`
+                    : `Remaining quota: ${formatDurationHMS(liveRemainingBreakSeconds)}`}
                 </p>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Jadwal Hari Ini</span>
+                <span className="text-[11px] font-bold uppercase text-gray-400">Today&apos;s Schedule</span>
                 <div className="text-lg font-bold text-gray-900">
                   {status.todaySchedule
                     ? `${status.todaySchedule.plannedStartTime} – ${status.todaySchedule.plannedEndTime}`
                     : status.isCLevel
-                      ? 'Fleksibel (C-Level)'
-                      : 'Belum Ada'}
+                      ? 'Flexible (C-Level)'
+                      : 'Not Set'}
                 </div>
                 <p className="text-xs text-teal-700 font-medium">
                   {status.todaySchedule?.bypassGranted
-                    ? 'Akses Bypass C-Level'
+                    ? 'C-Level Bypass Access'
                     : status.todaySchedule?.status
-                      ? `${status.todaySchedule.status}${status.isCLevel ? ' (Otomatis)' : ''}`
+                      ? `${status.todaySchedule.status}${status.isCLevel ? ' (Auto)' : ''}`
                       : status.isCLevel
-                        ? `Rekap ${status.user.role === 'C_LEVEL' ? 'C-Level' : status.user.role} (Tanpa Approval)`
+                        ? `${status.user.role === 'C_LEVEL' ? 'C-Level' : status.user.role} Recap (No Approval)`
                         : '-'}
                 </p>
               </div>
@@ -475,19 +471,19 @@ function WorkHoursPageContent() {
               <div>
                 <h2 className="text-sm font-bold text-gray-900">
                   {status.isAdminStaff
-                    ? 'Ajukan Perubahan Jadwal Kerja (Hari-H / Mendatang)'
-                    : 'Pengajuan Jadwal Kerja (H-1 atau Perubahan Hari-H)'}
+                    ? 'Request Work Schedule Change'
+                    : 'Submit Work Schedule (H-1 or Same-Day Change)'}
                 </h2>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {status.isCLevel
-                    ? 'Untuk C-Level (COO/CMO/CTO/CEO), pengajuan jadwal otomatis disetujui & tercatat di rekap pribadi Anda (dapat dilihat oleh CEO).'
-                    : 'Jadwal fleksibel dapat dimulai jam berapa pun dalam rentang 1 hari (00:00–23:59 WIB) dan memerlukan persetujuan atasan langsung.'}
+                    ? 'For C-Level accounts, submitted schedules are automatically approved and recorded in your personal recap (visible to the CEO).'
+                    : 'Flexible hours may start at any time within the same day (00:00–23:59 WIB) and require direct manager approval.'}
                 </p>
               </div>
 
               <form onSubmit={handleSubmitSchedule} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Tanggal</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Date</label>
                   <input
                     type="date"
                     required
@@ -497,7 +493,7 @@ function WorkHoursPageContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Jam Mulai (WIB)</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Start Time (WIB)</label>
                   <input
                     type="time"
                     required
@@ -507,7 +503,7 @@ function WorkHoursPageContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Jam Selesai (WIB)</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">End Time (WIB)</label>
                   <input
                     type="time"
                     required
@@ -522,7 +518,7 @@ function WorkHoursPageContent() {
                     disabled={submittingSch}
                     className="w-full h-9 rounded-lg bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
                   >
-                    {submittingSch ? 'Mengirim...' : 'Kirim Pengajuan Jadwal'}
+                    {submittingSch ? 'Submitting...' : 'Submit Schedule'}
                   </button>
                 </div>
                 <div className="sm:col-span-4">
@@ -530,7 +526,7 @@ function WorkHoursPageContent() {
                     type="text"
                     value={schReason}
                     onChange={(e) => setSchReason(e.target.value)}
-                    placeholder="Catatan / alasan perubahan jam kerja (opsional)..."
+                    placeholder="Notes or reason for schedule change (optional)..."
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs text-gray-800"
                   />
                 </div>
@@ -544,17 +540,17 @@ function WorkHoursPageContent() {
           <div className="space-y-4">
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               <div className="px-5 py-3.5 border-b border-gray-100 font-bold text-sm text-gray-900">
-                Riwayat Sesi Kerja Saya
+                My Work Sessions
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
                     <tr>
-                      <th className="px-4 py-2.5">Tanggal</th>
+                      <th className="px-4 py-2.5">Date</th>
                       <th className="px-4 py-2.5">Login</th>
                       <th className="px-4 py-2.5">Logout</th>
-                      <th className="px-4 py-2.5">Durasi Kerja</th>
-                      <th className="px-4 py-2.5">Istirahat</th>
+                      <th className="px-4 py-2.5">Work Duration</th>
+                      <th className="px-4 py-2.5">Break</th>
                       <th className="px-4 py-2.5">Status</th>
                     </tr>
                   </thead>
@@ -562,7 +558,7 @@ function WorkHoursPageContent() {
                     {history.sessions.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
-                          Belum ada riwayat sesi kerja.
+                          No work sessions recorded yet.
                         </td>
                       </tr>
                     ) : (
@@ -570,19 +566,19 @@ function WorkHoursPageContent() {
                         <tr key={s.id}>
                           <td className="px-4 py-2.5 font-mono font-semibold">{s.workDate}</td>
                           <td className="px-4 py-2.5">
-                            {new Date(s.loginAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(s.loginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                           </td>
                           <td className="px-4 py-2.5">
                             {s.logoutAt
-                              ? new Date(s.logoutAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
-                              : 'Aktif'}
+                              ? new Date(s.logoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                              : 'Active'}
                           </td>
                           <td className="px-4 py-2.5 font-semibold">{formatHoursMin(s.netWorkSeconds)}</td>
                           <td className="px-4 py-2.5">
                             {formatHoursMin(s.totalBreakSeconds)}
                             {s.overBreakSeconds > 0 && (
                               <span className="ml-1.5 text-rose-600 font-bold">
-                                (+{Math.ceil(s.overBreakSeconds / 60)}m lebih)
+                                (+{Math.ceil(s.overBreakSeconds / 60)}m over)
                               </span>
                             )}
                           </td>
@@ -596,7 +592,7 @@ function WorkHoursPageContent() {
                                     : 'bg-gray-100 text-gray-700'
                               }`}
                             >
-                              {s.forgotLogout ? 'Lupa Logout (Auto 00:00)' : s.status}
+                              {s.forgotLogout ? 'Forgot Logout (Auto 00:00)' : s.status}
                             </span>
                           </td>
                         </tr>
@@ -609,21 +605,21 @@ function WorkHoursPageContent() {
 
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               <div className="px-5 py-3.5 border-b border-gray-100 font-bold text-sm text-gray-900">
-                Riwayat Overtime &amp; Pengajuan Saya
+                My Overtime &amp; Requests
               </div>
               <div className="p-4 space-y-2 text-xs">
                 {history.approvals.length === 0 ? (
-                  <p className="text-gray-400 text-center py-4">Belum ada catatan overtime atau pengajuan.</p>
+                  <p className="text-gray-400 text-center py-4">No overtime or early logout requests yet.</p>
                 ) : (
                   history.approvals.map((a) => (
                     <div key={a.id} className="border border-gray-200 rounded-lg p-3 flex flex-wrap justify-between gap-2">
                       <div>
                         <span className="font-bold text-gray-900">
-                          {a.type === 'EARLY_LOGOUT' ? 'Pengajuan Logout Lebih Awal' : `Kelebihan Jam Kerja (${a.excessMinutes} menit)`}
+                          {a.type === 'EARLY_LOGOUT' ? 'Early Logout Request' : `Excess Work Hours (${a.excessMinutes} min)`}
                         </span>
                         <span className="ml-2 text-gray-400 font-mono">{a.workDate}</span>
-                        {a.reason && <p className="text-gray-600 mt-0.5">Alasan: {a.reason}</p>}
-                        {a.reviewNotes && <p className="text-teal-700 mt-0.5">Catatan Atasan: {a.reviewNotes}</p>}
+                        {a.reason && <p className="text-gray-600 mt-0.5">Reason: {a.reason}</p>}
+                        {a.reviewNotes && <p className="text-teal-700 mt-0.5">Manager Note: {a.reviewNotes}</p>}
                       </div>
                       <span
                         className={`px-2.5 py-1 rounded-full text-[10px] font-bold self-start ${
@@ -637,7 +633,7 @@ function WorkHoursPageContent() {
                         {a.classification === 'OVERTIME'
                           ? 'Overtime (Approved)'
                           : a.classification === 'EXCESS_WORK_HOURS'
-                            ? 'Kelebihan Jam Kerja'
+                            ? 'Excess Work Hours'
                             : a.status}
                       </span>
                     </div>
@@ -648,17 +644,16 @@ function WorkHoursPageContent() {
           </div>
         )}
 
-        {/* TAB 3: SUPERVISOR / C-LEVEL APPROVALS */}
+        {/* TAB 3: MANAGER APPROVALS */}
         {tab === 'approvals' && isSupervisor && (
           <div className="space-y-5">
-            {/* Assign Contract Schedule (Admin) & C-Level Login Bypass */}
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-900">
-                Tetapkan Jadwal Kerja Staff (Kontrak Admin) {isCLevel ? '& Akses Bypass Login' : ''}
+                Assign Staff Schedule (Admin Contract) {isCLevel ? '& Login Bypass' : ''}
               </h3>
               <form onSubmit={handleAssignSchedule} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Pilih Staff</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Select Staff</label>
                   <select
                     value={assignUserId}
                     onChange={(e) => setAssignUserId(e.target.value)}
@@ -672,7 +667,7 @@ function WorkHoursPageContent() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Tanggal</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Date</label>
                   <input
                     type="date"
                     value={assignDate}
@@ -681,7 +676,7 @@ function WorkHoursPageContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Mulai</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Start</label>
                   <input
                     type="time"
                     value={assignStart}
@@ -690,7 +685,7 @@ function WorkHoursPageContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Selesai</label>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">End</label>
                   <input
                     type="time"
                     value={assignEnd}
@@ -703,7 +698,7 @@ function WorkHoursPageContent() {
                     type="text"
                     value={assignNotes}
                     onChange={(e) => setAssignNotes(e.target.value)}
-                    placeholder="Catatan jadwal / alasan bypass..."
+                    placeholder="Schedule notes / bypass reason..."
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-xs"
                   />
                 </div>
@@ -712,7 +707,7 @@ function WorkHoursPageContent() {
                     type="submit"
                     className="flex-1 h-9 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-bold cursor-pointer"
                   >
-                    Tetapkan Jadwal
+                    Assign Schedule
                   </button>
                   {isCLevel && (
                     <button
@@ -720,20 +715,19 @@ function WorkHoursPageContent() {
                       onClick={handleGrantBypass}
                       className="h-9 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer"
                     >
-                      Bypass Hari Ini
+                      Bypass Today
                     </button>
                   )}
                 </div>
               </form>
             </div>
 
-            {/* Pending Schedule Proposals */}
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-900">
-                Pengajuan Jadwal Kerja ({queue.pendingSchedules.length})
+                Pending Schedule Proposals ({queue.pendingSchedules.length})
               </h3>
               {queue.pendingSchedules.length === 0 ? (
-                <p className="text-xs text-gray-400">Tidak ada pengajuan jadwal menunggu persetujuan.</p>
+                <p className="text-xs text-gray-400">No schedule proposals waiting for approval.</p>
               ) : (
                 queue.pendingSchedules.map((sc) => (
                   <div key={sc.id} className="border border-gray-200 rounded-xl p-3.5 flex flex-col sm:flex-row justify-between gap-3 text-xs">
@@ -743,14 +737,14 @@ function WorkHoursPageContent() {
                       </p>
                       <p className="text-teal-700 font-semibold mt-0.5">
                         {sc.workDate} • {sc.plannedStartTime} – {sc.plannedEndTime} WIB
-                        {sc.isChangeRequest ? ' (Perubahan Jadwal)' : ''}
+                        {sc.isChangeRequest ? ' (Schedule Change)' : ''}
                       </p>
-                      {sc.changeReason && <p className="text-gray-600 mt-0.5">Alasan: {sc.changeReason}</p>}
+                      {sc.changeReason && <p className="text-gray-600 mt-0.5">Reason: {sc.changeReason}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
-                        placeholder="Catatan (opsional)"
+                        placeholder="Notes (optional)"
                         value={reviewNotes[sc.id] || ''}
                         onChange={(e) => setReviewNotes((prev) => ({ ...prev, [sc.id]: e.target.value }))}
                         className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs w-44"
@@ -775,24 +769,23 @@ function WorkHoursPageContent() {
               )}
             </div>
 
-            {/* Pending Admin Early Logout */}
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-900">
-                Pengajuan Logout Lebih Awal Admin ({queue.pendingEarlyLogouts.length})
+                Admin Early Logout Requests ({queue.pendingEarlyLogouts.length})
               </h3>
               {queue.pendingEarlyLogouts.length === 0 ? (
-                <p className="text-xs text-gray-400">Tidak ada pengajuan early logout.</p>
+                <p className="text-xs text-gray-400">No pending early logout requests.</p>
               ) : (
                 queue.pendingEarlyLogouts.map((req) => (
                   <div key={req.id} className="border border-amber-200 bg-amber-50/40 rounded-xl p-3.5 flex flex-col sm:flex-row justify-between gap-3 text-xs">
                     <div>
                       <p className="font-bold text-gray-900">{req.user?.name} ({req.workDate})</p>
-                      <p className="text-gray-700 mt-0.5">Alasan: &ldquo;{req.reason}&rdquo;</p>
+                      <p className="text-gray-700 mt-0.5">Reason: &ldquo;{req.reason}&rdquo;</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
-                        placeholder="Catatan atasan"
+                        placeholder="Manager note"
                         value={reviewNotes[req.id] || ''}
                         onChange={(e) => setReviewNotes((prev) => ({ ...prev, [req.id]: e.target.value }))}
                         className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs w-44"
@@ -802,7 +795,7 @@ function WorkHoursPageContent() {
                         onClick={() => handleReviewApproval(req.id, 'APPROVED')}
                         className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
                       >
-                        Approve &amp; Akhiri Sesi
+                        Approve &amp; End Session
                       </button>
                       <button
                         type="button"
@@ -817,36 +810,35 @@ function WorkHoursPageContent() {
               )}
             </div>
 
-            {/* Pending Overtime / Excess Work Hours */}
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-900">
-                Review Overtime vs Kelebihan Jam Kerja ({queue.pendingOvertimes.length})
+                Overtime vs Excess Work Hours Review ({queue.pendingOvertimes.length})
               </h3>
               {queue.pendingOvertimes.length === 0 ? (
-                <p className="text-xs text-gray-400">Tidak ada pengajuan overtime menunggu review.</p>
+                <p className="text-xs text-gray-400">No pending overtime reviews.</p>
               ) : (
                 queue.pendingOvertimes.map((req) => (
                   <div key={req.id} className="border border-gray-200 rounded-xl p-3.5 flex flex-col sm:flex-row justify-between gap-3 text-xs">
                     <div className="space-y-1">
                       <p className="font-bold text-gray-900">
-                        {req.user?.name} ({req.user?.role}) • <span className="text-teal-700">+{req.excessMinutes} menit</span>
+                        {req.user?.name} ({req.user?.role}) • <span className="text-teal-700">+{req.excessMinutes} min</span>
                       </p>
-                      <p className="text-gray-500">Tanggal: {req.workDate}</p>
+                      <p className="text-gray-500">Date: {req.workDate}</p>
                       {req.salesDailyGoalsMet === false && (
                         <span className="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">
-                          Target Harian Sales Belum Tercapai → Tidak Eligible Overtime
+                          Sales Daily Goals Not Met → Ineligible for Overtime
                         </span>
                       )}
                       {req.salesDailyGoalsMet === true && (
                         <span className="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">
-                          Target Harian Sales Tercapai
+                          Sales Daily Goals Achieved
                         </span>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <input
                         type="text"
-                        placeholder="Catatan follow up"
+                        placeholder="Follow-up note"
                         value={reviewNotes[req.id] || ''}
                         onChange={(e) => setReviewNotes((prev) => ({ ...prev, [req.id]: e.target.value }))}
                         className="px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs w-44"
@@ -864,7 +856,7 @@ function WorkHoursPageContent() {
                         onClick={() => handleReviewApproval(req.id, 'REJECTED')}
                         className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-bold cursor-pointer"
                       >
-                        Reject (Kelebihan Jam Kerja)
+                        Reject (Excess Hours)
                       </button>
                     </div>
                   </div>
@@ -872,20 +864,19 @@ function WorkHoursPageContent() {
               )}
             </div>
 
-            {/* Forgot Logout Sessions needing correction */}
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-900">
-                Laporan Lupa Logout — Auto-Logout 00:00 WIB ({queue.forgotLogoutSessions.length})
+                Forgot Logout Reports — Auto-Logout 00:00 WIB ({queue.forgotLogoutSessions.length})
               </h3>
               {queue.forgotLogoutSessions.length === 0 ? (
-                <p className="text-xs text-gray-400">Tidak ada kasus lupa logout yang belum dikoreksi.</p>
+                <p className="text-xs text-gray-400">No uncorrected forgot-logout sessions.</p>
               ) : (
                 queue.forgotLogoutSessions.map((s) => (
                   <div key={s.id} className="border border-rose-200 bg-rose-50/40 rounded-xl p-3.5 flex flex-col sm:flex-row justify-between gap-3 text-xs">
                     <div>
                       <p className="font-bold text-gray-900">{s.user?.name} ({s.workDate})</p>
                       <p className="text-gray-600">
-                        Login: {new Date(s.loginAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} • Tercatat sampai 00:00 ({formatHoursMin(s.netWorkSeconds)})
+                        Login: {new Date(s.loginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} • Counted until 00:00 ({formatHoursMin(s.netWorkSeconds)})
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -897,7 +888,7 @@ function WorkHoursPageContent() {
                       />
                       <input
                         type="text"
-                        placeholder="Catatan koreksi"
+                        placeholder="Correction note"
                         value={reviewNotes[s.id] || ''}
                         onChange={(e) => setReviewNotes((prev) => ({ ...prev, [s.id]: e.target.value }))}
                         className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs w-40"
@@ -907,7 +898,7 @@ function WorkHoursPageContent() {
                         onClick={() => handleCorrectForgotLogout(s.id)}
                         className="px-3 py-1.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white font-bold cursor-pointer"
                       >
-                        Koreksi Jam Logout
+                        Correct Logout Time
                       </button>
                     </div>
                   </div>
@@ -923,12 +914,12 @@ function WorkHoursPageContent() {
             <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-gray-900">
-                  {isCeo ? 'Rekap Jam Kerja Seluruh Tim & C-Level (CEO)' : 'Rekap Jam Kerja Tim & Pribadi'}
+                  {isCeo ? 'Company-Wide Work Hours Recap (CEO)' : 'Team & Personal Work Hours Recap'}
                 </h3>
                 <p className="text-[11px] text-gray-500">
                   {isCeo
-                    ? 'Pantau total jam kerja, kelebihan istirahat, lupa logout, & overtime seluruh divisi dan C-Level.'
-                    : 'Pantau total jam kerja tim di bawah wewenang Anda beserta rekap pribadi Anda.'}
+                    ? 'Monitor total work hours, over-breaks, forgot-logout incidents, and overtime across all divisions and C-Level.'
+                    : 'Monitor total work hours for staff under your authority along with your personal recap.'}
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs">
@@ -959,13 +950,13 @@ function WorkHoursPageContent() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
                   <tr>
-                    <th className="px-4 py-2.5">Nama / Jabatan</th>
+                    <th className="px-4 py-2.5">Name / Role</th>
                     <th className="px-4 py-2.5">Status</th>
-                    <th className="px-4 py-2.5">Total Kerja</th>
-                    <th className="px-4 py-2.5">Istirahat / Lebih</th>
+                    <th className="px-4 py-2.5">Total Work</th>
+                    <th className="px-4 py-2.5">Break / Over</th>
                     <th className="px-4 py-2.5">Overtime</th>
-                    <th className="px-4 py-2.5">Kelebihan Jam</th>
-                    <th className="px-4 py-2.5">Lupa Logout</th>
+                    <th className="px-4 py-2.5">Excess Hours</th>
+                    <th className="px-4 py-2.5">Forgot Logout</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -985,7 +976,7 @@ function WorkHoursPageContent() {
                                 : 'bg-gray-100 text-gray-500'
                           }`}
                         >
-                          {r.onBreakNow ? 'Istirahat' : r.activeNow ? 'Bekerja' : 'Offline'}
+                          {r.onBreakNow ? 'On Break' : r.activeNow ? 'Working' : 'Offline'}
                         </span>
                       </td>
                       <td className="px-4 py-3 font-semibold">{formatHoursMin(r.totalWorkSeconds)}</td>
@@ -1018,9 +1009,9 @@ function WorkHoursPageContent() {
         {tab === 'policies' && isCLevel && (
           <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
             <div>
-              <h3 className="text-sm font-bold text-gray-900">Pengaturan Standar Jam Kerja per Jabatan / Divisi</h3>
+              <h3 className="text-sm font-bold text-gray-900">Work Hour Standards by Role / Division</h3>
               <p className="text-xs text-gray-500 mt-0.5">
-                Hanya C-Level yang dapat mengubah standar jam kerja harian, kuota istirahat, target mingguan, &amp; aturan persetujuan.
+                Only C-Level can modify daily work hours, break quotas, and weekly targets. The C-Level row can only be modified by the CEO.
               </p>
             </div>
 
@@ -1034,14 +1025,14 @@ function WorkHoursPageContent() {
                       <span>{p.label}</span>
                       {lockedForNonCeo && (
                         <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                          Khusus CEO
+                          CEO Only
                         </span>
                       )}
                     </div>
                     <div className="text-[11px] font-mono text-gray-400">{p.roleKey}</div>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-500 mb-1">Kerja/Hari (menit)</label>
+                    <label className="block text-[10px] font-semibold text-gray-500 mb-1">Work / Day (min)</label>
                     <input
                       type="number"
                       min={60}
@@ -1055,7 +1046,7 @@ function WorkHoursPageContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-500 mb-1">Istirahat/Hari (menit)</label>
+                    <label className="block text-[10px] font-semibold text-gray-500 mb-1">Break / Day (min)</label>
                     <input
                       type="number"
                       min={0}
@@ -1069,7 +1060,7 @@ function WorkHoursPageContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-gray-500 mb-1">Mingguan (menit)</label>
+                    <label className="block text-[10px] font-semibold text-gray-500 mb-1">Weekly (min)</label>
                     <input
                       type="number"
                       min={60}
@@ -1089,7 +1080,7 @@ function WorkHoursPageContent() {
                       onClick={() => handleSavePolicy(p)}
                       className="w-full h-8 rounded-lg bg-[#00A896] hover:bg-[#008f80] disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-bold cursor-pointer"
                     >
-                      {lockedForNonCeo ? 'Terkunci' : 'Simpan'}
+                      {lockedForNonCeo ? 'Locked' : 'Save'}
                     </button>
                   </div>
                 </div>

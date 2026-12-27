@@ -44,7 +44,7 @@ export const WorkHoursTopBarWidget: React.FC = () => {
                         : '';
           router.push(from ? `/work-hours?from=${from}` : '/work-hours');
         }}
-        title="Buka halaman Jam Kerja & Pengajuan Jadwal"
+        title="Open Work Hours & Schedule"
         className="h-9 px-2.5 sm:px-3 rounded-lg border border-teal-200 bg-teal-50/70 hover:bg-teal-100/70 text-teal-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
       >
         <Clock className="w-3.5 h-3.5 text-[#00A896] shrink-0" />
@@ -69,13 +69,13 @@ export const WorkHoursTopBarWidget: React.FC = () => {
           onClick={handleStartBreak}
           title={
             canBreak
-              ? `Mulai istirahat (sisa kuota ${Math.ceil(liveRemainingBreakSeconds / 60)} menit)`
-              : `Kuota istirahat harian (${status.policy.dailyBreakMinutes} menit) sudah habis`
+              ? `Start break (${Math.ceil(liveRemainingBreakSeconds / 60)} min remaining)`
+              : `Daily break quota (${status.policy.dailyBreakMinutes} min) exhausted`
           }
           className="h-9 px-2.5 sm:px-3 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:cursor-not-allowed text-amber-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <Coffee className="w-3.5 h-3.5 shrink-0" />
-          <span className="hidden sm:inline">Istirahat</span>
+          <span className="hidden sm:inline">Break</span>
         </button>
       )}
     </div>

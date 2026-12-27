@@ -104,7 +104,7 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setStatus(res.status);
       setTickDelta(0);
     } catch (err: any) {
-      alert(err?.message || 'Gagal memulai waktu istirahat.');
+      alert(err?.message || 'Failed to start break.');
     } finally {
       setBusy(false);
     }
@@ -117,7 +117,7 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setStatus(res.status);
       setTickDelta(0);
     } catch (err: any) {
-      alert(err?.message || 'Gagal mengakhiri waktu istirahat.');
+      alert(err?.message || 'Failed to end break.');
     } finally {
       setBusy(false);
     }

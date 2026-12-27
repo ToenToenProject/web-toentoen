@@ -53,7 +53,7 @@ const ITEMS = [
   },
   {
     href: '/work-hours?from=admin-staff',
-    label: 'Jam Kerja',
+    label: 'Work Hours',
     icon: <Clock className="h-5 w-5" />,
   },
   {
