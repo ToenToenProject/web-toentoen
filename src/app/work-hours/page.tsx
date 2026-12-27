@@ -17,6 +17,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useWorkHours, formatDurationHMS, computeAutoEndTime } from '@/context/WorkHoursContext';
 import {
   workHoursService,
+  type ApprovalHistoryItem,
   type WorkApprovalItem,
   type WorkHourPolicy,
   type WorkScheduleItem,
@@ -115,13 +116,17 @@ function WorkHoursPageContent() {
     pendingOvertimes: WorkApprovalItem[];
     forgotLogoutSessions: any[];
     manageableStaff: Array<{ id: string; workerId: string; name: string; role: string; jobTitle?: string | null }>;
+    approvalHistory: ApprovalHistoryItem[];
   }>({
     pendingSchedules: [],
     pendingEarlyLogouts: [],
     pendingOvertimes: [],
     forgotLogoutSessions: [],
     manageableStaff: [],
+    approvalHistory: [],
   });
+  const [historyStatusFilter, setHistoryStatusFilter] = useState<'ALL' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [historyCategoryFilter, setHistoryCategoryFilter] = useState<'ALL' | 'SCHEDULE' | 'EARLY_LOGOUT' | 'OVERTIME'>('ALL');
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [correctionTimes, setCorrectionTimes] = useState<Record<string, string>>({});
   const [assignUserId, setAssignUserId] = useState('');
@@ -994,6 +999,135 @@ function WorkHoursPageContent() {
                   </div>
                 ))
               )}
+            </div>
+
+            {/* Approval History (Approved & Rejected) */}
+            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900">Approval History</h3>
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    Audit log of approved and rejected work schedules, early logouts, and overtime reviews.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+                    {(['ALL', 'APPROVED', 'REJECTED'] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setHistoryStatusFilter(st)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
+                          historyStatusFilter === st
+                            ? 'bg-white text-gray-900 shadow-sm'
+                            : 'text-gray-500 hover:text-gray-800'
+                        }`}
+                      >
+                        {st === 'ALL' ? 'All' : st === 'APPROVED' ? 'Approved' : 'Rejected'}
+                      </button>
+                    ))}
+                  </div>
+                  <select
+                    value={historyCategoryFilter}
+                    onChange={(e) => setHistoryCategoryFilter(e.target.value as any)}
+                    className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-[11px] font-semibold text-gray-700"
+                  >
+                    <option value="ALL">All Types</option>
+                    <option value="SCHEDULE">Work Schedule</option>
+                    <option value="EARLY_LOGOUT">Early Logout</option>
+                    <option value="OVERTIME">Overtime</option>
+                  </select>
+                </div>
+              </div>
+
+              {(() => {
+                const filteredHistory = (queue.approvalHistory || []).filter((item) => {
+                  if (historyStatusFilter !== 'ALL' && item.status !== historyStatusFilter) return false;
+                  if (historyCategoryFilter !== 'ALL' && item.category !== historyCategoryFilter) return false;
+                  return true;
+                });
+
+                if (filteredHistory.length === 0) {
+                  return (
+                    <div className="px-5 py-8 text-center text-xs text-gray-400">
+                      No approval history matching the selected filter.
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
+                        <tr>
+                          <th className="px-4 py-2.5">Staff</th>
+                          <th className="px-4 py-2.5">Type</th>
+                          <th className="px-4 py-2.5">Work Date &amp; Detail</th>
+                          <th className="px-4 py-2.5">Decision</th>
+                          <th className="px-4 py-2.5">Reviewed By</th>
+                          <th className="px-4 py-2.5">Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {filteredHistory.map((item) => (
+                          <tr key={item.id} className="hover:bg-gray-50/60">
+                            <td className="px-4 py-3">
+                              <div className="font-bold text-gray-900">{item.user.name}</div>
+                              <div className="text-[10px] text-gray-500">{item.user.role}</div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${
+                                  item.category === 'SCHEDULE'
+                                    ? 'bg-teal-50 text-teal-700'
+                                    : item.category === 'EARLY_LOGOUT'
+                                      ? 'bg-amber-50 text-amber-800'
+                                      : 'bg-indigo-50 text-indigo-700'
+                                }`}
+                              >
+                                {item.subType}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-mono font-semibold text-gray-900">
+                                {item.workDate} • {item.summary}
+                              </div>
+                              {item.reason && (
+                                <div className="text-[11px] text-gray-500 mt-0.5">Reason: {item.reason}</div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                  item.status === 'APPROVED'
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : 'bg-rose-100 text-rose-700'
+                                }`}
+                              >
+                                {item.status === 'APPROVED' ? 'Approved' : 'Rejected'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-semibold text-gray-800">{item.reviewerName || 'System / Auto'}</div>
+                              <div className="text-[10px] text-gray-400">
+                                {new Date(item.reviewedAt).toLocaleString('en-GB', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-gray-600 max-w-xs">
+                              {item.reviewNotes || <span className="text-gray-300">-</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         )}

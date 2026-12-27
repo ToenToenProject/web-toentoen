@@ -74,6 +74,21 @@ export interface WorkApprovalItem {
   user?: { id: string; workerId: string; name: string; role: string; jobTitle?: string | null };
 }
 
+export interface ApprovalHistoryItem {
+  id: string;
+  category: 'SCHEDULE' | 'EARLY_LOGOUT' | 'OVERTIME';
+  subType: string;
+  workDate: string;
+  summary: string;
+  reason?: string | null;
+  status: 'APPROVED' | 'REJECTED';
+  reviewNotes?: string | null;
+  reviewedAt: string;
+  reviewerName?: string | null;
+  reviewerRole?: string | null;
+  user: { id: string; workerId: string; name: string; role: string; jobTitle?: string | null };
+}
+
 export interface WorkHoursStatus {
   serverTime: string;
   workDate: string;
@@ -145,6 +160,7 @@ export const workHoursService = {
       pendingOvertimes: WorkApprovalItem[];
       forgotLogoutSessions: any[];
       manageableStaff: Array<{ id: string; workerId: string; name: string; role: string; jobTitle?: string | null }>;
+      approvalHistory: ApprovalHistoryItem[];
     }>('/work-hours/approvals'),
   reviewSchedule: (id: string, decision: 'APPROVED' | 'REJECTED', notes?: string) =>
     request<WorkScheduleItem>(`/work-hours/schedules/${id}/review`, {
