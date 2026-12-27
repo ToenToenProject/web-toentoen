@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { usePermission } from '@/hooks/usePermission';
-import { LayoutGrid, ArrowLeft, UserCircle } from 'lucide-react';
+import { LayoutGrid, ArrowLeft, Clock, UserCircle } from 'lucide-react';
 
 interface SalesSidebarProps {
   currentView: string;
@@ -52,6 +52,22 @@ export const SalesSidebar: React.FC<SalesSidebarProps> = ({ currentView, onNavig
             Sales Dashboard
           </span>
         </button>
+
+        <Link
+          href="/work-hours"
+          aria-label="Jam Kerja"
+          className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors ${
+            pathname === '/work-hours'
+              ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
+              : 'text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74]'
+          }`}
+        >
+          <Clock className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Jam Kerja</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            Jam Kerja &amp; Absensi
+          </span>
+        </Link>
 
         {/* Profile Link */}
         <Link

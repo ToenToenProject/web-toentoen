@@ -101,12 +101,12 @@ export interface WorkHoursStatus {
 }
 
 export const workHoursService = {
-  getMyStatus: () => request<WorkHoursStatus>('/v1/work-hours/me/status'),
-  getMyHistory: (limit = 30) => request<{ schedules: WorkScheduleItem[]; sessions: any[]; approvals: WorkApprovalItem[] }>(`/v1/work-hours/me/history?limit=${limit}`),
-  startBreak: () => request<{ status: WorkHoursStatus }>('/v1/work-hours/break/start', { method: 'POST' }),
-  endBreak: () => request<{ status: WorkHoursStatus; overBreakSeconds?: number }>('/v1/work-hours/break/end', { method: 'POST' }),
+  getMyStatus: () => request<WorkHoursStatus>('/work-hours/me/status'),
+  getMyHistory: (limit = 30) => request<{ schedules: WorkScheduleItem[]; sessions: any[]; approvals: WorkApprovalItem[] }>(`/work-hours/me/history?limit=${limit}`),
+  startBreak: () => request<{ status: WorkHoursStatus }>('/work-hours/break/start', { method: 'POST' }),
+  endBreak: () => request<{ status: WorkHoursStatus; overBreakSeconds?: number }>('/work-hours/break/end', { method: 'POST' }),
   requestEarlyLogout: (reason: string) =>
-    request<WorkApprovalItem>('/v1/work-hours/early-logout/request', {
+    request<WorkApprovalItem>('/work-hours/early-logout/request', {
       method: 'POST',
       body: JSON.stringify({ reason }),
     }),
@@ -117,7 +117,7 @@ export const workHoursService = {
     isChangeRequest?: boolean;
     changeReason?: string;
   }) =>
-    request<WorkScheduleItem>('/v1/work-hours/schedules', {
+    request<WorkScheduleItem>('/work-hours/schedules', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -128,12 +128,12 @@ export const workHoursService = {
     plannedEndTime: string;
     notes?: string;
   }) =>
-    request<WorkScheduleItem>('/v1/work-hours/schedules/assign', {
+    request<WorkScheduleItem>('/work-hours/schedules/assign', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   grantBypass: (payload: { targetUserId: string; workDate?: string; notes?: string }) =>
-    request<WorkScheduleItem>('/v1/work-hours/schedules/bypass', {
+    request<WorkScheduleItem>('/work-hours/schedules/bypass', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -144,19 +144,19 @@ export const workHoursService = {
       pendingOvertimes: WorkApprovalItem[];
       forgotLogoutSessions: any[];
       manageableStaff: Array<{ id: string; workerId: string; name: string; role: string; jobTitle?: string | null }>;
-    }>('/v1/work-hours/approvals'),
+    }>('/work-hours/approvals'),
   reviewSchedule: (id: string, decision: 'APPROVED' | 'REJECTED', notes?: string) =>
-    request<WorkScheduleItem>(`/v1/work-hours/schedules/${id}/review`, {
+    request<WorkScheduleItem>(`/work-hours/schedules/${id}/review`, {
       method: 'PATCH',
       body: JSON.stringify({ decision, notes }),
     }),
   reviewApproval: (id: string, decision: 'APPROVED' | 'REJECTED', notes?: string) =>
-    request<WorkApprovalItem>(`/v1/work-hours/approvals/${id}/review`, {
+    request<WorkApprovalItem>(`/work-hours/approvals/${id}/review`, {
       method: 'PATCH',
       body: JSON.stringify({ decision, notes }),
     }),
   correctForgotLogout: (sessionId: string, correctedLogoutTime: string, notes: string) =>
-    request<any>(`/v1/work-hours/sessions/${sessionId}/correct`, {
+    request<any>(`/work-hours/sessions/${sessionId}/correct`, {
       method: 'PATCH',
       body: JSON.stringify({ correctedLogoutTime, notes }),
     }),
@@ -164,11 +164,11 @@ export const workHoursService = {
     const qs = new URLSearchParams();
     if (startDate) qs.set('startDate', startDate);
     if (endDate) qs.set('endDate', endDate);
-    return request<{ startDate: string; endDate: string; rows: any[] }>(`/v1/work-hours/recap?${qs.toString()}`);
+    return request<{ startDate: string; endDate: string; rows: any[] }>(`/work-hours/recap?${qs.toString()}`);
   },
-  getPolicies: () => request<WorkHourPolicy[]>('/v1/work-hours/policies'),
+  getPolicies: () => request<WorkHourPolicy[]>('/work-hours/policies'),
   updatePolicy: (roleKey: string, payload: Partial<WorkHourPolicy>) =>
-    request<WorkHourPolicy>(`/v1/work-hours/policies/${encodeURIComponent(roleKey)}`, {
+    request<WorkHourPolicy>(`/work-hours/policies/${encodeURIComponent(roleKey)}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
