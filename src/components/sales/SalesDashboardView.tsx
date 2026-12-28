@@ -24,10 +24,20 @@ import {
 } from 'lucide-react';
 
 const DEFAULT_OVERVIEW: SalesOverviewCards = {
+  merchantAcquisition: {
+    value: "0 / 25",
+    todayCount: 0,
+    dailyTarget: 25,
+    achievementPct: 0,
+    totalInvited: 0,
+    label: "MERCHANT ACQUISITION",
+    subtitle: "0% of daily target (25/day) • 0 total",
+    trend: "0/25 today"
+  },
   managedMerchants: {
     value: 0,
     label: "MANAGED MERCHANTS",
-    subtitle: "0 ditambah bulan ini",
+    subtitle: "+0 added this month",
     trend: "+0"
   },
   managedStores: {
@@ -226,14 +236,14 @@ export const SalesDashboardView: React.FC = () => {
   const overviewCards = [
     {
       label: overview.merchantAcquisition?.label || 'MERCHANT ACQUISITION',
-      value: overview.merchantAcquisition?.value ?? 0,
-      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchant diundang`,
+      value: overview.merchantAcquisition?.value ?? '0 / 25',
+      subtitle: overview.merchantAcquisition?.subtitle || `0% of daily target (25/day) • ${overview.managedMerchants?.value ?? 0} total`,
       isHighlight: false,
     },
     {
       label: overview.managedMerchants?.label || 'MANAGED MERCHANTS',
       value: overview.managedMerchants?.value ?? 0,
-      subtitle: overview.managedMerchants?.subtitle || '0 ditambah bulan ini',
+      subtitle: overview.managedMerchants?.subtitle || '+0 added this month',
       isHighlight: false,
     },
     {
@@ -495,7 +505,7 @@ export const SalesDashboardView: React.FC = () => {
                         <td className="py-3.5 px-4 text-center">
                           <div className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200/90 rounded-xl px-2 py-1 shadow-2xs">
                             <span
-                              title={`Open Hours: ${daily?.minimumOpenHours?.value ?? 0} Hrs (Target ≥ 6 Hrs)`}
+                              title={`Open Hours: ${daily?.minimumOpenHours?.value ?? 0} Hrs (Target ≥ 8 Hrs)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.minimumOpenHours?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
@@ -513,7 +523,7 @@ export const SalesDashboardView: React.FC = () => {
                               <span>{daily?.numberOfPostsToday?.value ?? 0}p</span>
                             </span>
                             <span
-                              title={`Reply Signals: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 1)`}
+                              title={`Signal Post Replies: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 3 Replies)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.signalPostReplyToday?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
@@ -580,7 +590,7 @@ export const SalesDashboardView: React.FC = () => {
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <Clock className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Open Hours (Target ≥ 6 Hrs)</span>
+                                    <span>Open Hours (Target ≥ 8 Hrs)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.minimumOpenHours.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
                                     <span>{daily.minimumOpenHours.value} Hrs</span>
@@ -612,10 +622,10 @@ export const SalesDashboardView: React.FC = () => {
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Reply Signals (Target ≥ 1)</span>
+                                    <span>Signal Post Replies (Target ≥ 3)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.signalPostReplyToday.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
-                                    <span>{daily.signalPostReplyToday.value} Reply</span>
+                                    <span>{daily.signalPostReplyToday.value} / 3</span>
                                     {daily.signalPostReplyToday.passed ? (
                                       <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                                     ) : (

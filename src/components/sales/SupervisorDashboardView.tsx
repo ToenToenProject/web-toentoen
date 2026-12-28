@@ -32,44 +32,60 @@ interface SupervisorDashboardViewProps {
 }
 
 const DEFAULT_OVERVIEW: SalesOverviewCards = {
+  merchantAcquisition: {
+    value: "0 / 25",
+    todayCount: 0,
+    dailyTarget: 25,
+    achievementPct: 0,
+    totalInvited: 0,
+    label: "MERCHANT ACQUISITION",
+    subtitle: "0% of daily target (25/day) • 0 total",
+    trend: "0/25 today"
+  },
   managedMerchants: {
-    value: 10,
+    value: 0,
     label: "MANAGED MERCHANTS",
-    subtitle: "+2 added this week",
-    trend: "+2"
+    subtitle: "+0 added this month",
+    trend: "+0"
+  },
+  managedStores: {
+    value: 0,
+    label: "MANAGED STORES",
+    subtitle: "0 open • 0 closed",
+    trend: "0 open"
   },
   openStores: {
-    value: 5,
-    label: "OPEN STORES",
-    subtitle: "12% portofolio health",
-    trend: "12%"
+    value: 0,
+    label: "OPEN STORES & RATE",
+    subtitle: "0% store open rate • 0 active outlets",
+    trend: "0%"
   },
   weeklyGoals: {
-    value: "86%",
-    numericValue: 86,
+    value: "0%",
+    numericValue: 0,
     label: "WEEKLY GOALS",
-    subtitle: "6% vs last week",
-    trend: "6%"
+    subtitle: "0/0 stores achieved",
+    trend: "0"
   },
   monthlyGoals: {
-    value: "86%",
-    numericValue: 86,
+    value: "0%",
+    numericValue: 0,
     label: "MONTHLY GOALS",
-    subtitle: "6% vs last month",
-    trend: "6%"
+    subtitle: "0/0 stores achieved",
+    trend: "0"
   },
   storeOpenRate: {
-    value: "90%",
-    numericValue: 90,
+    value: "0%",
+    numericValue: 0,
     label: "STORE OPEN RATE",
-    subtitle: "● Live online now 5 active outlets",
-    activeOutlets: 5
+    subtitle: "● Live online now 0 active outlets",
+    activeOutlets: 0
   },
   incentiveSummary: {
-    achievedMonthlyStores: 8,
-    achievedWeeklyStores: 8,
-    estimatedIncentiveAmount: 400000,
-    formattedEstimatedIncentive: "Rp 400.000"
+    achievedMonthlyStores: 0,
+    achievedWeeklyStores: 0,
+    estimatedIncentiveAmount: 0,
+    formattedEstimatedIncentive: "Rp 0"
   }
 };
 
@@ -278,14 +294,14 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
   const overviewCards = [
     {
       label: overview.merchantAcquisition?.label || 'MERCHANT ACQUISITION',
-      value: overview.merchantAcquisition?.value ?? 0,
-      subtitle: overview.merchantAcquisition?.subtitle || `${overview.managedMerchants?.value ?? 0} total merchant diundang`,
+      value: overview.merchantAcquisition?.value ?? '0 / 25',
+      subtitle: overview.merchantAcquisition?.subtitle || `0% of daily target (25/day) • ${overview.managedMerchants?.value ?? 0} total`,
       isHighlight: false,
     },
     {
       label: overview.managedMerchants?.label || 'MANAGED MERCHANTS',
       value: overview.managedMerchants?.value ?? 0,
-      subtitle: overview.managedMerchants?.subtitle || '0 ditambah bulan ini',
+      subtitle: overview.managedMerchants?.subtitle || '+0 added this month',
       isHighlight: false,
     },
     {
@@ -609,7 +625,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                         <td className="py-3.5 px-4 text-center">
                           <div className="inline-flex items-center gap-1 bg-gray-50 border border-gray-200/90 rounded-xl px-2 py-1 shadow-2xs">
                             <span
-                              title={`Open Hours: ${daily?.minimumOpenHours?.value ?? 0} Hrs (Target ≥ 6 Hrs)`}
+                              title={`Open Hours: ${daily?.minimumOpenHours?.value ?? 0} Hrs (Target ≥ 8 Hrs)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.minimumOpenHours?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
@@ -627,7 +643,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                               <span>{daily?.numberOfPostsToday?.value ?? 0}p</span>
                             </span>
                             <span
-                              title={`Reply Signals: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 1)`}
+                              title={`Signal Post Replies: ${daily?.signalPostReplyToday?.value ?? 0} (Target ≥ 3 Replies)`}
                               className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold ${
                                 daily?.signalPostReplyToday?.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-200/70 text-gray-600'
                               }`}
@@ -702,7 +718,7 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <Clock className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Open Hours (Target ≥ 6 Hrs)</span>
+                                    <span>Open Hours (Target ≥ 8 Hrs)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.minimumOpenHours.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
                                     <span>{daily.minimumOpenHours.value} Hrs</span>
@@ -734,10 +750,10 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
                                 <div className="text-center p-3 rounded-xl bg-gray-50/80 border border-gray-100">
                                   <p className="text-[11px] text-gray-500 font-medium flex items-center justify-center gap-1">
                                     <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
-                                    <span>Reply Signals (Target ≥ 1)</span>
+                                    <span>Signal Post Replies (Target ≥ 3)</span>
                                   </p>
                                   <div className={`flex items-center justify-center gap-1.5 text-sm font-black mt-1.5 ${daily.signalPostReplyToday.passed ? 'text-emerald-600' : 'text-rose-500'}`}>
-                                    <span>{daily.signalPostReplyToday.value} Reply</span>
+                                    <span>{daily.signalPostReplyToday.value} / 3</span>
                                     {daily.signalPostReplyToday.passed ? (
                                       <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                                     ) : (

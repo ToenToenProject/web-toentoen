@@ -23,7 +23,11 @@ export interface SalesOverviewCards {
     trend?: string;
   };
   merchantAcquisition?: {
-    value: number;
+    value: string | number;
+    todayCount?: number;
+    dailyTarget?: number;
+    achievementPct?: number;
+    monthlyCount?: number;
     totalInvited?: number;
     label: string;
     subtitle: string;
@@ -169,6 +173,8 @@ export interface CheckDuplicateResult {
 export interface MerchantHistoryDay {
   date: string;
   openHours: number;
+  postsCount?: number;
+  signalRepliesCount?: number;
   hasPost: boolean;
   hasReply: boolean;
   isGoalPassed: boolean;
@@ -201,7 +207,7 @@ async function fetchSalesApi<T>(endpoint: string, options: RequestInit = {}): Pr
   const json = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const errorMsg = json?.message || `Terjadi kesalahan pada server (Status: ${response.status})`;
+    const errorMsg = json?.message || `Server error (Status: ${response.status})`;
     throw new Error(errorMsg);
   }
 

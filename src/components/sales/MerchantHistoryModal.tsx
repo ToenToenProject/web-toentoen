@@ -35,24 +35,12 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
       } catch (err: any) {
         if (isMounted) {
           setError(err.message || 'Failed to fetch 30-day merchant history');
-          // Baseline historical compliance simulation when historical endpoint data is empty
           setData({
             merchantId,
             storeName: storeName || 'Managed Store',
-            daysTracked: 30,
-            complianceRate: 85,
-            history: Array.from({ length: 14 }).map((_, idx) => {
-              const d = new Date();
-              d.setDate(d.getDate() - idx);
-              const isPassed = idx % 5 !== 0;
-              return {
-                date: d.toISOString().split('T')[0],
-                openHours: isPassed ? 7.5 : 4.0,
-                hasPost: isPassed,
-                hasReply: isPassed,
-                isGoalPassed: isPassed,
-              };
-            }),
+            daysTracked: 0,
+            complianceRate: 0,
+            history: [],
           });
         }
       } finally {
@@ -81,7 +69,7 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
               <h3 className="text-sm font-bold text-gray-900 leading-tight">
                 30-Day Compliance History: {data?.storeName || storeName || 'Merchant'}
               </h3>
-              <p className="text-[11px] text-gray-400">Daily operational log for open hours (≥ 6 hrs), posts &amp; reply signals</p>
+              <p className="text-[11px] text-gray-400">Daily operational log (00:00–24:00 WIB) for open hours (≥ 8 hrs), posts (≥ 1) &amp; signal replies (≥ 3)</p>
             </div>
           </div>
           <button
@@ -105,15 +93,15 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl border border-gray-100 bg-gray-50/60">
                   <span className="text-[10px] text-gray-400 font-bold uppercase">Days Tracked</span>
-                  <p className="text-lg font-extrabold text-gray-900 mt-0.5">{data?.daysTracked || 30} Days</p>
+                  <p className="text-lg font-extrabold text-gray-900 mt-0.5">{data?.daysTracked ?? 0} Days</p>
                 </div>
                 <div className="p-3 rounded-xl border border-gray-100 bg-gray-50/60">
                   <span className="text-[10px] text-gray-400 font-bold uppercase">Compliance Rate</span>
-                  <p className="text-lg font-extrabold text-teal-600 mt-0.5">{data?.complianceRate || 85}%</p>
+                  <p className="text-lg font-extrabold text-teal-600 mt-0.5">{data?.complianceRate ?? 0}%</p>
                 </div>
                 <div className="col-span-2 sm:col-span-1 p-3 rounded-xl border border-gray-100 bg-gray-50/60">
                   <span className="text-[10px] text-gray-400 font-bold uppercase">Daily Target</span>
-                  <p className="text-xs font-semibold text-gray-700 mt-1">≥ 6 Open Hours • ≥ 1 Post</p>
+                  <p className="text-xs font-semibold text-gray-700 mt-1">≥ 8h Open • ≥ 1 Post • ≥ 3 Replies</p>
                 </div>
               </div>
 
@@ -135,7 +123,7 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                         <tr key={i} className="hover:bg-gray-50/80 transition-colors">
                           <td className="py-2 px-3 font-medium text-gray-900">{h.date}</td>
                           <td className="py-2 px-3 text-center">
-                            <span className={h.openHours >= 6 ? 'text-emerald-600 font-bold' : 'text-rose-500 font-bold'}>
+                            <span className={h.openHours >= 8 ? 'text-emerald-600 font-bold' : 'text-rose-500 font-bold'}>
                               {h.openHours} Hrs
                             </span>
                           </td>
@@ -143,12 +131,12 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                             {h.hasPost ? (
                               <span className="inline-flex items-center gap-1 text-emerald-600 font-bold">
                                 <Check className="w-3.5 h-3.5" />
-                                <span>Yes</span>
+                                <span>{h.postsCount ?? 1}</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-gray-400 font-medium">
                                 <X className="w-3.5 h-3.5" />
-                                <span>No</span>
+                                <span>{h.postsCount ?? 0}</span>
                               </span>
                             )}
                           </td>
@@ -156,12 +144,12 @@ export const MerchantHistoryModal: React.FC<MerchantHistoryModalProps> = ({
                             {h.hasReply ? (
                               <span className="inline-flex items-center gap-1 text-emerald-600 font-bold">
                                 <Check className="w-3.5 h-3.5" />
-                                <span>Active</span>
+                                <span>{h.signalRepliesCount ?? 3} / 3</span>
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-gray-400 font-medium">
                                 <X className="w-3.5 h-3.5" />
-                                <span>Inactive</span>
+                                <span>{h.signalRepliesCount ?? 0} / 3</span>
                               </span>
                             )}
                           </td>
