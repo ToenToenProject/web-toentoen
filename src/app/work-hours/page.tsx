@@ -156,6 +156,8 @@ function WorkHoursPageContent() {
     approvals: [],
   });
   const [selectedSessionDay, setSelectedSessionDay] = useState<string | null>(null);
+  const [modalSessionPage, setModalSessionPage] = useState(1);
+  const [modalSessionLimit, setModalSessionLimit] = useState(10);
   const [sessionFromDate, setSessionFromDate] = useState('');
   const [sessionToDate, setSessionToDate] = useState('');
   const [sessionPage, setSessionPage] = useState(1);
@@ -997,7 +999,10 @@ function WorkHoursPageContent() {
                       pagedDailyGroups.map((day) => (
                         <tr
                           key={day.workDate}
-                          onClick={() => setSelectedSessionDay(day.workDate)}
+                          onClick={() => {
+                            setSelectedSessionDay(day.workDate);
+                            setModalSessionPage(1);
+                          }}
                           className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
                           title="Click to view session details"
                         >
@@ -1070,7 +1075,16 @@ function WorkHoursPageContent() {
             </div>
 
             {/* Day Session Detail Modal */}
-            {activeDayGroup && (
+            {activeDayGroup && (() => {
+              const totalModalSessions = activeDayGroup.sessions.length;
+              const totalModalPages = Math.max(1, Math.ceil(totalModalSessions / modalSessionLimit));
+              const safeModalPage = Math.min(modalSessionPage, totalModalPages);
+              const pagedModalSessions = activeDayGroup.sessions.slice(
+                (safeModalPage - 1) * modalSessionLimit,
+                safeModalPage * modalSessionLimit
+              );
+
+              return (
               <div
                 onClick={() => setSelectedSessionDay(null)}
                 className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"
@@ -1125,7 +1139,7 @@ function WorkHoursPageContent() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
-                        {activeDayGroup.sessions.map((s) => (
+                        {pagedModalSessions.map((s) => (
                           <tr key={s.id} className="hover:bg-gray-50/70 transition-colors">
                             <td className="px-5 py-3.5 font-mono font-semibold text-gray-800 whitespace-nowrap">{s.workDate}</td>
                             <td className="px-5 py-3.5 text-gray-700 tabular-nums whitespace-nowrap">
@@ -1163,9 +1177,28 @@ function WorkHoursPageContent() {
                       </tbody>
                     </table>
                   </div>
+
+                  {totalModalSessions > 0 && (
+                    <div className="px-6 py-3 bg-gray-50/70 border-t border-gray-100 shrink-0">
+                      <AdminPagination
+                        page={safeModalPage}
+                        limit={modalSessionLimit}
+                        total={totalModalSessions}
+                        totalPages={totalModalPages}
+                        itemCount={pagedModalSessions.length}
+                        onPageChange={setModalSessionPage}
+                        onLimitChange={(val) => {
+                          setModalSessionLimit(val);
+                          setModalSessionPage(1);
+                        }}
+                        limitOptions={[5, 10, 20]}
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {(() => {
               const filteredReqs = history.approvals.filter((a) => {
