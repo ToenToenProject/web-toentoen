@@ -33,8 +33,8 @@ const ROLE_OPTIONS: { value: AppAccountRole | 'all'; label: string }[] = [
 const WARNING_OPTIONS: { value: AppAccountWarningFilter; label: string; dotClass?: string }[] = [
   { value: 'all', label: 'All Warnings' },
   { value: 'none', label: 'No Warning', dotClass: 'bg-emerald-500' },
-  { value: 'suspend_1', label: 'Suspend 1 (1x)', dotClass: 'bg-amber-500' },
-  { value: 'suspend_2', label: 'Suspend 2 (2x)', dotClass: 'bg-orange-500' },
+  { value: 'suspend_1', label: 'Suspend 1', dotClass: 'bg-amber-500' },
+  { value: 'suspend_2', label: 'Suspend 2', dotClass: 'bg-orange-500' },
   { value: 'banned', label: 'Banned', dotClass: 'bg-rose-600' },
 ];
 
