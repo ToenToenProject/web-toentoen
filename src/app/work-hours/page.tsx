@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -33,6 +32,9 @@ import SPVSidebar from '@/components/layout/admin/supervisor/SPVSidebar';
 import { SalesSidebar } from '@/components/sales/SalesSidebar';
 import { SmSidebar } from '@/components/social-media/SmSidebar';
 import { CmoSidebar } from '@/components/cmo/CmoSidebar';
+import { CustomSelect } from '@/components/ui/CustomSelect';
+import { CustomDatePicker } from '@/components/ui/CustomDatePicker';
+import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
 
 type TabKey = 'my' | 'history' | 'approvals' | 'recap' | 'policies';
 
@@ -429,20 +431,11 @@ function WorkHoursPageContent() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(backHref)}
-              className="w-9 h-9 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 flex items-center justify-center text-gray-600 cursor-pointer"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Work Hours &amp; Internal Attendance</h1>
-              <p className="text-xs text-gray-500">
-                Track login–logout sessions, split breaks, schedule proposals, overtime reviews, and team recaps.
-              </p>
-            </div>
+          <div>
+            <h1 className="text-xl font-bold text-gray-900">Work Hours &amp; Internal Attendance</h1>
+            <p className="text-xs text-gray-500">
+              Track login–logout sessions, split breaks, schedule proposals, overtime reviews, and team recaps.
+            </p>
           </div>
 
           {status && (
@@ -598,34 +591,29 @@ function WorkHoursPageContent() {
               <form onSubmit={handleSubmitSchedule} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">Date</label>
-                  <input
-                    type="date"
-                    required
+                  <CustomDatePicker
                     value={schDate}
-                    onChange={(e) => setSchDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-900"
+                    onChange={setSchDate}
+                    ariaLabel="Schedule Date"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">Start Time (WIB)</label>
-                  <input
-                    type="time"
-                    required
+                  <CustomTimePicker
                     value={schStart}
-                    onChange={(e) => setSchStart(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-900"
+                    onChange={setSchStart}
+                    ariaLabel="Start Time (WIB)"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                     End Time (Auto +{myShiftHoursLabel}h)
                   </label>
-                  <input
-                    type="time"
+                  <CustomTimePicker
+                    value={computedSchEnd}
                     readOnly
                     disabled
-                    value={computedSchEnd}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600 cursor-not-allowed"
+                    ariaLabel="End Time (Auto)"
                   />
                 </div>
                 <div>
@@ -849,44 +837,41 @@ function WorkHoursPageContent() {
               <form onSubmit={handleAssignSchedule} className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">Select Staff</label>
-                  <select
+                  <CustomSelect
+                    size="sm"
                     value={assignUserId}
-                    onChange={(e) => setAssignUserId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs text-gray-900 bg-white"
-                  >
-                    {queue.manageableStaff.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name} ({u.role})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setAssignUserId}
+                    placeholder="Select staff..."
+                    triggerClassName="!rounded-xl !py-2 !border-gray-200 !font-semibold"
+                    options={queue.manageableStaff.map((u) => ({
+                      value: u.id,
+                      label: u.name,
+                    }))}
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">Date</label>
-                  <input
-                    type="date"
+                  <CustomDatePicker
                     value={assignDate}
-                    onChange={(e) => setAssignDate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs"
+                    onChange={setAssignDate}
+                    ariaLabel="Assign Date"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">Start</label>
-                  <input
-                    type="time"
+                  <CustomTimePicker
                     value={assignStart}
-                    onChange={(e) => setAssignStart(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs"
+                    onChange={setAssignStart}
+                    ariaLabel="Assign Start Time"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-gray-600 mb-1">End (Auto +9h)</label>
-                  <input
-                    type="time"
+                  <CustomTimePicker
+                    value={computedAssignEnd}
                     readOnly
                     disabled
-                    value={computedAssignEnd}
-                    className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600 cursor-not-allowed"
+                    ariaLabel="Assign End Time"
                   />
                 </div>
                 {assignCappedAtMidnight && (
@@ -1081,11 +1066,12 @@ function WorkHoursPageContent() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="time"
+                      <CustomTimePicker
+                        size="xs"
                         value={correctionTimes[s.id] || '18:00'}
-                        onChange={(e) => setCorrectionTimes((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                        className="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs"
+                        onChange={(val) => setCorrectionTimes((prev) => ({ ...prev, [s.id]: val }))}
+                        className="w-28"
+                        ariaLabel="Corrected Logout Time"
                       />
                       <input
                         type="text"
@@ -1133,16 +1119,19 @@ function WorkHoursPageContent() {
                       </button>
                     ))}
                   </div>
-                  <select
+                  <CustomSelect
+                    size="xs"
+                    align="right"
                     value={historyCategoryFilter}
-                    onChange={(e) => setHistoryCategoryFilter(e.target.value as any)}
-                    className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-[11px] font-semibold text-gray-700"
-                  >
-                    <option value="ALL">All Types</option>
-                    <option value="SCHEDULE">Work Schedule</option>
-                    <option value="EARLY_LOGOUT">Early Logout</option>
-                    <option value="OVERTIME">Overtime</option>
-                  </select>
+                    onChange={(val) => setHistoryCategoryFilter(val as any)}
+                    className="w-36"
+                    options={[
+                      { value: 'ALL', label: 'All Types' },
+                      { value: 'SCHEDULE', label: 'Work Schedule' },
+                      { value: 'EARLY_LOGOUT', label: 'Early Logout' },
+                      { value: 'OVERTIME', label: 'Overtime' },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -1253,18 +1242,21 @@ function WorkHoursPageContent() {
                 </p>
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <input
-                  type="date"
+                <CustomDatePicker
+                  size="xs"
                   value={recapStart}
-                  onChange={(e) => setRecapStart(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg border border-gray-300"
+                  onChange={setRecapStart}
+                  className="w-36"
+                  ariaLabel="Recap Start Date"
                 />
-                <span>–</span>
-                <input
-                  type="date"
+                <span className="text-gray-400">–</span>
+                <CustomDatePicker
+                  size="xs"
+                  align="right"
                   value={recapEnd}
-                  onChange={(e) => setRecapEnd(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg border border-gray-300"
+                  onChange={setRecapEnd}
+                  className="w-36"
+                  ariaLabel="Recap End Date"
                 />
                 <button
                   type="button"

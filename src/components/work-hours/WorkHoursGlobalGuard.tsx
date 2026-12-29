@@ -5,6 +5,7 @@ import { Coffee, Clock, AlertTriangle, Lock, Send, RefreshCw, LogOut, CheckCircl
 import { useAuth } from '@/context/AuthContext';
 import { useWorkHours, formatDurationHMS, computeAutoEndTime } from '@/context/WorkHoursContext';
 import { workHoursService } from '@/services/workHoursService';
+import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
 
 export const WorkHoursGlobalGuard: React.FC = () => {
   const { user, logout } = useAuth();
@@ -145,24 +146,21 @@ export const WorkHoursGlobalGuard: React.FC = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-gray-600 mb-1">Start Time (WIB)</label>
-                    <input
-                      type="time"
-                      required
+                    <CustomTimePicker
                       value={plannedStart}
-                      onChange={(e) => setPlannedStart(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-900 focus:outline-none focus:border-teal-500"
+                      onChange={setPlannedStart}
+                      ariaLabel="Start Time (WIB)"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                       End Time (Auto +{totalShiftHoursLabel}h)
                     </label>
-                    <input
-                      type="time"
+                    <CustomTimePicker
+                      value={computedEnd}
                       readOnly
                       disabled
-                      value={computedEnd}
-                      className="w-full px-3 py-2 rounded-lg border border-gray-200 bg-gray-100 text-xs font-semibold text-gray-600 cursor-not-allowed"
+                      ariaLabel="End Time (Auto)"
                     />
                   </div>
                 </div>
