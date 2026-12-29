@@ -1352,7 +1352,7 @@ function WorkHoursPageContent() {
                 const lockedForNonCeo = p.roleKey === 'C_LEVEL' && !isCeo;
                 return (
                 <div key={p.roleKey} className={`border rounded-xl p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end text-xs ${lockedForNonCeo ? 'border-gray-200 bg-gray-50/70' : 'border-gray-200 bg-white'}`}>
-                  <div className="md:col-span-2">
+                  <div className="md:col-span-2 self-center">
                     <div className="font-bold text-gray-900 flex items-center gap-2 flex-wrap">
                       <span>{p.label}</span>
                       {lockedForNonCeo && (
@@ -1361,7 +1361,6 @@ function WorkHoursPageContent() {
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] font-mono text-gray-400">{p.roleKey}</div>
                   </div>
                   <div>
                     <label className="block text-[10px] font-semibold text-gray-500 mb-1">Work / Day (min)</label>
