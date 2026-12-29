@@ -54,8 +54,14 @@ export const ReassignMerchantModal: React.FC<ReassignMerchantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md overflow-hidden"
+      >
         {/* Header */}
         <div className="px-6 py-4 bg-gradient-to-r from-gray-50 via-teal-50/40 to-white border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center space-x-2.5">

@@ -500,10 +500,18 @@ export default function CeoPage() {
                                         </div>
                                       </div>
 
-                                      <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                        {m.components.slice(0, 4).map((c) => (
-                                          <div key={c.label} className="flex flex-col">
-                                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider truncate">
+                                      <div
+                                        className={`lg:col-span-8 grid grid-cols-2 gap-3 ${
+                                          m.components.length >= 5
+                                            ? 'sm:grid-cols-5'
+                                            : m.components.length === 3
+                                              ? 'sm:grid-cols-3'
+                                              : 'sm:grid-cols-4'
+                                        }`}
+                                      >
+                                        {m.components.map((c) => (
+                                          <div key={c.label} className="flex flex-col min-w-0">
+                                            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider leading-tight break-words">
                                               {c.label} ({c.weight}%)
                                             </span>
                                             <span className="text-xs font-semibold text-gray-800 tabular-nums mt-0.5">
@@ -601,8 +609,14 @@ export default function CeoPage() {
 
       {/* Modal Detail Pegawai */}
       {selectedMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setSelectedMember(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-gray-200 overflow-hidden"
+          >
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
               <div className="flex items-center gap-3">
                 <img
