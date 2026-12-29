@@ -183,6 +183,7 @@ function WorkHoursPageContent() {
   const [recapStart, setRecapStart] = useState('');
   const [recapEnd, setRecapEnd] = useState('');
   const [recapRows, setRecapRows] = useState<any[]>([]);
+  const [recapRoleFilter, setRecapRoleFilter] = useState<string>('ALL');
 
   const [policies, setPolicies] = useState<WorkHourPolicy[]>([]);
 
@@ -1158,9 +1159,8 @@ function WorkHoursPageContent() {
                     <table className="w-full text-left text-xs">
                       <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
                         <tr>
-                          <th className="px-4 py-2.5">Staff</th>
+                          <th className="px-4 py-2.5">Name / Role</th>
                           <th className="px-4 py-2.5">Email</th>
-                          <th className="px-4 py-2.5">Role</th>
                           <th className="px-4 py-2.5">Type</th>
                           <th className="px-4 py-2.5">Work Date &amp; Detail</th>
                           <th className="px-4 py-2.5">Decision</th>
@@ -1173,12 +1173,12 @@ function WorkHoursPageContent() {
                           <tr key={item.id} className="hover:bg-gray-50/60">
                             <td className="px-4 py-3">
                               <div className="font-bold text-gray-900">{item.user.name}</div>
+                              <div className="text-[11px] text-gray-500">
+                                {formatRoleDisplay(item.user.role, item.user.jobTitle)}
+                              </div>
                             </td>
                             <td className="px-4 py-3 text-gray-600">
                               {item.user.email || <span className="text-gray-300">-</span>}
-                            </td>
-                            <td className="px-4 py-3 text-gray-700 font-medium">
-                              {formatRoleDisplay(item.user.role, item.user.jobTitle)}
                             </td>
                             <td className="px-4 py-3">
                               <span
@@ -1238,7 +1238,18 @@ function WorkHoursPageContent() {
         )}
 
         {/* TAB 4: TEAM / CEO RECAP */}
-        {tab === 'recap' && isSupervisor && (
+        {tab === 'recap' && isSupervisor && (() => {
+          const roleOptions = Array.from(
+            new Set(recapRows.map((r) => formatRoleDisplay(r.user.role, r.user.jobTitle)))
+          ).sort((a, b) => a.localeCompare(b));
+          const filteredRecapRows =
+            recapRoleFilter === 'ALL'
+              ? recapRows
+              : recapRows.filter(
+                  (r) => formatRoleDisplay(r.user.role, r.user.jobTitle) === recapRoleFilter
+                );
+
+          return (
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -1251,7 +1262,18 @@ function WorkHoursPageContent() {
                     : 'Monitor total work hours for staff under your authority along with your personal recap.'}
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <CustomSelect
+                  size="xs"
+                  align="right"
+                  value={recapRoleFilter}
+                  onChange={setRecapRoleFilter}
+                  className="w-44"
+                  options={[
+                    { value: 'ALL', label: 'All Roles' },
+                    ...roleOptions.map((roleLabel) => ({ value: roleLabel, label: roleLabel })),
+                  ]}
+                />
                 <CustomDatePicker
                   size="xs"
                   value={recapStart}
@@ -1292,11 +1314,20 @@ function WorkHoursPageContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {recapRows.map((r) => (
+                  {filteredRecapRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                        No team recap records matching the selected role.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRecapRows.map((r) => (
                     <tr key={r.user.id}>
                       <td className="px-4 py-3">
                         <div className="font-bold text-gray-900">{r.user.name}</div>
-                        <div className="text-[11px] text-gray-500">{r.user.jobTitle || r.user.role}</div>
+                        <div className="text-[11px] text-gray-500">
+                          {formatRoleDisplay(r.user.role, r.user.jobTitle)}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <span
@@ -1330,12 +1361,14 @@ function WorkHoursPageContent() {
                         )}
                       </td>
                     </tr>
-                  ))}
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* TAB 5: C-LEVEL WORK HOUR POLICIES */}
         {tab === 'policies' && isCLevel && (
