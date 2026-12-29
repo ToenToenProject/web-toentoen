@@ -1,6 +1,8 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
@@ -8,8 +10,10 @@ import {
   CheckCircle2,
   Clock,
   Coffee,
+  LayoutGrid,
   Settings,
   ShieldAlert,
+  UserCircle,
   Users,
   XCircle,
 } from 'lucide-react';
@@ -24,6 +28,11 @@ import {
 } from '@/services/workHoursService';
 import { OperationalTopBar } from '@/components/layout/OperationalTopBar';
 import type { CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
+import AdminSidebar from '@/components/layout/admin/AdminSidebar';
+import SPVSidebar from '@/components/layout/admin/supervisor/SPVSidebar';
+import { SalesSidebar } from '@/components/sales/SalesSidebar';
+import { SmSidebar } from '@/components/social-media/SmSidebar';
+import { CmoSidebar } from '@/components/cmo/CmoSidebar';
 
 type TabKey = 'my' | 'history' | 'approvals' | 'recap' | 'policies';
 
@@ -317,20 +326,107 @@ function WorkHoursPageContent() {
     queue.pendingOvertimes.length +
     queue.forgotLogoutSessions.length;
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFB] pb-16">
-      <OperationalTopBar
-        name={user?.name || 'Staff'}
-        role={user?.role || ''}
-        avatarUrl={(user as any)?.avatar_url}
-        activeTab={activeTab}
-        onLogout={async () => {
-          await logout();
-          router.push('/login');
-        }}
-      />
+  const renderCeoSidebar = () => (
+    <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
+      <Link href="/ceo" className="w-10 h-10 hidden md:flex items-center justify-center">
+        <Image
+          src="/assets/logo/toentoen-logo.png"
+          alt="ToenToen Logo"
+          width={40}
+          height={40}
+          className="w-10 h-10 rounded-xl object-contain shadow-xs"
+        />
+      </Link>
+      <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-4">
+        <Link
+          href="/ceo"
+          aria-label="CEO Organization Directory"
+          className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
+        >
+          <LayoutGrid className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">CEO</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            CEO Organization Directory
+          </span>
+        </Link>
+        <Link
+          href="/work-hours?from=ceo"
+          aria-label="Work Hours"
+          className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70 transition-colors"
+        >
+          <Clock className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Work Hours</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            Work Hours &amp; Attendance
+          </span>
+        </Link>
+        <Link
+          href="/profile?from=ceo"
+          aria-label="My Profile"
+          className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
+        >
+          <UserCircle className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Profile</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            My Profile
+          </span>
+        </Link>
+      </nav>
+    </aside>
+  );
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+  const renderRoleSidebar = () => {
+    const from = String(fromParam || '').toLowerCase();
+    const normalizedRole = String(user?.role || '').toUpperCase();
+
+    if (from === 'admin-spv') return <SPVSidebar />;
+    if (from === 'admin-staff') return <AdminSidebar />;
+    if (from === 'sales') {
+      return <SalesSidebar currentView="dashboard" onNavigate={() => router.push(backHref)} />;
+    }
+    if (from === 'social-media') {
+      return <SmSidebar currentView="dashboard" onNavigate={() => router.push('/social-media')} />;
+    }
+    if (from === 'ceo') return renderCeoSidebar();
+    if (from === 'coo' || from === 'cmo') {
+      return <CmoSidebar currentView="dashboard" onNavigate={() => router.push(backHref)} />;
+    }
+
+    if (normalizedRole === 'ADMIN_SPV' || normalizedRole === 'SUPERVISOR_ADMIN') return <SPVSidebar />;
+    if (normalizedRole === 'ADMIN' || normalizedRole === 'STAFF_ADMIN' || normalizedRole === 'STAFF') {
+      return <AdminSidebar />;
+    }
+    if (normalizedRole.includes('SALES')) {
+      return <SalesSidebar currentView="dashboard" onNavigate={() => router.push(backHref)} />;
+    }
+    if (normalizedRole === 'CONTENT_CREATOR') {
+      return <SmSidebar currentView="dashboard" onNavigate={() => router.push('/social-media')} />;
+    }
+    if (normalizedRole === 'CEO') return renderCeoSidebar();
+    if (['C_LEVEL', 'CMO', 'COO'].includes(normalizedRole)) {
+      return <CmoSidebar currentView="dashboard" onNavigate={() => router.push('/coo')} />;
+    }
+    return <AdminSidebar />;
+  };
+
+  return (
+    <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
+      {renderRoleSidebar()}
+
+      <div className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden min-w-0 pb-24 md:pb-12">
+        <div className="min-h-screen bg-[#F8FAFB] pb-8">
+          <OperationalTopBar
+            name={user?.name || 'Staff'}
+            role={user?.role || ''}
+            avatarUrl={(user as any)?.avatar_url}
+            activeTab={activeTab}
+            onLogout={async () => {
+              await logout();
+              router.push('/login');
+            }}
+          />
+
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -1323,6 +1419,8 @@ function WorkHoursPageContent() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );

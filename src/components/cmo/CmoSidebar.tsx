@@ -14,6 +14,7 @@ interface CmoSidebarProps {
 export const CmoSidebar: React.FC<CmoSidebarProps> = ({ currentView, onNavigate }) => {
   const pathname = usePathname() ?? '';
   const isProfile = pathname === '/profile';
+  const isWorkHours = pathname === '/work-hours';
   return (
     <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
       <div
@@ -35,7 +36,7 @@ export const CmoSidebar: React.FC<CmoSidebarProps> = ({ currentView, onNavigate 
           aria-label="Dashboard"
           onClick={() => onNavigate('dashboard')}
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors cursor-pointer ${
-            !isProfile && currentView === 'dashboard'
+            !isProfile && !isWorkHours && currentView === 'dashboard'
               ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
               : 'hover:bg-teal-50/40 hover:text-[#007A74]'
           }`}
@@ -52,7 +53,7 @@ export const CmoSidebar: React.FC<CmoSidebarProps> = ({ currentView, onNavigate 
           aria-label="Post"
           onClick={() => onNavigate('post')}
           className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors cursor-pointer ${
-            !isProfile && currentView === 'post'
+            !isProfile && !isWorkHours && currentView === 'post'
               ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
               : 'hover:bg-teal-50/40 hover:text-[#007A74]'
           }`}
