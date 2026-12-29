@@ -20,6 +20,10 @@ function formatDate(v?: string | null) {
 }
 
 const BAN_SOURCE_META: Record<string, { label: string; className: string }> = {
+  AUTO_SUSPEND_3: {
+    label: 'Auto-Ban (3rd Suspend)',
+    className: 'bg-amber-50 text-amber-800 border-amber-200',
+  },
   AUTO_SUSPEND_4: {
     label: 'Auto-Ban (4th Suspend)',
     className: 'bg-amber-50 text-amber-800 border-amber-200',

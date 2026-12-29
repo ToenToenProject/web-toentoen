@@ -3,7 +3,7 @@ import { getToken } from './report';
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || '/api/proxy';
 
 export type BanEntityType = 'ACCOUNT' | 'MERCHANT';
-export type BanSource = 'AUTO_SUSPEND_4' | 'MANUAL_C_LEVEL' | 'OWNER_BAN_CASCADE';
+export type BanSource = 'AUTO_SUSPEND_3' | 'AUTO_SUSPEND_4' | 'MANUAL_C_LEVEL' | 'OWNER_BAN_CASCADE';
 
 export interface BannedEntryDto {
   id: string;

@@ -28,7 +28,6 @@ export type AppAccountWarningFilter =
   | 'none'
   | 'suspend_1'
   | 'suspend_2'
-  | 'suspend_3'
   | 'banned';
 
 export interface AppAccountsListParams {

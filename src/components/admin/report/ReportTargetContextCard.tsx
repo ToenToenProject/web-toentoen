@@ -363,7 +363,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
                 <span>
                   Violation Points:{" "}
                   <strong className={ctx.reportedAccount.suspendPoints > 0 ? "text-rose-600" : "text-gray-700"}>
-                    {ctx.reportedAccount.suspendPoints}/3
+                    {ctx.reportedAccount.suspendPoints}/2
                   </strong>
                 </span>
               </p>

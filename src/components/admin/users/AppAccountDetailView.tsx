@@ -285,9 +285,7 @@ export function AppAccountDetailView({
       ? 'Duration: 1 Week (7 days)'
       : suspendPoints === 1
         ? 'Duration: 2 Weeks (14 days)'
-        : suspendPoints === 2
-          ? 'Duration: 1 Month (30 days)'
-          : 'Auto Permanent Ban';
+        : 'Auto Permanent Ban (3rd Suspend)';
 
   const statusOptions: DropdownOption<'active' | 'suspended' | 'banned'>[] = [
     {
@@ -531,24 +529,26 @@ export function AppAccountDetailView({
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-gray-700">Suspend Points</span>
                     <span className="font-semibold text-gray-900 tabular-nums">
-                      {suspendPoints} / 3{' '}
+                      {Math.min(suspendPoints, 2)} / 2{' '}
                       <span className="text-[11px] font-normal text-gray-500">
-                        (4th = Auto Ban)
+                        (3rd = Auto Ban)
                       </span>
                     </span>
                   </div>
 
-                  {/* 3-step visual progress bar */}
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[1, 2, 3].map((step) => (
+                  {/* 2-step visual progress bar */}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[1, 2].map((step) => (
                       <div
                         key={step}
                         className={`h-1.5 rounded-full transition-colors ${
-                          suspendPoints >= step
-                            ? suspendPoints >= 3
-                              ? 'bg-rose-500'
-                              : 'bg-amber-500'
-                            : 'bg-gray-200'
+                          suspendPoints >= 3 || detail.status === 'banned'
+                            ? 'bg-rose-500'
+                            : suspendPoints >= step
+                              ? step === 2
+                                ? 'bg-orange-500'
+                                : 'bg-amber-500'
+                              : 'bg-gray-200'
                         }`}
                       />
                     ))}
@@ -567,7 +567,7 @@ export function AppAccountDetailView({
                     </div>
                   )}
                   <p className="text-[11px] text-gray-500 leading-relaxed">
-                    1st: 7 days • 2nd: 14 days • 3rd: 30 days • 4th: Auto Ban
+                    1st: 7 days • 2nd: 14 days • 3rd: Auto Ban
                   </p>
                 </div>
 
