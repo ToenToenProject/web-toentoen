@@ -37,6 +37,7 @@ import { CmoSidebar } from '@/components/cmo/CmoSidebar';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { CustomDatePicker } from '@/components/ui/CustomDatePicker';
 import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
+import { AdminPagination } from '@/components/admin/ui/AdminTable';
 
 type TabKey = 'my' | 'history' | 'approvals' | 'recap' | 'policies';
 
@@ -155,6 +156,10 @@ function WorkHoursPageContent() {
     approvals: [],
   });
   const [selectedSessionDay, setSelectedSessionDay] = useState<string | null>(null);
+  const [sessionFromDate, setSessionFromDate] = useState('');
+  const [sessionToDate, setSessionToDate] = useState('');
+  const [sessionPage, setSessionPage] = useState(1);
+  const [sessionLimit, setSessionLimit] = useState(10);
 
   const [queue, setQueue] = useState<{
     pendingSchedules: WorkScheduleItem[];
@@ -778,14 +783,66 @@ function WorkHoursPageContent() {
           }
 
           const dailyGroups = Array.from(dayMap.values());
+          const filteredDailyGroups = dailyGroups.filter((day) => {
+            if (sessionFromDate && day.workDate < sessionFromDate) return false;
+            if (sessionToDate && day.workDate > sessionToDate) return false;
+            return true;
+          });
+          const totalDays = filteredDailyGroups.length;
+          const totalSessionPages = Math.max(1, Math.ceil(totalDays / sessionLimit));
+          const safeSessionPage = Math.min(sessionPage, totalSessionPages);
+          const pagedDailyGroups = filteredDailyGroups.slice(
+            (safeSessionPage - 1) * sessionLimit,
+            safeSessionPage * sessionLimit
+          );
           const activeDayGroup = selectedSessionDay ? dayMap.get(selectedSessionDay) || null : null;
 
           return (
           <div className="space-y-4">
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-2">
-                <span className="font-bold text-sm text-gray-900">My Work Sessions</span>
-                <span className="text-[11px] text-gray-400">Click a day to view login &amp; logout details</span>
+              <div className="px-5 py-3.5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <span className="font-bold text-sm text-gray-900 block">My Work Sessions</span>
+                  <span className="text-[11px] text-gray-400">Click any day row to view login &amp; logout details</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] font-medium text-gray-500">From</span>
+                  <CustomDatePicker
+                    size="xs"
+                    value={sessionFromDate}
+                    onChange={(val) => {
+                      setSessionFromDate(val);
+                      setSessionPage(1);
+                    }}
+                    ariaLabel="From date"
+                    className="w-36"
+                  />
+                  <span className="text-[11px] font-medium text-gray-500">To</span>
+                  <CustomDatePicker
+                    size="xs"
+                    value={sessionToDate}
+                    onChange={(val) => {
+                      setSessionToDate(val);
+                      setSessionPage(1);
+                    }}
+                    ariaLabel="To date"
+                    align="right"
+                    className="w-36"
+                  />
+                  {(sessionFromDate || sessionToDate) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSessionFromDate('');
+                        setSessionToDate('');
+                        setSessionPage(1);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-[11px] font-semibold text-gray-600 cursor-pointer transition-colors"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
@@ -801,14 +858,16 @@ function WorkHoursPageContent() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {dailyGroups.length === 0 ? (
+                    {pagedDailyGroups.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                          No work sessions recorded yet.
+                          {dailyGroups.length === 0
+                            ? 'No work sessions recorded yet.'
+                            : 'No work sessions match the selected date range.'}
                         </td>
                       </tr>
                     ) : (
-                      dailyGroups.map((day) => (
+                      pagedDailyGroups.map((day) => (
                         <tr
                           key={day.workDate}
                           onClick={() => setSelectedSessionDay(day.workDate)}
@@ -864,71 +923,94 @@ function WorkHoursPageContent() {
                   </tbody>
                 </table>
               </div>
+              {totalDays > 0 && (
+                <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                  <AdminPagination
+                    page={safeSessionPage}
+                    limit={sessionLimit}
+                    total={totalDays}
+                    totalPages={totalSessionPages}
+                    itemCount={pagedDailyGroups.length}
+                    onPageChange={setSessionPage}
+                    onLimitChange={(val) => {
+                      setSessionLimit(val);
+                      setSessionPage(1);
+                    }}
+                    limitOptions={[10, 20, 30]}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Day Session Detail Modal */}
             {activeDayGroup && (
               <div
                 onClick={() => setSelectedSessionDay(null)}
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"
               >
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-3xl max-h-[85vh] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                  className="w-full max-w-4xl max-h-[85vh] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
                 >
-                  <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3 shrink-0 bg-white">
-                    <div>
-                      <div className="flex items-center gap-2.5">
-                        <h3 className="text-sm font-bold text-gray-900">
+                  <div className="px-6 py-4 border-b border-gray-100 flex items-start justify-between gap-4 shrink-0 bg-white">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="text-base font-bold text-gray-900">
                           Work Session Activity
                         </h3>
-                        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                        <span className="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-gray-100 text-gray-700">
                           {activeDayGroup.workDate}
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1">
-                        {activeDayGroup.sessions.length}{' '}
-                        {activeDayGroup.sessions.length === 1 ? 'session' : 'sessions'} &bull; Total Work:{' '}
-                        <strong className="text-gray-800">{formatHoursMin(activeDayGroup.totalNetWorkSeconds)}</strong> &bull; Total Break:{' '}
-                        <strong className="text-gray-800">{formatHoursMin(activeDayGroup.totalBreakSeconds)}</strong>
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                        <span className="px-2 py-0.5 rounded-md bg-gray-50 border border-gray-200/80">
+                          <strong>{activeDayGroup.sessions.length}</strong>{' '}
+                          {activeDayGroup.sessions.length === 1 ? 'session' : 'sessions'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-teal-50/70 border border-teal-200/70 text-[#007A74]">
+                          Total Work: <strong>{formatHoursMin(activeDayGroup.totalNetWorkSeconds)}</strong>
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-gray-50 border border-gray-200/80">
+                          Total Break: <strong>{formatHoursMin(activeDayGroup.totalBreakSeconds)}</strong>
+                        </span>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setSelectedSessionDay(null)}
-                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                      className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
                       aria-label="Close modal"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
 
-                  <div className="flex-1 overflow-y-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] sticky top-0">
+                  <div className="flex-1 overflow-auto custom-scrollbar">
+                    <table className="w-full text-left text-xs min-w-[640px]">
+                      <thead className="bg-gray-50/95 text-gray-500 uppercase text-[10px] tracking-wider sticky top-0 border-b border-gray-100">
                         <tr>
-                          <th className="px-4 py-2.5">Date</th>
-                          <th className="px-4 py-2.5">Login</th>
-                          <th className="px-4 py-2.5">Logout</th>
-                          <th className="px-4 py-2.5">Work Duration</th>
-                          <th className="px-4 py-2.5">Break</th>
-                          <th className="px-4 py-2.5">Status</th>
+                          <th className="px-5 py-3">Date</th>
+                          <th className="px-5 py-3">Login</th>
+                          <th className="px-5 py-3">Logout</th>
+                          <th className="px-5 py-3">Work Duration</th>
+                          <th className="px-5 py-3">Break</th>
+                          <th className="px-5 py-3">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
                         {activeDayGroup.sessions.map((s) => (
-                          <tr key={s.id} className="hover:bg-gray-50/70">
-                            <td className="px-4 py-2.5 font-mono font-semibold text-gray-800">{s.workDate}</td>
-                            <td className="px-4 py-2.5 text-gray-700">
+                          <tr key={s.id} className="hover:bg-gray-50/70 transition-colors">
+                            <td className="px-5 py-3.5 font-mono font-semibold text-gray-800 whitespace-nowrap">{s.workDate}</td>
+                            <td className="px-5 py-3.5 text-gray-700 tabular-nums whitespace-nowrap">
                               {new Date(s.loginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                             </td>
-                            <td className="px-4 py-2.5 text-gray-700">
+                            <td className="px-5 py-3.5 text-gray-700 tabular-nums whitespace-nowrap">
                               {s.logoutAt
                                 ? new Date(s.logoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
                                 : 'Active'}
                             </td>
-                            <td className="px-4 py-2.5 font-semibold text-gray-900">{formatHoursMin(s.netWorkSeconds)}</td>
-                            <td className="px-4 py-2.5 text-gray-700">
+                            <td className="px-5 py-3.5 font-semibold text-gray-900 tabular-nums whitespace-nowrap">{formatHoursMin(s.netWorkSeconds)}</td>
+                            <td className="px-5 py-3.5 text-gray-700 tabular-nums whitespace-nowrap">
                               {formatHoursMin(s.totalBreakSeconds)}
                               {s.overBreakSeconds > 0 && (
                                 <span className="ml-1.5 text-rose-600 font-bold">
@@ -936,9 +1018,9 @@ function WorkHoursPageContent() {
                                 </span>
                               )}
                             </td>
-                            <td className="px-4 py-2.5">
+                            <td className="px-5 py-3.5 whitespace-nowrap">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                                   s.forgotLogout
                                     ? 'bg-rose-100 text-rose-700'
                                     : s.status === 'ACTIVE'
