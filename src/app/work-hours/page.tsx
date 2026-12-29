@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import {
   CalendarClock,
   CheckCircle2,
+  ChevronRight,
   Clock,
   LayoutGrid,
   Settings,
@@ -14,6 +15,7 @@ import {
   Trash2,
   UserCircle,
   Users,
+  X,
   XCircle,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -152,6 +154,7 @@ function WorkHoursPageContent() {
     sessions: [],
     approvals: [],
   });
+  const [selectedSessionDay, setSelectedSessionDay] = useState<string | null>(null);
 
   const [queue, setQueue] = useState<{
     pendingSchedules: WorkScheduleItem[];
@@ -722,63 +725,137 @@ function WorkHoursPageContent() {
         )}
 
         {/* TAB 2: MY HISTORY */}
-        {tab === 'history' && (
+        {tab === 'history' && (() => {
+          type DayGroup = {
+            workDate: string;
+            sessions: any[];
+            firstLoginAt: string;
+            lastLogoutAt: string | null;
+            hasActive: boolean;
+            hasForgotLogout: boolean;
+            totalNetWorkSeconds: number;
+            totalBreakSeconds: number;
+            totalOverBreakSeconds: number;
+          };
+
+          const dayMap = new Map<string, DayGroup>();
+          for (const s of history.sessions) {
+            const key = String(s.workDate || '');
+            const existing = dayMap.get(key);
+            if (!existing) {
+              dayMap.set(key, {
+                workDate: key,
+                sessions: [s],
+                firstLoginAt: s.loginAt,
+                lastLogoutAt: s.logoutAt || null,
+                hasActive: s.status === 'ACTIVE' || !s.logoutAt,
+                hasForgotLogout: Boolean(s.forgotLogout),
+                totalNetWorkSeconds: Number(s.netWorkSeconds || 0),
+                totalBreakSeconds: Number(s.totalBreakSeconds || 0),
+                totalOverBreakSeconds: Number(s.overBreakSeconds || 0),
+              });
+            } else {
+              existing.sessions.push(s);
+              if (new Date(s.loginAt).getTime() < new Date(existing.firstLoginAt).getTime()) {
+                existing.firstLoginAt = s.loginAt;
+              }
+              if (s.status === 'ACTIVE' || !s.logoutAt) {
+                existing.hasActive = true;
+                existing.lastLogoutAt = null;
+              } else if (!existing.hasActive && s.logoutAt) {
+                if (
+                  !existing.lastLogoutAt ||
+                  new Date(s.logoutAt).getTime() > new Date(existing.lastLogoutAt).getTime()
+                ) {
+                  existing.lastLogoutAt = s.logoutAt;
+                }
+              }
+              if (s.forgotLogout) existing.hasForgotLogout = true;
+              existing.totalNetWorkSeconds += Number(s.netWorkSeconds || 0);
+              existing.totalBreakSeconds += Number(s.totalBreakSeconds || 0);
+              existing.totalOverBreakSeconds += Number(s.overBreakSeconds || 0);
+            }
+          }
+
+          const dailyGroups = Array.from(dayMap.values());
+          const activeDayGroup = selectedSessionDay ? dayMap.get(selectedSessionDay) || null : null;
+
+          return (
           <div className="space-y-4">
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-gray-100 font-bold text-sm text-gray-900">
-                My Work Sessions
+              <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-2">
+                <span className="font-bold text-sm text-gray-900">My Work Sessions</span>
+                <span className="text-[11px] text-gray-400">Click a day to view login &amp; logout details</span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
                     <tr>
                       <th className="px-4 py-2.5">Date</th>
-                      <th className="px-4 py-2.5">Login</th>
-                      <th className="px-4 py-2.5">Logout</th>
-                      <th className="px-4 py-2.5">Work Duration</th>
-                      <th className="px-4 py-2.5">Break</th>
+                      <th className="px-4 py-2.5">First Login</th>
+                      <th className="px-4 py-2.5">Last Logout</th>
+                      <th className="px-4 py-2.5">Total Work</th>
+                      <th className="px-4 py-2.5">Total Break</th>
                       <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5 text-right">Sessions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {history.sessions.length === 0 ? (
+                    {dailyGroups.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                        <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
                           No work sessions recorded yet.
                         </td>
                       </tr>
                     ) : (
-                      history.sessions.map((s) => (
-                        <tr key={s.id}>
-                          <td className="px-4 py-2.5 font-mono font-semibold">{s.workDate}</td>
-                          <td className="px-4 py-2.5">
-                            {new Date(s.loginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                      dailyGroups.map((day) => (
+                        <tr
+                          key={day.workDate}
+                          onClick={() => setSelectedSessionDay(day.workDate)}
+                          className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
+                          title="Click to view session details"
+                        >
+                          <td className="px-4 py-3 font-mono font-semibold text-gray-900">{day.workDate}</td>
+                          <td className="px-4 py-3 text-gray-700">
+                            {new Date(day.firstLoginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                           </td>
-                          <td className="px-4 py-2.5">
-                            {s.logoutAt
-                              ? new Date(s.logoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-                              : 'Active'}
+                          <td className="px-4 py-3 text-gray-700">
+                            {day.hasActive || !day.lastLogoutAt
+                              ? 'Active'
+                              : new Date(day.lastLogoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
                           </td>
-                          <td className="px-4 py-2.5 font-semibold">{formatHoursMin(s.netWorkSeconds)}</td>
-                          <td className="px-4 py-2.5">
-                            {formatHoursMin(s.totalBreakSeconds)}
-                            {s.overBreakSeconds > 0 && (
+                          <td className="px-4 py-3 font-semibold text-gray-900">{formatHoursMin(day.totalNetWorkSeconds)}</td>
+                          <td className="px-4 py-3 text-gray-700">
+                            {formatHoursMin(day.totalBreakSeconds)}
+                            {day.totalOverBreakSeconds > 0 && (
                               <span className="ml-1.5 text-rose-600 font-bold">
-                                (+{Math.ceil(s.overBreakSeconds / 60)}m over)
+                                (+{Math.ceil(day.totalOverBreakSeconds / 60)}m over)
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                s.forgotLogout
-                                  ? 'bg-rose-100 text-rose-700'
-                                  : s.status === 'ACTIVE'
-                                    ? 'bg-emerald-100 text-emerald-700'
+                                day.hasActive
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : day.hasForgotLogout
+                                    ? 'bg-rose-100 text-rose-700'
                                     : 'bg-gray-100 text-gray-700'
                               }`}
                             >
-                              {s.forgotLogout ? 'Forgot Logout (Auto 00:00)' : s.status}
+                              {day.hasActive
+                                ? 'ACTIVE'
+                                : day.hasForgotLogout
+                                  ? 'Forgot Logout (Auto 00:00)'
+                                  : 'COMPLETED'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007A74] group-hover:underline">
+                              <span>
+                                {day.sessions.length} {day.sessions.length === 1 ? 'session' : 'sessions'}
+                              </span>
+                              <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#007A74] transition-colors" />
                             </span>
                           </td>
                         </tr>
@@ -788,6 +865,98 @@ function WorkHoursPageContent() {
                 </table>
               </div>
             </div>
+
+            {/* Day Session Detail Modal */}
+            {activeDayGroup && (
+              <div
+                onClick={() => setSelectedSessionDay(null)}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-3xl max-h-[85vh] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+                >
+                  <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3 shrink-0 bg-white">
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <h3 className="text-sm font-bold text-gray-900">
+                          Work Session Activity
+                        </h3>
+                        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-gray-100 text-gray-700">
+                          {activeDayGroup.workDate}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-gray-500 mt-1">
+                        {activeDayGroup.sessions.length}{' '}
+                        {activeDayGroup.sessions.length === 1 ? 'session' : 'sessions'} &bull; Total Work:{' '}
+                        <strong className="text-gray-800">{formatHoursMin(activeDayGroup.totalNetWorkSeconds)}</strong> &bull; Total Break:{' '}
+                        <strong className="text-gray-800">{formatHoursMin(activeDayGroup.totalBreakSeconds)}</strong>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSessionDay(null)}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                      aria-label="Close modal"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] sticky top-0">
+                        <tr>
+                          <th className="px-4 py-2.5">Date</th>
+                          <th className="px-4 py-2.5">Login</th>
+                          <th className="px-4 py-2.5">Logout</th>
+                          <th className="px-4 py-2.5">Work Duration</th>
+                          <th className="px-4 py-2.5">Break</th>
+                          <th className="px-4 py-2.5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100">
+                        {activeDayGroup.sessions.map((s) => (
+                          <tr key={s.id} className="hover:bg-gray-50/70">
+                            <td className="px-4 py-2.5 font-mono font-semibold text-gray-800">{s.workDate}</td>
+                            <td className="px-4 py-2.5 text-gray-700">
+                              {new Date(s.loginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                            </td>
+                            <td className="px-4 py-2.5 text-gray-700">
+                              {s.logoutAt
+                                ? new Date(s.logoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                                : 'Active'}
+                            </td>
+                            <td className="px-4 py-2.5 font-semibold text-gray-900">{formatHoursMin(s.netWorkSeconds)}</td>
+                            <td className="px-4 py-2.5 text-gray-700">
+                              {formatHoursMin(s.totalBreakSeconds)}
+                              {s.overBreakSeconds > 0 && (
+                                <span className="ml-1.5 text-rose-600 font-bold">
+                                  (+{Math.ceil(s.overBreakSeconds / 60)}m over)
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2.5">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  s.forgotLogout
+                                    ? 'bg-rose-100 text-rose-700'
+                                    : s.status === 'ACTIVE'
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : 'bg-gray-100 text-gray-700'
+                                }`}
+                              >
+                                {s.forgotLogout ? 'Forgot Logout (Auto 00:00)' : s.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
               <div className="px-5 py-3.5 border-b border-gray-100 font-bold text-sm text-gray-900">
@@ -828,7 +997,8 @@ function WorkHoursPageContent() {
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* TAB 3: MANAGER APPROVALS */}
         {tab === 'approvals' && isSupervisor && (
