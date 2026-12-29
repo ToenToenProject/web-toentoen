@@ -178,6 +178,26 @@ function WorkHoursPageContent() {
   });
   const [historyStatusFilter, setHistoryStatusFilter] = useState<'ALL' | 'APPROVED' | 'REJECTED'>('ALL');
   const [historyCategoryFilter, setHistoryCategoryFilter] = useState<'ALL' | 'SCHEDULE' | 'EARLY_LOGOUT' | 'OVERTIME'>('ALL');
+  const [historySearch, setHistorySearch] = useState('');
+  const [historyFromDate, setHistoryFromDate] = useState('');
+  const [historyToDate, setHistoryToDate] = useState('');
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyLimit, setHistoryLimit] = useState(10);
+
+  // Tab 1: Submitted Work Schedules filters & pagination
+  const [schStatusFilter, setSchStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [schTypeFilter, setSchTypeFilter] = useState<'ALL' | 'SELF' | 'CHANGE' | 'ASSIGNED'>('ALL');
+  const [schFromDate, setSchFromDate] = useState('');
+  const [schToDate, setSchToDate] = useState('');
+  const [schPage, setSchPage] = useState(1);
+  const [schLimit, setSchLimit] = useState(10);
+
+  // Tab 2: My Overtime & Requests filters & pagination
+  const [reqTypeFilter, setReqTypeFilter] = useState<'ALL' | 'EARLY_LOGOUT' | 'OVERTIME'>('ALL');
+  const [reqStatusFilter, setReqStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [reqPage, setReqPage] = useState(1);
+  const [reqLimit, setReqLimit] = useState(10);
+
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [correctionTimes, setCorrectionTimes] = useState<Record<string, string>>({});
   const [assignUserId, setAssignUserId] = useState('');
@@ -189,6 +209,10 @@ function WorkHoursPageContent() {
   const [recapEnd, setRecapEnd] = useState('');
   const [recapRows, setRecapRows] = useState<any[]>([]);
   const [recapRoleFilter, setRecapRoleFilter] = useState<string>('ALL');
+  const [recapStatusFilter, setRecapStatusFilter] = useState<'ALL' | 'WORKING' | 'BREAK' | 'OFFLINE'>('ALL');
+  const [recapSearch, setRecapSearch] = useState('');
+  const [recapPage, setRecapPage] = useState(1);
+  const [recapLimit, setRecapLimit] = useState(10);
 
   const [policies, setPolicies] = useState<WorkHourPolicy[]>([]);
 
@@ -637,95 +661,198 @@ function WorkHoursPageContent() {
             </div>
 
             {/* Submitted / Requested Work Schedules */}
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-gray-900">Submitted Work Schedules</h3>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    Your recent schedule requests and their approval status.
-                  </p>
-                </div>
-                <span className="text-[11px] font-semibold text-gray-400">
-                  {history.schedules.length} {history.schedules.length === 1 ? 'entry' : 'entries'}
-                </span>
-              </div>
-              {history.schedules.length === 0 ? (
-                <div className="px-5 py-7 text-center text-xs text-gray-400">
-                  No work schedules submitted yet.
-                </div>
-              ) : (
-                <div className="divide-y divide-gray-100">
-                  {history.schedules.map((sc) => (
-                    <div
-                      key={sc.id}
-                      className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono font-bold text-gray-900">{sc.workDate}</span>
-                          <span className="font-semibold text-teal-700">
-                            {sc.plannedStartTime} – {sc.plannedEndTime} WIB
-                          </span>
-                          {sc.isCompanyAssigned && (
-                            <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">
-                              Assigned
-                            </span>
-                          )}
-                          {sc.isChangeRequest && (
-                            <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-semibold">
-                              Change Request
-                            </span>
-                          )}
-                          {sc.bypassGranted && (
-                            <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-semibold">
-                              C-Level Bypass
-                            </span>
-                          )}
-                        </div>
-                        {sc.changeReason && (
-                          <p className="text-[11px] text-gray-500">Note: {sc.changeReason}</p>
-                        )}
-                        {sc.reviewNotes && (
-                          <p className="text-[11px] text-teal-700">Manager Note: {sc.reviewNotes}</p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                            sc.status === 'APPROVED'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : sc.status === 'REJECTED'
-                                ? 'bg-rose-100 text-rose-700'
-                                : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {sc.status === 'APPROVED'
-                            ? 'Approved'
-                            : sc.status === 'REJECTED'
-                              ? 'Rejected'
-                              : 'Pending Approval'}
-                        </span>
-                        {(sc.status === 'PENDING' ||
-                          sc.status === 'REJECTED' ||
-                          sc.workDate > (status?.workDate || '') ||
-                          isCLevel) &&
-                          (!sc.isCompanyAssigned || isCLevel) && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteSchedule(sc.id, sc.workDate)}
-                              title="Delete schedule"
-                              aria-label="Delete schedule"
-                              className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                      </div>
+            {(() => {
+              const filteredSchedules = history.schedules.filter((sc) => {
+                if (schStatusFilter !== 'ALL' && sc.status !== schStatusFilter) return false;
+                if (schTypeFilter === 'ASSIGNED' && !sc.isCompanyAssigned) return false;
+                if (schTypeFilter === 'CHANGE' && !sc.isChangeRequest) return false;
+                if (schTypeFilter === 'SELF' && (sc.isCompanyAssigned || sc.isChangeRequest)) return false;
+                if (schFromDate && sc.workDate < schFromDate) return false;
+                if (schToDate && sc.workDate > schToDate) return false;
+                return true;
+              });
+              const totalSch = filteredSchedules.length;
+              const totalSchPages = Math.max(1, Math.ceil(totalSch / schLimit));
+              const safeSchPage = Math.min(schPage, totalSchPages);
+              const pagedSchedules = filteredSchedules.slice((safeSchPage - 1) * schLimit, safeSchPage * schLimit);
+
+              return (
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-gray-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-gray-900">Submitted Work Schedules</h3>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        Your recent schedule requests and their approval status.
+                      </p>
                     </div>
-                  ))}
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <CustomSelect
+                        size="xs"
+                        value={schStatusFilter}
+                        onChange={(val) => {
+                          setSchStatusFilter(val as any);
+                          setSchPage(1);
+                        }}
+                        className="w-36"
+                        options={[
+                          { value: 'ALL', label: 'All Statuses' },
+                          { value: 'PENDING', label: 'Pending Approval' },
+                          { value: 'APPROVED', label: 'Approved' },
+                          { value: 'REJECTED', label: 'Rejected' },
+                        ]}
+                      />
+                      <CustomSelect
+                        size="xs"
+                        value={schTypeFilter}
+                        onChange={(val) => {
+                          setSchTypeFilter(val as any);
+                          setSchPage(1);
+                        }}
+                        className="w-36"
+                        options={[
+                          { value: 'ALL', label: 'All Types' },
+                          { value: 'SELF', label: 'Self Proposal' },
+                          { value: 'CHANGE', label: 'Change Request' },
+                          { value: 'ASSIGNED', label: 'Assigned' },
+                        ]}
+                      />
+                      <CustomDatePicker
+                        size="xs"
+                        value={schFromDate}
+                        onChange={(val) => {
+                          setSchFromDate(val);
+                          setSchPage(1);
+                        }}
+                        ariaLabel="Schedule From Date"
+                        className="w-32"
+                      />
+                      <span className="text-gray-400">&ndash;</span>
+                      <CustomDatePicker
+                        size="xs"
+                        align="right"
+                        value={schToDate}
+                        onChange={(val) => {
+                          setSchToDate(val);
+                          setSchPage(1);
+                        }}
+                        ariaLabel="Schedule To Date"
+                        className="w-32"
+                      />
+                      {(schStatusFilter !== 'ALL' || schTypeFilter !== 'ALL' || schFromDate || schToDate) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSchStatusFilter('ALL');
+                            setSchTypeFilter('ALL');
+                            setSchFromDate('');
+                            setSchToDate('');
+                            setSchPage(1);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-[11px] font-semibold text-gray-600 cursor-pointer"
+                        >
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {pagedSchedules.length === 0 ? (
+                    <div className="px-5 py-7 text-center text-xs text-gray-400">
+                      {history.schedules.length === 0
+                        ? 'No work schedules submitted yet.'
+                        : 'No work schedules match the selected filters.'}
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-gray-100">
+                      {pagedSchedules.map((sc) => (
+                        <div
+                          key={sc.id}
+                          className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+                        >
+                          <div className="space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono font-bold text-gray-900">{sc.workDate}</span>
+                              <span className="font-semibold text-teal-700">
+                                {sc.plannedStartTime} – {sc.plannedEndTime} WIB
+                              </span>
+                              {sc.isCompanyAssigned && (
+                                <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold">
+                                  Assigned
+                                </span>
+                              )}
+                              {sc.isChangeRequest && (
+                                <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 text-[10px] font-semibold">
+                                  Change Request
+                                </span>
+                              )}
+                              {sc.bypassGranted && (
+                                <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[10px] font-semibold">
+                                  C-Level Bypass
+                                </span>
+                              )}
+                            </div>
+                            {sc.changeReason && (
+                              <p className="text-[11px] text-gray-500">Note: {sc.changeReason}</p>
+                            )}
+                            {sc.reviewNotes && (
+                              <p className="text-[11px] text-teal-700">Manager Note: {sc.reviewNotes}</p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                                sc.status === 'APPROVED'
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : sc.status === 'REJECTED'
+                                    ? 'bg-rose-100 text-rose-700'
+                                    : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {sc.status === 'APPROVED'
+                                ? 'Approved'
+                                : sc.status === 'REJECTED'
+                                  ? 'Rejected'
+                                  : 'Pending Approval'}
+                            </span>
+                            {(sc.status === 'PENDING' ||
+                              sc.status === 'REJECTED' ||
+                              sc.workDate > (status?.workDate || '') ||
+                              isCLevel) &&
+                              (!sc.isCompanyAssigned || isCLevel) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSchedule(sc.id, sc.workDate)}
+                                  title="Delete schedule"
+                                  aria-label="Delete schedule"
+                                  className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {totalSch > 0 && (
+                    <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                      <AdminPagination
+                        page={safeSchPage}
+                        limit={schLimit}
+                        total={totalSch}
+                        totalPages={totalSchPages}
+                        itemCount={pagedSchedules.length}
+                        onPageChange={setSchPage}
+                        onLimitChange={(val) => {
+                          setSchLimit(val);
+                          setSchPage(1);
+                        }}
+                        limitOptions={[10, 20, 30]}
+                      />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
           </div>
         )}
 
@@ -1040,44 +1167,114 @@ function WorkHoursPageContent() {
               </div>
             )}
 
-            <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-gray-100 font-bold text-sm text-gray-900">
-                My Overtime &amp; Requests
-              </div>
-              <div className="p-4 space-y-2 text-xs">
-                {history.approvals.length === 0 ? (
-                  <p className="text-gray-400 text-center py-4">No overtime or early logout requests yet.</p>
-                ) : (
-                  history.approvals.map((a) => (
-                    <div key={a.id} className="border border-gray-200 rounded-lg p-3 flex flex-wrap justify-between gap-2">
-                      <div>
-                        <span className="font-bold text-gray-900">
-                          {a.type === 'EARLY_LOGOUT' ? 'Early Logout Request' : `Excess Work Hours (${a.excessMinutes} min)`}
-                        </span>
-                        <span className="ml-2 text-gray-400 font-mono">{a.workDate}</span>
-                        {a.reason && <p className="text-gray-600 mt-0.5">Reason: {a.reason}</p>}
-                        {a.reviewNotes && <p className="text-teal-700 mt-0.5">Manager Note: {a.reviewNotes}</p>}
-                      </div>
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold self-start ${
-                          a.status === 'APPROVED'
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : a.status === 'REJECTED'
-                              ? 'bg-rose-100 text-rose-700'
-                              : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {a.classification === 'OVERTIME'
-                          ? 'Overtime (Approved)'
-                          : a.classification === 'EXCESS_WORK_HOURS'
-                            ? 'Excess Work Hours'
-                            : a.status}
-                      </span>
+            {(() => {
+              const filteredReqs = history.approvals.filter((a) => {
+                if (reqTypeFilter === 'EARLY_LOGOUT' && a.type !== 'EARLY_LOGOUT') return false;
+                if (reqTypeFilter === 'OVERTIME' && a.type === 'EARLY_LOGOUT') return false;
+                if (reqStatusFilter !== 'ALL' && a.status !== reqStatusFilter) return false;
+                return true;
+              });
+              const totalReqs = filteredReqs.length;
+              const totalReqPages = Math.max(1, Math.ceil(totalReqs / reqLimit));
+              const safeReqPage = Math.min(reqPage, totalReqPages);
+              const pagedReqs = filteredReqs.slice((safeReqPage - 1) * reqLimit, safeReqPage * reqLimit);
+
+              return (
+                <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                    <span className="font-bold text-sm text-gray-900">
+                      My Overtime &amp; Requests
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <CustomSelect
+                        size="xs"
+                        value={reqTypeFilter}
+                        onChange={(val) => {
+                          setReqTypeFilter(val as any);
+                          setReqPage(1);
+                        }}
+                        className="w-40"
+                        options={[
+                          { value: 'ALL', label: 'All Types' },
+                          { value: 'EARLY_LOGOUT', label: 'Early Logout' },
+                          { value: 'OVERTIME', label: 'Overtime / Excess' },
+                        ]}
+                      />
+                      <CustomSelect
+                        size="xs"
+                        align="right"
+                        value={reqStatusFilter}
+                        onChange={(val) => {
+                          setReqStatusFilter(val as any);
+                          setReqPage(1);
+                        }}
+                        className="w-36"
+                        options={[
+                          { value: 'ALL', label: 'All Statuses' },
+                          { value: 'PENDING', label: 'Pending' },
+                          { value: 'APPROVED', label: 'Approved' },
+                          { value: 'REJECTED', label: 'Rejected' },
+                        ]}
+                      />
                     </div>
-                  ))
-                )}
-              </div>
-            </div>
+                  </div>
+                  <div className="p-4 space-y-2 text-xs">
+                    {pagedReqs.length === 0 ? (
+                      <p className="text-gray-400 text-center py-4">
+                        {history.approvals.length === 0
+                          ? 'No overtime or early logout requests yet.'
+                          : 'No requests match the selected filters.'}
+                      </p>
+                    ) : (
+                      pagedReqs.map((a) => (
+                        <div key={a.id} className="border border-gray-200 rounded-lg p-3 flex flex-wrap justify-between gap-2">
+                          <div>
+                            <span className="font-bold text-gray-900">
+                              {a.type === 'EARLY_LOGOUT' ? 'Early Logout Request' : `Excess Work Hours (${a.excessMinutes} min)`}
+                            </span>
+                            <span className="ml-2 text-gray-400 font-mono">{a.workDate}</span>
+                            {a.reason && <p className="text-gray-600 mt-0.5">Reason: {a.reason}</p>}
+                            {a.reviewNotes && <p className="text-teal-700 mt-0.5">Manager Note: {a.reviewNotes}</p>}
+                          </div>
+                          <span
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold self-start ${
+                              a.status === 'APPROVED'
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : a.status === 'REJECTED'
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {a.classification === 'OVERTIME'
+                              ? 'Overtime (Approved)'
+                              : a.classification === 'EXCESS_WORK_HOURS'
+                                ? 'Excess Work Hours'
+                                : a.status}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  {totalReqs > 0 && (
+                    <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                      <AdminPagination
+                        page={safeReqPage}
+                        limit={reqLimit}
+                        total={totalReqs}
+                        totalPages={totalReqPages}
+                        itemCount={pagedReqs.length}
+                        onPageChange={setReqPage}
+                        onLimitChange={(val) => {
+                          setReqLimit(val);
+                          setReqPage(1);
+                        }}
+                        limitOptions={[10, 20, 30]}
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
           );
         })()}
@@ -1350,7 +1547,7 @@ function WorkHoursPageContent() {
 
             {/* Approval History (Approved & Rejected) */}
             <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-bold text-gray-900">Approval History</h3>
                   <p className="text-[11px] text-gray-500 mt-0.5">
@@ -1358,12 +1555,25 @@ function WorkHoursPageContent() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <input
+                    type="text"
+                    value={historySearch}
+                    onChange={(e) => {
+                      setHistorySearch(e.target.value);
+                      setHistoryPage(1);
+                    }}
+                    placeholder="Search staff name or email..."
+                    className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-800 w-48 focus:outline-none focus:border-[#00A896]"
+                  />
                   <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
                     {(['ALL', 'APPROVED', 'REJECTED'] as const).map((st) => (
                       <button
                         key={st}
                         type="button"
-                        onClick={() => setHistoryStatusFilter(st)}
+                        onClick={() => {
+                          setHistoryStatusFilter(st);
+                          setHistoryPage(1);
+                        }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer transition-colors ${
                           historyStatusFilter === st
                             ? 'bg-white text-gray-900 shadow-sm'
@@ -1378,7 +1588,10 @@ function WorkHoursPageContent() {
                     size="xs"
                     align="right"
                     value={historyCategoryFilter}
-                    onChange={(val) => setHistoryCategoryFilter(val as any)}
+                    onChange={(val) => {
+                      setHistoryCategoryFilter(val as any);
+                      setHistoryPage(1);
+                    }}
                     className="w-36"
                     options={[
                       { value: 'ALL', label: 'All Types' },
@@ -1387,17 +1600,71 @@ function WorkHoursPageContent() {
                       { value: 'OVERTIME', label: 'Overtime' },
                     ]}
                   />
+                  <CustomDatePicker
+                    size="xs"
+                    value={historyFromDate}
+                    onChange={(val) => {
+                      setHistoryFromDate(val);
+                      setHistoryPage(1);
+                    }}
+                    ariaLabel="Approval History From Date"
+                    className="w-32"
+                  />
+                  <span className="text-gray-400">&ndash;</span>
+                  <CustomDatePicker
+                    size="xs"
+                    align="right"
+                    value={historyToDate}
+                    onChange={(val) => {
+                      setHistoryToDate(val);
+                      setHistoryPage(1);
+                    }}
+                    ariaLabel="Approval History To Date"
+                    className="w-32"
+                  />
+                  {(historySearch || historyStatusFilter !== 'ALL' || historyCategoryFilter !== 'ALL' || historyFromDate || historyToDate) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHistorySearch('');
+                        setHistoryStatusFilter('ALL');
+                        setHistoryCategoryFilter('ALL');
+                        setHistoryFromDate('');
+                        setHistoryToDate('');
+                        setHistoryPage(1);
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-[11px] font-semibold text-gray-600 cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  )}
                 </div>
               </div>
 
               {(() => {
+                const q = historySearch.trim().toLowerCase();
                 const filteredHistory = (queue.approvalHistory || []).filter((item) => {
                   if (historyStatusFilter !== 'ALL' && item.status !== historyStatusFilter) return false;
                   if (historyCategoryFilter !== 'ALL' && item.category !== historyCategoryFilter) return false;
+                  if (historyFromDate && item.workDate < historyFromDate) return false;
+                  if (historyToDate && item.workDate > historyToDate) return false;
+                  if (q) {
+                    const nameMatch = (item.user?.name || '').toLowerCase().includes(q);
+                    const emailMatch = (item.user?.email || '').toLowerCase().includes(q);
+                    if (!nameMatch && !emailMatch) return false;
+                  }
                   return true;
                 });
 
-                if (filteredHistory.length === 0) {
+                const totalHistory = filteredHistory.length;
+                const totalHistoryPages = Math.max(1, Math.ceil(totalHistory / historyLimit));
+                const safeHistoryPage = Math.min(historyPage, totalHistoryPages);
+                const pagedHistory = filteredHistory.slice(
+                  (safeHistoryPage - 1) * historyLimit,
+                  safeHistoryPage * historyLimit
+                );
+
+                if (pagedHistory.length === 0) {
                   return (
                     <div className="px-5 py-8 text-center text-xs text-gray-400">
                       No approval history matching the selected filter.
@@ -1406,6 +1673,7 @@ function WorkHoursPageContent() {
                 }
 
                 return (
+                  <>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
@@ -1420,7 +1688,7 @@ function WorkHoursPageContent() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
-                        {filteredHistory.map((item) => (
+                        {pagedHistory.map((item) => (
                           <tr key={item.id} className="hover:bg-gray-50/60">
                             <td className="px-4 py-3">
                               <div className="font-bold text-gray-900">{item.user.name}</div>
@@ -1482,6 +1750,22 @@ function WorkHoursPageContent() {
                       </tbody>
                     </table>
                   </div>
+                  <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                    <AdminPagination
+                      page={safeHistoryPage}
+                      limit={historyLimit}
+                      total={totalHistory}
+                      totalPages={totalHistoryPages}
+                      itemCount={pagedHistory.length}
+                      onPageChange={setHistoryPage}
+                      onLimitChange={(val) => {
+                        setHistoryLimit(val);
+                        setHistoryPage(1);
+                      }}
+                      limitOptions={[10, 20, 50]}
+                    />
+                  </div>
+                  </>
                 );
               })()}
             </div>
@@ -1493,16 +1777,32 @@ function WorkHoursPageContent() {
           const roleOptions = Array.from(
             new Set(recapRows.map((r) => formatRoleDisplay(r.user.role, r.user.jobTitle)))
           ).sort((a, b) => a.localeCompare(b));
-          const filteredRecapRows =
-            recapRoleFilter === 'ALL'
-              ? recapRows
-              : recapRows.filter(
-                  (r) => formatRoleDisplay(r.user.role, r.user.jobTitle) === recapRoleFilter
-                );
+          const rq = recapSearch.trim().toLowerCase();
+          const filteredRecapRows = recapRows.filter((r) => {
+            if (recapRoleFilter !== 'ALL' && formatRoleDisplay(r.user.role, r.user.jobTitle) !== recapRoleFilter) {
+              return false;
+            }
+            if (recapStatusFilter === 'WORKING' && (!r.activeNow || r.onBreakNow)) return false;
+            if (recapStatusFilter === 'BREAK' && !r.onBreakNow) return false;
+            if (recapStatusFilter === 'OFFLINE' && (r.activeNow || r.onBreakNow)) return false;
+            if (rq) {
+              const nameMatch = (r.user?.name || '').toLowerCase().includes(rq);
+              const roleMatch = formatRoleDisplay(r.user.role, r.user.jobTitle).toLowerCase().includes(rq);
+              if (!nameMatch && !roleMatch) return false;
+            }
+            return true;
+          });
+          const totalRecap = filteredRecapRows.length;
+          const totalRecapPages = Math.max(1, Math.ceil(totalRecap / recapLimit));
+          const safeRecapPage = Math.min(recapPage, totalRecapPages);
+          const pagedRecapRows = filteredRecapRows.slice(
+            (safeRecapPage - 1) * recapLimit,
+            safeRecapPage * recapLimit
+          );
 
           return (
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="px-5 py-4 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-gray-900">
                   {isCeo ? 'Company-Wide Work Hours Recap (CEO)' : 'Team & Personal Work Hours Recap'}
@@ -1514,22 +1814,54 @@ function WorkHoursPageContent() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
+                <input
+                  type="text"
+                  value={recapSearch}
+                  onChange={(e) => {
+                    setRecapSearch(e.target.value);
+                    setRecapPage(1);
+                  }}
+                  placeholder="Search staff name..."
+                  className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-800 w-40 focus:outline-none focus:border-[#00A896]"
+                />
                 <CustomSelect
                   size="xs"
                   align="right"
                   value={recapRoleFilter}
-                  onChange={setRecapRoleFilter}
-                  className="w-44"
+                  onChange={(val) => {
+                    setRecapRoleFilter(val);
+                    setRecapPage(1);
+                  }}
+                  className="w-40"
                   options={[
                     { value: 'ALL', label: 'All Roles' },
                     ...roleOptions.map((roleLabel) => ({ value: roleLabel, label: roleLabel })),
                   ]}
                 />
+                <CustomSelect
+                  size="xs"
+                  align="right"
+                  value={recapStatusFilter}
+                  onChange={(val) => {
+                    setRecapStatusFilter(val as any);
+                    setRecapPage(1);
+                  }}
+                  className="w-32"
+                  options={[
+                    { value: 'ALL', label: 'All Statuses' },
+                    { value: 'WORKING', label: 'Working' },
+                    { value: 'BREAK', label: 'On Break' },
+                    { value: 'OFFLINE', label: 'Offline' },
+                  ]}
+                />
                 <CustomDatePicker
                   size="xs"
                   value={recapStart}
-                  onChange={setRecapStart}
-                  className="w-36"
+                  onChange={(val) => {
+                    setRecapStart(val);
+                    setRecapPage(1);
+                  }}
+                  className="w-32"
                   ariaLabel="Recap Start Date"
                 />
                 <span className="text-gray-400">–</span>
@@ -1537,13 +1869,19 @@ function WorkHoursPageContent() {
                   size="xs"
                   align="right"
                   value={recapEnd}
-                  onChange={setRecapEnd}
-                  className="w-36"
+                  onChange={(val) => {
+                    setRecapEnd(val);
+                    setRecapPage(1);
+                  }}
+                  className="w-32"
                   ariaLabel="Recap End Date"
                 />
                 <button
                   type="button"
-                  onClick={loadRecap}
+                  onClick={() => {
+                    setRecapPage(1);
+                    loadRecap();
+                  }}
                   className="px-3 py-1.5 rounded-lg bg-[#00A896] text-white font-bold cursor-pointer"
                 >
                   Filter
@@ -1565,14 +1903,14 @@ function WorkHoursPageContent() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {filteredRecapRows.length === 0 ? (
+                  {pagedRecapRows.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                        No team recap records matching the selected role.
+                        No team recap records matching the selected filter.
                       </td>
                     </tr>
                   ) : (
-                    filteredRecapRows.map((r) => (
+                    pagedRecapRows.map((r) => (
                     <tr key={r.user.id}>
                       <td className="px-4 py-3">
                         <div className="font-bold text-gray-900">{r.user.name}</div>
@@ -1617,6 +1955,23 @@ function WorkHoursPageContent() {
                 </tbody>
               </table>
             </div>
+            {totalRecap > 0 && (
+              <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                <AdminPagination
+                  page={safeRecapPage}
+                  limit={recapLimit}
+                  total={totalRecap}
+                  totalPages={totalRecapPages}
+                  itemCount={pagedRecapRows.length}
+                  onPageChange={setRecapPage}
+                  onLimitChange={(val) => {
+                    setRecapLimit(val);
+                    setRecapPage(1);
+                  }}
+                  limitOptions={[10, 20, 50]}
+                />
+              </div>
+            )}
           </div>
           );
         })()}
