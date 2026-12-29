@@ -481,7 +481,7 @@ export default function CeoPage() {
                                     className="w-full text-left px-5 pl-12 py-3 hover:bg-teal-50/30 transition-colors cursor-pointer"
                                   >
                                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-                                      <div className="lg:col-span-4 flex items-center gap-3 min-w-0">
+                                      <div className="lg:col-span-3 flex items-center gap-3 min-w-0">
                                         <img
                                           src={safeAvatar(m.avatarUrl)}
                                           alt={m.name}
@@ -501,7 +501,7 @@ export default function CeoPage() {
                                       </div>
 
                                       <div
-                                        className={`lg:col-span-8 grid grid-cols-2 gap-3 ${
+                                        className={`lg:col-span-9 grid grid-cols-2 gap-3 ${
                                           m.components.length >= 5
                                             ? 'sm:grid-cols-5'
                                             : m.components.length === 3
@@ -510,7 +510,7 @@ export default function CeoPage() {
                                         }`}
                                       >
                                         {m.components.map((c) => (
-                                          <div key={c.label} className="flex flex-col min-w-0">
+                                          <div key={c.label} className="flex flex-col justify-between min-w-0">
                                             <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider leading-tight break-words">
                                               {c.label} ({c.weight}%)
                                             </span>
