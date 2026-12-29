@@ -73,6 +73,76 @@ function formatHoursMin(seconds: number): string {
   return `${h}h ${m}m`;
 }
 
+function getEffectiveApprovedSchedule(dateStr: string, schedules: WorkScheduleItem[]): WorkScheduleItem | null {
+  const approved = schedules
+    .filter((sc) => sc.status === 'APPROVED' && sc.workDate <= dateStr)
+    .sort((a, b) => b.workDate.localeCompare(a.workDate));
+  return approved[0] || null;
+}
+
+function getScheduleTransitionBetweenDays(
+  newerDate: string,
+  olderDate: string,
+  schedules: WorkScheduleItem[]
+): {
+  effectiveDate: string;
+  fromRange: string;
+  toRange: string;
+  reason?: string | null;
+  isCompanyAssigned?: boolean;
+} | null {
+  if (!schedules || schedules.length === 0) return null;
+  const newerSch = getEffectiveApprovedSchedule(newerDate, schedules);
+  const olderSch = getEffectiveApprovedSchedule(olderDate, schedules);
+  if (!newerSch || !olderSch) return null;
+  const newerRange = `${newerSch.plannedStartTime} – ${newerSch.plannedEndTime} WIB`;
+  const olderRange = `${olderSch.plannedStartTime} – ${olderSch.plannedEndTime} WIB`;
+  if (newerRange === olderRange) return null;
+  return {
+    effectiveDate: newerSch.workDate,
+    fromRange: olderRange,
+    toRange: newerRange,
+    reason: newerSch.changeReason,
+    isCompanyAssigned: newerSch.isCompanyAssigned,
+  };
+}
+
+function renderScheduleChangeDividerRow(
+  transition: ReturnType<typeof getScheduleTransitionBetweenDays>,
+  keyPrefix: string
+) {
+  if (!transition) return null;
+  return (
+    <tr key={`${keyPrefix}-sch-change`} className="bg-amber-50/80 border-y border-amber-200/80">
+      <td colSpan={7} className="px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-amber-950">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300/80 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+              Schedule Change
+            </span>
+            <span>
+              Effective <strong className="font-mono">{transition.effectiveDate}</strong>:{' '}
+              <span className="font-mono line-through text-amber-700/85">{transition.fromRange}</span>
+              <span className="mx-1.5 font-bold text-amber-900">&rarr;</span>
+              <span className="font-mono font-bold text-amber-950">{transition.toRange}</span>
+            </span>
+            {transition.isCompanyAssigned && (
+              <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200/70 text-[10px] font-semibold">
+                Assigned
+              </span>
+            )}
+          </div>
+          {transition.reason && (
+            <span className="text-[11px] text-amber-800/90 italic truncate max-w-md">
+              Note: {transition.reason}
+            </span>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 function getTomorrowWib(): string {
   const d = new Date(Date.now() + 7 * 3600_000 + 86400_000);
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
@@ -1049,9 +1119,14 @@ function WorkHoursPageContent() {
                         </td>
                       </tr>
                     ) : (
-                      pagedDailyGroups.map((day) => (
+                      pagedDailyGroups.map((day, idx) => {
+                        const nextOlderDay = pagedDailyGroups[idx + 1];
+                        const transition = nextOlderDay
+                          ? getScheduleTransitionBetweenDays(day.workDate, nextOlderDay.workDate, history.schedules)
+                          : null;
+                        return (
+                        <React.Fragment key={day.workDate}>
                         <tr
-                          key={day.workDate}
                           onClick={() => {
                             setSelectedSessionDay(day.workDate);
                             setModalSessionPage(1);
@@ -1103,7 +1178,10 @@ function WorkHoursPageContent() {
                             </span>
                           </td>
                         </tr>
-                      ))
+                        {renderScheduleChangeDividerRow(transition, `my-${day.workDate}`)}
+                        </React.Fragment>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
@@ -2454,9 +2532,18 @@ function WorkHoursPageContent() {
                                       </td>
                                     </tr>
                                   ) : (
-                                    pagedDays.map((day) => (
+                                    pagedDays.map((day, idx) => {
+                                      const nextOlderDay = pagedDays[idx + 1];
+                                      const transition = nextOlderDay
+                                        ? getScheduleTransitionBetweenDays(
+                                            day.workDate,
+                                            nextOlderDay.workDate,
+                                            staffHistoryData.schedules
+                                          )
+                                        : null;
+                                      return (
+                                      <React.Fragment key={day.workDate}>
                                       <tr
-                                        key={day.workDate}
                                         onClick={() => {
                                           setStaffSelectedDay(day.workDate);
                                           setStaffDayDetailPage(1);
@@ -2507,7 +2594,10 @@ function WorkHoursPageContent() {
                                           </span>
                                         </td>
                                       </tr>
-                                    ))
+                                      {renderScheduleChangeDividerRow(transition, `staff-${day.workDate}`)}
+                                      </React.Fragment>
+                                      );
+                                    })
                                   )}
                                 </tbody>
                               </table>
