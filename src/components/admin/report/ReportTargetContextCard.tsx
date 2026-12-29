@@ -4,19 +4,29 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { adminApi, type ReportTargetContext } from "@/constants/api/admin/report";
+import {
+  MerchantDetailModal,
+  type MerchantDetailTab,
+} from "@/components/admin/merchants/MerchantDetailModal";
 
 interface ReportTargetContextCardProps {
   reportId: string;
   userDetailBaseHref?: string;
-  merchantsBaseHref?: string;
   onContextLoaded?: (ctx: ReportTargetContext | null) => void;
   onPreviewImage?: (url: string) => void;
 }
 
-function resolveReferenceDestination(
-  ctx: ReportTargetContext,
-  merchantsBaseHref: string
-): { href: string; label: string } | null {
+interface ReferenceTarget {
+  label: string;
+  businessId: string;
+  tab: MerchantDetailTab;
+  postId?: string | null;
+  productId?: string | null;
+  reviewId?: string | null;
+  commentId?: string | null;
+}
+
+function resolveReferenceDestination(ctx: ReportTargetContext): ReferenceTarget | null {
   const t = String(ctx.targetType || "").toLowerCase();
   const upperId = String(ctx.targetId || "").toUpperCase();
   const parentType = String(ctx.parentContext?.type || "").toLowerCase();
@@ -28,33 +38,32 @@ function resolveReferenceDestination(
 
   if (!businessId) return null;
 
-  const qs = new URLSearchParams();
-  qs.set("businessId", businessId);
-
   if (t === "post" || upperId.startsWith("PST")) {
-    qs.set("tab", "posts");
-    qs.set("postId", ctx.targetId);
-    return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Reported Post" };
+    return { label: "View Reported Post", businessId, tab: "posts", postId: ctx.targetId };
   }
 
   if (t === "product" || upperId.startsWith("PRD")) {
-    qs.set("tab", "products");
-    qs.set("productId", ctx.targetId);
-    return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Reported Product" };
+    return { label: "View Reported Product", businessId, tab: "products", productId: ctx.targetId };
   }
 
   if (t === "comment" || upperId.startsWith("BPC") || upperId.startsWith("PCM")) {
     if (parentType === "post" && parentId) {
-      qs.set("tab", "posts");
-      qs.set("postId", parentId);
-      qs.set("commentId", ctx.targetId);
-      return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Comment on Post" };
+      return {
+        label: "View Comment on Post",
+        businessId,
+        tab: "posts",
+        postId: parentId,
+        commentId: ctx.targetId,
+      };
     }
     if (parentType === "product" && parentId) {
-      qs.set("tab", "products");
-      qs.set("productId", parentId);
-      qs.set("commentId", ctx.targetId);
-      return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Comment on Product" };
+      return {
+        label: "View Comment on Product",
+        businessId,
+        tab: "products",
+        productId: parentId,
+        commentId: ctx.targetId,
+      };
     }
   }
 
@@ -68,39 +77,35 @@ function resolveReferenceDestination(
     parentType === "product_review" ||
     parentType === "business_review"
   ) {
-    qs.set("tab", "reviews");
     const reviewId =
       parentType === "product_review" || parentType === "business_review"
         ? parentId || ctx.targetId
         : ctx.targetId;
-    if (reviewId) qs.set("reviewId", reviewId);
-    if (upperId.startsWith("PRC") || upperId.startsWith("RVC")) {
-      qs.set("commentId", ctx.targetId);
-    }
     return {
-      href: `${merchantsBaseHref}?${qs.toString()}`,
       label: upperId.startsWith("PRC") || upperId.startsWith("RVC") ? "View Reply on Review" : "View Reported Review",
+      businessId,
+      tab: "reviews",
+      reviewId,
+      commentId: upperId.startsWith("PRC") || upperId.startsWith("RVC") ? ctx.targetId : null,
     };
   }
 
   if (t === "business" || upperId.startsWith("BUS")) {
-    qs.set("tab", "overview");
-    return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Reported Store" };
+    return { label: "View Reported Store", businessId, tab: "overview" };
   }
 
-  qs.set("tab", "overview");
-  return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Store in Merchants" };
+  return { label: "View Store Details", businessId, tab: "overview" };
 }
 
 export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = ({
   reportId,
   userDetailBaseHref = "/admin/supervisor/users",
-  merchantsBaseHref,
   onContextLoaded,
   onPreviewImage,
 }) => {
   const [ctx, setCtx] = useState<ReportTargetContext | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refModalOpen, setRefModalOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -146,9 +151,8 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
   if (!ctx) return null;
 
-  const resolvedMerchantsBase =
-    merchantsBaseHref || userDetailBaseHref.replace(/\/users\/?$/, "/merchants") || "/admin/supervisor/merchants";
-  const refDestination = resolveReferenceDestination(ctx, resolvedMerchantsBase);
+  const isStaffView = userDetailBaseHref.includes("/admin/staff");
+  const refDestination = resolveReferenceDestination(ctx);
 
   const stateBadge =
     ctx.contentState === "DELETED"
@@ -173,14 +177,15 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
           <div className="flex items-center gap-2">
             {refDestination && (
-              <Link
-                href={refDestination.href}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#007A74] text-[11px] font-semibold transition-colors"
-                title="Open the reported item directly in Registered Merchants"
+              <button
+                type="button"
+                onClick={() => setRefModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#007A74] text-[11px] font-semibold transition-colors cursor-pointer"
+                title="Inspect the reported item in Merchant Detail Modal"
               >
                 <span>{refDestination.label}</span>
                 <ExternalLink className="w-3 h-3" />
-              </Link>
+              </button>
             )}
             {ctx.relatedReportsCount > 0 && (
               <span className="text-[11px] font-medium text-rose-600">
@@ -322,6 +327,19 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
           </p>
         </div>
       </div>
+
+      {refDestination && (
+        <MerchantDetailModal
+          businessId={refModalOpen ? refDestination.businessId : null}
+          initialTab={refDestination.tab}
+          postId={refDestination.postId}
+          productId={refDestination.productId}
+          reviewId={refDestination.reviewId}
+          commentId={refDestination.commentId}
+          readOnly={isStaffView}
+          onClose={() => setRefModalOpen(false)}
+        />
+      )}
     </div>
   );
 };
