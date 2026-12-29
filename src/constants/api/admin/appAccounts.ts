@@ -23,9 +23,18 @@ export type ReasonCategory =
   | 'USER_REQUEST'
   | 'OTHER';
 
+export type AppAccountWarningFilter =
+  | 'all'
+  | 'none'
+  | 'suspend_1'
+  | 'suspend_2'
+  | 'suspend_3'
+  | 'banned';
+
 export interface AppAccountsListParams {
   role?: AppAccountRole | 'all';
   status?: AppAccountStatus | 'all';
+  warning?: AppAccountWarningFilter;
   search?: string;
   page?: number;
   limit?: number;
@@ -180,6 +189,7 @@ export const appAccountsApi = {
     const qs = new URLSearchParams();
     if (params.role && params.role !== 'all') qs.set('role', params.role);
     if (params.status && params.status !== 'all') qs.set('status', params.status);
+    if (params.warning && params.warning !== 'all') qs.set('warning', params.warning);
     if (params.search && params.search.trim()) qs.set('search', params.search.trim());
     if (params.page) qs.set('page', String(params.page));
     if (params.limit) qs.set('limit', String(params.limit));

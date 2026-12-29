@@ -6,13 +6,14 @@ import {
   appAccountsApi,
   type AppAccountItem,
   type AppAccountRole,
-  type AppAccountStatus,
+  type AppAccountWarningFilter,
   type BlocklistItem,
   type ReasonCategory,
 } from '@/constants/api/admin/appAccounts';
 import {
   AppAccountRoleBadge,
   AppAccountStatusBadge,
+  AppAccountWarningBadge,
 } from './AppAccountStatusBadge';
 import {
   ADMIN_TABLE_CLASSES,
@@ -29,13 +30,13 @@ const ROLE_OPTIONS: { value: AppAccountRole | 'all'; label: string }[] = [
   { value: 'business_admin', label: 'Business Admin' },
 ];
 
-const STATUS_OPTIONS: { value: AppAccountStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-  { value: 'suspended', label: 'Suspended' },
-  { value: 'banned', label: 'Banned' },
-  { value: 'pending_deletion', label: 'Pending Deletion' },
+const WARNING_OPTIONS: { value: AppAccountWarningFilter; label: string; dotClass?: string }[] = [
+  { value: 'all', label: 'All Warnings' },
+  { value: 'none', label: 'No Warning', dotClass: 'bg-emerald-500' },
+  { value: 'suspend_1', label: 'Suspend 1', dotClass: 'bg-amber-500' },
+  { value: 'suspend_2', label: 'Suspend 2', dotClass: 'bg-orange-500' },
+  { value: 'suspend_3', label: 'Suspend 3', dotClass: 'bg-red-500' },
+  { value: 'banned', label: 'Banned', dotClass: 'bg-rose-700' },
 ];
 
 const REASON_OPTIONS: { value: ReasonCategory; label: string }[] = [
@@ -68,7 +69,7 @@ export function AppAccountsManager({
 
   // Accounts list state
   const [role, setRole] = useState<AppAccountRole | 'all'>('all');
-  const [status, setStatus] = useState<AppAccountStatus | 'all'>('all');
+  const [warning, setWarning] = useState<AppAccountWarningFilter>('all');
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -105,7 +106,7 @@ export function AppAccountsManager({
     try {
       const res = await appAccountsApi.getAccounts({
         role,
-        status,
+        warning,
         search,
         page,
         limit,
@@ -119,7 +120,7 @@ export function AppAccountsManager({
     } finally {
       setLoading(false);
     }
-  }, [role, status, search, page, limit]);
+  }, [role, warning, search, page, limit]);
 
   const loadBlocklist = useCallback(async () => {
     if (readOnly) return;
@@ -258,15 +259,15 @@ export function AppAccountsManager({
               options={ROLE_OPTIONS}
             />
 
-            <CustomSelect<AppAccountStatus | 'all'>
+            <CustomSelect<AppAccountWarningFilter>
               size="sm"
-              className="min-w-[155px]"
-              value={status}
+              className="min-w-[165px]"
+              value={warning}
               onChange={(val) => {
-                setStatus(val);
+                setWarning(val);
                 setPage(1);
               }}
-              options={STATUS_OPTIONS}
+              options={WARNING_OPTIONS}
             />
 
             <div className="relative flex-1 min-w-[240px]">
@@ -375,8 +376,14 @@ export function AppAccountsManager({
                     return (
                       <tr key={accountId} className={ADMIN_TABLE_CLASSES.tr}>
                         <td className="px-4 py-3">
-                          <div className="font-semibold text-gray-900">
-                            {item.fullName || item.name || item.username || '-'}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-gray-900">
+                              {item.fullName || item.name || item.username || '-'}
+                            </span>
+                            <AppAccountWarningBadge
+                              suspendPoints={item.suspendPoints}
+                              status={item.status}
+                            />
                           </div>
                           <div className="text-[11px] text-gray-500 font-mono">
                             {accountId}
