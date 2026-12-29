@@ -86,7 +86,7 @@ export interface ApprovalHistoryItem {
   reviewedAt: string;
   reviewerName?: string | null;
   reviewerRole?: string | null;
-  user: { id: string; workerId: string; name: string; role: string; jobTitle?: string | null };
+  user: { id: string; workerId: string; name: string; email?: string | null; role: string; jobTitle?: string | null };
 }
 
 export interface WorkHoursStatus {

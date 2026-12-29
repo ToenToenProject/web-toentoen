@@ -38,6 +38,31 @@ import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
 
 type TabKey = 'my' | 'history' | 'approvals' | 'recap' | 'policies';
 
+const ROLE_DISPLAY_MAP: Record<string, string> = {
+  C_LEVEL: 'C-Level',
+  CEO: 'Chief Executive Officer',
+  COO: 'Chief Operating Officer',
+  CMO: 'Chief Marketing Officer',
+  ADMIN_SPV: 'Admin Supervisor',
+  SUPERVISOR_ADMIN: 'Supervisor Admin',
+  ADMIN: 'Staff Admin',
+  STAFF_ADMIN: 'Staff Admin',
+  SALES_MARKETING_SPV: 'Sales Supervisor',
+  SALES_SPV: 'Sales Supervisor',
+  SALES: 'Sales Staff',
+  CONTENT_CREATOR: 'Social Media Specialist',
+  BUSINESS_TEAM: 'Business Team',
+  IT_TEAM: 'IT Team',
+  DESIGN_TEAM: 'Design Team',
+  QA_TEAM: 'QA Team',
+};
+
+function formatRoleDisplay(role?: string | null, jobTitle?: string | null): string {
+  if (jobTitle && jobTitle.trim()) return jobTitle.trim();
+  const key = String(role || '').toUpperCase();
+  return ROLE_DISPLAY_MAP[key] || role || '-';
+}
+
 function formatHoursMin(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
   const h = Math.floor(safe / 3600);
@@ -1134,6 +1159,8 @@ function WorkHoursPageContent() {
                       <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
                         <tr>
                           <th className="px-4 py-2.5">Staff</th>
+                          <th className="px-4 py-2.5">Email</th>
+                          <th className="px-4 py-2.5">Role</th>
                           <th className="px-4 py-2.5">Type</th>
                           <th className="px-4 py-2.5">Work Date &amp; Detail</th>
                           <th className="px-4 py-2.5">Decision</th>
@@ -1146,7 +1173,12 @@ function WorkHoursPageContent() {
                           <tr key={item.id} className="hover:bg-gray-50/60">
                             <td className="px-4 py-3">
                               <div className="font-bold text-gray-900">{item.user.name}</div>
-                              <div className="text-[10px] text-gray-500">{item.user.role}</div>
+                            </td>
+                            <td className="px-4 py-3 text-gray-600">
+                              {item.user.email || <span className="text-gray-300">-</span>}
+                            </td>
+                            <td className="px-4 py-3 text-gray-700 font-medium">
+                              {formatRoleDisplay(item.user.role, item.user.jobTitle)}
                             </td>
                             <td className="px-4 py-3">
                               <span
