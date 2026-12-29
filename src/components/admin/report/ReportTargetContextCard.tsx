@@ -2,18 +2,100 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { adminApi, type ReportTargetContext } from "@/constants/api/admin/report";
 
 interface ReportTargetContextCardProps {
   reportId: string;
   userDetailBaseHref?: string;
+  merchantsBaseHref?: string;
   onContextLoaded?: (ctx: ReportTargetContext | null) => void;
   onPreviewImage?: (url: string) => void;
+}
+
+function resolveReferenceDestination(
+  ctx: ReportTargetContext,
+  merchantsBaseHref: string
+): { href: string; label: string } | null {
+  const t = String(ctx.targetType || "").toLowerCase();
+  const upperId = String(ctx.targetId || "").toUpperCase();
+  const parentType = String(ctx.parentContext?.type || "").toLowerCase();
+  const parentId = ctx.parentContext?.id;
+  const businessId =
+    ctx.businessId ||
+    (t === "business" || upperId.startsWith("BUS") ? ctx.targetId : null) ||
+    (parentType === "business" ? parentId : null);
+
+  if (!businessId) return null;
+
+  const qs = new URLSearchParams();
+  qs.set("businessId", businessId);
+
+  if (t === "post" || upperId.startsWith("PST")) {
+    qs.set("tab", "posts");
+    qs.set("postId", ctx.targetId);
+    return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Reported Post" };
+  }
+
+  if (t === "product" || upperId.startsWith("PRD")) {
+    qs.set("tab", "products");
+    qs.set("productId", ctx.targetId);
+    return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Reported Product" };
+  }
+
+  if (t === "comment" || upperId.startsWith("BPC") || upperId.startsWith("PCM")) {
+    if (parentType === "post" && parentId) {
+      qs.set("tab", "posts");
+      qs.set("postId", parentId);
+      qs.set("commentId", ctx.targetId);
+      return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Comment on Post" };
+    }
+    if (parentType === "product" && parentId) {
+      qs.set("tab", "products");
+      qs.set("productId", parentId);
+      qs.set("commentId", ctx.targetId);
+      return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Comment on Product" };
+    }
+  }
+
+  if (
+    t === "review" ||
+    upperId.startsWith("PRV") ||
+    upperId.startsWith("REV") ||
+    upperId.startsWith("RVW") ||
+    upperId.startsWith("PRC") ||
+    upperId.startsWith("RVC") ||
+    parentType === "product_review" ||
+    parentType === "business_review"
+  ) {
+    qs.set("tab", "reviews");
+    const reviewId =
+      parentType === "product_review" || parentType === "business_review"
+        ? parentId || ctx.targetId
+        : ctx.targetId;
+    if (reviewId) qs.set("reviewId", reviewId);
+    if (upperId.startsWith("PRC") || upperId.startsWith("RVC")) {
+      qs.set("commentId", ctx.targetId);
+    }
+    return {
+      href: `${merchantsBaseHref}?${qs.toString()}`,
+      label: upperId.startsWith("PRC") || upperId.startsWith("RVC") ? "View Reply on Review" : "View Reported Review",
+    };
+  }
+
+  if (t === "business" || upperId.startsWith("BUS")) {
+    qs.set("tab", "overview");
+    return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Reported Store" };
+  }
+
+  qs.set("tab", "overview");
+  return { href: `${merchantsBaseHref}?${qs.toString()}`, label: "View Store in Merchants" };
 }
 
 export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = ({
   reportId,
   userDetailBaseHref = "/admin/supervisor/users",
+  merchantsBaseHref,
   onContextLoaded,
   onPreviewImage,
 }) => {
@@ -64,6 +146,10 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
   if (!ctx) return null;
 
+  const resolvedMerchantsBase =
+    merchantsBaseHref || userDetailBaseHref.replace(/\/users\/?$/, "/merchants") || "/admin/supervisor/merchants";
+  const refDestination = resolveReferenceDestination(ctx, resolvedMerchantsBase);
+
   const stateBadge =
     ctx.contentState === "DELETED"
       ? { label: ctx.hasSnapshot ? "Deleted (Archived)" : "Content Deleted", cls: "bg-rose-50 text-rose-700 border-rose-200" }
@@ -85,11 +171,23 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
             </span>
           </div>
 
-          {ctx.relatedReportsCount > 0 && (
-            <span className="text-[11px] font-medium text-rose-600">
-              +{ctx.relatedReportsCount} similar reports
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {refDestination && (
+              <Link
+                href={refDestination.href}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#007A74] text-[11px] font-semibold transition-colors"
+                title="Open the reported item directly in Registered Merchants"
+              >
+                <span>{refDestination.label}</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
+            )}
+            {ctx.relatedReportsCount > 0 && (
+              <span className="text-[11px] font-medium text-rose-600">
+                +{ctx.relatedReportsCount} similar reports
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Parent Context (inline metadata row instead of nested box) */}

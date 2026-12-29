@@ -25,6 +25,7 @@ export type MerchantMediaModalTarget =
 interface MerchantMediaDetailModalProps {
   merchant: RegisteredMerchantDetail;
   target: MerchantMediaModalTarget | null;
+  highlightCommentId?: string | null;
   onClose: () => void;
 }
 
@@ -46,6 +47,7 @@ function formatDateTime(v?: string | null) {
 export function MerchantMediaDetailModal({
   merchant,
   target,
+  highlightCommentId,
   onClose,
 }: MerchantMediaDetailModalProps) {
   const [slideIndex, setSlideIndex] = useState(0);
@@ -64,7 +66,14 @@ export function MerchantMediaDetailModal({
 
   useEffect(() => {
     setSlideIndex(0);
-  }, [target]);
+    if (target && highlightCommentId) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(`merchant-comment-${highlightCommentId}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+  }, [target, highlightCommentId]);
 
   useEffect(() => {
     if (!target) return;
@@ -312,8 +321,16 @@ export function MerchantMediaDetailModal({
                         </div>
                       ))}
 
-                      {comments.map((cm) => (
-                        <div key={cm.comment_id} className="flex gap-2.5 text-xs">
+                      {comments.map((cm) => {
+                        const isHighlighted = Boolean(highlightCommentId && cm.comment_id === highlightCommentId);
+                        return (
+                        <div
+                          key={cm.comment_id}
+                          id={`merchant-comment-${cm.comment_id}`}
+                          className={`flex gap-2.5 text-xs ${
+                            isHighlighted ? 'bg-amber-50/90 border border-amber-300 rounded-xl p-2.5 -mx-1' : ''
+                          }`}
+                        >
                           <img
                             src={cm.author_avatar || STARTER_AVATAR}
                             alt={cm.author_name}
@@ -328,6 +345,11 @@ export function MerchantMediaDetailModal({
                               {cm.author_username && (
                                 <span className="text-[11px] text-gray-400">
                                   @{cm.author_username}
+                                </span>
+                              )}
+                              {isHighlighted && (
+                                <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">
+                                  Reported
                                 </span>
                               )}
                             </div>
@@ -345,7 +367,8 @@ export function MerchantMediaDetailModal({
                             </div>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -387,8 +410,16 @@ export function MerchantMediaDetailModal({
                     </p>
                   ) : (
                     <div className="space-y-3">
-                      {comments.map((cm) => (
-                        <div key={cm.comment_id} className="flex gap-2.5 text-xs">
+                      {comments.map((cm) => {
+                        const isHighlighted = Boolean(highlightCommentId && cm.comment_id === highlightCommentId);
+                        return (
+                        <div
+                          key={cm.comment_id}
+                          id={`merchant-comment-${cm.comment_id}`}
+                          className={`flex gap-2.5 text-xs ${
+                            isHighlighted ? 'bg-amber-50/90 border border-amber-300 rounded-xl p-2.5 -mx-1' : ''
+                          }`}
+                        >
                           <img
                             src={cm.author_avatar || STARTER_AVATAR}
                             alt={cm.author_name}
@@ -402,6 +433,11 @@ export function MerchantMediaDetailModal({
                               <span className="font-bold text-gray-900 mr-1.5">
                                 {cm.author_name}
                               </span>
+                              {isHighlighted && (
+                                <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold mr-1.5">
+                                  Reported
+                                </span>
+                              )}
                               {cm.replied_to_account_name && (
                                 <span className="text-teal-700 font-medium mr-1">
                                   @{cm.replied_to_account_name}
@@ -415,7 +451,8 @@ export function MerchantMediaDetailModal({
                             </div>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

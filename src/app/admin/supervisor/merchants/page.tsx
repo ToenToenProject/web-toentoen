@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { RoleGuard } from '@/components/auth/RoleGuard';
 import { MerchantsManager } from '@/components/admin/merchants/MerchantsManager';
 
@@ -14,7 +14,9 @@ export default function SupervisorMerchantsPage() {
             List of stores and merchants registered in the ToenToen app along with their moderation status.
           </p>
         </div>
-        <MerchantsManager readOnly={false} />
+        <Suspense fallback={<div className="p-6 text-xs text-gray-400">Loading merchants...</div>}>
+          <MerchantsManager readOnly={false} />
+        </Suspense>
       </div>
     </RoleGuard>
   );

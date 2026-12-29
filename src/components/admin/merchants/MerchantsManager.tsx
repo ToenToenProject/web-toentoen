@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   merchantsApi,
   type RegisteredMerchantDetail,
@@ -59,10 +60,22 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const searchParams = useSearchParams();
+  const qpBusinessId = searchParams.get('businessId');
+  const qpTab = searchParams.get('tab') as 'overview' | 'products' | 'posts' | 'reviews' | 'reports' | null;
+  const qpPostId = searchParams.get('postId');
+  const qpProductId = searchParams.get('productId');
+  const qpReviewId = searchParams.get('reviewId');
+  const qpCommentId = searchParams.get('commentId');
+  const lastDeepLinkRef = useRef<string>('');
+
   const [detail, setDetail] = useState<RegisteredMerchantDetail | null>(null);
   const [detailTab, setDetailTab] = useState<'overview' | 'products' | 'posts' | 'reviews' | 'reports'>('overview');
   const [previewImg, setPreviewImg] = useState<string | null>(null);
   const [mediaModal, setMediaModal] = useState<MerchantMediaModalTarget | null>(null);
+  const [highlightCommentId, setHighlightCommentId] = useState<string | null>(null);
+  const [highlightReviewId, setHighlightReviewId] = useState<string | null>(null);
+  const [deepLinkNotice, setDeepLinkNotice] = useState<string | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [reasonDetail, setReasonDetail] = useState('');
   const [reasonError, setReasonError] = useState<string | null>(null);
@@ -94,10 +107,81 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
     loadMerchants();
   }, [loadMerchants]);
 
+  useEffect(() => {
+    if (!qpBusinessId) return;
+    const key = `${qpBusinessId}|${qpTab || ''}|${qpPostId || ''}|${qpProductId || ''}|${qpReviewId || ''}|${qpCommentId || ''}`;
+    if (lastDeepLinkRef.current === key) return;
+    lastDeepLinkRef.current = key;
+
+    let active = true;
+    const validTabs = ['overview', 'products', 'posts', 'reviews', 'reports'] as const;
+    const nextTab = qpTab && validTabs.includes(qpTab) ? qpTab : 'overview';
+
+    setLoadingDetail(true);
+    setDeepLinkNotice(null);
+    setHighlightCommentId(qpCommentId || null);
+    setHighlightReviewId(qpReviewId || null);
+    setMediaModal(null);
+    setReasonDetail('');
+    setReasonError(null);
+
+    merchantsApi
+      .detail(qpBusinessId)
+      .then((d) => {
+        if (!active) return;
+        setDetail(d);
+        setDetailTab(nextTab);
+
+        if (qpPostId) {
+          const foundPost = (d.posts || []).find((p) => p.post_id === qpPostId);
+          if (foundPost) {
+            setDetailTab('posts');
+            setMediaModal({ type: 'post', item: foundPost });
+          } else {
+            setDetailTab('posts');
+            setDeepLinkNotice('The reported post was not found (it may have been deleted).');
+          }
+        } else if (qpProductId) {
+          const foundProduct = (d.products || []).find((p) => p.product_id === qpProductId);
+          if (foundProduct) {
+            setDetailTab('products');
+            setMediaModal({ type: 'product', item: foundProduct });
+          } else {
+            setDetailTab('products');
+            setDeepLinkNotice('The reported product was not found (it may have been deleted).');
+          }
+        } else if (qpReviewId) {
+          setDetailTab('reviews');
+          const foundReview = (d.reviews || []).find((r) => r.review_id === qpReviewId);
+          if (foundReview) {
+            setTimeout(() => {
+              const el = document.getElementById(`merchant-review-${qpReviewId}`);
+              el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
+          } else {
+            setDeepLinkNotice('The reported review was not found (it may have been deleted).');
+          }
+        }
+      })
+      .catch((err: any) => {
+        if (active) alert(err?.message || 'Failed to load reported merchant details');
+      })
+      .finally(() => {
+        if (active) setLoadingDetail(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [qpBusinessId, qpTab, qpPostId, qpProductId, qpReviewId, qpCommentId]);
+
   const handleOpenDetail = async (businessId: string) => {
     setLoadingDetail(true);
     setDetailTab('overview');
     setMediaModal(null);
+    setHighlightCommentId(null);
+    setHighlightReviewId(null);
+    setDeepLinkNotice(null);
     setReasonDetail('');
     setReasonError(null);
     try {
@@ -558,10 +642,16 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
                   {detailTab === 'products' && (
                     <div className="h-full space-y-3">
+                      {deepLinkNotice && (
+                        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 font-medium">
+                          {deepLinkNotice}
+                        </div>
+                      )}
                       {mediaModal?.type === 'product' ? (
                         <MerchantMediaDetailModal
                           merchant={detail}
                           target={mediaModal}
+                          highlightCommentId={highlightCommentId}
                           onClose={() => setMediaModal(null)}
                         />
                       ) : !detail.products || detail.products.length === 0 ? (
@@ -639,10 +729,16 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
                   {detailTab === 'posts' && (
                     <div className="h-full space-y-3">
+                      {deepLinkNotice && (
+                        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 font-medium">
+                          {deepLinkNotice}
+                        </div>
+                      )}
                       {mediaModal?.type === 'post' ? (
                         <MerchantMediaDetailModal
                           merchant={detail}
                           target={mediaModal}
+                          highlightCommentId={highlightCommentId}
                           onClose={() => setMediaModal(null)}
                         />
                       ) : !detail.posts || detail.posts.length === 0 ? (
@@ -720,15 +816,27 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
 
                   {detailTab === 'reviews' && (
                     <div className="h-full space-y-3">
+                      {deepLinkNotice && (
+                        <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-800 font-medium">
+                          {deepLinkNotice}
+                        </div>
+                      )}
                       {!detail.reviews || detail.reviews.length === 0 ? (
                         <div className="h-full min-h-[260px] bg-white border border-dashed border-gray-200 rounded-xl p-10 flex items-center justify-center text-xs text-gray-400">
                           No reviews yet for this merchant or its products.
                         </div>
                       ) : (
-                        detail.reviews.map((rv) => (
+                        detail.reviews.map((rv) => {
+                          const isHighlighted = Boolean(highlightReviewId && rv.review_id === highlightReviewId);
+                          return (
                           <div
                             key={rv.review_id}
-                            className="bg-white border border-gray-200/80 rounded-xl p-4 space-y-2 text-xs shadow-2xs"
+                            id={`merchant-review-${rv.review_id}`}
+                            className={`rounded-xl p-4 space-y-2 text-xs shadow-2xs border ${
+                              isHighlighted
+                                ? 'bg-amber-50/70 border-amber-300 ring-1 ring-amber-200'
+                                : 'bg-white border-gray-200/80'
+                            }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2 min-w-0">
@@ -739,6 +847,11 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                                     ? `Product: ${rv.product_name || rv.product_id}`
                                     : 'Store Review'}
                                 </span>
+                                {isHighlighted && (
+                                  <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">
+                                    Reported
+                                  </span>
+                                )}
                               </div>
                               <span className="text-[11px] text-gray-400 shrink-0">{formatDate(rv.created_at)}</span>
                             </div>
@@ -764,7 +877,8 @@ export function MerchantsManager({ readOnly = false }: MerchantsManagerProps) {
                               </div>
                             )}
                           </div>
-                        ))
+                          );
+                        })
                       )}
                     </div>
                   )}
