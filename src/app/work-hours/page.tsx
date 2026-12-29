@@ -8,7 +8,6 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock,
-  Coffee,
   LayoutGrid,
   Settings,
   ShieldAlert,
@@ -123,14 +122,11 @@ function WorkHoursPageContent() {
 
   const {
     status,
-    busy,
     liveWorkSeconds,
     liveBreakSeconds,
     liveOverBreakSeconds,
     liveRemainingBreakSeconds,
     refreshStatus,
-    handleStartBreak,
-    handleEndBreak,
   } = useWorkHours();
 
   const validTabs: TabKey[] = ['my', 'history', 'approvals', 'recap', 'policies'];
@@ -441,32 +437,6 @@ function WorkHoursPageContent() {
               Track login–logout sessions, split breaks, schedule proposals, overtime reviews, and team recaps.
             </p>
           </div>
-
-          {status && (
-            <div className="flex items-center gap-2">
-              {status.activeBreak ? (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={handleEndBreak}
-                  className="h-9 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <Coffee className="w-4 h-4" />
-                  <span>End Break</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busy || !status.canStartBreak || liveRemainingBreakSeconds <= 0}
-                  onClick={handleStartBreak}
-                  className="h-9 px-4 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:cursor-not-allowed text-amber-900 text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <Coffee className="w-4 h-4" />
-                  <span>Break</span>
-                </button>
-              )}
-            </div>
-          )}
         </div>
 
         {feedback && (
