@@ -280,8 +280,8 @@ export default function ReportTicketComponent() {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-4xl max-h-[90vh] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
             >
-              <div className="px-5 py-4 border-b border-gray-200 flex justify-between items-center gap-3 shrink-0 bg-white">
-                <div className="flex items-center space-x-3 min-w-0">
+              <div className="px-6 py-4 border-b border-gray-200/80 flex justify-between items-center gap-3 shrink-0 bg-white">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <img 
                     src={activeTicket.avatar || '/assets/avatars/starter-photo-profile.jpg'} 
                     alt={activeTicket.name} 
@@ -289,11 +289,21 @@ export default function ReportTicketComponent() {
                     className="w-11 h-11 rounded-full object-cover ring-2 ring-gray-100 shrink-0" 
                   />
                   <div className="min-w-0">
-                    <div className="flex items-center space-x-2">
-                      <span className="font-bold text-gray-900 text-base truncate">{activeTicket.name}</span>
-                      <span className="text-xs text-gray-500">({activeTicket.role})</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-gray-900 text-[15px] truncate">{activeTicket.name}</span>
+                      {activeTicket.role && (
+                        <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-medium">
+                          {String(activeTicket.role).replace(/^\(|\)$/g, '')}
+                        </span>
+                      )}
                     </div>
-                    <p className="text-xs text-gray-500 mt-0.5 truncate">{activeTicket.category} &bull; {activeTicket.ticketId}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11px] text-gray-500">
+                      <span className="font-mono text-[10.5px] text-gray-600 bg-gray-100/90 px-2 py-0.5 rounded">
+                        {activeTicket.ticketId}
+                      </span>
+                      <span className="text-gray-300">&bull;</span>
+                      <span className="truncate">{activeTicket.category}</span>
+                    </div>
                   </div>
                 </div>
                 <button
@@ -307,12 +317,24 @@ export default function ReportTicketComponent() {
               </div>
 
               <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-                <div className="lg:col-span-7 p-5 overflow-y-auto space-y-4 bg-[#F9FAFB] border-b lg:border-b-0 lg:border-r border-gray-200">
-                  <div className="bg-white border border-gray-200 p-4 rounded-xl shadow-2xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-1.5">
-                      Reporter Description
-                    </span>
-                    <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">{activeTicket.message}</p>
+                <div className="lg:col-span-7 p-5 overflow-y-auto space-y-4 bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-gray-200/80">
+                  <div className="bg-white border border-gray-200/90 rounded-xl shadow-2xs overflow-hidden">
+                    <div className="px-4 py-2.5 bg-gray-50/75 border-b border-gray-100 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        Report Details
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-[11px] font-medium text-gray-700">
+                        {activeTicket.category}
+                      </span>
+                    </div>
+                    <div className="p-4">
+                      <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide block mb-1.5">
+                        Reporter Description
+                      </span>
+                      <p className="text-[13px] text-gray-800 whitespace-pre-wrap leading-relaxed bg-gray-50/75 border border-gray-100 rounded-lg px-3.5 py-2.5">
+                        {activeTicket.message}
+                      </p>
+                    </div>
                   </div>
                   {!String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '').startsWith('TCK-') && (
                     <ReportTargetContextCard
@@ -325,19 +347,24 @@ export default function ReportTicketComponent() {
 
                 <div className="lg:col-span-5 flex flex-col min-h-0 bg-white">
                   <div className="flex-1 p-5 overflow-y-auto space-y-4">
-                    <CaseAssignmentBar
-                      caseType={(activeTicket as any).caseType || (String(activeTicket.ticketId).includes('TCK') ? 'SUPPORT_TICKET' : 'REPORT')}
-                      caseId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
-                      assignment={(activeTicket as any).assignment}
-                      pendingTransfer={(activeTicket as any).pending_transfer}
-                      isTakenOverReadOnly={(activeTicket as any).is_taken_over_readonly}
-                      takenOverBadge={(activeTicket as any).taken_over_badge}
-                      canClaim={(activeTicket as any).can_claim}
-                      canTransfer={(activeTicket as any).can_transfer}
-                      canTakeOver={(activeTicket as any).can_take_over}
-                      isSolved={activeTicket.status === 'Solved'}
-                      onUpdated={() => window.location.reload()}
-                    />
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-2">
+                        Case Assignment
+                      </span>
+                      <CaseAssignmentBar
+                        caseType={(activeTicket as any).caseType || (String(activeTicket.ticketId).includes('TCK') ? 'SUPPORT_TICKET' : 'REPORT')}
+                        caseId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
+                        assignment={(activeTicket as any).assignment}
+                        pendingTransfer={(activeTicket as any).pending_transfer}
+                        isTakenOverReadOnly={(activeTicket as any).is_taken_over_readonly}
+                        takenOverBadge={(activeTicket as any).taken_over_badge}
+                        canClaim={(activeTicket as any).can_claim}
+                        canTransfer={(activeTicket as any).can_transfer}
+                        canTakeOver={(activeTicket as any).can_take_over}
+                        isSolved={activeTicket.status === 'Solved'}
+                        onUpdated={() => window.location.reload()}
+                      />
+                    </div>
                   </div>
 
                   {(activeTicket as any).can_reply !== false && (() => {
