@@ -216,6 +216,59 @@ function WorkHoursPageContent() {
   const [recapPage, setRecapPage] = useState(1);
   const [recapLimit, setRecapLimit] = useState(10);
 
+  // Staff Work History Modal (from clicking a row in Team Recap)
+  const [staffHistoryTarget, setStaffHistoryTarget] = useState<{
+    id: string;
+    name: string;
+    role: string;
+    jobTitle?: string | null;
+  } | null>(null);
+  const [staffHistoryData, setStaffHistoryData] = useState<{
+    schedules: WorkScheduleItem[];
+    sessions: any[];
+    approvals: WorkApprovalItem[];
+  }>({ schedules: [], sessions: [], approvals: [] });
+  const [staffHistoryLoading, setStaffHistoryLoading] = useState(false);
+  const [staffHistoryError, setStaffHistoryError] = useState('');
+  const [staffSessionFromDate, setStaffSessionFromDate] = useState('');
+  const [staffSessionToDate, setStaffSessionToDate] = useState('');
+  const [staffSessionPage, setStaffSessionPage] = useState(1);
+  const [staffSessionLimit, setStaffSessionLimit] = useState(10);
+  const [staffSelectedDay, setStaffSelectedDay] = useState<string | null>(null);
+  const [staffDayDetailPage, setStaffDayDetailPage] = useState(1);
+  const [staffDayDetailLimit, setStaffDayDetailLimit] = useState(10);
+  const [staffReqTypeFilter, setStaffReqTypeFilter] = useState<'ALL' | 'EARLY_LOGOUT' | 'OVERTIME'>('ALL');
+  const [staffReqStatusFilter, setStaffReqStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
+  const [staffReqPage, setStaffReqPage] = useState(1);
+  const [staffReqLimit, setStaffReqLimit] = useState(10);
+
+  const openStaffHistoryModal = async (staff: { id: string; name: string; role: string; jobTitle?: string | null }) => {
+    setStaffHistoryTarget(staff);
+    setStaffHistoryLoading(true);
+    setStaffHistoryError('');
+    setStaffSelectedDay(null);
+    setStaffSessionFromDate('');
+    setStaffSessionToDate('');
+    setStaffSessionPage(1);
+    setStaffDayDetailPage(1);
+    setStaffReqTypeFilter('ALL');
+    setStaffReqStatusFilter('ALL');
+    setStaffReqPage(1);
+    try {
+      const data = await workHoursService.getStaffHistory(staff.id, { limit: 150 });
+      setStaffHistoryData({
+        schedules: data.schedules || [],
+        sessions: data.sessions || [],
+        approvals: data.approvals || [],
+      });
+    } catch (e: any) {
+      setStaffHistoryError(e?.message || 'Failed to load staff work history.');
+      setStaffHistoryData({ schedules: [], sessions: [], approvals: [] });
+    } finally {
+      setStaffHistoryLoading(false);
+    }
+  };
+
   const [policies, setPolicies] = useState<WorkHourPolicy[]>([]);
 
   const isCLevel = Boolean(status?.isCLevel);
@@ -1835,18 +1888,22 @@ function WorkHoursPageContent() {
 
           return (
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-100 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-bold text-gray-900">
-                  {isCeo ? 'Company-Wide Work Hours Recap (CEO)' : 'Team & Personal Work Hours Recap'}
-                </h3>
-                <p className="text-[11px] text-gray-500">
-                  {isCeo
-                    ? 'Monitor total work hours, over-breaks, forgot-logout incidents, and overtime across all divisions and C-Level.'
-                    : 'Monitor total work hours for staff under your authority along with your personal recap.'}
-                </p>
+            <div className="px-5 py-4 border-b border-gray-100 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900">
+                    {isCeo ? 'Company-Wide Work Hours Recap (CEO)' : 'Team & Personal Work Hours Recap'}
+                  </h3>
+                  <p className="text-[11px] text-gray-500">
+                    {isCeo
+                      ? 'Monitor total work hours, over-breaks, forgot-logout incidents, and overtime across all divisions and C-Level.'
+                      : 'Monitor total work hours for staff under your authority along with your personal recap.'}
+                  </p>
+                </div>
+                <span className="text-[11px] text-gray-400">Click any staff row to view full work history</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 text-xs">
                 <input
                   type="text"
                   value={recapSearch}
@@ -1855,17 +1912,17 @@ function WorkHoursPageContent() {
                     setRecapPage(1);
                   }}
                   placeholder="Search staff name..."
-                  className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-800 w-40 focus:outline-none focus:border-[#00A896]"
+                  className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white text-xs text-gray-800 flex-1 min-w-[160px] focus:outline-none focus:border-[#00A896]"
                 />
                 <CustomSelect
                   size="xs"
-                  align="right"
+                  align="left"
                   value={recapRoleFilter}
                   onChange={(val) => {
                     setRecapRoleFilter(val);
                     setRecapPage(1);
                   }}
-                  className="w-40"
+                  className="w-40 shrink-0"
                   options={[
                     { value: 'ALL', label: 'All Roles' },
                     ...roleOptions.map((roleLabel) => ({ value: roleLabel, label: roleLabel })),
@@ -1873,13 +1930,13 @@ function WorkHoursPageContent() {
                 />
                 <CustomSelect
                   size="xs"
-                  align="right"
+                  align="left"
                   value={recapStatusFilter}
                   onChange={(val) => {
                     setRecapStatusFilter(val as any);
                     setRecapPage(1);
                   }}
-                  className="w-32"
+                  className="w-32 shrink-0"
                   options={[
                     { value: 'ALL', label: 'All Statuses' },
                     { value: 'WORKING', label: 'Working' },
@@ -1887,35 +1944,37 @@ function WorkHoursPageContent() {
                     { value: 'OFFLINE', label: 'Offline' },
                   ]}
                 />
-                <CustomDatePicker
-                  size="xs"
-                  value={recapStart}
-                  onChange={(val) => {
-                    setRecapStart(val);
-                    setRecapPage(1);
-                  }}
-                  className="w-32"
-                  ariaLabel="Recap Start Date"
-                />
-                <span className="text-gray-400">–</span>
-                <CustomDatePicker
-                  size="xs"
-                  align="right"
-                  value={recapEnd}
-                  onChange={(val) => {
-                    setRecapEnd(val);
-                    setRecapPage(1);
-                  }}
-                  className="w-32"
-                  ariaLabel="Recap End Date"
-                />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <CustomDatePicker
+                    size="xs"
+                    value={recapStart}
+                    onChange={(val) => {
+                      setRecapStart(val);
+                      setRecapPage(1);
+                    }}
+                    className="w-32"
+                    ariaLabel="Recap Start Date"
+                  />
+                  <span className="text-gray-400">&ndash;</span>
+                  <CustomDatePicker
+                    size="xs"
+                    align="right"
+                    value={recapEnd}
+                    onChange={(val) => {
+                      setRecapEnd(val);
+                      setRecapPage(1);
+                    }}
+                    className="w-32"
+                    ariaLabel="Recap End Date"
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => {
                     setRecapPage(1);
                     loadRecap();
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#00A896] text-white font-bold cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white font-bold cursor-pointer shrink-0 transition-colors"
                 >
                   Filter
                 </button>
@@ -1933,20 +1992,26 @@ function WorkHoursPageContent() {
                     <th className="px-4 py-2.5">Overtime</th>
                     <th className="px-4 py-2.5">Excess Hours</th>
                     <th className="px-4 py-2.5">Forgot Logout</th>
+                    <th className="px-4 py-2.5 text-right">History</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {pagedRecapRows.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                      <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
                         No team recap records matching the selected filter.
                       </td>
                     </tr>
                   ) : (
                     pagedRecapRows.map((r) => (
-                    <tr key={r.user.id}>
+                    <tr
+                      key={r.user.id}
+                      onClick={() => openStaffHistoryModal(r.user)}
+                      className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
+                      title={`View work history for ${r.user.name}`}
+                    >
                       <td className="px-4 py-3">
-                        <div className="font-bold text-gray-900">{r.user.name}</div>
+                        <div className="font-bold text-gray-900 group-hover:text-[#007A74] transition-colors">{r.user.name}</div>
                         <div className="text-[11px] text-gray-500">
                           {formatRoleDisplay(r.user.role, r.user.jobTitle)}
                         </div>
@@ -1981,6 +2046,12 @@ function WorkHoursPageContent() {
                         ) : (
                           '0'
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007A74] group-hover:underline">
+                          <span>View</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#007A74] transition-colors" />
+                        </span>
                       </td>
                     </tr>
                     ))
@@ -2092,6 +2163,475 @@ function WorkHoursPageContent() {
             </div>
           </div>
         )}
+
+        {/* STAFF WORK HISTORY MODAL (from Team Recap row click) */}
+        {staffHistoryTarget && (() => {
+          type StaffDayGroup = {
+            workDate: string;
+            sessions: any[];
+            firstLoginAt: string;
+            lastLogoutAt: string | null;
+            hasActive: boolean;
+            hasForgotLogout: boolean;
+            totalNetWorkSeconds: number;
+            totalBreakSeconds: number;
+            totalOverBreakSeconds: number;
+          };
+
+          const dayMap = new Map<string, StaffDayGroup>();
+          for (const s of staffHistoryData.sessions) {
+            const key = String(s.workDate || '');
+            const existing = dayMap.get(key);
+            if (!existing) {
+              dayMap.set(key, {
+                workDate: key,
+                sessions: [s],
+                firstLoginAt: s.loginAt,
+                lastLogoutAt: s.logoutAt || null,
+                hasActive: s.status === 'ACTIVE' || !s.logoutAt,
+                hasForgotLogout: Boolean(s.forgotLogout),
+                totalNetWorkSeconds: Number(s.netWorkSeconds || 0),
+                totalBreakSeconds: Number(s.totalBreakSeconds || 0),
+                totalOverBreakSeconds: Number(s.overBreakSeconds || 0),
+              });
+            } else {
+              existing.sessions.push(s);
+              if (new Date(s.loginAt).getTime() < new Date(existing.firstLoginAt).getTime()) {
+                existing.firstLoginAt = s.loginAt;
+              }
+              if (s.status === 'ACTIVE' || !s.logoutAt) {
+                existing.hasActive = true;
+                existing.lastLogoutAt = null;
+              } else if (!existing.hasActive && s.logoutAt) {
+                if (
+                  !existing.lastLogoutAt ||
+                  new Date(s.logoutAt).getTime() > new Date(existing.lastLogoutAt).getTime()
+                ) {
+                  existing.lastLogoutAt = s.logoutAt;
+                }
+              }
+              if (s.forgotLogout) existing.hasForgotLogout = true;
+              existing.totalNetWorkSeconds += Number(s.netWorkSeconds || 0);
+              existing.totalBreakSeconds += Number(s.totalBreakSeconds || 0);
+              existing.totalOverBreakSeconds += Number(s.overBreakSeconds || 0);
+            }
+          }
+
+          const dailyGroups = Array.from(dayMap.values());
+          const filteredDaily = dailyGroups.filter((d) => {
+            if (staffSessionFromDate && d.workDate < staffSessionFromDate) return false;
+            if (staffSessionToDate && d.workDate > staffSessionToDate) return false;
+            return true;
+          });
+          const totalDays = filteredDaily.length;
+          const totalDayPages = Math.max(1, Math.ceil(totalDays / staffSessionLimit));
+          const safeDayPage = Math.min(staffSessionPage, totalDayPages);
+          const pagedDays = filteredDaily.slice((safeDayPage - 1) * staffSessionLimit, safeDayPage * staffSessionLimit);
+
+          const selectedDayGroup = staffSelectedDay ? dayMap.get(staffSelectedDay) || null : null;
+          const totalDayDetailSessions = selectedDayGroup ? selectedDayGroup.sessions.length : 0;
+          const totalDayDetailPages = Math.max(1, Math.ceil(totalDayDetailSessions / staffDayDetailLimit));
+          const safeDayDetailPage = Math.min(staffDayDetailPage, totalDayDetailPages);
+          const pagedDayDetailSessions = selectedDayGroup
+            ? selectedDayGroup.sessions.slice(
+                (safeDayDetailPage - 1) * staffDayDetailLimit,
+                safeDayDetailPage * staffDayDetailLimit
+              )
+            : [];
+
+          const filteredReqs = staffHistoryData.approvals.filter((a) => {
+            if (staffReqTypeFilter === 'EARLY_LOGOUT' && a.type !== 'EARLY_LOGOUT') return false;
+            if (staffReqTypeFilter === 'OVERTIME' && a.type === 'EARLY_LOGOUT') return false;
+            if (staffReqStatusFilter !== 'ALL' && a.status !== staffReqStatusFilter) return false;
+            return true;
+          });
+          const totalReqs = filteredReqs.length;
+          const totalReqPages = Math.max(1, Math.ceil(totalReqs / staffReqLimit));
+          const safeReqPage = Math.min(staffReqPage, totalReqPages);
+          const pagedReqs = filteredReqs.slice((safeReqPage - 1) * staffReqLimit, safeReqPage * staffReqLimit);
+
+          return (
+            <div
+              onClick={() => setStaffHistoryTarget(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4 sm:p-6"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-5xl max-h-[90vh] bg-white border border-gray-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+              >
+                <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 bg-white">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-bold text-gray-900">{staffHistoryTarget.name}</h3>
+                      <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-[#007A74] text-[11px] font-semibold">
+                        {formatRoleDisplay(staffHistoryTarget.role, staffHistoryTarget.jobTitle)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Work sessions, login/logout activity, and overtime/early-logout requests.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStaffHistoryTarget(null)}
+                    className="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
+                    aria-label="Close staff history modal"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-[#F8FAFB] custom-scrollbar">
+                  {staffHistoryLoading ? (
+                    <div className="bg-white border border-gray-200 rounded-xl p-10 text-center text-xs text-gray-400">
+                      Loading staff work history...
+                    </div>
+                  ) : staffHistoryError ? (
+                    <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs text-rose-700">
+                      {staffHistoryError}
+                    </div>
+                  ) : (
+                    <>
+                      {/* Work Sessions Card */}
+                      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                        {selectedDayGroup ? (
+                          <>
+                            <div className="px-5 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex flex-wrap items-center gap-2.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setStaffSelectedDay(null)}
+                                  className="px-2.5 py-1 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-700 cursor-pointer"
+                                >
+                                  &larr; Back to Daily Summary
+                                </button>
+                                <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-gray-100 text-gray-800">
+                                  {selectedDayGroup.workDate}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  Total Work: <strong className="text-gray-800">{formatHoursMin(selectedDayGroup.totalNetWorkSeconds)}</strong>
+                                </span>
+                              </div>
+                              <span className="text-[11px] font-semibold text-gray-500">
+                                {totalDayDetailSessions} {totalDayDetailSessions === 1 ? 'session' : 'sessions'}
+                              </span>
+                            </div>
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left text-xs">
+                                <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
+                                  <tr>
+                                    <th className="px-5 py-3">Date</th>
+                                    <th className="px-5 py-3">Login</th>
+                                    <th className="px-5 py-3">Logout</th>
+                                    <th className="px-5 py-3">Work Duration</th>
+                                    <th className="px-5 py-3">Break</th>
+                                    <th className="px-5 py-3">Status</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                  {pagedDayDetailSessions.map((s) => (
+                                    <tr key={s.id} className="hover:bg-gray-50/70">
+                                      <td className="px-5 py-3 font-mono font-semibold text-gray-800">{s.workDate}</td>
+                                      <td className="px-5 py-3 text-gray-700 tabular-nums">
+                                        {new Date(s.loginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                                      </td>
+                                      <td className="px-5 py-3 text-gray-700 tabular-nums">
+                                        {s.logoutAt
+                                          ? new Date(s.logoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                                          : 'Active'}
+                                      </td>
+                                      <td className="px-5 py-3 font-semibold text-gray-900 tabular-nums">{formatHoursMin(s.netWorkSeconds)}</td>
+                                      <td className="px-5 py-3 text-gray-700 tabular-nums">
+                                        {formatHoursMin(s.totalBreakSeconds)}
+                                        {s.overBreakSeconds > 0 && (
+                                          <span className="ml-1.5 text-rose-600 font-bold">
+                                            (+{Math.ceil(s.overBreakSeconds / 60)}m over)
+                                          </span>
+                                        )}
+                                      </td>
+                                      <td className="px-5 py-3">
+                                        <span
+                                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                            s.forgotLogout
+                                              ? 'bg-rose-100 text-rose-700'
+                                              : s.status === 'ACTIVE'
+                                                ? 'bg-emerald-100 text-emerald-700'
+                                                : 'bg-gray-100 text-gray-700'
+                                          }`}
+                                        >
+                                          {s.forgotLogout ? 'Forgot Logout (Auto 00:00)' : s.status}
+                                        </span>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                            {totalDayDetailSessions > 0 && (
+                              <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                                <AdminPagination
+                                  page={safeDayDetailPage}
+                                  limit={staffDayDetailLimit}
+                                  total={totalDayDetailSessions}
+                                  totalPages={totalDayDetailPages}
+                                  itemCount={pagedDayDetailSessions.length}
+                                  onPageChange={setStaffDayDetailPage}
+                                  onLimitChange={(val) => {
+                                    setStaffDayDetailLimit(val);
+                                    setStaffDayDetailPage(1);
+                                  }}
+                                  limitOptions={[5, 10, 20]}
+                                />
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <div className="px-5 py-3.5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <div>
+                                <span className="font-bold text-sm text-gray-900 block">Work Sessions</span>
+                                <span className="text-[11px] text-gray-400">Click any day row to view login &amp; logout details</span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] font-medium text-gray-500">From</span>
+                                <CustomDatePicker
+                                  size="xs"
+                                  value={staffSessionFromDate}
+                                  onChange={(val) => {
+                                    setStaffSessionFromDate(val);
+                                    setStaffSessionPage(1);
+                                  }}
+                                  ariaLabel="Staff Session From Date"
+                                  className="w-32"
+                                />
+                                <span className="text-[11px] font-medium text-gray-500">To</span>
+                                <CustomDatePicker
+                                  size="xs"
+                                  align="right"
+                                  value={staffSessionToDate}
+                                  onChange={(val) => {
+                                    setStaffSessionToDate(val);
+                                    setStaffSessionPage(1);
+                                  }}
+                                  ariaLabel="Staff Session To Date"
+                                  className="w-32"
+                                />
+                                {(staffSessionFromDate || staffSessionToDate) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setStaffSessionFromDate('');
+                                      setStaffSessionToDate('');
+                                      setStaffSessionPage(1);
+                                    }}
+                                    className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-[11px] font-semibold text-gray-600 cursor-pointer"
+                                  >
+                                    Reset
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left text-xs">
+                                <thead className="bg-gray-50 text-gray-500 uppercase text-[10px]">
+                                  <tr>
+                                    <th className="px-4 py-2.5">Date</th>
+                                    <th className="px-4 py-2.5">First Login</th>
+                                    <th className="px-4 py-2.5">Last Logout</th>
+                                    <th className="px-4 py-2.5">Total Work</th>
+                                    <th className="px-4 py-2.5">Total Break</th>
+                                    <th className="px-4 py-2.5">Status</th>
+                                    <th className="px-4 py-2.5 text-right">Sessions</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-gray-100">
+                                  {pagedDays.length === 0 ? (
+                                    <tr>
+                                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
+                                        {dailyGroups.length === 0
+                                          ? 'No work sessions recorded for this staff.'
+                                          : 'No work sessions match the selected date range.'}
+                                      </td>
+                                    </tr>
+                                  ) : (
+                                    pagedDays.map((day) => (
+                                      <tr
+                                        key={day.workDate}
+                                        onClick={() => {
+                                          setStaffSelectedDay(day.workDate);
+                                          setStaffDayDetailPage(1);
+                                        }}
+                                        className="hover:bg-teal-50/40 transition-colors cursor-pointer group"
+                                      >
+                                        <td className="px-4 py-3 font-mono font-semibold text-gray-900">{day.workDate}</td>
+                                        <td className="px-4 py-3 text-gray-700">
+                                          {new Date(day.firstLoginAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                                        </td>
+                                        <td className="px-4 py-3 text-gray-700">
+                                          {day.hasActive || !day.lastLogoutAt
+                                            ? 'Active'
+                                            : new Date(day.lastLogoutAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                                        </td>
+                                        <td className="px-4 py-3 font-semibold text-gray-900">{formatHoursMin(day.totalNetWorkSeconds)}</td>
+                                        <td className="px-4 py-3 text-gray-700">
+                                          {formatHoursMin(day.totalBreakSeconds)}
+                                          {day.totalOverBreakSeconds > 0 && (
+                                            <span className="ml-1.5 text-rose-600 font-bold">
+                                              (+{Math.ceil(day.totalOverBreakSeconds / 60)}m over)
+                                            </span>
+                                          )}
+                                        </td>
+                                        <td className="px-4 py-3">
+                                          <span
+                                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                              day.hasActive
+                                                ? 'bg-emerald-100 text-emerald-700'
+                                                : day.hasForgotLogout
+                                                  ? 'bg-rose-100 text-rose-700'
+                                                  : 'bg-gray-100 text-gray-700'
+                                            }`}
+                                          >
+                                            {day.hasActive
+                                              ? 'ACTIVE'
+                                              : day.hasForgotLogout
+                                                ? 'Forgot Logout (Auto 00:00)'
+                                                : 'COMPLETED'}
+                                          </span>
+                                        </td>
+                                        <td className="px-4 py-3 text-right">
+                                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#007A74] group-hover:underline">
+                                            <span>
+                                              {day.sessions.length} {day.sessions.length === 1 ? 'session' : 'sessions'}
+                                            </span>
+                                            <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#007A74]" />
+                                          </span>
+                                        </td>
+                                      </tr>
+                                    ))
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                            {totalDays > 0 && (
+                              <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                                <AdminPagination
+                                  page={safeDayPage}
+                                  limit={staffSessionLimit}
+                                  total={totalDays}
+                                  totalPages={totalDayPages}
+                                  itemCount={pagedDays.length}
+                                  onPageChange={setStaffSessionPage}
+                                  onLimitChange={(val) => {
+                                    setStaffSessionLimit(val);
+                                    setStaffSessionPage(1);
+                                  }}
+                                  limitOptions={[10, 20, 30]}
+                                />
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      {/* Overtime & Requests Card */}
+                      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                        <div className="px-5 py-3.5 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                          <span className="font-bold text-sm text-gray-900">Overtime &amp; Requests</span>
+                          <div className="flex flex-wrap items-center gap-2 text-xs">
+                            <CustomSelect
+                              size="xs"
+                              value={staffReqTypeFilter}
+                              onChange={(val) => {
+                                setStaffReqTypeFilter(val as any);
+                                setStaffReqPage(1);
+                              }}
+                              className="w-40"
+                              options={[
+                                { value: 'ALL', label: 'All Types' },
+                                { value: 'EARLY_LOGOUT', label: 'Early Logout' },
+                                { value: 'OVERTIME', label: 'Overtime / Excess' },
+                              ]}
+                            />
+                            <CustomSelect
+                              size="xs"
+                              align="right"
+                              value={staffReqStatusFilter}
+                              onChange={(val) => {
+                                setStaffReqStatusFilter(val as any);
+                                setStaffReqPage(1);
+                              }}
+                              className="w-36"
+                              options={[
+                                { value: 'ALL', label: 'All Statuses' },
+                                { value: 'PENDING', label: 'Pending' },
+                                { value: 'APPROVED', label: 'Approved' },
+                                { value: 'REJECTED', label: 'Rejected' },
+                              ]}
+                            />
+                          </div>
+                        </div>
+                        <div className="p-4 space-y-2 text-xs">
+                          {pagedReqs.length === 0 ? (
+                            <p className="text-gray-400 text-center py-4">
+                              {staffHistoryData.approvals.length === 0
+                                ? 'No overtime or early logout requests recorded.'
+                                : 'No requests match the selected filters.'}
+                            </p>
+                          ) : (
+                            pagedReqs.map((a) => (
+                              <div key={a.id} className="border border-gray-200 rounded-lg p-3 flex flex-wrap justify-between gap-2">
+                                <div>
+                                  <span className="font-bold text-gray-900">
+                                    {a.type === 'EARLY_LOGOUT' ? 'Early Logout Request' : `Excess Work Hours (${a.excessMinutes} min)`}
+                                  </span>
+                                  <span className="ml-2 text-gray-400 font-mono">{a.workDate}</span>
+                                  {a.reason && <p className="text-gray-600 mt-0.5">Reason: {a.reason}</p>}
+                                  {a.reviewNotes && <p className="text-teal-700 mt-0.5">Manager Note: {a.reviewNotes}</p>}
+                                </div>
+                                <span
+                                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold self-start ${
+                                    a.status === 'APPROVED'
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : a.status === 'REJECTED'
+                                        ? 'bg-rose-100 text-rose-700'
+                                        : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  {a.classification === 'OVERTIME'
+                                    ? 'Overtime (Approved)'
+                                    : a.classification === 'EXCESS_WORK_HOURS'
+                                      ? 'Excess Work Hours'
+                                      : a.status}
+                                </span>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                        {totalReqs > 0 && (
+                          <div className="px-4 py-3 bg-gray-50/70 border-t border-gray-100">
+                            <AdminPagination
+                              page={safeReqPage}
+                              limit={staffReqLimit}
+                              total={totalReqs}
+                              totalPages={totalReqPages}
+                              itemCount={pagedReqs.length}
+                              onPageChange={setStaffReqPage}
+                              onLimitChange={(val) => {
+                                setStaffReqLimit(val);
+                                setStaffReqPage(1);
+                              }}
+                              limitOptions={[10, 20, 30]}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
           </div>
         </div>
       </div>

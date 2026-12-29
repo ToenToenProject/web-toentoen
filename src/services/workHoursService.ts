@@ -188,6 +188,19 @@ export const workHoursService = {
     if (endDate) qs.set('endDate', endDate);
     return request<{ startDate: string; endDate: string; rows: any[] }>(`/work-hours/recap?${qs.toString()}`);
   },
+  getStaffHistory: (userId: string, params?: { limit?: number; startDate?: string; endDate?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.limit) qs.set('limit', String(params.limit));
+    if (params?.startDate) qs.set('startDate', params.startDate);
+    if (params?.endDate) qs.set('endDate', params.endDate);
+    const query = qs.toString();
+    return request<{
+      user: { id: string; workerId: string; name: string; role: string; jobTitle?: string | null };
+      schedules: WorkScheduleItem[];
+      sessions: any[];
+      approvals: WorkApprovalItem[];
+    }>(`/work-hours/recap/${encodeURIComponent(userId)}/history${query ? `?${query}` : ''}`);
+  },
   getPolicies: () => request<WorkHourPolicy[]>('/work-hours/policies'),
   updatePolicy: (roleKey: string, payload: Partial<WorkHourPolicy>) =>
     request<WorkHourPolicy>(`/work-hours/policies/${encodeURIComponent(roleKey)}`, {
