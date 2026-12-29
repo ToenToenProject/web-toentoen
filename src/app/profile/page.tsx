@@ -28,6 +28,7 @@ import {
   User as UserIcon,
   UserCircle,
   LayoutGrid,
+  Clock,
   Briefcase,
   Eye,
   Phone,
@@ -429,6 +430,17 @@ export default function TeamProfilePage() {
           <span className="text-[10px] font-medium leading-none md:hidden">CEO</span>
           <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
             CEO Organization Directory
+          </span>
+        </Link>
+        <Link
+          href="/work-hours?from=ceo"
+          aria-label="Work Hours"
+          className="group relative flex flex-col items-center gap-0.5 rounded-lg p-2 text-gray-400 hover:bg-teal-50/40 hover:text-[#007A74] transition-colors"
+        >
+          <Clock className="h-5 w-5" />
+          <span className="text-[10px] font-medium leading-none md:hidden">Work Hours</span>
+          <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+            Work Hours &amp; Attendance
           </span>
         </Link>
         <Link
