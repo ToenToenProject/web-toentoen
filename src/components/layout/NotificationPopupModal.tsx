@@ -1,13 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
-import { AlertTriangle, ArrowRightLeft, Check, KeyRound, UserCheck, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { AlertTriangle, ArrowRightLeft, Check, KeyRound, Laptop, UserCheck, X } from "lucide-react";
 import { useNotifications } from "@/context/NotificationContext";
 import { assignmentService } from "@/services/assignmentService";
+import { deviceService } from "@/services/deviceService";
 
 export const NotificationPopupModal: React.FC = () => {
   const { activePopup, dismissPopup, navigateToNotification } = useNotifications();
   const [busy, setBusy] = useState(false);
+  const [isPrimaryDevice, setIsPrimaryDevice] = useState(false);
+
+  const isDeviceRequest = activePopup?.type === "DEVICE_LOGIN_REQUEST";
+  const deviceRequestId = isDeviceRequest ? activePopup?.metadata?.requestId : null;
+
+  useEffect(() => {
+    if (!isDeviceRequest) {
+      setIsPrimaryDevice(false);
+      return;
+    }
+    deviceService
+      .getStatus()
+      .then((res) => setIsPrimaryDevice(Boolean(res.isPrimary)))
+      .catch(() => setIsPrimaryDevice(false));
+  }, [isDeviceRequest, activePopup?.id]);
 
   if (!activePopup) return null;
 
@@ -15,6 +31,19 @@ export const NotificationPopupModal: React.FC = () => {
   const isTakeOver = activePopup.type === "CASE_TAKEN_OVER";
   const isTransfer = activePopup.type.startsWith("TRANSFER_");
   const transferId = activePopup.type === "TRANSFER_REQUEST" ? activePopup.metadata?.transferId : null;
+
+  const handleDeviceDecision = async (approve: boolean) => {
+    if (!deviceRequestId) return;
+    setBusy(true);
+    try {
+      await deviceService.reviewRequest(deviceRequestId, approve ? "APPROVED" : "REJECTED");
+      await dismissPopup(activePopup.id);
+    } catch {
+      await dismissPopup(activePopup.id);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleTransferDecision = async (approve: boolean) => {
     if (!transferId) return;
@@ -37,15 +66,19 @@ export const NotificationPopupModal: React.FC = () => {
     ? AlertTriangle
     : isTakeOver
       ? UserCheck
-      : isTransfer
-        ? ArrowRightLeft
-        : KeyRound;
+      : isDeviceRequest
+        ? Laptop
+        : isTransfer
+          ? ArrowRightLeft
+          : KeyRound;
 
   const accentBg = isUrgent
     ? "bg-red-100 text-red-600"
     : isTakeOver
       ? "bg-amber-100 text-amber-700"
-      : "bg-teal-100 text-teal-700";
+      : isDeviceRequest
+        ? "bg-teal-100 text-[#007A74]"
+        : "bg-teal-100 text-teal-700";
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 backdrop-blur-[1px] p-4">
@@ -77,6 +110,33 @@ export const NotificationPopupModal: React.FC = () => {
         </div>
 
         <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-end gap-2">
+          {deviceRequestId && (
+            isPrimaryDevice ? (
+              <>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleDeviceDecision(false)}
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 cursor-pointer"
+                >
+                  No, Reject
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleDeviceDecision(true)}
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Yes, Approve Device
+                </button>
+              </>
+            ) : (
+              <span className="text-[11px] text-amber-700 font-medium mr-auto">
+                Open your Primary Device to approve or reject this request.
+              </span>
+            )
+          )}
           {transferId && (
             <>
               <button

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ArrowRightLeft,
   KeyRound,
+  Laptop,
   UserCheck,
 } from "lucide-react";
 import { OpsNotification, useNotifications } from "@/context/NotificationContext";
@@ -54,6 +55,9 @@ function getNotifBadge(type: string) {
       return { icon: UserCheck, bg: "bg-amber-100", text: "text-amber-700" };
     case "PASSWORD_REQUEST":
       return { icon: KeyRound, bg: "bg-slate-100", text: "text-slate-700" };
+    case "DEVICE_LOGIN_REQUEST":
+    case "DEVICE_DECISION":
+      return { icon: Laptop, bg: "bg-teal-100", text: "text-[#007A74]" };
     default:
       return { icon: Bell, bg: "bg-gray-100", text: "text-gray-600" };
   }

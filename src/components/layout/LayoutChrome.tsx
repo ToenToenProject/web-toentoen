@@ -10,6 +10,7 @@ import { EarlyAccessProvider } from "@/context/EarlyAccessContext";
 import { EarlyAccessModal } from "@/components/common/EarlyAccessModal";
 import { NotificationPopupModal } from "@/components/layout/NotificationPopupModal";
 import { WorkHoursGlobalGuard } from "@/components/work-hours/WorkHoursGlobalGuard";
+import { DeviceSecurityGate } from "@/components/auth/DeviceSecurityGate";
 
 const INTERNAL_PREFIXES = [
   "/admin",
@@ -40,6 +41,7 @@ export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {
               <main className="min-h-screen bg-white">{children}</main>
               <NotificationPopupModal />
               <WorkHoursGlobalGuard />
+              <DeviceSecurityGate />
             </WorkHoursProvider>
           </NotificationProvider>
         ) : (

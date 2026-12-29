@@ -7,6 +7,7 @@ import {
   UserData,
   ApiErrorResponse,
 } from "@/constants/api/admin/login";
+import { getDeviceHeaders } from "@/lib/deviceIdentity";
 
 /**
  * Authenticates user credentials via HTTP-only cookie session.
@@ -17,6 +18,7 @@ export const loginUser = async (payload: LoginPayload): Promise<LoginResponse> =
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...getDeviceHeaders(),
     },
     credentials: "include",
     body: JSON.stringify(payload),
@@ -41,6 +43,7 @@ export const checkSession = async (): Promise<UserData | null> => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...(token && token.startsWith('ey') ? { Authorization: `Bearer ${token}` } : {}),
+      ...getDeviceHeaders(),
     };
 
     const response = await fetch(ME_ENDPOINT, {

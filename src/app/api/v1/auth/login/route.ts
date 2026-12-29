@@ -47,10 +47,14 @@ export async function POST(req: NextRequest) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
+      const deviceId = req.headers.get('x-device-id');
+      const deviceName = req.headers.get('x-device-name');
       backendRes = await fetch(BACKEND_LOGIN_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(deviceId ? { 'x-device-id': deviceId } : {}),
+          ...(deviceName ? { 'x-device-name': deviceName } : {}),
         },
         body: JSON.stringify(payload),
         signal: controller.signal,
