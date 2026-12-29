@@ -14,9 +14,10 @@ interface ReportTargetContextCardProps {
   userDetailBaseHref?: string;
   onContextLoaded?: (ctx: ReportTargetContext | null) => void;
   onPreviewImage?: (url: string) => void;
+  onOpenMerchantModal?: (target: ReferenceTarget) => void;
 }
 
-interface ReferenceTarget {
+export interface ReferenceTarget {
   label: string;
   businessId: string;
   tab: MerchantDetailTab;
@@ -102,6 +103,7 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
   userDetailBaseHref = "/admin/supervisor/users",
   onContextLoaded,
   onPreviewImage,
+  onOpenMerchantModal,
 }) => {
   const [ctx, setCtx] = useState<ReportTargetContext | null>(null);
   const [loading, setLoading] = useState(true);
@@ -179,7 +181,13 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
             {refDestination && (
               <button
                 type="button"
-                onClick={() => setRefModalOpen(true)}
+                onClick={() => {
+                  if (onOpenMerchantModal) {
+                    onOpenMerchantModal(refDestination);
+                  } else {
+                    setRefModalOpen(true);
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#007A74] text-[11px] font-semibold transition-colors cursor-pointer"
                 title="Inspect the reported item in Merchant Detail Modal"
               >

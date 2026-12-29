@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { adminApi } from '@/constants/api/admin/report';
-import { ReportTargetContextCard } from './ReportTargetContextCard';
+import { ReportTargetContextCard, type ReferenceTarget } from './ReportTargetContextCard';
+import { MerchantDetailModal } from '@/components/admin/merchants/MerchantDetailModal';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
 import { getOpsSocket } from '@/lib/socket';
@@ -34,6 +35,7 @@ export default function ReportTicketComponent() {
   const [activeCategory, setActiveCategory] = useState<string>('');
   const [statusTab, setStatusTab] = useState<'unsolved' | 'pending' | 'solved'>('unsolved');
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [merchantModalTarget, setMerchantModalTarget] = useState<ReferenceTarget | null>(null);
   
   const [chatInput, setChatInput] = useState("");
   const [pendingConfirmAction, setPendingConfirmAction] = useState<string | null>(null);
@@ -269,7 +271,7 @@ export default function ReportTicketComponent() {
         </div>
 
         {/* 2-COLUMN TICKET DETAIL MODAL */}
-        {activeTicket && (
+        {activeTicket && !merchantModalTarget && (
           <div
             onClick={() => setSelectedTicketId(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-3 sm:p-6"
@@ -316,6 +318,7 @@ export default function ReportTicketComponent() {
                     <ReportTargetContextCard
                       reportId={String(activeTicket.ticketId || activeTicket.id).replace(/^#/, '')}
                       userDetailBaseHref="/admin/staff/users"
+                      onOpenMerchantModal={(target) => setMerchantModalTarget(target)}
                     />
                   )}
                 </div>
@@ -387,6 +390,17 @@ export default function ReportTicketComponent() {
         onConfirm={() => {
           if (pendingConfirmAction) executeActionClick(pendingConfirmAction);
         }}
+      />
+
+      <MerchantDetailModal
+        businessId={merchantModalTarget?.businessId || null}
+        initialTab={merchantModalTarget?.tab}
+        postId={merchantModalTarget?.postId}
+        productId={merchantModalTarget?.productId}
+        reviewId={merchantModalTarget?.reviewId}
+        commentId={merchantModalTarget?.commentId}
+        readOnly={true}
+        onClose={() => setMerchantModalTarget(null)}
       />
       </div>
     </div>

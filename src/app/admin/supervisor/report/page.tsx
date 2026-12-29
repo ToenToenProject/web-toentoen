@@ -4,7 +4,8 @@ import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } fr
 import { useSearchParams } from 'next/navigation';
 import { adminService } from '@/services/adminService';
 import { adminApi, type ReportTargetContext } from '@/constants/api/admin/report';
-import { ReportTargetContextCard } from '@/components/admin/report/ReportTargetContextCard';
+import { ReportTargetContextCard, type ReferenceTarget } from '@/components/admin/report/ReportTargetContextCard';
+import { MerchantDetailModal } from '@/components/admin/merchants/MerchantDetailModal';
 import { KanbanCardSkeleton, KycTableRowSkeleton } from '@/components/ui/Skeleton';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { RoleGuard } from '@/components/auth/RoleGuard';
@@ -210,6 +211,7 @@ function SupervisorReportContent() {
 
   // Selection & Bulk Actions
   const [selectedTicket, setSelectedTicket] = useState<BoardItem | null>(null);
+  const [merchantModalTarget, setMerchantModalTarget] = useState<ReferenceTarget | null>(null);
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [bulkProcessing, setBulkProcessing] = useState(false);
 
@@ -1638,7 +1640,7 @@ function SupervisorReportContent() {
           </div>
 
         {/* 2-COLUMN DETAIL MODAL (Full-focus case review; keeps main table full-width) */}
-        {selectedTicket && (
+        {selectedTicket && !merchantModalTarget && (
           <div
             onClick={() => setSelectedTicket(null)}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-3 sm:p-6"
@@ -1766,6 +1768,7 @@ function SupervisorReportContent() {
                       reportId={String(selectedTicket.rawId || selectedTicket.id).replace(/^#/, '')}
                       userDetailBaseHref="/admin/supervisor/users"
                       onContextLoaded={setActiveReportContext}
+                      onOpenMerchantModal={(target) => setMerchantModalTarget(target)}
                       onPreviewImage={(url) => {
                         setPreviewLoadError(false);
                         setPreviewAttachmentUrl(url);
@@ -2000,6 +2003,17 @@ function SupervisorReportContent() {
           onConfirm={() => {
             if (pendingSolveAction) executeAction(pendingSolveAction);
           }}
+        />
+
+        <MerchantDetailModal
+          businessId={merchantModalTarget?.businessId || null}
+          initialTab={merchantModalTarget?.tab}
+          postId={merchantModalTarget?.postId}
+          productId={merchantModalTarget?.productId}
+          reviewId={merchantModalTarget?.reviewId}
+          commentId={merchantModalTarget?.commentId}
+          readOnly={false}
+          onClose={() => setMerchantModalTarget(null)}
         />
       </div>
     </div>
