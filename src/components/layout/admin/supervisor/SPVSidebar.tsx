@@ -15,8 +15,6 @@ import {
   Store,
   Ban,
   Mail,
-  Clock,
-  UserCircle,
 } from 'lucide-react';
 
 const ITEMS = [
@@ -64,16 +62,6 @@ const ITEMS = [
     href: '/admin/supervisor/banned',
     label: 'Banned',
     icon: Ban,
-  },
-  {
-    href: '/work-hours?from=admin-spv',
-    label: 'Work Hours',
-    icon: Clock,
-  },
-  {
-    href: '/profile?from=admin-spv',
-    label: 'Profile',
-    icon: UserCircle,
   },
 ];
 

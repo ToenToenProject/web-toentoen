@@ -13,8 +13,6 @@ import {
   Store,
   Ban,
   Mail,
-  Clock,
-  UserCircle,
 } from 'lucide-react';
 
 const ITEMS = [
@@ -50,16 +48,6 @@ const ITEMS = [
     href: '/admin/staff/banned',
     label: 'Banned',
     icon: <Ban className="h-5 w-5" />,
-  },
-  {
-    href: '/work-hours?from=admin-staff',
-    label: 'Work Hours',
-    icon: <Clock className="h-5 w-5" />,
-  },
-  {
-    href: '/profile?from=admin-staff',
-    label: 'Profile',
-    icon: <UserCircle className="h-5 w-5" />,
   },
 ];
 
