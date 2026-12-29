@@ -212,7 +212,9 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
           <div className="flex items-baseline justify-between gap-3 text-xs pt-0.5">
             <div className="min-w-0">
               <span className="text-gray-400 mr-1.5">
-                {ctx.parentContext.label === "Bisnis Pembuat" ? "From Store" : ctx.parentContext.label}:
+                {ctx.parentContext.label === "Bisnis Pembuat" || ctx.parentContext.label === "Dari Toko" || ctx.parentContext.label === "Toko Pemilik"
+                  ? "From Store"
+                  : ctx.parentContext.label}:
               </span>
               <span className="font-semibold text-gray-800">{ctx.parentContext.title}</span>
               {ctx.parentContext.preview && (
@@ -225,31 +227,42 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
         {/* Target Content Preview */}
         <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-gray-900">{ctx.title || ctx.targetId}</span>
-            <span className="font-mono text-[10px] text-gray-400">{ctx.targetId}</span>
-          </div>
+          {(() => {
+            const isPostTarget =
+              String(ctx.targetType || "").toLowerCase() === "post" ||
+              String(ctx.targetId || "").toUpperCase().startsWith("PST");
+            return (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-gray-900">
+                    {isPostTarget ? "Post Caption" : ctx.title || ctx.targetId}
+                  </span>
+                  <span className="font-mono text-[10px] text-gray-400">{ctx.targetId}</span>
+                </div>
 
-          {(typeof ctx.rating === "number" || typeof ctx.price === "number") && (
-            <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
-              {typeof ctx.rating === "number" && (
-                <span className="text-amber-700">★ {ctx.rating} / 5</span>
-              )}
-              {typeof ctx.price === "number" && (
-                <span className="text-emerald-700">Rp {ctx.price.toLocaleString("id-ID")}</span>
-              )}
-            </div>
-          )}
+                {(typeof ctx.rating === "number" || typeof ctx.price === "number") && (
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+                    {typeof ctx.rating === "number" && (
+                      <span className="text-amber-700">★ {ctx.rating} / 5</span>
+                    )}
+                    {typeof ctx.price === "number" && (
+                      <span className="text-emerald-700">Rp {ctx.price.toLocaleString("id-ID")}</span>
+                    )}
+                  </div>
+                )}
 
-          {ctx.content ? (
-            <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 rounded-lg px-3 py-2.5">
-              {ctx.content}
-            </p>
-          ) : (
-            <p className="text-gray-400 italic text-[11px]">
-              No content text.
-            </p>
-          )}
+                {ctx.content ? (
+                  <p className="text-gray-800 leading-relaxed whitespace-pre-wrap bg-gray-50/80 rounded-lg px-3 py-2.5">
+                    {ctx.content}
+                  </p>
+                ) : (
+                  <p className="text-gray-400 italic text-[11px]">
+                    {isPostTarget ? "No caption." : "No content text."}
+                  </p>
+                )}
+              </>
+            );
+          })()}
 
           {ctx.contentState === "EDITED" && ctx.snapshotContent && (
             <div className="rounded-lg bg-amber-50/60 border border-amber-200/70 p-2.5 space-y-1">

@@ -115,7 +115,7 @@ export function MerchantMediaDetailModal({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors cursor-pointer shadow-2xs"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{isProduct ? 'Kembali ke Daftar Produk' : 'Kembali ke Daftar Postingan'}</span>
+          <span>{isProduct ? 'Back to Products' : 'Back to Posts'}</span>
         </button>
         <span className="text-[11px] font-mono text-gray-400">
           {isProduct ? product!.product_id : post!.post_id}
@@ -390,7 +390,7 @@ export function MerchantMediaDetailModal({
                       <span className="font-bold text-gray-900 mr-1.5">
                         {merchant.business_name}
                       </span>
-                      {post.content || '(Tanpa caption)'}
+                      {post.content || '(No caption)'}
                     </p>
                     <span className="text-[10px] text-gray-400 block">
                       {formatDateTime(post.created_at)}
@@ -401,12 +401,12 @@ export function MerchantMediaDetailModal({
                 {/* IG-style Comments List */}
                 <div className="space-y-3">
                   <h5 className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                    Komentar ({comments.length})
+                    Comments ({comments.length})
                   </h5>
 
                   {comments.length === 0 ? (
                     <p className="text-xs text-gray-400 py-6 text-center">
-                      Belum ada komentar pada postingan ini.
+                      No comments on this post yet.
                     </p>
                   ) : (
                     <div className="space-y-3">
@@ -465,27 +465,27 @@ export function MerchantMediaDetailModal({
             <div className="flex items-center gap-4 text-xs font-semibold text-gray-700">
               <span className="inline-flex items-center gap-1.5">
                 <Heart className="w-4 h-4 text-rose-500" />
-                {target.item.like_count.toLocaleString('id-ID')} Suka
+                {target.item.like_count.toLocaleString('en-US')} Likes
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <MessageCircle className="w-4 h-4 text-gray-500" />
-                {(isProduct ? comments.length : post!.comment_count).toLocaleString('id-ID')} Komentar
+                {(isProduct ? comments.length : post!.comment_count).toLocaleString('en-US')} Comments
               </span>
               {isProduct && product && (
                 <>
                   <span className="inline-flex items-center gap-1.5">
                     <Eye className="w-4 h-4 text-gray-500" />
-                    {product.view_count.toLocaleString('id-ID')}
+                    {product.view_count.toLocaleString('en-US')}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <ShoppingBag className="w-4 h-4 text-teal-600" />
-                    {product.sold_count.toLocaleString('id-ID')} Terjual
+                    {product.sold_count.toLocaleString('en-US')} Sold
                   </span>
                 </>
               )}
             </div>
             <p className="text-[10px] text-gray-400">
-              Dipublikasikan {formatDateTime(target.item.created_at)}
+              Published {formatDateTime(target.item.created_at)}
             </p>
           </div>
         </div>
