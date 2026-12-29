@@ -168,6 +168,10 @@ export const workHoursService = {
       method: 'PATCH',
       body: JSON.stringify({ decision, notes }),
     }),
+  deleteSchedule: (id: string) =>
+    request<{ id: string; workDate: string }>(`/work-hours/schedules/${id}`, {
+      method: 'DELETE',
+    }),
   reviewApproval: (id: string, decision: 'APPROVED' | 'REJECTED', notes?: string) =>
     request<WorkApprovalItem>(`/work-hours/approvals/${id}/review`, {
       method: 'PATCH',

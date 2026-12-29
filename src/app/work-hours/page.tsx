@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   Settings,
   ShieldAlert,
+  Trash2,
   UserCircle,
   Users,
   XCircle,
@@ -270,6 +271,17 @@ function WorkHoursPageContent() {
       await loadApprovals();
     } catch (err: any) {
       flash('err', err?.message || 'Failed to review schedule.');
+    }
+  };
+
+  const handleDeleteSchedule = async (id: string, workDate: string) => {
+    if (!window.confirm(`Delete work schedule for ${workDate}?`)) return;
+    try {
+      await workHoursService.deleteSchedule(id);
+      flash('ok', `Work schedule for ${workDate} deleted.`);
+      await Promise.all([refreshStatus(), loadHistory(), loadApprovals()]);
+    } catch (err: any) {
+      flash('err', err?.message || 'Failed to delete schedule.');
     }
   };
 
@@ -669,21 +681,38 @@ function WorkHoursPageContent() {
                           <p className="text-[11px] text-teal-700">Manager Note: {sc.reviewNotes}</p>
                         )}
                       </div>
-                      <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
-                          sc.status === 'APPROVED'
-                            ? 'bg-emerald-100 text-emerald-700'
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide ${
+                            sc.status === 'APPROVED'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : sc.status === 'REJECTED'
+                                ? 'bg-rose-100 text-rose-700'
+                                : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {sc.status === 'APPROVED'
+                            ? 'Approved'
                             : sc.status === 'REJECTED'
-                              ? 'bg-rose-100 text-rose-700'
-                              : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {sc.status === 'APPROVED'
-                          ? 'Approved'
-                          : sc.status === 'REJECTED'
-                            ? 'Rejected'
-                            : 'Pending Approval'}
-                      </span>
+                              ? 'Rejected'
+                              : 'Pending Approval'}
+                        </span>
+                        {(sc.status === 'PENDING' ||
+                          sc.status === 'REJECTED' ||
+                          sc.workDate > (status?.workDate || '') ||
+                          isCLevel) &&
+                          (!sc.isCompanyAssigned || isCLevel) && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSchedule(sc.id, sc.workDate)}
+                              title="Delete schedule"
+                              aria-label="Delete schedule"
+                              className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                      </div>
                     </div>
                   ))}
                 </div>
