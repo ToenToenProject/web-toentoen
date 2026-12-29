@@ -17,6 +17,10 @@ interface ReportTargetContextCardProps {
   onOpenMerchantModal?: (target: ReferenceTarget) => void;
 }
 
+function isVideoMediaUrl(url: string): boolean {
+  return /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(url) || /\/videos?\//i.test(url);
+}
+
 export interface ReferenceTarget {
   label: string;
   businessId: string;
@@ -258,17 +262,35 @@ export const ReportTargetContextCard: React.FC<ReportTargetContextCardProps> = (
 
           {ctx.mediaUrls.length > 0 && (
             <div className="grid grid-cols-3 gap-2 pt-1">
-              {ctx.mediaUrls.slice(0, 6).map((url, idx) => (
+              {ctx.mediaUrls.slice(0, 6).map((url, idx) => {
+                const isVideo = isVideoMediaUrl(url);
+                return (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => onPreviewImage?.(url)}
-                  className="block rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:border-teal-400 transition-colors cursor-pointer"
-                  title="Click to enlarge media"
+                  className="relative block rounded-lg overflow-hidden border border-gray-200 bg-gray-50 hover:border-teal-400 transition-colors cursor-pointer"
+                  title={isVideo ? "Click to play video" : "Click to enlarge media"}
                 >
-                  <img src={url} alt={`Content ${idx + 1}`} className="w-full h-16 object-cover" />
+                  {isVideo ? (
+                    <>
+                      <video
+                        src={`${url}#t=0.5`}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-16 object-cover bg-black"
+                      />
+                      <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-semibold">
+                        Video
+                      </span>
+                    </>
+                  ) : (
+                    <img src={url} alt={`Content ${idx + 1}`} className="w-full h-16 object-cover" />
+                  )}
                 </button>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

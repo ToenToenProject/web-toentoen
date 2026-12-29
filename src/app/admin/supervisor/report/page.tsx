@@ -1977,6 +1977,14 @@ function SupervisorReportContent() {
                       {previewAttachmentUrl}
                     </p>
                   </div>
+                ) : /\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(previewAttachmentUrl) || /\/videos?\//i.test(previewAttachmentUrl) ? (
+                  <video
+                    src={previewAttachmentUrl}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="max-h-[68vh] w-full max-w-2xl rounded-lg bg-black shadow-sm"
+                  />
                 ) : (
                   <img
                     src={previewAttachmentUrl}
