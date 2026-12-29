@@ -459,7 +459,7 @@ export default function CeoPage() {
                                       onClick={() => setSelectedMember(spv)}
                                       className="text-[11px] text-gray-500 hover:text-teal-700 cursor-pointer mt-0.5"
                                     >
-                                      Supervisor: <span className="font-semibold text-gray-700">{spv.name}</span> ({spv.workerId})
+                                      Supervisor: <span className="font-semibold text-gray-700">{spv.name}</span>
                                     </button>
                                   )}
                                 </div>
@@ -492,7 +492,7 @@ export default function CeoPage() {
                                             {m.name}
                                           </p>
                                           <p className="text-[11px] text-gray-500 truncate">
-                                            {m.workerId} &bull; {m.jobTitle} &bull;{" "}
+                                            {m.jobTitle} &bull;{" "}
                                             <span className="font-semibold text-[#007A74] tabular-nums">
                                               {m.score ?? 0}/100
                                             </span>
@@ -586,7 +586,7 @@ export default function CeoPage() {
                                             {m.name}
                                           </p>
                                           <p className="text-[11px] text-gray-500 truncate">
-                                            {m.workerId} &bull; {m.jobTitle}
+                                            {m.jobTitle}
                                           </p>
                                         </div>
                                       </div>
@@ -627,7 +627,7 @@ export default function CeoPage() {
                 <div>
                   <h3 className="text-sm font-bold text-gray-900">{selectedMember.name}</h3>
                   <p className="text-xs text-teal-700 font-semibold">
-                    {selectedMember.workerId} • {selectedMember.jobTitle}
+                    {selectedMember.jobTitle}
                   </p>
                 </div>
               </div>
