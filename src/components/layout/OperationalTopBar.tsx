@@ -8,7 +8,6 @@ import { useWorkHours } from '@/context/WorkHoursContext';
 import { CmoRoleSwitcher, type CmoRoleTab } from '@/components/cmo/CmoRoleSwitcher';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { WorkHoursTopBarWidget } from '@/components/work-hours/WorkHoursTopBarWidget';
-import { DeviceManagementModal } from '@/components/auth/DeviceManagementModal';
 
 const STARTER_AVATAR = '/assets/avatars/starter-photo-profile.jpg';
 
@@ -37,7 +36,6 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
   const { user } = useAuth();
   const { guardLogout } = useWorkHours();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [deviceModalOpen, setDeviceModalOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -219,7 +217,8 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
                   role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
-                    setDeviceModalOpen(true);
+                    const from = resolveWorkHoursFrom();
+                    router.push(from ? `/devices?from=${from}` : '/devices');
                   }}
                   className="w-full px-3.5 py-2 text-left text-xs font-semibold text-gray-700 hover:bg-teal-50 hover:text-[#007A74] flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
@@ -243,11 +242,6 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
           )}
         </div>
       </div>
-
-      <DeviceManagementModal
-        open={deviceModalOpen}
-        onClose={() => setDeviceModalOpen(false)}
-      />
     </header>
   );
 };
