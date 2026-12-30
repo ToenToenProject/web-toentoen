@@ -201,16 +201,34 @@ export const NotificationBell: React.FC = () => {
                 const isDeviceReq = n.type === "DEVICE_LOGIN_REQUEST";
                 const isExpanded = isDeviceReq && expandedDeviceId === n.id;
                 const feedback = deviceFeedback[n.id];
+                const metaObj = (() => {
+                  const raw = n.metadata;
+                  if (!raw) return null;
+                  if (typeof raw === "string") {
+                    try {
+                      return JSON.parse(raw);
+                    } catch {
+                      return null;
+                    }
+                  }
+                  return raw;
+                })();
 
                 return (
                   <div
                     key={n.id}
-                    className={`transition-colors ${!n.isRead ? "bg-teal-50/40" : "bg-white"}`}
+                    className={`transition-colors ${
+                      isExpanded
+                        ? "bg-slate-50/80 border-l-2 border-l-[#00A896]"
+                        : !n.isRead
+                          ? "bg-teal-50/40"
+                          : "bg-white"
+                    }`}
                   >
                     <button
                       type="button"
                       onClick={() => handleSelect(n)}
-                      className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-gray-50/80 transition-colors cursor-pointer"
+                      className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-gray-50/70 transition-colors cursor-pointer"
                     >
                       <div className={`w-8 h-8 rounded-lg ${bg} ${text} flex items-center justify-center shrink-0 mt-0.5`}>
                         <Icon className="w-4 h-4" />
@@ -241,43 +259,56 @@ export const NotificationBell: React.FC = () => {
                     </button>
 
                     {isExpanded && (
-                      <div className="px-4 pb-3 pl-[60px] space-y-2 animate-in fade-in duration-150">
-                        {feedback ? (
-                          <div
-                            className={`rounded-lg px-3 py-2 text-[11px] font-medium border ${
-                              feedback.ok
-                                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                                : "bg-amber-50 border-amber-200 text-amber-800"
-                            }`}
-                          >
-                            {feedback.text}
+                      <div className="px-4 pb-3.5 pl-[60px] animate-in fade-in duration-150">
+                        <div className="rounded-xl bg-white border border-gray-200/90 p-3 shadow-2xs space-y-2.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-semibold text-gray-800 truncate">
+                              {metaObj?.deviceName || "Unrecognized Device"}
+                            </span>
+                            {metaObj?.ipAddress && (
+                              <span className="font-mono text-[10px] text-gray-400 shrink-0">
+                                {metaObj.ipAddress}
+                              </span>
+                            )}
                           </div>
-                        ) : isPrimaryDevice === false ? (
-                          <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-                            Open your Primary Device to approve or reject this request.
-                          </p>
-                        ) : (
-                          <div className="flex items-center gap-2 pt-0.5">
-                            <button
-                              type="button"
-                              disabled={deviceBusyId === n.id || isPrimaryDevice === null}
-                              onClick={() => handleDeviceDecision(n, false)}
-                              className="flex-1 px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer transition-colors"
+
+                          {feedback ? (
+                            <div
+                              className={`rounded-lg px-2.5 py-2 text-[11px] font-medium border ${
+                                feedback.ok
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                  : "bg-amber-50 border-amber-200 text-amber-800"
+                              }`}
                             >
-                              <X className="w-3.5 h-3.5" />
-                              No
-                            </button>
-                            <button
-                              type="button"
-                              disabled={deviceBusyId === n.id || isPrimaryDevice === null}
-                              onClick={() => handleDeviceDecision(n, true)}
-                              className="flex-1 px-3 py-1.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer transition-colors"
-                            >
-                              <Check className="w-3.5 h-3.5" />
-                              Yes
-                            </button>
-                          </div>
-                        )}
+                              {feedback.text}
+                            </div>
+                          ) : isPrimaryDevice === false ? (
+                            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">
+                              Open your Primary Device to approve or reject this request.
+                            </p>
+                          ) : (
+                            <div className="flex items-center justify-end gap-2 pt-0.5">
+                              <button
+                                type="button"
+                                disabled={deviceBusyId === n.id || isPrimaryDevice === null}
+                                onClick={() => handleDeviceDecision(n, false)}
+                                className="h-8 px-3.5 rounded-lg border border-gray-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-gray-600 text-[11px] font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer transition-colors"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                                No, Deny
+                              </button>
+                              <button
+                                type="button"
+                                disabled={deviceBusyId === n.id || isPrimaryDevice === null}
+                                onClick={() => handleDeviceDecision(n, true)}
+                                className="h-8 px-3.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer shadow-2xs transition-colors"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                Yes, Allow
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </div>
