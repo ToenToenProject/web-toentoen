@@ -119,12 +119,7 @@ export const DeviceManagementPanel: React.FC = () => {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl font-bold text-gray-900 tracking-tight">Device Management</h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-bold tabular-nums">
-                {devices.length} / {maxDevices} Devices
-              </span>
-            </div>
+            <h1 className="text-xl font-bold text-gray-900 tracking-tight">Device Management</h1>
             <p className="text-xs text-gray-500 mt-0.5">
               Manage trusted devices allowed to access your account (maximum {maxDevices} devices).
             </p>
