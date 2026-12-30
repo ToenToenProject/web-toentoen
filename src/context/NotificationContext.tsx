@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { getOpsSocket } from "@/lib/socket";
+import { getDeviceHeaders } from "@/lib/deviceIdentity";
 
 export interface OpsNotification {
   id: string;
@@ -54,6 +55,7 @@ function getAuthHeaders(): Record<string, string> {
   return {
     "Content-Type": "application/json",
     ...(token && token.startsWith("ey") ? { Authorization: `Bearer ${token}` } : {}),
+    ...getDeviceHeaders(),
   };
 }
 
@@ -100,7 +102,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!user?.id) return;
     setIsLoading(true);
     try {
-      const res = await fetch("/api/v1/notifications?limit=30", {
+      const res = await fetch("/api/proxy/notifications?limit=30", {
         credentials: "include",
         headers: getAuthHeaders(),
       });
@@ -176,7 +178,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     );
     setUnreadCount((c) => Math.max(0, c - 1));
     try {
-      await fetch(`/api/v1/notifications/${encodeURIComponent(id)}/read`, {
+      await fetch(`/api/proxy/notifications/${encodeURIComponent(id)}/read`, {
         method: "PATCH",
         credentials: "include",
         headers: getAuthHeaders(),
@@ -190,7 +192,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true, readAt: n.readAt || new Date().toISOString() })));
     setUnreadCount(0);
     try {
-      await fetch("/api/v1/notifications/read-all", {
+      await fetch("/api/proxy/notifications/read-all", {
         method: "PATCH",
         credentials: "include",
         headers: getAuthHeaders(),
@@ -204,7 +206,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setPopupQueue((prev) => prev.filter((p) => p.id !== id));
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, popupDismissed: true } : n)));
     try {
-      await fetch(`/api/v1/notifications/${encodeURIComponent(id)}/dismiss-popup`, {
+      await fetch(`/api/proxy/notifications/${encodeURIComponent(id)}/dismiss-popup`, {
         method: "PATCH",
         credentials: "include",
         headers: getAuthHeaders(),
