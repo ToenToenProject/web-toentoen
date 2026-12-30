@@ -10,11 +10,27 @@ export const NotificationPopupModal: React.FC = () => {
   const { activePopup, dismissPopup, navigateToNotification } = useNotifications();
   const [busy, setBusy] = useState(false);
   const [isPrimaryDevice, setIsPrimaryDevice] = useState(false);
+  const [deviceError, setDeviceError] = useState("");
 
   const isDeviceRequest = activePopup?.type === "DEVICE_LOGIN_REQUEST";
-  const deviceRequestId = isDeviceRequest ? activePopup?.metadata?.requestId : null;
+  const parsedMeta = (() => {
+    const raw = activePopup?.metadata;
+    if (!raw) return null;
+    if (typeof raw === "string") {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    }
+    return raw;
+  })();
+  const deviceRequestId = isDeviceRequest
+    ? parsedMeta?.requestId || activePopup?.entityId || null
+    : null;
 
   useEffect(() => {
+    setDeviceError("");
     if (!isDeviceRequest) {
       setIsPrimaryDevice(false);
       return;
@@ -35,11 +51,12 @@ export const NotificationPopupModal: React.FC = () => {
   const handleDeviceDecision = async (approve: boolean) => {
     if (!deviceRequestId) return;
     setBusy(true);
+    setDeviceError("");
     try {
       await deviceService.reviewRequest(deviceRequestId, approve ? "APPROVED" : "REJECTED");
       await dismissPopup(activePopup.id);
-    } catch {
-      await dismissPopup(activePopup.id);
+    } catch (e: any) {
+      setDeviceError(e?.message || "This request may have already been reviewed.");
     } finally {
       setBusy(false);
     }
@@ -105,8 +122,13 @@ export const NotificationPopupModal: React.FC = () => {
           </button>
         </div>
 
-        <div className="px-5 py-4">
+        <div className="px-5 py-4 space-y-2">
           <p className="text-sm text-gray-700 leading-relaxed">{activePopup.message}</p>
+          {deviceError && (
+            <p className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              {deviceError}
+            </p>
+          )}
         </div>
 
         <div className="px-5 py-3 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-end gap-2">
@@ -117,18 +139,18 @@ export const NotificationPopupModal: React.FC = () => {
                   type="button"
                   disabled={busy}
                   onClick={() => handleDeviceDecision(false)}
-                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 cursor-pointer"
                 >
-                  No, Reject
+                  No
                 </button>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => handleDeviceDecision(true)}
-                  className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  Yes, Approve Device
+                  Yes
                 </button>
               </>
             ) : (

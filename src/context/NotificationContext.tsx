@@ -31,6 +31,7 @@ interface NotificationContextType {
   markAsRead: (id: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   dismissPopup: (id: string) => Promise<void>;
+  openPopup: (notif: OpsNotification) => void;
   navigateToNotification: (notif: OpsNotification) => Promise<void>;
 }
 
@@ -43,6 +44,7 @@ const NotificationContext = createContext<NotificationContextType>({
   markAsRead: async () => {},
   markAllAsRead: async () => {},
   dismissPopup: async () => {},
+  openPopup: () => {},
   navigateToNotification: async () => {},
 });
 
@@ -212,10 +214,18 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, []);
 
+  const openPopup = useCallback((notif: OpsNotification) => {
+    setPopupQueue((prev) => [notif, ...prev.filter((p) => p.id !== notif.id)]);
+  }, []);
+
   const navigateToNotification = useCallback(
     async (notif: OpsNotification) => {
       if (!notif.isRead) {
         await markAsRead(notif.id);
+      }
+      if (notif.type === "DEVICE_LOGIN_REQUEST") {
+        openPopup(notif);
+        return;
       }
       if (notif.requiresPopup && !notif.popupDismissed) {
         await dismissPopup(notif.id);
@@ -225,7 +235,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         router.push(target);
       }
     },
-    [markAsRead, dismissPopup, resolveActionUrl, router]
+    [markAsRead, dismissPopup, openPopup, resolveActionUrl, router]
   );
 
   return (
@@ -239,6 +249,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         markAsRead,
         markAllAsRead,
         dismissPopup,
+        openPopup,
         navigateToNotification,
       }}
     >
