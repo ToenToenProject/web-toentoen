@@ -117,6 +117,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             const existingIds = new Set(prev.map((p) => p.id));
             const merged = [...prev];
             for (const p of data.pendingPopups) {
+              if (p.type === "DEVICE_LOGIN_REQUEST") continue;
               if (!existingIds.has(p.id)) merged.push(p);
             }
             return merged;
@@ -153,7 +154,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (!notif.isRead) {
         setUnreadCount((c) => c + 1);
       }
-      if (notif.requiresPopup && !notif.popupDismissed) {
+      if (notif.requiresPopup && !notif.popupDismissed && notif.type !== "DEVICE_LOGIN_REQUEST") {
         setPopupQueue((prev) => (prev.some((p) => p.id === notif.id) ? prev : [notif, ...prev]));
       }
     };
@@ -225,10 +226,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (!notif.isRead) {
         await markAsRead(notif.id);
       }
-      if (notif.type === "DEVICE_LOGIN_REQUEST") {
-        openPopup(notif);
-        return;
-      }
       if (notif.requiresPopup && !notif.popupDismissed) {
         await dismissPopup(notif.id);
       }
@@ -237,7 +234,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         router.push(target);
       }
     },
-    [markAsRead, dismissPopup, openPopup, resolveActionUrl, router]
+    [markAsRead, dismissPopup, resolveActionUrl, router]
   );
 
   return (

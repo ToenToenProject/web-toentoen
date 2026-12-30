@@ -3,7 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Bell,
+  Check,
   CheckCheck,
+  ChevronDown,
   AlertTriangle,
   MessageSquare,
   FileWarning,
@@ -14,8 +16,10 @@ import {
   KeyRound,
   Laptop,
   UserCheck,
+  X,
 } from "lucide-react";
 import { OpsNotification, useNotifications } from "@/context/NotificationContext";
+import { deviceService } from "@/services/deviceService";
 
 function formatRelativeTime(dateStr: string): string {
   const diffMs = Date.now() - new Date(dateStr).getTime();
@@ -64,8 +68,12 @@ function getNotifBadge(type: string) {
 }
 
 export const NotificationBell: React.FC = () => {
-  const { notifications, unreadCount, markAllAsRead, navigateToNotification } = useNotifications();
+  const { notifications, unreadCount, markAsRead, markAllAsRead, refreshNotifications, navigateToNotification } = useNotifications();
   const [open, setOpen] = useState(false);
+  const [expandedDeviceId, setExpandedDeviceId] = useState<string | null>(null);
+  const [isPrimaryDevice, setIsPrimaryDevice] = useState<boolean | null>(null);
+  const [deviceBusyId, setDeviceBusyId] = useState<string | null>(null);
+  const [deviceFeedback, setDeviceFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -78,9 +86,68 @@ export const NotificationBell: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const hasDeviceReq = notifications.some((n) => n.type === "DEVICE_LOGIN_REQUEST");
+    if (!hasDeviceReq) return;
+    deviceService
+      .getStatus()
+      .then((res) => setIsPrimaryDevice(Boolean(res.isPrimary)))
+      .catch(() => setIsPrimaryDevice(false));
+  }, [open, notifications]);
+
   const handleSelect = async (notif: OpsNotification) => {
+    if (notif.type === "DEVICE_LOGIN_REQUEST") {
+      setExpandedDeviceId((prev) => (prev === notif.id ? null : notif.id));
+      if (!notif.isRead) {
+        await markAsRead(notif.id);
+      }
+      return;
+    }
     setOpen(false);
     await navigateToNotification(notif);
+  };
+
+  const getDeviceRequestId = (notif: OpsNotification): string | null => {
+    const raw = notif.metadata;
+    if (raw) {
+      if (typeof raw === "string") {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed?.requestId) return parsed.requestId;
+        } catch {}
+      } else if (raw.requestId) {
+        return raw.requestId;
+      }
+    }
+    return notif.entityId || null;
+  };
+
+  const handleDeviceDecision = async (notif: OpsNotification, approve: boolean) => {
+    const requestId = getDeviceRequestId(notif);
+    if (!requestId) return;
+    setDeviceBusyId(notif.id);
+    try {
+      await deviceService.reviewRequest(requestId, approve ? "APPROVED" : "REJECTED");
+      setDeviceFeedback((prev) => ({
+        ...prev,
+        [notif.id]: {
+          ok: true,
+          text: approve ? "Device approved and added to trusted list." : "Device login request rejected.",
+        },
+      }));
+      await refreshNotifications();
+    } catch (e: any) {
+      setDeviceFeedback((prev) => ({
+        ...prev,
+        [notif.id]: {
+          ok: false,
+          text: e?.message || "This request has already been reviewed.",
+        },
+      }));
+    } finally {
+      setDeviceBusyId(null);
+    }
   };
 
   return (
@@ -131,33 +198,89 @@ export const NotificationBell: React.FC = () => {
             ) : (
               notifications.map((n) => {
                 const { icon: Icon, bg, text } = getNotifBadge(n.type);
+                const isDeviceReq = n.type === "DEVICE_LOGIN_REQUEST";
+                const isExpanded = isDeviceReq && expandedDeviceId === n.id;
+                const feedback = deviceFeedback[n.id];
+
                 return (
-                  <button
+                  <div
                     key={n.id}
-                    type="button"
-                    onClick={() => handleSelect(n)}
-                    className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-gray-50 transition-colors cursor-pointer ${
-                      !n.isRead ? "bg-teal-50/40" : "bg-white"
-                    }`}
+                    className={`transition-colors ${!n.isRead ? "bg-teal-50/40" : "bg-white"}`}
                   >
-                    <div className={`w-8 h-8 rounded-lg ${bg} ${text} flex items-center justify-center shrink-0 mt-0.5`}>
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className={`text-xs truncate ${!n.isRead ? "font-bold text-gray-900" : "font-semibold text-gray-700"}`}>
-                          {n.title}
-                        </p>
-                        <span className="text-[10px] text-gray-400 shrink-0">
-                          {formatRelativeTime(n.createdAt)}
-                        </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(n)}
+                      className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-gray-50/80 transition-colors cursor-pointer"
+                    >
+                      <div className={`w-8 h-8 rounded-lg ${bg} ${text} flex items-center justify-center shrink-0 mt-0.5`}>
+                        <Icon className="w-4 h-4" />
                       </div>
-                      <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">{n.message}</p>
-                    </div>
-                    {!n.isRead && (
-                      <span className="w-2 h-2 rounded-full bg-[#00A896] shrink-0 mt-2" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className={`text-xs truncate ${!n.isRead ? "font-bold text-gray-900" : "font-semibold text-gray-700"}`}>
+                            {n.title}
+                          </p>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[10px] text-gray-400">
+                              {formatRelativeTime(n.createdAt)}
+                            </span>
+                            {isDeviceReq && (
+                              <ChevronDown
+                                className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-150 ${
+                                  isExpanded ? "rotate-180 text-[#007A74]" : ""
+                                }`}
+                              />
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-600 mt-0.5 line-clamp-2">{n.message}</p>
+                      </div>
+                      {!n.isRead && (
+                        <span className="w-2 h-2 rounded-full bg-[#00A896] shrink-0 mt-2" />
+                      )}
+                    </button>
+
+                    {isExpanded && (
+                      <div className="px-4 pb-3 pl-[60px] space-y-2 animate-in fade-in duration-150">
+                        {feedback ? (
+                          <div
+                            className={`rounded-lg px-3 py-2 text-[11px] font-medium border ${
+                              feedback.ok
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                                : "bg-amber-50 border-amber-200 text-amber-800"
+                            }`}
+                          >
+                            {feedback.text}
+                          </div>
+                        ) : isPrimaryDevice === false ? (
+                          <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                            Open your Primary Device to approve or reject this request.
+                          </p>
+                        ) : (
+                          <div className="flex items-center gap-2 pt-0.5">
+                            <button
+                              type="button"
+                              disabled={deviceBusyId === n.id || isPrimaryDevice === null}
+                              onClick={() => handleDeviceDecision(n, false)}
+                              className="flex-1 px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer transition-colors"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              No
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deviceBusyId === n.id || isPrimaryDevice === null}
+                              onClick={() => handleDeviceDecision(n, true)}
+                              className="flex-1 px-3 py-1.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer transition-colors"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              Yes
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     )}
-                  </button>
+                  </div>
                 );
               })
             )}
