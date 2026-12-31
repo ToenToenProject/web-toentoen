@@ -116,11 +116,20 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // 1-second local ticker for smooth live timer
   useEffect(() => {
     if (!status?.activeSession) return;
+    const startMs = status.timerStartsAt ? new Date(status.timerStartsAt).getTime() : null;
+    const endMs = status.timerEndsAt ? new Date(status.timerEndsAt).getTime() : null;
     const timer = setInterval(() => {
+      const nowMs = Date.now();
+      if (status.activeBreak) {
+        setTickDelta((d) => d + 1);
+        return;
+      }
+      if (startMs !== null && nowMs < startMs) return;
+      if (endMs !== null && nowMs >= endMs) return;
       setTickDelta((d) => d + 1);
     }, 1000);
     return () => clearInterval(timer);
-  }, [status?.activeSession?.id, status?.activeBreak?.id]);
+  }, [status?.activeSession?.id, status?.activeBreak?.id, status?.timerStartsAt, status?.timerEndsAt]);
 
   const isOnBreak = Boolean(status?.activeBreak);
   const isWorking = Boolean(status?.activeSession) && !isOnBreak;

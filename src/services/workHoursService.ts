@@ -95,6 +95,9 @@ export interface WorkHoursStatus {
   user: { id: string; workerId: string; name: string; role: string; jobTitle?: string | null };
   policy: WorkHourPolicy;
   todaySchedule: WorkScheduleItem | null;
+  timerStartsAt?: string | null;
+  timerEndsAt?: string | null;
+  isWaitingForWorkStart?: boolean;
   canAccessWorkspace: boolean;
   isCLevel: boolean;
   isCeo?: boolean;
