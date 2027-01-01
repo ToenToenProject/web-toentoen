@@ -10,6 +10,7 @@ import { getDashboardPathByRole } from "@/utils/roleRedirect";
 import { isZulhanAccount } from "@/hooks/usePermission";
 import { OperationalTopBar } from "@/components/layout/OperationalTopBar";
 import { MetricCardSkeleton, CmoDivisionSkeleton } from "@/components/ui/Skeleton";
+import { CeoPlayStorePanel } from "@/components/ceo/CeoPlayStorePanel";
 import {
   Users,
   Award,
@@ -25,6 +26,7 @@ import {
   ExternalLink,
   X,
   LayoutGrid,
+  Smartphone,
 } from "lucide-react";
 
 interface OrgScoreComponent {
@@ -112,6 +114,7 @@ export default function CeoPage() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [orgData, setOrgData] = useState<CeoOrgResponse | null>(null);
+  const [ceoTab, setCeoTab] = useState<"directory" | "playstore">("directory");
   const [searchQuery, setSearchQuery] = useState("");
   const [divisionFilter, setDivisionFilter] = useState<DivisionFilter>("ALL");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
@@ -281,27 +284,66 @@ export default function CeoPage() {
           />
 
           <div className="px-3 sm:px-6 pt-1 space-y-5 max-w-7xl mx-auto">
-            {/* Page Title & Search */}
+            {/* Page Title & Tabs */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#007A74]">
-                  Executive Directory
+                  {ceoTab === "playstore" ? "Mobile App Intelligence" : "Executive Directory"}
                 </p>
                 <h1 className="text-xl font-bold text-gray-900 tracking-tight mt-0.5">
-                  Organization Structure &amp; Team Performance
+                  {ceoTab === "playstore"
+                    ? "App & Google Play Store Analytics"
+                    : "Organization Structure & Team Performance"}
                 </h1>
               </div>
-              <div className="relative w-full sm:w-72">
-                <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search name, Worker ID, title..."
-                  className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
-                />
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex rounded-xl bg-white border border-gray-200 p-1 shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={() => setCeoTab("directory")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      ceoTab === "directory"
+                        ? "bg-[#00A896] text-white shadow-2xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    <span>Organization Directory</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCeoTab("playstore")}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      ceoTab === "playstore"
+                        ? "bg-[#00A896] text-white shadow-2xs"
+                        : "text-gray-600 hover:text-gray-900"
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    <span>App &amp; Play Store</span>
+                  </button>
+                </div>
+
+                {ceoTab === "directory" && (
+                  <div className="relative w-full sm:w-64">
+                    <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search name, Worker ID, title..."
+                      className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                    />
+                  </div>
+                )}
               </div>
             </div>
+
+            {ceoTab === "playstore" ? (
+              <CeoPlayStorePanel />
+            ) : (
+              <>
 
             {/* 4-Column Executive Summary Strip */}
             {loading || !orgData ? (
@@ -590,6 +632,8 @@ export default function CeoPage() {
                   </section>
                 )}
               </div>
+            )}
+              </>
             )}
           </div>
         </main>
