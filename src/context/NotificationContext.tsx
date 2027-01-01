@@ -93,6 +93,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           ? rawUrl.replace("/admin/kyc", "/admin/supervisor/kyc")
           : "/admin/staff/users";
       }
+      if (!isSpvOrCLevel && rawUrl.startsWith("/admin/supervisor/")) {
+        const sub = rawUrl.replace("/admin/supervisor/", "");
+        if (["inbox", "report", "contact", "banned"].some((p) => sub.startsWith(p))) {
+          return `/admin/staff/${sub}`;
+        }
+      }
       return rawUrl;
     },
     [isSpvOrCLevel]
@@ -229,16 +235,50 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (notif.requiresPopup && !notif.popupDismissed) {
         await dismissPopup(notif.id);
       }
-      const fallbackWorkHoursUrl =
-        notif.type === "WORK_HOURS_OVERTIME" ||
-        notif.type === "WORK_HOURS_FORGOT_LOGOUT" ||
-        notif.type === "WORK_HOURS_EARLY_LOGOUT" ||
-        notif.type === "WORK_HOURS_SCHEDULE"
-          ? "/work-hours?tab=approvals"
-          : notif.type === "WORK_HOURS_DECISION"
-            ? "/work-hours"
-            : null;
-      const target = resolveActionUrl(notif.actionUrl || fallbackWorkHoursUrl);
+      const getFallbackUrl = (): string | null => {
+        switch (notif.type) {
+          case "WORK_HOURS_OVERTIME":
+          case "WORK_HOURS_FORGOT_LOGOUT":
+          case "WORK_HOURS_EARLY_LOGOUT":
+          case "WORK_HOURS_SCHEDULE":
+            return "/work-hours?tab=approvals";
+          case "WORK_HOURS_DECISION":
+            return "/work-hours";
+          case "DEVICE_DECISION":
+            return "/devices";
+          case "CHAT_NEW":
+          case "CHAT_MESSAGE":
+            return "/admin/inbox";
+          case "REPORT_NEW":
+          case "TICKET_NEW":
+          case "SLA_WARNING":
+          case "SLA_URGENT":
+            return "/admin/report";
+          case "CONTACT_NEW":
+            return "/admin/contact";
+          case "KYC_SUBMISSION":
+            return "/admin/kyc";
+          case "UNBAN_REQUEST":
+            return "/admin/supervisor/banned";
+          case "PASSWORD_REQUEST":
+            return "/admin/supervisor/users";
+          case "TRANSFER_REQUEST":
+          case "TRANSFER_APPROVED":
+          case "TRANSFER_DECLINED":
+          case "TRANSFER_EXPIRED":
+          case "CASE_TAKEN_OVER":
+          case "CASE_REASSIGNED": {
+            const et = String(notif.entityType || "").toUpperCase();
+            if (et === "CHAT") return "/admin/inbox";
+            if (et === "CONTACT") return "/admin/contact";
+            return "/admin/report";
+          }
+          default:
+            return null;
+        }
+      };
+
+      const target = resolveActionUrl(notif.actionUrl || getFallbackUrl());
       if (target) {
         if (target.startsWith("/work-hours") && typeof window !== "undefined") {
           const qs = target.includes("?") ? target.split("?")[1] : "";
