@@ -3,12 +3,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Check,
-  Crown,
   Laptop,
   RefreshCw,
-  ShieldCheck,
   Smartphone,
-  Trash2,
+  X,
 } from "lucide-react";
 import {
   deviceService,
@@ -38,8 +36,11 @@ export const DeviceManagementPanel: React.FC = () => {
       setPendingRequests(res.pendingRequests || []);
       setMaxDevices(res.maxDevices || 3);
       setIsCurrentPrimary(Boolean(res.isCurrentPrimary));
-    } catch (e: any) {
-      setFeedback({ type: "err", text: e?.message || "Failed to load trusted devices." });
+    } catch (e: unknown) {
+      setFeedback({
+        type: "err",
+        text: e instanceof Error ? e.message : "Failed to load trusted devices.",
+      });
     } finally {
       setLoading(false);
     }
@@ -60,8 +61,8 @@ export const DeviceManagementPanel: React.FC = () => {
       const res = await deviceService.setPrimary();
       flash("ok", res.message || "This device is now your Primary Device.");
       await loadDevices();
-    } catch (e: any) {
-      flash("err", e?.message || "Failed to set Primary Device.");
+    } catch (e: unknown) {
+      flash("err", e instanceof Error ? e.message : "Failed to set Primary Device.");
     } finally {
       setBusyId(null);
     }
@@ -73,8 +74,8 @@ export const DeviceManagementPanel: React.FC = () => {
       await deviceService.transferPrimary(device.id);
       flash("ok", `Primary Device transferred to ${device.deviceName}.`);
       await loadDevices();
-    } catch (e: any) {
-      flash("err", e?.message || "Failed to transfer Primary Device.");
+    } catch (e: unknown) {
+      flash("err", e instanceof Error ? e.message : "Failed to transfer Primary Device.");
     } finally {
       setBusyId(null);
     }
@@ -86,14 +87,17 @@ export const DeviceManagementPanel: React.FC = () => {
       await deviceService.removeDevice(device.id);
       flash("ok", `${device.deviceName} has been removed.`);
       await loadDevices();
-    } catch (e: any) {
-      flash("err", e?.message || "Failed to remove device.");
+    } catch (e: unknown) {
+      flash("err", e instanceof Error ? e.message : "Failed to remove device.");
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleReviewRequest = async (req: DeviceRegistrationRequestItem, decision: "APPROVED" | "REJECTED") => {
+  const handleReviewRequest = async (
+    req: DeviceRegistrationRequestItem,
+    decision: "APPROVED" | "REJECTED"
+  ) => {
     setBusyId(req.id);
     try {
       await deviceService.reviewRequest(req.id, decision);
@@ -104,215 +108,283 @@ export const DeviceManagementPanel: React.FC = () => {
           : `Request from ${req.deviceName} was rejected.`
       );
       await loadDevices();
-    } catch (e: any) {
-      flash("err", e?.message || "Failed to process request.");
+    } catch (e: unknown) {
+      flash("err", e instanceof Error ? e.message : "Failed to process request.");
     } finally {
       setBusyId(null);
     }
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200/80 text-[#007A74] flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-gray-900 tracking-tight">Device Management</h1>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Manage trusted devices allowed to access your account (maximum {maxDevices} devices).
-            </p>
-          </div>
+    <div className="space-y-6">
+      {/* Editorial Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-slate-200/80">
+        <div>
+          <h1 className="text-[22px] font-semibold text-slate-900 tracking-[-0.02em] leading-tight">
+            Device Management
+          </h1>
+          <p className="text-[13px] text-slate-500 mt-1">
+            Review and control the browsers and devices authorized to sign in to your account.
+          </p>
         </div>
 
         <button
           type="button"
           onClick={loadDevices}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-slate-400 ${loading ? "animate-spin" : ""}`} />
           <span>Refresh</span>
         </button>
       </div>
 
+      {/* Transient Feedback */}
       {feedback && (
         <div
-          className={`rounded-xl px-4 py-3 text-xs font-medium border ${
+          className={`flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-xs font-medium border ${
             feedback.type === "ok"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-              : "bg-rose-50 border-rose-200 text-rose-700"
+              ? "bg-emerald-50/70 border-emerald-200/80 text-emerald-800"
+              : "bg-rose-50/70 border-rose-200/80 text-rose-700"
           }`}
         >
-          {feedback.text}
-        </div>
-      )}
-
-      {devices.length === 0 && !loading && (
-        <div className="bg-white border border-amber-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="text-xs text-gray-700 space-y-1">
-            <p className="font-bold text-gray-900 text-sm">No Primary Device Set Yet</p>
-            <p className="text-gray-500">
-              Set this browser as your Primary Device to approve new logins and protect your account.
-            </p>
-          </div>
+          <span>{feedback.text}</span>
           <button
             type="button"
-            disabled={busyId === "set-first-primary"}
-            onClick={handleSetCurrentPrimary}
-            className="px-4 py-2 rounded-xl bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-50"
+            onClick={() => setFeedback(null)}
+            className="opacity-60 hover:opacity-100 cursor-pointer"
           >
-            Set This as Primary
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {devices.length > 0 && !isCurrentPrimary && (
-        <div className="rounded-xl bg-amber-50/80 border border-amber-200 px-4 py-3 text-xs text-amber-800">
-          You are viewing from a secondary device. Switch to your <strong>Primary Device</strong> to
-          approve new requests, remove devices, or transfer primary ownership.
-        </div>
-      )}
-
-      {/* Pending Requests */}
-      {pendingRequests.length > 0 && (
-        <div className="bg-white border border-teal-200 rounded-xl overflow-hidden">
-          <div className="px-5 py-3 bg-teal-50/70 border-b border-teal-100 flex items-center justify-between">
-            <span className="text-xs font-bold text-[#007A74]">
-              Pending Device Requests ({pendingRequests.length})
-            </span>
-          </div>
-          <div className="divide-y divide-gray-100">
-            {pendingRequests.map((req) => (
-              <div
-                key={req.id}
-                className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <p className="font-bold text-gray-900">{req.deviceName}</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    Requested{" "}
-                    {new Date(req.createdAt).toLocaleString("en-GB", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                    {req.ipAddress ? ` • IP ${req.ipAddress}` : ""}
-                  </p>
-                </div>
-                {isCurrentPrimary && (
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={busyId === req.id}
-                      onClick={() => handleReviewRequest(req, "REJECTED")}
-                      className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold cursor-pointer disabled:opacity-50"
-                    >
-                      Reject
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busyId === req.id}
-                      onClick={() => handleReviewRequest(req, "APPROVED")}
-                      className="px-3 py-1.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      Approve
-                    </button>
-                  </div>
-                )}
+      {/* Main 2-Column Settings Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-5">
+          {devices.length === 0 && !loading && (
+            <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-slate-900">No primary device configured</p>
+                <p className="text-xs text-slate-500">
+                  Designate this browser as your primary device to authorize future logins.
+                </p>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                disabled={busyId === "set-first-primary"}
+                onClick={handleSetCurrentPrimary}
+                className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium shrink-0 cursor-pointer disabled:opacity-50 transition-colors"
+              >
+                Set as Primary
+              </button>
+            </div>
+          )}
 
-      {/* Approved Devices List */}
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-          <span className="text-sm font-bold text-gray-900">Registered Devices</span>
-          <span className="text-[11px] text-gray-400">Primary Device cannot be deleted</span>
-        </div>
-        {loading && devices.length === 0 ? (
-          <div className="p-10 text-center text-xs text-gray-400">Loading devices...</div>
-        ) : devices.length === 0 ? (
-          <div className="p-10 text-center text-xs text-gray-400">
-            No registered devices yet.
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-100">
-            {devices.map((d) => {
-              const Icon = getDeviceIcon(d.deviceName);
-              return (
-                <div
-                  key={d.id}
-                  className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 text-xs"
-                >
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        d.isPrimary
-                          ? "bg-teal-50 text-[#007A74] border border-teal-200/80"
-                          : "bg-gray-100 text-gray-600"
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-sm text-gray-900">{d.deviceName}</span>
-                        {d.isPrimary && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[#007A74] text-[10px] font-bold">
-                            <Crown className="w-3 h-3" />
-                            Primary Device
-                          </span>
-                        )}
-                        {d.isCurrentDevice && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 text-[10px] font-semibold">
-                            This Device
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-gray-500 mt-0.5">
-                        Last active:{" "}
-                        {new Date(d.lastActiveAt).toLocaleString("en-GB", {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
-                        {d.ipAddress ? ` • IP ${d.ipAddress}` : ""}
-                      </p>
-                    </div>
-                  </div>
+          {devices.length > 0 && !isCurrentPrimary && (
+            <div className="rounded-lg bg-amber-50/70 border border-amber-200/80 px-4 py-3 text-xs text-amber-900 leading-relaxed">
+              Signed in from a secondary device. Switch to your{" "}
+              <span className="font-semibold">Primary Device</span> to approve new sign-ins, revoke
+              access, or transfer primary ownership.
+            </div>
+          )}
 
-                  {isCurrentPrimary && !d.isPrimary && (
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        disabled={busyId === d.id}
-                        onClick={() => handleTransferPrimary(d)}
-                        className="px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50/70 hover:bg-teal-100 text-[#007A74] text-xs font-semibold cursor-pointer disabled:opacity-50"
-                        title="Transfer Primary Device ownership to this device"
-                      >
-                        Set as Primary
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === d.id}
-                        onClick={() => handleRemoveDevice(d)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer disabled:opacity-50"
-                        title="Remove device"
-                        aria-label="Remove device"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Remove</span>
-                      </button>
-                    </div>
-                  )}
+          {/* Pending Requests */}
+          {pendingRequests.length > 0 && (
+            <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <h2 className="text-xs font-semibold text-slate-900">
+                    Pending Approval ({pendingRequests.length})
+                  </h2>
                 </div>
-              );
-            })}
-          </div>
-        )}
+                <span className="text-[11px] text-slate-400">Requires primary device</span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {pendingRequests.map((req) => {
+                  const Icon = getDeviceIcon(req.deviceName);
+                  return (
+                    <div
+                      key={req.id}
+                      className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-slate-900 truncate">
+                            {req.deviceName}
+                          </p>
+                          <p className="text-[11.5px] text-slate-500 mt-0.5 tabular-nums">
+                            Requested{" "}
+                            {new Date(req.createdAt).toLocaleString("en-GB", {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })}
+                            {req.ipAddress ? ` · IP ${req.ipAddress}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                      {isCurrentPrimary && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={busyId === req.id}
+                            onClick={() => handleReviewRequest(req, "REJECTED")}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            Decline
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === req.id}
+                            onClick={() => handleReviewRequest(req, "APPROVED")}
+                            className="px-3 py-1.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            Approve
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Trusted Devices List */}
+          <section className="rounded-xl border border-slate-200/90 bg-white overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <h2 className="text-[13px] font-semibold text-slate-900">Trusted Devices</h2>
+              <span className="text-[11px] text-slate-400">
+                Up to {maxDevices} devices per account
+              </span>
+            </div>
+
+            {loading && devices.length === 0 ? (
+              <div className="px-5 py-12 text-center text-xs text-slate-400">
+                Loading trusted devices...
+              </div>
+            ) : devices.length === 0 ? (
+              <div className="px-5 py-12 text-center text-xs text-slate-400">
+                No trusted devices registered yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {devices.map((d) => {
+                  const Icon = getDeviceIcon(d.deviceName);
+                  return (
+                    <div
+                      key={d.id}
+                      className="px-5 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                            d.isCurrentDevice
+                              ? "bg-slate-900 text-white"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[13.5px] font-semibold text-slate-900 tracking-[-0.01em]">
+                              {d.deviceName}
+                            </span>
+
+                            {d.isPrimary && (
+                              <span className="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-medium tracking-wide">
+                                Primary
+                              </span>
+                            )}
+
+                            {d.isCurrentDevice && (
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                Current session
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-[11.5px] text-slate-500 mt-0.5 tabular-nums">
+                            Last active{" "}
+                            {new Date(d.lastActiveAt).toLocaleString("en-GB", {
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })}
+                            {d.ipAddress ? ` · ${d.ipAddress}` : ""}
+                          </p>
+                        </div>
+                      </div>
+
+                      {isCurrentPrimary && !d.isPrimary && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            disabled={busyId === d.id}
+                            onClick={() => handleTransferPrimary(d)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Transfer Primary Device ownership to this device"
+                          >
+                            Make primary
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === d.id}
+                            onClick={() => handleRemoveDevice(d)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
+                            title="Revoke device access"
+                            aria-label="Revoke device access"
+                          >
+                            Revoke
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right Contextual Policy Column */}
+        <aside className="lg:col-span-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-5 space-y-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Access Policy
+          </h3>
+
+          <ul className="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <li className="flex items-start gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+              <span>
+                Your <strong className="font-semibold text-slate-800">Primary Device</strong>{" "}
+                controls approvals for new browsers and cannot be revoked directly.
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+              <span>
+                You can keep up to{" "}
+                <strong className="font-semibold text-slate-800">{maxDevices} trusted devices</strong>{" "}
+                registered at a time.
+              </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+              <span>
+                Revoking a device immediately invalidates its access and requires re-approval on
+                future sign-ins.
+              </span>
+            </li>
+          </ul>
+        </aside>
       </div>
     </div>
   );
