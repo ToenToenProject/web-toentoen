@@ -229,8 +229,22 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (notif.requiresPopup && !notif.popupDismissed) {
         await dismissPopup(notif.id);
       }
-      const target = resolveActionUrl(notif.actionUrl);
+      const fallbackWorkHoursUrl =
+        notif.type === "WORK_HOURS_OVERTIME" ||
+        notif.type === "WORK_HOURS_FORGOT_LOGOUT" ||
+        notif.type === "WORK_HOURS_EARLY_LOGOUT" ||
+        notif.type === "WORK_HOURS_SCHEDULE"
+          ? "/work-hours?tab=approvals"
+          : notif.type === "WORK_HOURS_DECISION"
+            ? "/work-hours"
+            : null;
+      const target = resolveActionUrl(notif.actionUrl || fallbackWorkHoursUrl);
       if (target) {
+        if (target.startsWith("/work-hours") && typeof window !== "undefined") {
+          const qs = target.includes("?") ? target.split("?")[1] : "";
+          const tabVal = new URLSearchParams(qs).get("tab") || "my";
+          window.dispatchEvent(new CustomEvent("work-hours:tab", { detail: tabVal }));
+        }
         router.push(target);
       }
     },

@@ -223,6 +223,17 @@ function WorkHoursPageContent() {
       setTab(tabParam);
     }
   }, [tabParam]);
+
+  useEffect(() => {
+    const onTabEvent = (e: Event) => {
+      const nextTab = (e as CustomEvent<TabKey>).detail;
+      if (nextTab && validTabs.includes(nextTab)) {
+        setTab(nextTab);
+      }
+    };
+    window.addEventListener('work-hours:tab', onTabEvent);
+    return () => window.removeEventListener('work-hours:tab', onTabEvent);
+  }, []);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [schDate, setSchDate] = useState(getTomorrowWib());
@@ -651,7 +662,11 @@ function WorkHoursPageContent() {
                 <button
                   key={t.key}
                   type="button"
-                  onClick={() => setTab(t.key)}
+                  onClick={() => {
+                    setTab(t.key);
+                    const nextUrl = `/work-hours?tab=${t.key}${fromParam ? `&from=${encodeURIComponent(fromParam)}` : ''}`;
+                    window.history.replaceState(null, '', nextUrl);
+                  }}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     tab === t.key
                       ? 'bg-[#00A896] text-white shadow-2xs'
