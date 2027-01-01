@@ -2,89 +2,19 @@
 
 import React from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { Building2, ChevronDown, ChevronUp, Crown, Users } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import type { FlowOrgNodeData } from "@/lib/orgChartLayout";
 
-interface DivisionTheme {
-  accentBg: string;
-  softBg: string;
-  ring: string;
-  badge: string;
-  iconText: string;
-}
-
-function getDivisionTheme(division: string): DivisionTheme {
+function getDivisionDotColor(division: string): string {
   const d = division.toLowerCase();
-  if (d.includes("leadership") || d.includes("executive")) {
-    return {
-      accentBg: "from-[#00A896] to-[#028090]",
-      softBg: "bg-teal-50/80",
-      ring: "ring-teal-200",
-      badge: "bg-teal-50 text-[#007A74] border-teal-200/80",
-      iconText: "text-[#007A74]",
-    };
-  }
-  if (d.includes("support") || d.includes("admin")) {
-    return {
-      accentBg: "from-sky-500 to-blue-500",
-      softBg: "bg-sky-50/80",
-      ring: "ring-sky-200",
-      badge: "bg-sky-50 text-sky-700 border-sky-200/80",
-      iconText: "text-sky-600",
-    };
-  }
-  if (d.includes("sales")) {
-    return {
-      accentBg: "from-emerald-500 to-teal-500",
-      softBg: "bg-emerald-50/80",
-      ring: "ring-emerald-200",
-      badge: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-      iconText: "text-emerald-600",
-    };
-  }
-  if (d.includes("social") || d.includes("marketing")) {
-    return {
-      accentBg: "from-amber-500 to-orange-500",
-      softBg: "bg-amber-50/80",
-      ring: "ring-amber-200",
-      badge: "bg-amber-50 text-amber-700 border-amber-200/80",
-      iconText: "text-amber-600",
-    };
-  }
-  if (d.includes("it") || d.includes("tech")) {
-    return {
-      accentBg: "from-indigo-500 to-blue-600",
-      softBg: "bg-indigo-50/80",
-      ring: "ring-indigo-200",
-      badge: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
-      iconText: "text-indigo-600",
-    };
-  }
-  if (d.includes("design")) {
-    return {
-      accentBg: "from-pink-500 to-rose-500",
-      softBg: "bg-pink-50/80",
-      ring: "ring-pink-200",
-      badge: "bg-pink-50 text-pink-700 border-pink-200/80",
-      iconText: "text-pink-600",
-    };
-  }
-  if (d.includes("qa")) {
-    return {
-      accentBg: "from-violet-500 to-purple-500",
-      softBg: "bg-violet-50/80",
-      ring: "ring-violet-200",
-      badge: "bg-violet-50 text-violet-700 border-violet-200/80",
-      iconText: "text-violet-600",
-    };
-  }
-  return {
-    accentBg: "from-slate-500 to-slate-600",
-    softBg: "bg-slate-100/80",
-    ring: "ring-slate-200",
-    badge: "bg-slate-50 text-slate-700 border-slate-200/80",
-    iconText: "text-slate-600",
-  };
+  if (d.includes("leadership") || d.includes("executive")) return "bg-[#00A896]";
+  if (d.includes("support") || d.includes("admin")) return "bg-sky-500";
+  if (d.includes("sales")) return "bg-emerald-500";
+  if (d.includes("social") || d.includes("marketing")) return "bg-amber-500";
+  if (d.includes("it") || d.includes("tech")) return "bg-indigo-500";
+  if (d.includes("design")) return "bg-rose-400";
+  if (d.includes("qa")) return "bg-violet-500";
+  return "bg-slate-400";
 }
 
 function getInitials(name: string): string {
@@ -98,43 +28,34 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
   const { node, isCollapsed, isSelected, isDimmed, hasChildren, onToggleCollapse, onSelectNode } =
     data as unknown as FlowOrgNodeData;
 
-  const theme = getDivisionTheme(node.division || "");
-  const isExecutive =
-    node.role === "CEO" ||
-    node.role === "COO" ||
-    node.role === "CMO" ||
-    node.role === "C_LEVEL";
+  const dotColor = getDivisionDotColor(node.division || "");
+  const isCeo = node.role === "CEO";
 
   if (node.type === "division") {
     return (
       <div
-        className={`relative w-[276px] rounded-2xl bg-white border transition-all duration-150 select-none ${
+        className={`relative w-[248px] rounded-xl bg-slate-50/95 border px-4 py-3 transition-all duration-150 select-none ${
           isSelected
-            ? "border-[#00A896] ring-4 ring-[#00A896]/15 shadow-lg"
-            : "border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:border-slate-300 hover:shadow-[0_6px_20px_rgba(15,23,42,0.09)]"
-        } ${isDimmed ? "opacity-30" : "opacity-100"}`}
+            ? "border-[#00A896] ring-2 ring-[#00A896]/20"
+            : "border-slate-200/90 shadow-[0_1px_2px_rgba(16,24,40,0.04)] hover:border-slate-300"
+        } ${isDimmed ? "opacity-25" : "opacity-100"}`}
       >
         <Handle
           type="target"
           position={Position.Top}
-          className="!w-2 !h-2 !bg-slate-300 !border-white !opacity-0"
+          className="!w-1.5 !h-1.5 !bg-transparent !border-0 !opacity-0"
         />
 
-        <div className={`h-1.5 w-full rounded-t-2xl bg-gradient-to-r ${theme.accentBg}`} />
-
-        <div className="px-4 py-3.5 flex items-center gap-3.5">
-          <div
-            className={`w-10 h-10 rounded-xl ${theme.softBg} ${theme.iconText} ring-1 ${theme.ring} flex items-center justify-center shrink-0`}
-          >
-            <Building2 className="w-5 h-5" />
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} />
+            <span className="text-[12.5px] font-semibold text-slate-800 tracking-[-0.01em] truncate">
+              {node.name}
+            </span>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-bold text-slate-900 truncate">{node.name}</div>
-            <div className="text-[11px] font-medium text-slate-500 flex items-center gap-1.5 mt-0.5">
-              <Users className="w-3.5 h-3.5 text-slate-400" />
-              <span>{node.jobTitle}</span>
-            </div>
-          </div>
+          <span className="text-[11px] font-medium text-slate-500 bg-white border border-slate-200/80 rounded-md px-2 py-0.5 shrink-0">
+            {node.totalSubtreeCount}
+          </span>
         </div>
 
         {hasChildren && (
@@ -144,7 +65,8 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
               e.stopPropagation();
               onToggleCollapse(node.id);
             }}
-            className="nodrag nopan absolute -bottom-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-bold text-slate-600 shadow-sm hover:border-[#00A896] hover:bg-teal-50 hover:text-[#007A74] transition-all cursor-pointer"
+            aria-label={isCollapsed ? "Expand division" : "Collapse division"}
+            className="nodrag nopan absolute -bottom-2.5 left-1/2 -translate-x-1/2 h-5 inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white px-2 text-[10px] font-semibold text-slate-500 shadow-[0_1px_2px_rgba(16,24,40,0.06)] hover:border-[#00A896] hover:text-[#007A74] transition-colors cursor-pointer"
           >
             {isCollapsed ? (
               <>
@@ -152,10 +74,7 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
                 <span>+{node.totalSubtreeCount}</span>
               </>
             ) : (
-              <>
-                <ChevronUp className="w-3 h-3" />
-                <span>{node.directReportCount}</span>
-              </>
+              <ChevronUp className="w-3 h-3" />
             )}
           </button>
         )}
@@ -163,7 +82,7 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
         <Handle
           type="source"
           position={Position.Bottom}
-          className="!w-2 !h-2 !bg-slate-300 !border-white !opacity-0"
+          className="!w-1.5 !h-1.5 !bg-transparent !border-0 !opacity-0"
         />
       </div>
     );
@@ -172,86 +91,86 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
   return (
     <div
       onClick={() => onSelectNode(node.id)}
-      className={`group relative w-[276px] rounded-2xl bg-white border transition-all duration-150 cursor-pointer select-none ${
-        isSelected
-          ? "border-[#00A896] ring-4 ring-[#00A896]/15 shadow-lg -translate-y-0.5"
-          : "border-slate-200/90 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:border-[#00A896]/70 hover:shadow-[0_8px_24px_rgba(15,23,42,0.10)] hover:-translate-y-0.5"
-      } ${isDimmed ? "opacity-30" : "opacity-100"}`}
+      className={`group relative w-[248px] rounded-xl border px-3.5 py-3 transition-all duration-150 cursor-pointer select-none ${
+        isCeo
+          ? isSelected
+            ? "bg-slate-900 border-[#00A896] ring-2 ring-[#00A896]/30 shadow-lg"
+            : "bg-slate-900 border-slate-800 shadow-[0_4px_14px_rgba(15,23,42,0.18)] hover:border-slate-700"
+          : isSelected
+            ? "bg-white border-[#00A896] ring-2 ring-[#00A896]/20 shadow-[0_6px_18px_rgba(0,168,150,0.10)]"
+            : "bg-white border-slate-200/90 shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:border-slate-300 hover:shadow-[0_6px_16px_rgba(16,24,40,0.07)]"
+      } ${isDimmed ? "opacity-25" : "opacity-100"}`}
     >
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-2 !h-2 !bg-slate-300 !border-white !opacity-0"
+        className="!w-1.5 !h-1.5 !bg-transparent !border-0 !opacity-0"
       />
 
-      {/* Gradient Accent Top Bar */}
-      <div className={`h-1.5 w-full rounded-t-2xl bg-gradient-to-r ${theme.accentBg}`} />
+      <div className="flex items-start gap-3">
+        {node.avatarUrl ? (
+          <img
+            src={node.avatarUrl}
+            alt={node.name}
+            className={`w-10 h-10 rounded-full object-cover shrink-0 ${
+              isCeo ? "ring-1 ring-white/20" : "ring-1 ring-black/[0.06]"
+            }`}
+          />
+        ) : (
+          <div
+            className={`w-10 h-10 rounded-full font-semibold text-xs flex items-center justify-center shrink-0 ${
+              isCeo
+                ? "bg-white/10 text-white ring-1 ring-white/15"
+                : "bg-slate-100 text-slate-600 ring-1 ring-black/[0.04]"
+            }`}
+          >
+            {getInitials(node.name)}
+          </div>
+        )}
 
-      {/* Main Card Content */}
-      <div className="px-4 pt-3.5 pb-3">
-        <div className="flex items-center gap-3">
-          <div className="relative shrink-0">
-            {node.avatarUrl ? (
-              <img
-                src={node.avatarUrl}
-                alt={node.name}
-                className={`w-11 h-11 rounded-xl object-cover ring-2 ${theme.ring} shadow-xs`}
-              />
-            ) : (
-              <div
-                className={`w-11 h-11 rounded-xl ${theme.softBg} ${theme.iconText} ring-2 ${theme.ring} font-bold text-xs flex items-center justify-center shadow-xs`}
-              >
-                {getInitials(node.name)}
-              </div>
-            )}
-            {isExecutive && (
+        <div className="min-w-0 flex-1">
+          <div
+            className={`text-[13px] font-semibold tracking-[-0.01em] truncate leading-tight ${
+              isCeo ? "text-white" : "text-slate-900 group-hover:text-[#007A74] transition-colors"
+            }`}
+            title={node.name}
+          >
+            {node.name}
+          </div>
+          <div
+            className={`text-[11.5px] truncate mt-0.5 leading-snug ${
+              isCeo ? "text-slate-300" : "text-slate-500"
+            }`}
+            title={node.jobTitle}
+          >
+            {node.jobTitle}
+          </div>
+
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
               <span
-                title="Executive Leadership"
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#00A896] text-white flex items-center justify-center ring-2 ring-white shadow-xs"
+                className={`text-[10.5px] font-medium truncate ${
+                  isCeo ? "text-slate-400" : "text-slate-500"
+                }`}
               >
-                <Crown className="w-2.5 h-2.5" />
+                {node.division}
+              </span>
+            </div>
+
+            {node.totalSubtreeCount > 0 && (
+              <span
+                className={`text-[10.5px] font-medium tabular-nums shrink-0 ${
+                  isCeo ? "text-slate-400" : "text-slate-400"
+                }`}
+              >
+                {node.totalSubtreeCount} {node.totalSubtreeCount === 1 ? "report" : "reports"}
               </span>
             )}
           </div>
-
-          <div className="min-w-0 flex-1">
-            <div
-              className="text-[13px] font-bold text-slate-900 truncate leading-snug group-hover:text-[#007A74] transition-colors"
-              title={node.name}
-            >
-              {node.name}
-            </div>
-            <div
-              className="text-[11px] font-medium text-slate-500 truncate mt-0.5"
-              title={node.jobTitle}
-            >
-              {node.jobTitle}
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Metadata Row */}
-        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold truncate max-w-[175px] ${theme.badge}`}
-          >
-            {node.division}
-          </span>
-
-          {node.totalSubtreeCount > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 shrink-0">
-              <Users className="w-2.5 h-2.5 text-slate-400" />
-              {node.totalSubtreeCount}
-            </span>
-          ) : (
-            <span className="text-[10px] font-mono text-slate-400 shrink-0">
-              {node.workerId || ""}
-            </span>
-          )}
         </div>
       </div>
 
-      {/* Floating Collapse / Expand Pill */}
       {hasChildren && (
         <button
           type="button"
@@ -260,7 +179,11 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
             onToggleCollapse(node.id);
           }}
           title={isCollapsed ? "Expand branch" : "Collapse branch"}
-          className="nodrag nopan absolute -bottom-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-bold text-slate-600 shadow-sm hover:border-[#00A896] hover:bg-teal-50 hover:text-[#007A74] transition-all cursor-pointer"
+          className={`nodrag nopan absolute -bottom-2.5 left-1/2 -translate-x-1/2 h-5 inline-flex items-center gap-0.5 rounded-full border px-2 text-[10px] font-semibold shadow-[0_1px_2px_rgba(16,24,40,0.08)] transition-colors cursor-pointer ${
+            isCeo
+              ? "border-slate-700 bg-slate-800 text-slate-200 hover:border-[#00A896] hover:text-white"
+              : "border-slate-200 bg-white text-slate-500 hover:border-[#00A896] hover:text-[#007A74]"
+          }`}
         >
           {isCollapsed ? (
             <>
@@ -268,10 +191,7 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
               <span>+{node.totalSubtreeCount}</span>
             </>
           ) : (
-            <>
-              <ChevronUp className="w-3 h-3" />
-              <span>{node.directReportCount}</span>
-            </>
+            <ChevronUp className="w-3 h-3" />
           )}
         </button>
       )}
@@ -279,7 +199,7 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-2 !h-2 !bg-slate-300 !border-white !opacity-0"
+        className="!w-1.5 !h-1.5 !bg-transparent !border-0 !opacity-0"
       />
     </div>
   );

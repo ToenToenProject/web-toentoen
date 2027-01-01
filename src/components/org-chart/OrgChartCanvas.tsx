@@ -273,7 +273,7 @@ function OrgChartInner() {
   }
 
   return (
-    <div className="relative flex-1 w-full h-full bg-[#F4F7F9] overflow-hidden">
+    <div className="relative flex-1 w-full h-full bg-[#F9FAFB] overflow-hidden">
       {/* Floating Top Toolbar */}
       <div className="absolute top-3 left-3 right-3 z-20 pointer-events-none flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         {/* Left: Title + Search + Division Filter */}
@@ -413,16 +413,16 @@ function OrgChartInner() {
         elementsSelectable
         onlyRenderVisibleElements
         proOptions={{ hideAttribution: true }}
-        style={{ backgroundColor: "#F4F7F9" }}
+        style={{ backgroundColor: "#F9FAFB" }}
         onPaneClick={() => setSelectedId(null)}
-        className="w-full h-full !bg-[#F4F7F9]"
+        className="w-full h-full !bg-[#F9FAFB]"
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.4}
-          bgColor="#F4F7F9"
-          color="#CBD5E1"
+          gap={24}
+          size={1}
+          bgColor="#F9FAFB"
+          color="#D1D5DB"
         />
         <Controls
           showInteractive={false}
