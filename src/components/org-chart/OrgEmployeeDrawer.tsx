@@ -184,11 +184,11 @@ export const OrgEmployeeDrawer: React.FC<OrgEmployeeDrawerProps> = ({
           </div>
         )}
 
-        {/* Reports To */}
+        {/* Manager */}
         {manager && manager.type === "employee" && (
           <div className="space-y-2">
             <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-              Reports To
+              Manager
             </h4>
             <button
               type="button"
@@ -214,12 +214,12 @@ export const OrgEmployeeDrawer: React.FC<OrgEmployeeDrawerProps> = ({
           </div>
         )}
 
-        {/* Direct Reports */}
+        {/* Team Members */}
         {(directEmployees.length > 0 || directDivisions.length > 0) && (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Direct Reports &amp; Teams
+                Team Members
               </h4>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500">
                 <Users className="w-3 h-3" />

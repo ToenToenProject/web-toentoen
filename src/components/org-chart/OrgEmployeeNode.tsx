@@ -164,7 +164,7 @@ export const OrgEmployeeNode = React.memo(function OrgEmployeeNode({ data }: Nod
                   isCeo ? "text-slate-400" : "text-slate-400"
                 }`}
               >
-                {node.totalSubtreeCount} {node.totalSubtreeCount === 1 ? "report" : "reports"}
+                {node.totalSubtreeCount} {node.totalSubtreeCount === 1 ? "member" : "members"}
               </span>
             )}
           </div>

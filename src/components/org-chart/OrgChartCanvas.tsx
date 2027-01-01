@@ -433,14 +433,23 @@ function OrgChartInner() {
           pannable
           zoomable
           position="bottom-right"
+          bgColor="#FFFFFF"
+          nodeBorderRadius={8}
+          nodeStrokeWidth={0}
           nodeColor={(n) => {
-            const d = n.data as { isSelected?: boolean; node?: { type?: string } } | undefined;
+            const d = n.data as
+              | { isSelected?: boolean; node?: { type?: string; role?: string } }
+              | undefined;
             if (d?.isSelected) return "#00A896";
-            if (d?.node?.type === "division") return "#64748B";
+            if (d?.node?.role === "CEO") return "#0F172A";
+            if (d?.node?.type === "division") return "#CBD5E1";
             return "#94A3B8";
           }}
-          maskColor="rgba(15, 23, 42, 0.08)"
-          className="!m-4 !bg-white !border !border-slate-200 !rounded-2xl !shadow-md hidden sm:block overflow-hidden"
+          maskColor="rgba(241, 245, 249, 0.72)"
+          maskStrokeColor="#00A896"
+          maskStrokeWidth={1.5}
+          style={{ width: 184, height: 112 }}
+          className="!m-4 !bg-white/95 backdrop-blur-xs !border !border-slate-200/90 !rounded-xl !shadow-[0_4px_16px_rgba(15,23,42,0.08)] hidden sm:block overflow-hidden"
         />
       </ReactFlow>
 
