@@ -3,14 +3,19 @@
 import React from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { LayoutGrid, Images } from 'lucide-react';
+import { LayoutGrid, Images, UserPlus } from 'lucide-react';
 
 interface CmoSidebarProps {
-  currentView: 'dashboard' | 'post';
-  onNavigate: (view: 'dashboard' | 'post') => void;
+  currentView: 'dashboard' | 'post' | 'staff-accounts';
+  onNavigate: (view: 'dashboard' | 'post' | 'staff-accounts') => void;
+  canManageStaffAccounts?: boolean;
 }
 
-export const CmoSidebar: React.FC<CmoSidebarProps> = ({ currentView, onNavigate }) => {
+export const CmoSidebar: React.FC<CmoSidebarProps> = ({
+  currentView,
+  onNavigate,
+  canManageStaffAccounts = false,
+}) => {
   const pathname = usePathname() ?? '';
   const isProfile = pathname === '/profile';
   const isWorkHours = pathname === '/work-hours';
@@ -63,6 +68,25 @@ export const CmoSidebar: React.FC<CmoSidebarProps> = ({ currentView, onNavigate 
             Social Media Posts
           </span>
         </button>
+
+        {canManageStaffAccounts && (
+          <button
+            type="button"
+            aria-label="Staff Accounts"
+            onClick={() => onNavigate('staff-accounts')}
+            className={`group relative flex flex-col items-center gap-0.5 rounded-lg p-2 transition-colors cursor-pointer ${
+              !isProfile && !isWorkHours && currentView === 'staff-accounts'
+                ? 'bg-teal-50 text-[#007A74] ring-1 ring-teal-200/70'
+                : 'hover:bg-teal-50/40 hover:text-[#007A74]'
+            }`}
+          >
+            <UserPlus className="h-5 w-5" />
+            <span className="text-[10px] font-medium leading-none md:hidden">Staff</span>
+            <span className="pointer-events-none hidden md:block absolute left-full ml-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 delay-0 group-hover:delay-200 z-50">
+              Staff Accounts
+            </span>
+          </button>
+        )}
       </nav>
     </aside>
   );

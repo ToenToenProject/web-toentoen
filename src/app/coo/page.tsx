@@ -7,10 +7,12 @@ import { CmoTopBar } from '@/components/cmo/CmoTopBar';
 import { CmoAdminTabView } from '@/components/cmo/CmoAdminTabView';
 import { CmoSocialMediaTabView } from '@/components/cmo/CmoSocialMediaTabView';
 import { CmoPostView } from '@/components/cmo/CmoPostView';
+import { CmoStaffAccountsView } from '@/components/cmo/CmoStaffAccountsView';
 import { CmoProfile, INITIAL_CMO_PROFILE } from '@/constants/cmoData';
+import { isZulhanAccount } from '@/hooks/usePermission';
 
 export default function CooPage() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'post'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'post' | 'staff-accounts'>('dashboard');
   const [dashboardTab, setDashboardTab] = useState<'admin' | 'social-media'>('admin');
 
   return (
@@ -38,12 +40,27 @@ export default function CooPage() {
           avatar: cleanAvatar,
         };
 
+        const roleUpper = String(user?.role || '').toUpperCase();
+        const titleUpper = String((user as any)?.jobTitle || '').toUpperCase();
+        const widUpper = String(user?.workerId || '').toUpperCase();
+        const isCmoUser =
+          roleUpper === 'CMO' || titleUpper.includes('MARKETING') || widUpper.startsWith('CMO');
+        const canManageStaffAccounts =
+          isZulhanAccount(user) ||
+          isCmoUser ||
+          roleUpper === 'CEO' ||
+          titleUpper.includes('CHIEF EXECUTIVE') ||
+          roleUpper === 'TECHNOLOGY_TEAM_LEADER' ||
+          titleUpper === 'TECHNOLOGY TEAM LEADER' ||
+          (roleUpper === 'C_LEVEL' && !titleUpper.includes('OPERATING') && !widUpper.startsWith('COO'));
+
         return (
           <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
             {/* Left Minimal Sidebar */}
             <CmoSidebar
               currentView={currentView}
               onNavigate={(view) => setCurrentView(view)}
+              canManageStaffAccounts={canManageStaffAccounts}
             />
 
             {/* Main Scrollable Area */}
@@ -61,7 +78,11 @@ export default function CooPage() {
                     <div className="space-y-4">
                       {/* Title & Tabs */}
                       <div>
-                        <h1 className="text-xl font-bold text-gray-900 mb-3">Dashboard Chief Operating Officer (COO)</h1>
+                        <h1 className="text-xl font-bold text-gray-900 mb-3">
+                          {isCmoUser
+                            ? 'Dashboard Chief Marketing Officer (CMO)'
+                            : 'Dashboard Chief Operating Officer (COO)'}
+                        </h1>
 
                         {/* Admin / Social Media Tabs */}
                         <div className="flex items-center gap-2">
@@ -101,6 +122,11 @@ export default function CooPage() {
 
                   {/* View: Post */}
                   {currentView === 'post' && <CmoPostView />}
+
+                  {/* View: Staff Accounts (CMO / CEO / Tech Lead only) */}
+                  {currentView === 'staff-accounts' && canManageStaffAccounts && (
+                    <CmoStaffAccountsView />
+                  )}
                 </div>
               </main>
             </div>
