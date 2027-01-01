@@ -273,7 +273,7 @@ function OrgChartInner() {
   }
 
   return (
-    <div className="relative flex-1 w-full h-full min-h-[calc(100dvh-64px)] bg-[#F8FAFB] overflow-hidden">
+    <div className="relative flex-1 w-full h-full bg-[#F4F7F9] overflow-hidden">
       {/* Floating Top Toolbar */}
       <div className="absolute top-3 left-3 right-3 z-20 pointer-events-none flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         {/* Left: Title + Search + Division Filter */}
@@ -413,15 +413,21 @@ function OrgChartInner() {
         elementsSelectable
         onlyRenderVisibleElements
         proOptions={{ hideAttribution: true }}
-        style={{ backgroundColor: "#F8FAFB" }}
+        style={{ backgroundColor: "#F4F7F9" }}
         onPaneClick={() => setSelectedId(null)}
-        className="w-full h-full !bg-[#F8FAFB]"
+        className="w-full h-full !bg-[#F4F7F9]"
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="#D1D5DB" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={22}
+          size={1.4}
+          bgColor="#F4F7F9"
+          color="#CBD5E1"
+        />
         <Controls
           showInteractive={false}
           position="bottom-left"
-          className="!bg-white !border !border-gray-200 !rounded-xl !shadow-sm overflow-hidden"
+          className="!m-4 !bg-white !border !border-slate-200 !rounded-xl !shadow-md overflow-hidden [&>button]:!bg-white [&>button]:!text-slate-700 [&>button]:!border-b [&>button]:!border-slate-100 [&>button:hover]:!bg-teal-50 [&>button:hover]:!text-[#007A74]"
         />
         <MiniMap
           pannable
@@ -430,11 +436,11 @@ function OrgChartInner() {
           nodeColor={(n) => {
             const d = n.data as { isSelected?: boolean; node?: { type?: string } } | undefined;
             if (d?.isSelected) return "#00A896";
-            if (d?.node?.type === "division") return "#94A3B8";
-            return "#CBD5E1";
+            if (d?.node?.type === "division") return "#64748B";
+            return "#94A3B8";
           }}
           maskColor="rgba(15, 23, 42, 0.08)"
-          className="!bg-white !border !border-gray-200 !rounded-xl !shadow-sm hidden sm:block"
+          className="!m-4 !bg-white !border !border-slate-200 !rounded-2xl !shadow-md hidden sm:block overflow-hidden"
         />
       </ReactFlow>
 

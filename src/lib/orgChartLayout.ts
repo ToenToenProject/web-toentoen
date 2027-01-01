@@ -1,14 +1,14 @@
 import type { Edge, Node } from "@xyflow/react";
 import type { OrgChartNodeData } from "@/services/orgChartService";
 
-export const NODE_WIDTH = 252;
-export const NODE_HEIGHT = 114;
-export const DIVISION_NODE_HEIGHT = 82;
-const H_GAP = 36;
-const V_GAP = 72;
+export const NODE_WIDTH = 276;
+export const NODE_HEIGHT = 130;
+export const DIVISION_NODE_HEIGHT = 86;
+const H_GAP = 40;
+const V_GAP = 76;
 const COMPACT_LEAF_THRESHOLD = 4;
-const COMPACT_LEAF_GAP_X = 24;
-const COMPACT_LEAF_GAP_Y = 20;
+const COMPACT_LEAF_GAP_X = 28;
+const COMPACT_LEAF_GAP_Y = 24;
 
 export interface FlowOrgNodeData extends Record<string, unknown> {
   node: OrgChartNodeData;
@@ -161,8 +161,8 @@ export function buildOrgFlowElements(params: {
           type: "smoothstep",
           animated: selectedId === child.id,
           style: {
-            stroke: edgeHighlighted ? "#00A896" : "#CBD5E1",
-            strokeWidth: edgeHighlighted ? 2.2 : 1.5,
+            stroke: edgeHighlighted ? "#00A896" : "#94A3B8",
+            strokeWidth: edgeHighlighted ? 2.4 : 1.6,
             opacity: highlightedIds !== null && !highlightedIds.has(child.id) ? 0.25 : 1,
           },
         });
