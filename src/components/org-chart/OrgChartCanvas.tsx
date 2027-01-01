@@ -14,6 +14,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
+  Check,
+  ChevronDown,
   ChevronsDownUp,
   ChevronsUpDown,
   Loader2,
@@ -42,6 +44,18 @@ const NODE_TYPES = {
   orgEmployee: OrgEmployeeNode,
 };
 
+function getDivisionDotColor(division: string): string {
+  const d = division.toLowerCase();
+  if (d.includes("leadership") || d.includes("executive")) return "bg-[#00A896]";
+  if (d.includes("support") || d.includes("admin")) return "bg-sky-500";
+  if (d.includes("sales")) return "bg-emerald-500";
+  if (d.includes("social") || d.includes("marketing")) return "bg-amber-500";
+  if (d.includes("it") || d.includes("tech")) return "bg-indigo-500";
+  if (d.includes("design")) return "bg-rose-400";
+  if (d.includes("qa")) return "bg-violet-500";
+  return "bg-slate-400";
+}
+
 function OrgChartInner() {
   const { setCenter, fitView } = useReactFlow();
 
@@ -53,10 +67,12 @@ function OrgChartInner() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [divisionFilter, setDivisionFilter] = useState<string>("ALL");
 
-  // Search combobox state
+  // Search combobox & division dropdown state
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const [divisionOpen, setDivisionOpen] = useState(false);
+  const divisionRef = useRef<HTMLDivElement>(null);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -80,9 +96,22 @@ function OrgChartInner() {
       if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
         setSearchFocused(false);
       }
+      if (divisionRef.current && !divisionRef.current.contains(e.target as Node)) {
+        setDivisionOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSearchFocused(false);
+        setDivisionOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, []);
 
   const indexedMap = useMemo(() => {
@@ -348,20 +377,98 @@ function OrgChartInner() {
             )}
           </div>
 
-          {/* Division Filter */}
-          <select
-            value={divisionFilter}
-            onChange={(e) => setDivisionFilter(e.target.value)}
-            aria-label="Filter by division"
-            className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 focus:border-[#00A896] focus:outline-none cursor-pointer"
-          >
-            <option value="ALL">All Divisions</option>
-            {data.divisions.map((div) => (
-              <option key={div} value={div}>
-                {div}
-              </option>
-            ))}
-          </select>
+          {/* Custom Division Filter Dropdown */}
+          <div ref={divisionRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setDivisionOpen((o) => !o)}
+              aria-haspopup="listbox"
+              aria-expanded={divisionOpen}
+              aria-label="Filter by division"
+              className={`inline-flex items-center justify-between gap-2 min-w-[164px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                divisionOpen || divisionFilter !== "ALL"
+                  ? "border-[#00A896] bg-teal-50/50 text-[#007A74]"
+                  : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50/70"
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    divisionFilter === "ALL" ? "bg-slate-400" : getDivisionDotColor(divisionFilter)
+                  }`}
+                />
+                <span className="truncate">
+                  {divisionFilter === "ALL" ? "All Divisions" : divisionFilter}
+                </span>
+              </span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-150 ${
+                  divisionOpen ? "rotate-180 text-[#00A896]" : "text-gray-400"
+                }`}
+              />
+            </button>
+
+            {divisionOpen && (
+              <div
+                role="listbox"
+                className="absolute left-0 mt-1.5 w-60 rounded-xl border border-gray-200/90 bg-white shadow-xl py-1.5 z-40 animate-in fade-in duration-100"
+              >
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={divisionFilter === "ALL"}
+                  onClick={() => {
+                    setDivisionFilter("ALL");
+                    setDivisionOpen(false);
+                  }}
+                  className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    divisionFilter === "ALL"
+                      ? "bg-teal-50/80 text-[#007A74] font-semibold"
+                      : "text-gray-700 hover:bg-gray-50 font-medium"
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
+                    <span>All Divisions</span>
+                  </span>
+                  {divisionFilter === "ALL" && <Check className="w-3.5 h-3.5 text-[#00A896]" />}
+                </button>
+
+                <div className="my-1 border-t border-gray-100" />
+
+                <div className="max-h-60 overflow-y-auto">
+                  {data.divisions.map((div) => {
+                    const active = divisionFilter === div;
+                    return (
+                      <button
+                        key={div}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          setDivisionFilter(div);
+                          setDivisionOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          active
+                            ? "bg-teal-50/80 text-[#007A74] font-semibold"
+                            : "text-gray-700 hover:bg-gray-50 font-medium"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-2 h-2 rounded-full shrink-0 ${getDivisionDotColor(div)}`}
+                          />
+                          <span className="truncate">{div}</span>
+                        </span>
+                        {active && <Check className="w-3.5 h-3.5 text-[#00A896] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right: Tree View Controls */}
