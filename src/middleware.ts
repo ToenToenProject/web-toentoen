@@ -9,6 +9,7 @@ const PROTECTED_PREFIXES = [
   '/coo',
   '/cmo',
   '/social-media',
+  '/org-chart',
 ];
 
 // Legacy /login/* operational prefixes to redirect to clean paths
