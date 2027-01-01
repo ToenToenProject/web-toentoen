@@ -23,6 +23,7 @@ const INTERNAL_PREFIXES = [
   "/profile",
   "/work-hours",
   "/devices",
+  "/org-chart",
 ];
 
 export const LayoutChrome = ({ children }: { children: React.ReactNode }) => {

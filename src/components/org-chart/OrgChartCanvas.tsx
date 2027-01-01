@@ -413,8 +413,9 @@ function OrgChartInner() {
         elementsSelectable
         onlyRenderVisibleElements
         proOptions={{ hideAttribution: true }}
+        style={{ backgroundColor: "#F8FAFB" }}
         onPaneClick={() => setSelectedId(null)}
-        className="w-full h-full"
+        className="w-full h-full !bg-[#F8FAFB]"
       >
         <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="#D1D5DB" />
         <Controls
