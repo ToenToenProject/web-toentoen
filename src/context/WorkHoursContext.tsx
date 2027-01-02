@@ -10,6 +10,8 @@ interface WorkHoursContextType {
   busy: boolean;
   liveWorkSeconds: number;
   liveBreakSeconds: number;
+  liveIdleGapSeconds: number;
+  liveRemainingWorkSeconds: number;
   liveOverBreakSeconds: number;
   liveRemainingBreakSeconds: number;
   earlyLogoutModalOpen: boolean;
@@ -27,6 +29,8 @@ const WorkHoursContext = createContext<WorkHoursContextType>({
   busy: false,
   liveWorkSeconds: 0,
   liveBreakSeconds: 0,
+  liveIdleGapSeconds: 0,
+  liveRemainingWorkSeconds: 28800,
   liveOverBreakSeconds: 0,
   liveRemainingBreakSeconds: 3600,
   earlyLogoutModalOpen: false,
@@ -136,6 +140,9 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const liveWorkSeconds = (status?.todayNetWorkSeconds ?? 0) + (isWorking ? tickDelta : 0);
   const liveBreakSeconds = (status?.todayBreakSeconds ?? 0) + (isOnBreak ? tickDelta : 0);
+  const liveIdleGapSeconds = status?.todayIdleGapSeconds ?? 0;
+  const effectiveTargetSec = status?.effectiveDailyTargetSeconds ?? status?.dailyTargetSeconds ?? 28800;
+  const liveRemainingWorkSeconds = Math.max(0, effectiveTargetSec - liveWorkSeconds);
   const maxBreakSec = (status?.policy?.dailyBreakMinutes ?? 60) * 60;
   const liveOverBreakSeconds = Math.max(0, liveBreakSeconds - maxBreakSec);
   const liveRemainingBreakSeconds = Math.max(0, maxBreakSec - liveBreakSeconds);
@@ -168,11 +175,14 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const guardLogout = useCallback(
     async (proceedLogout: () => Promise<void>) => {
-      if (
-        status?.isEarlyForLogout &&
-        status?.activeSession &&
-        status?.earlyLogoutRequest?.status !== 'APPROVED'
-      ) {
+      const canLogout =
+        status?.canLogoutDirectly ??
+        !(
+          status?.isEarlyForLogout &&
+          status?.activeSession &&
+          status?.earlyLogoutRequest?.status !== 'APPROVED'
+        );
+      if (status && !canLogout && status.activeSession) {
         setEarlyLogoutModalOpen(true);
         return;
       }
@@ -189,6 +199,8 @@ export const WorkHoursProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         busy,
         liveWorkSeconds,
         liveBreakSeconds,
+        liveIdleGapSeconds,
+        liveRemainingWorkSeconds,
         liveOverBreakSeconds,
         liveRemainingBreakSeconds,
         earlyLogoutModalOpen,

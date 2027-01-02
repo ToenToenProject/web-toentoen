@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useWorkHours, formatDurationHMS, computeAutoEndTime } from '@/context/WorkHoursContext';
 import { workHoursService } from '@/services/workHoursService';
 import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
+import { BypassRequestModal } from '@/components/work-hours/BypassRequestModal';
 
 export const WorkHoursGlobalGuard: React.FC = () => {
   const { user, logout } = useAuth();
@@ -326,110 +327,14 @@ export const WorkHoursGlobalGuard: React.FC = () => {
     );
   }
 
-  // 3. ADMIN EARLY LOGOUT REQUEST MODAL
+  // 3. SCHEDULE RELEASE / WORKING HOUR EXEMPTION MODAL (REPLACES LEGACY EARLY LOGOUT)
   if (earlyLogoutModalOpen) {
-    const req = status.earlyLogoutRequest;
-    const isPending = req?.status === 'PENDING';
-    const isApproved = req?.status === 'APPROVED';
-
     return (
-      <div
-        className="fixed inset-0 z-[120] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
-        onClick={() => setEarlyLogoutModalOpen(false)}
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-md w-full overflow-hidden"
-        >
-          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-gray-900">Early Logout Request (Admin)</h3>
-              <p className="text-[11px] text-gray-500 mt-0.5">
-                Admins cannot log out before scheduled end time without manager approval.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setEarlyLogoutModalOpen(false)}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div className="p-5 space-y-4">
-            {isApproved ? (
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900 space-y-2">
-                <div className="flex items-center gap-2 font-bold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Request Approved</span>
-                </div>
-                <p>Your manager has approved your early logout. You may now sign out.</p>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setEarlyLogoutModalOpen(false);
-                    await logout();
-                    window.location.href = '/login';
-                  }}
-                  className="w-full h-9 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
-                >
-                  Continue Log Out
-                </button>
-              </div>
-            ) : isPending ? (
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 space-y-2">
-                <p className="font-bold">Waiting for Manager Approval</p>
-                <p>Your reason: &ldquo;{req?.reason}&rdquo;</p>
-                <p className="text-[11px] opacity-85">
-                  Your work session remains active until your SPV / C-Level approves this request.
-                </p>
-                <button
-                  type="button"
-                  onClick={refreshStatus}
-                  className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Check Approval Status</span>
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleRequestEarlyLogout} className="space-y-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Reason for Ending Session Early <span className="text-rose-500">*</span>
-                  </label>
-                  <textarea
-                    required
-                    value={earlyReason}
-                    onChange={(e) => setEarlyReason(e.target.value)}
-                    placeholder="Explain why you need to end your work session before scheduled hours..."
-                    className="w-full h-24 rounded-xl border border-gray-300 p-3 text-xs text-gray-800 focus:outline-none focus:border-teal-500 resize-none"
-                  />
-                </div>
-                {earlyErr && <p className="text-xs text-rose-600 font-medium">{earlyErr}</p>}
-                {earlySuccess && <p className="text-xs text-emerald-700 font-medium">{earlySuccess}</p>}
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEarlyLogoutModalOpen(false)}
-                    className="px-3.5 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submittingEarly}
-                    className="px-4 py-2 rounded-lg bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
-                  >
-                    {submittingEarly ? 'Submitting...' : 'Submit Request to Manager'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      </div>
+      <BypassRequestModal
+        open={earlyLogoutModalOpen}
+        onClose={() => setEarlyLogoutModalOpen(false)}
+        triggeredByLogout
+      />
     );
   }
 

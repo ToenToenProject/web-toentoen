@@ -59,15 +59,26 @@ export interface WorkScheduleItem {
 
 export interface WorkApprovalItem {
   id: string;
-  type: 'EARLY_LOGOUT' | 'OVERTIME';
+  type: 'SCHEDULE_RELEASE' | 'WORK_HOUR_EXEMPTION' | 'EARLY_LOGOUT' | 'OVERTIME';
   userId: string;
   sessionId?: string | null;
   workDate: string;
   reason?: string | null;
+  proofUrl?: string | null;
+  requestedStartTime?: string | null;
+  requestedEndTime?: string | null;
+  modifiedStartTime?: string | null;
+  modifiedEndTime?: string | null;
+  requestedExemptionMinutes?: number | null;
+  modifiedExemptionMinutes?: number | null;
+  returnedAt?: string | null;
+  lateReturnMinutes?: number;
+  staffRespondedAt?: string | null;
+  remainingWorkSeconds?: number;
   excessMinutes: number;
   salesDailyGoalsMet?: boolean | null;
   classification?: 'PENDING' | 'OVERTIME' | 'EXCESS_WORK_HOURS' | null;
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  status: 'PENDING' | 'MODIFIED_PENDING_STAFF' | 'APPROVED' | 'REJECTED' | 'DECLINED_BY_STAFF';
   reviewNotes?: string | null;
   reviewedAt?: string | null;
   createdAt: string;
@@ -76,11 +87,12 @@ export interface WorkApprovalItem {
 
 export interface ApprovalHistoryItem {
   id: string;
-  category: 'SCHEDULE' | 'EARLY_LOGOUT' | 'OVERTIME';
+  category: 'SCHEDULE' | 'SCHEDULE_RELEASE' | 'WORK_HOUR_EXEMPTION' | 'EARLY_LOGOUT' | 'OVERTIME';
   subType: string;
   workDate: string;
   summary: string;
   reason?: string | null;
+  proofUrl?: string | null;
   status: 'APPROVED' | 'REJECTED';
   reviewNotes?: string | null;
   reviewedAt: string;
@@ -107,13 +119,23 @@ export interface WorkHoursStatus {
   activeBreak: { id: string; startedAt: string; elapsedSeconds: number } | null;
   todayNetWorkSeconds: number;
   todayBreakSeconds: number;
+  todayIdleGapSeconds?: number;
   todayOverBreakSeconds: number;
   remainingBreakQuotaSeconds: number;
   canStartBreak: boolean;
   dailyTargetSeconds: number;
+  effectiveDailyTargetSeconds?: number;
+  remainingWorkSeconds?: number;
+  approvedExemptionMinutes?: number;
+  potentialOvertimeMinutes?: number;
   weeklyNetWorkSeconds: number;
   weeklyTargetSeconds: number;
+  canLogoutDirectly?: boolean;
   isEarlyForLogout: boolean;
+  activeScheduleRelease?: WorkApprovalItem | null;
+  hasApprovedExemption?: boolean;
+  todayBypassRequests?: WorkApprovalItem[];
+  pendingModifiedRequests?: WorkApprovalItem[];
   shouldAutoLogout?: boolean;
   earlyLogoutRequest: WorkApprovalItem | null;
   todayOvertimeRequest: WorkApprovalItem | null;
@@ -159,13 +181,66 @@ export const workHoursService = {
     }),
   getApprovalsQueue: () =>
     request<{
+      todayAttendanceOverview?: { working: number; bypassed: number; overtime: number };
       pendingSchedules: WorkScheduleItem[];
+      pendingBypassRequests?: WorkApprovalItem[];
       pendingEarlyLogouts: WorkApprovalItem[];
       pendingOvertimes: WorkApprovalItem[];
       forgotLogoutSessions: any[];
       manageableStaff: Array<{ id: string; workerId: string; name: string; role: string; jobTitle?: string | null }>;
       approvalHistory: ApprovalHistoryItem[];
     }>('/work-hours/approvals'),
+  uploadBypassProof: async (file: File): Promise<{ proofUrl: string }> => {
+    const formData = new FormData();
+    formData.append('proof', file);
+    const headers: Record<string, string> = {};
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      if (token && token.startsWith('ey')) headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(`${BASE_URL}/work-hours/bypass/proof`, {
+      method: 'POST',
+      credentials: 'include',
+      headers,
+      body: formData,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) {
+      throw new Error(json.message || 'Failed to upload proof file.');
+    }
+    return json.data as { proofUrl: string };
+  },
+  submitBypassRequest: (payload: {
+    type: 'SCHEDULE_RELEASE' | 'WORK_HOUR_EXEMPTION';
+    startTime?: string;
+    endTime?: string;
+    exemptionMinutes?: number;
+    reason: string;
+    proofUrl?: string;
+  }) =>
+    request<WorkApprovalItem>('/work-hours/bypass/request', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  reviewBypassRequest: (
+    id: string,
+    payload: {
+      action: 'APPROVE' | 'REJECT' | 'MODIFY';
+      reviewNotes?: string;
+      modifiedStartTime?: string;
+      modifiedEndTime?: string;
+      modifiedExemptionMinutes?: number;
+    }
+  ) =>
+    request<WorkApprovalItem>(`/work-hours/bypass/${encodeURIComponent(id)}/review`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  respondToModifiedBypass: (id: string, decision: 'ACCEPT' | 'DECLINE') =>
+    request<WorkApprovalItem>(`/work-hours/bypass/${encodeURIComponent(id)}/respond`, {
+      method: 'PATCH',
+      body: JSON.stringify({ decision }),
+    }),
   reviewSchedule: (id: string, decision: 'APPROVED' | 'REJECTED', notes?: string) =>
     request<WorkScheduleItem>(`/work-hours/schedules/${id}/review`, {
       method: 'PATCH',

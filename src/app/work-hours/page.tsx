@@ -37,6 +37,9 @@ import { CmoSidebar } from '@/components/cmo/CmoSidebar';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { CustomDatePicker } from '@/components/ui/CustomDatePicker';
 import { CustomTimePicker } from '@/components/ui/CustomTimePicker';
+import { BypassRequestModal } from '@/components/work-hours/BypassRequestModal';
+import { ModifiedRequestBanner } from '@/components/work-hours/ModifiedRequestBanner';
+import { PendingBypassApprovalsSection } from '@/components/work-hours/PendingBypassApprovalsSection';
 import { AdminPagination } from '@/components/admin/ui/AdminTable';
 
 type TabKey = 'my' | 'history' | 'approvals' | 'recap' | 'policies';
@@ -208,6 +211,8 @@ function WorkHoursPageContent() {
     status,
     liveWorkSeconds,
     liveBreakSeconds,
+    liveIdleGapSeconds,
+    liveRemainingWorkSeconds,
     liveOverBreakSeconds,
     liveRemainingBreakSeconds,
     refreshStatus,
@@ -254,15 +259,21 @@ function WorkHoursPageContent() {
   const [sessionPage, setSessionPage] = useState(1);
   const [sessionLimit, setSessionLimit] = useState(10);
 
+  const [bypassModalOpen, setBypassModalOpen] = useState(false);
+
   const [queue, setQueue] = useState<{
+    todayAttendanceOverview?: { working: number; bypassed: number; overtime: number };
     pendingSchedules: WorkScheduleItem[];
+    pendingBypassRequests?: WorkApprovalItem[];
     pendingEarlyLogouts: WorkApprovalItem[];
     pendingOvertimes: WorkApprovalItem[];
     forgotLogoutSessions: any[];
     manageableStaff: Array<{ id: string; workerId: string; name: string; role: string; jobTitle?: string | null }>;
     approvalHistory: ApprovalHistoryItem[];
   }>({
+    todayAttendanceOverview: { working: 0, bypassed: 0, overtime: 0 },
     pendingSchedules: [],
+    pendingBypassRequests: [],
     pendingEarlyLogouts: [],
     pendingOvertimes: [],
     forgotLogoutSessions: [],
@@ -536,6 +547,7 @@ function WorkHoursPageContent() {
 
   const pendingBadgeCount =
     queue.pendingSchedules.length +
+    (queue.pendingBypassRequests?.length || 0) +
     queue.pendingEarlyLogouts.length +
     queue.pendingOvertimes.length +
     queue.forgotLogoutSessions.length;
@@ -624,9 +636,19 @@ function WorkHoursPageContent() {
           <div>
             <h1 className="text-xl font-bold text-gray-900">Work Hours &amp; Internal Attendance</h1>
             <p className="text-xs text-gray-500">
-              Track login–logout sessions, split breaks, schedule proposals, overtime reviews, and team recaps.
+              Track working hours, break time, idle/schedule gaps, schedule releases, exemptions, and team recaps.
             </p>
           </div>
+          {status && !status.isCLevel && (
+            <button
+              type="button"
+              onClick={() => setBypassModalOpen(true)}
+              className="h-9 px-3.5 rounded-lg bg-[#00A896] hover:bg-[#008f80] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Request Release / Exemption</span>
+            </button>
+          )}
         </div>
 
         {feedback && (
@@ -682,47 +704,54 @@ function WorkHoursPageContent() {
 
         {/* TAB 1: MY WORK HOURS & SCHEDULE */}
         {tab === 'my' && status && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Work Hours Today</span>
-                <div className="text-2xl font-mono font-extrabold text-gray-900">
+          <div className="space-y-4">
+            <ModifiedRequestBanner
+              requests={status.pendingModifiedRequests || []}
+              onResponded={refreshStatus}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="bg-white border border-teal-200/80 bg-teal-50/15 rounded-xl px-4 py-3 space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Work Hours Today</span>
+                <div className="text-2xl font-bold tabular-nums text-gray-900">
                   {formatDurationHMS(liveWorkSeconds)}
                 </div>
-                <p className="text-xs text-teal-700 font-medium">
-                  Target: {Math.round(status.dailyTargetSeconds / 3600)}h • {status.todaySessionCount} session{status.todaySessionCount === 1 ? '' : 's'}
+                <p className="text-xs text-[#007A74] font-semibold tabular-nums">
+                  Remaining: {formatDurationHMS(liveRemainingWorkSeconds)} • {status.todaySessionCount} session{status.todaySessionCount === 1 ? '' : 's'}
                 </p>
               </div>
 
-              <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Weekly Total</span>
-                <div className="text-2xl font-mono font-extrabold text-gray-900">
-                  {formatHoursMin(status.weeklyNetWorkSeconds)}
-                </div>
-                <p className="text-xs text-gray-500">
-                  Weekly target: {Math.round(status.weeklyTargetSeconds / 3600)}h
-                </p>
-              </div>
-
-              <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Break Today</span>
+              <div className="bg-white border border-gray-200/90 rounded-xl px-4 py-3 space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Break Time</span>
                 <div
-                  className={`text-2xl font-mono font-extrabold ${
+                  className={`text-2xl font-bold tabular-nums ${
                     liveOverBreakSeconds > 0 ? 'text-rose-600' : 'text-gray-900'
                   }`}
                 >
                   {formatDurationHMS(liveBreakSeconds)}
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 tabular-nums">
                   {liveOverBreakSeconds > 0
                     ? `Over-break +${formatDurationHMS(liveOverBreakSeconds)}`
-                    : `Remaining quota: ${formatDurationHMS(liveRemainingBreakSeconds)}`}
+                    : `Remaining: ${formatDurationHMS(liveRemainingBreakSeconds)}`}
                 </p>
               </div>
 
-              <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase text-gray-400">Today&apos;s Schedule</span>
-                <div className="text-lg font-bold text-gray-900">
+              <div className="bg-white border border-gray-200/90 rounded-xl px-4 py-3 space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Idle / Schedule Gap</span>
+                <div className="text-2xl font-bold tabular-nums text-gray-900">
+                  {formatDurationHMS(liveIdleGapSeconds)}
+                </div>
+                <p className="text-xs text-gray-500">
+                  {(status.approvedExemptionMinutes ?? 0) > 0
+                    ? `Exemption: ${((status.approvedExemptionMinutes ?? 0) / 60).toFixed(1)}h approved`
+                    : 'Non-working gaps between sessions'}
+                </p>
+              </div>
+
+              <div className="bg-white border border-gray-200/90 rounded-xl px-4 py-3 space-y-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">Today&apos;s Schedule</span>
+                <div className="text-lg font-bold text-gray-900 tabular-nums">
                   {status.todaySchedule
                     ? `${status.todaySchedule.plannedStartTime} – ${status.todaySchedule.plannedEndTime}`
                     : status.isCLevel
@@ -730,13 +759,7 @@ function WorkHoursPageContent() {
                       : 'Not Set'}
                 </div>
                 <p className="text-xs text-teal-700 font-medium">
-                  {status.todaySchedule?.bypassGranted
-                    ? 'C-Level Bypass Access'
-                    : status.todaySchedule?.status
-                      ? `${status.todaySchedule.status}${status.isCLevel ? ' (Auto)' : ''}`
-                      : status.isCLevel
-                        ? `${status.user.role === 'C_LEVEL' ? 'C-Level' : status.user.role} Recap (No Approval)`
-                        : '-'}
+                  Weekly: {formatHoursMin(status.weeklyNetWorkSeconds)} / {Math.round(status.weeklyTargetSeconds / 3600)}h
                 </p>
               </div>
             </div>
@@ -1471,6 +1494,14 @@ function WorkHoursPageContent() {
         {/* TAB 3: MANAGER APPROVALS */}
         {tab === 'approvals' && isSupervisor && (
           <div className="space-y-5">
+            <PendingBypassApprovalsSection
+              overview={queue.todayAttendanceOverview}
+              requests={queue.pendingBypassRequests || []}
+              onUpdated={async () => {
+                await Promise.all([loadApprovals(), refreshStatus()]);
+              }}
+            />
+
             <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-3">
               <h3 className="text-sm font-bold text-gray-900">
                 Assign Staff Schedule (Admin Contract) {isCLevel ? '& Login Bypass' : ''}
@@ -2091,7 +2122,9 @@ function WorkHoursPageContent() {
                     <th className="px-4 py-2.5">Name / Role</th>
                     <th className="px-4 py-2.5">Status</th>
                     <th className="px-4 py-2.5">Total Work</th>
+                    <th className="px-4 py-2.5">Remaining Today</th>
                     <th className="px-4 py-2.5">Break / Over</th>
+                    <th className="px-4 py-2.5">Idle Gap</th>
                     <th className="px-4 py-2.5">Overtime</th>
                     <th className="px-4 py-2.5">Excess Hours</th>
                     <th className="px-4 py-2.5">Forgot Logout</th>
@@ -2133,11 +2166,22 @@ function WorkHoursPageContent() {
                         </span>
                       </td>
                       <td className="px-4 py-3 font-semibold">{formatHoursMin(r.totalWorkSeconds)}</td>
+                      <td className="px-4 py-3 font-semibold text-[#007A74] tabular-nums">
+                        {formatHoursMin(r.todayRemainingWorkSeconds ?? 0)}
+                      </td>
                       <td className="px-4 py-3">
                         {formatHoursMin(r.totalBreakSeconds)}
                         {r.totalOverBreakSeconds > 0 && (
                           <span className="ml-1 text-rose-600 font-bold">
                             (+{Math.ceil(r.totalOverBreakSeconds / 60)}m)
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600 tabular-nums">
+                        {formatHoursMin(r.totalIdleGapSeconds || 0)}
+                        {(r.lateReturnMinutes || 0) > 0 && (
+                          <span className="ml-1 text-rose-600 font-semibold">
+                            (Late +{r.lateReturnMinutes}m)
                           </span>
                         )}
                       </td>
@@ -2750,6 +2794,11 @@ function WorkHoursPageContent() {
           </div>
         </div>
       </div>
+
+      <BypassRequestModal
+        open={bypassModalOpen}
+        onClose={() => setBypassModalOpen(false)}
+      />
     </div>
   );
 }
