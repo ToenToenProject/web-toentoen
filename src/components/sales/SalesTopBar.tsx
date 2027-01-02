@@ -42,12 +42,15 @@ export const SalesTopBar: React.FC<SalesTopBarProps> = ({
   };
 
   const referralCard = (
-    <div className="h-9 flex items-center gap-2 bg-teal-50/70 border border-teal-200 rounded-lg px-2.5 shadow-2xs">
-      <div className="flex items-center gap-1.5">
-        <span className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold hidden sm:inline">
+    <div className="h-9 shrink-0 flex items-center gap-2 bg-teal-50/70 border border-teal-200 rounded-lg px-2.5 shadow-2xs">
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold hidden 2xl:inline shrink-0">
           Referral:
         </span>
-        <span className="text-xs font-mono font-bold text-teal-800 tracking-wider">
+        <span
+          title={activeReferral}
+          className="text-xs font-mono font-bold text-teal-800 tracking-wide max-w-[110px] truncate"
+        >
           {activeReferral}
         </span>
       </div>

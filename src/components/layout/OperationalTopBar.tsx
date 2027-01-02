@@ -134,14 +134,14 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
       : STARTER_AVATAR;
 
   return (
-    <header className="bg-white border border-gray-200/90 px-4 sm:px-6 py-2.5 min-h-[64px] flex justify-between items-center gap-3 m-3 sm:m-4 rounded-xl shadow-2xs select-none">
+    <header className="bg-white border border-gray-200/90 px-4 sm:px-5 py-2.5 min-h-[64px] flex flex-wrap xl:flex-nowrap justify-between items-center gap-2.5 m-3 sm:m-4 rounded-xl shadow-2xs select-none">
       {/* Left: CMO Cross-Role Switcher (only shown for C_LEVEL / CMO / CEO) */}
-      <div className="hidden md:flex items-center min-w-0">
+      <div className="hidden md:flex items-center shrink-0">
         <CmoRoleSwitcher active={activeTab} />
       </div>
 
       {/* Right: Optional Slot + Work Hours Widget + Notification Bell + Profile Dropdown */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
+      <div className="flex items-center gap-2 shrink-0 ml-auto flex-wrap sm:flex-nowrap">
         {rightSlot}
         <WorkHoursTopBarWidget />
         <NotificationBell />
@@ -168,7 +168,7 @@ export const OperationalTopBar: React.FC<OperationalTopBarProps> = ({
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="hidden sm:block text-left min-w-0 max-w-[180px]">
+            <div className="hidden sm:block text-left min-w-0 max-w-[145px] 2xl:max-w-[190px]">
               <div className="text-xs font-bold text-gray-900 leading-tight truncate">
                 {displayName}
               </div>

@@ -70,7 +70,7 @@ export const WorkHoursTopBarWidget: React.FC = () => {
             }`}
           />
         </span>
-        <span className="text-[12.5px] font-semibold tracking-tight tabular-nums text-slate-800">
+        <span className="text-[12.5px] font-mono font-semibold tracking-tight tabular-nums text-slate-800 inline-block w-[66px] text-center shrink-0">
           {formatDurationHMS(liveWorkSeconds)}
         </span>
       </button>
