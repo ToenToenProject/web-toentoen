@@ -10,14 +10,17 @@ import { SmCreatePostView } from '@/components/social-media/SmCreatePostView';
 import { SmPostView } from '@/components/social-media/SmPostView';
 import { SmChatView } from '@/components/social-media/SmChatView';
 import { SmCredentialsView } from '@/components/social-media/SmCredentialsView';
+import { CmoStaffAccountsView } from '@/components/cmo/CmoStaffAccountsView';
+import { usePermission } from '@/hooks/usePermission';
 import { SM_PROFILE } from '@/constants/socialMediaData';
 import { DashboardShellSkeleton } from '@/components/ui/Skeleton';
 
-const VALID_VIEWS: SmViewType[] = ['dashboard', 'schedule', 'post', 'chat', 'account'];
+const VALID_VIEWS: SmViewType[] = ['dashboard', 'schedule', 'post', 'chat', 'account', 'staff-accounts'];
 
 function SocialMediaContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { isCLevel } = usePermission();
   const rawView = searchParams.get('view') as SmViewType | null;
   const currentView: SmViewType =
     rawView && VALID_VIEWS.includes(rawView) ? rawView : 'dashboard';
@@ -29,11 +32,23 @@ function SocialMediaContent() {
 
   return (
     <SmAuthGuard>
-      {({ onLogout, user }) => (
+      {({ onLogout, user }) => {
+        const rUpper = String(user?.role || '').toUpperCase();
+        const tUpper = String((user as any)?.jobTitle || '').toUpperCase();
+        const wUpper = String(user?.workerId || '').toUpperCase();
+        const isCLevelUser = isCLevel();
+        const isSmmSpv =
+          rUpper === 'CONTENT_CREATOR_SPV' ||
+          (rUpper === 'CONTENT_CREATOR' &&
+            (tUpper.includes('SUPERVISOR') || tUpper.includes('SPV') || wUpper.startsWith('SPV-SMM')));
+        const canManageStaffAccounts = isCLevelUser || isSmmSpv;
+
+        return (
         <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
           <SmSidebar
             currentView={currentView}
             onNavigate={handleNavigate}
+            canManageStaffAccounts={canManageStaffAccounts}
           />
 
           <div
@@ -79,11 +94,19 @@ function SocialMediaContent() {
                 {currentView === 'account' && (
                   <SmCredentialsView onBack={() => handleNavigate('dashboard')} />
                 )}
+
+                {currentView === 'staff-accounts' && canManageStaffAccounts && (
+                  <CmoStaffAccountsView
+                    mode={isCLevelUser ? 'c_level' : 'supervisor'}
+                    supervisorDivision="CONTENT_CREATOR"
+                  />
+                )}
               </div>
             </main>
           </div>
         </div>
-      )}
+        );
+      }}
     </SmAuthGuard>
   );
 }

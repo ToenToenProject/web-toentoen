@@ -12,6 +12,7 @@ import {
   ClipboardList,
   ShieldCheck,
   Users,
+  UserPlus,
   Store,
   Ban,
   Mail,
@@ -62,6 +63,11 @@ const ITEMS = [
     href: '/admin/supervisor/banned',
     label: 'Banned',
     icon: Ban,
+  },
+  {
+    href: '/admin/supervisor/staff',
+    label: 'Staff Accounts',
+    icon: UserPlus,
   },
 ];
 

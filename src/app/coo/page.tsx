@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { CmoAuthGuard } from '@/components/cmo/CmoAuthGuard';
 import { CmoSidebar } from '@/components/cmo/CmoSidebar';
 import { CmoTopBar } from '@/components/cmo/CmoTopBar';
@@ -10,10 +11,24 @@ import { CmoPostView } from '@/components/cmo/CmoPostView';
 import { CmoStaffAccountsView } from '@/components/cmo/CmoStaffAccountsView';
 import { CmoProfile, INITIAL_CMO_PROFILE } from '@/constants/cmoData';
 import { isZulhanAccount } from '@/hooks/usePermission';
+import { DashboardShellSkeleton } from '@/components/ui/Skeleton';
 
-export default function CooPage() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'post' | 'staff-accounts'>('dashboard');
+function CooPageContent() {
+  const searchParams = useSearchParams();
+  const viewParam = searchParams.get('view');
+  const tabParam = searchParams.get('tab');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'post' | 'staff-accounts'>(
+    viewParam === 'staff-accounts' || viewParam === 'post' ? viewParam : 'dashboard'
+  );
   const [dashboardTab, setDashboardTab] = useState<'admin' | 'social-media'>('admin');
+  const staffInitialTab: 'accounts' | 'approvals' =
+    tabParam === 'approvals' ? 'approvals' : 'accounts';
+
+  useEffect(() => {
+    if (viewParam === 'staff-accounts' || viewParam === 'post' || viewParam === 'dashboard') {
+      setCurrentView(viewParam);
+    }
+  }, [viewParam]);
 
   return (
     <CmoAuthGuard>
@@ -49,10 +64,12 @@ export default function CooPage() {
           isZulhanAccount(user) ||
           isCmoUser ||
           roleUpper === 'CEO' ||
+          roleUpper === 'COO' ||
+          roleUpper === 'C_LEVEL' ||
           titleUpper.includes('CHIEF EXECUTIVE') ||
+          titleUpper.includes('OPERATING') ||
           roleUpper === 'TECHNOLOGY_TEAM_LEADER' ||
-          titleUpper === 'TECHNOLOGY TEAM LEADER' ||
-          (roleUpper === 'C_LEVEL' && !titleUpper.includes('OPERATING') && !widUpper.startsWith('COO'));
+          titleUpper.includes('TECHNOLOGY TEAM LEADER');
 
         return (
           <div className="flex h-[100dvh] w-full bg-[#F9FAFB] font-sans text-gray-800 overflow-hidden">
@@ -123,9 +140,9 @@ export default function CooPage() {
                   {/* View: Post */}
                   {currentView === 'post' && <CmoPostView />}
 
-                  {/* View: Staff Accounts (CMO / CEO / Tech Lead only) */}
+                  {/* View: Staff Accounts */}
                   {currentView === 'staff-accounts' && canManageStaffAccounts && (
-                    <CmoStaffAccountsView />
+                    <CmoStaffAccountsView mode="c_level" initialTab={staffInitialTab} />
                   )}
                 </div>
               </main>
@@ -134,5 +151,13 @@ export default function CooPage() {
         );
       }}
     </CmoAuthGuard>
+  );
+}
+
+export default function CooPage() {
+  return (
+    <Suspense fallback={<DashboardShellSkeleton />}>
+      <CooPageContent />
+    </Suspense>
   );
 }

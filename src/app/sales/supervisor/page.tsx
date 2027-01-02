@@ -7,6 +7,8 @@ import { SalesTopBar } from '@/components/sales/SalesTopBar';
 import { SupervisorDashboardView } from '@/components/sales/SupervisorDashboardView';
 import { SupervisorAccountView } from '@/components/sales/SupervisorAccountView';
 import { SupervisorStaffDetailView } from '@/components/sales/SupervisorStaffDetailView';
+import { CmoStaffAccountsView } from '@/components/cmo/CmoStaffAccountsView';
+import { usePermission } from '@/hooks/usePermission';
 import {
   SUPERVISOR_PROFILE,
   SUPERVISOR_TEAM_MEMBERS,
@@ -15,7 +17,8 @@ import {
 import { SalesProfile } from '@/constants/salesData';
 
 export default function SalesSupervisorPage() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'account' | 'staff-detail'>('dashboard');
+  const { isCLevel } = usePermission();
+  const [currentView, setCurrentView] = useState<'dashboard' | 'account' | 'staff-detail' | 'staff-accounts'>('dashboard');
   const [selectedStaff, setSelectedStaff] = useState<SupervisorSalesMember>(SUPERVISOR_TEAM_MEMBERS[1]); 
 
   const handleSelectStaff = (staff: SupervisorSalesMember) => {
@@ -45,6 +48,7 @@ export default function SalesSupervisorPage() {
             <SalesSidebar
               currentView={currentView === 'staff-detail' ? 'dashboard' : currentView}
               onNavigate={(view) => setCurrentView(view)}
+              onOpenStaffAccounts={() => setCurrentView('staff-accounts')}
             />
 
             {/* Main Scrollable Area */}
@@ -74,6 +78,13 @@ export default function SalesSupervisorPage() {
                     <SupervisorStaffDetailView
                       staff={selectedStaff}
                       onBack={() => setCurrentView('dashboard')}
+                    />
+                  )}
+
+                  {currentView === 'staff-accounts' && (
+                    <CmoStaffAccountsView
+                      mode={isCLevel() ? 'c_level' : 'supervisor'}
+                      supervisorDivision="SALES"
                     />
                   )}
                 </div>

@@ -10,13 +10,15 @@ import {
   Images,
   MessageCircle,
   KeyRound,
+  UserPlus,
 } from 'lucide-react';
 
-export type SmViewType = 'dashboard' | 'schedule' | 'post' | 'chat' | 'account';
+export type SmViewType = 'dashboard' | 'schedule' | 'post' | 'chat' | 'account' | 'staff-accounts';
 
 interface SmSidebarProps {
   currentView: SmViewType;
   onNavigate: (view: SmViewType) => void;
+  canManageStaffAccounts?: boolean;
 }
 
 const NAV_ITEMS: {
@@ -32,11 +34,27 @@ const NAV_ITEMS: {
   { id: 'account', label: 'Account', title: 'Account & Credentials', Icon: KeyRound },
 ];
 
-export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate }) => {
+export const SmSidebar: React.FC<SmSidebarProps> = ({
+  currentView,
+  onNavigate,
+  canManageStaffAccounts = false,
+}) => {
   const pathname = usePathname() ?? '';
   const { isCLevel } = usePermission();
   const isProfile = pathname === '/profile';
   const isWorkHours = pathname === '/work-hours';
+
+  const visibleItems = canManageStaffAccounts
+    ? [
+        ...NAV_ITEMS,
+        {
+          id: 'staff-accounts' as SmViewType,
+          label: 'Staff',
+          title: 'Staff Accounts',
+          Icon: UserPlus,
+        },
+      ]
+    : NAV_ITEMS;
 
   return (
     <aside className="fixed inset-x-0 bottom-0 z-40 flex h-16 w-full shrink-0 select-none items-center border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:sticky md:top-0 md:z-20 md:h-screen md:w-16 md:flex-col md:gap-6 md:border-r md:border-t-0 md:py-4">
@@ -54,7 +72,7 @@ export const SmSidebar: React.FC<SmSidebarProps> = ({ currentView, onNavigate })
       </div>
 
       <nav className="flex w-full flex-row items-center justify-around text-gray-400 md:w-auto md:flex-col md:justify-start md:gap-4">
-        {NAV_ITEMS.map(({ id, label, title, Icon }) => {
+        {visibleItems.map(({ id, label, title, Icon }) => {
           const active = !isProfile && !isWorkHours && currentView === id;
           return (
             <button
