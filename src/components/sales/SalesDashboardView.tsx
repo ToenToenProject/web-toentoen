@@ -274,59 +274,59 @@ export const SalesDashboardView: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Page Title & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-gray-900">Dashboard</h1>
+      {/* Unified Page Title & Single-Row Action Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900 leading-tight">Dashboard</h1>
+          <p className="text-xs text-gray-500 mt-0.5">Sales performance &amp; merchant acquisition overview</p>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => setIsRegisterOpen(true)}
-          className="flex items-center gap-1.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm transition-colors cursor-pointer"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Register New Store</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsDatePickerOpen(true)}
+            className="h-9 border border-gray-200 rounded-lg px-3 text-xs bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500/20 text-gray-700 font-semibold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer group"
+            title="Click to select date"
+          >
+            <svg className="w-3.5 h-3.5 text-teal-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>{dateLabel}</span>
+            <svg className="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportReport}
+            disabled={isExporting}
+            className="h-9 border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-60 disabled:cursor-not-allowed text-gray-700 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            title="Download performance report (CSV)"
+          >
+            <svg className={`w-3.5 h-3.5 text-teal-600 ${isExporting ? 'animate-bounce' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>{isExporting ? 'Downloading...' : 'Export'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsRegisterOpen(true)}
+            className="h-9 inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-3.5 rounded-lg shadow-xs transition-colors cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Register New Store</span>
+          </button>
+        </div>
       </div>
 
-      {/* SUPPORT OPERATIONS OVERVIEW (Single Combined Card) */}
+      {/* SALES OPERATIONS OVERVIEW (Single Combined Card) */}
       <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 mb-3">
-          <h3 className="font-semibold text-gray-800 text-sm">Support Operations Overview</h3>
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
-            {/* Filter Tanggal Interaktif (Modal Popup seperti di Admin) */}
-            <button
-              type="button"
-              onClick={() => setIsDatePickerOpen(true)}
-              className="w-full sm:w-auto border border-gray-300 rounded-lg px-3.5 py-2 text-xs sm:text-sm bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 text-gray-800 font-semibold flex items-center justify-between sm:justify-start gap-2.5 transition-all shadow-2xs cursor-pointer group"
-              title="Click to select date"
-            >
-              <div className="flex items-center gap-2">
-                <svg className="w-4 h-4 text-teal-600 group-hover:scale-110 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>{dateLabel}</span>
-              </div>
-              <svg className="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-
-            {/* Export Report Link (CSV) - Warna Teal persis Admin */}
-            <button
-              type="button"
-              onClick={handleExportReport}
-              disabled={isExporting}
-              className="bg-teal-500 hover:bg-teal-600 disabled:opacity-60 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center space-x-2 transition-colors cursor-pointer shadow-2xs"
-              title="Download performance report (CSV)"
-            >
-              <span>{isExporting ? 'Downloading...' : 'Export report'}</span>
-              <svg className={`w-4 h-4 ${isExporting ? 'animate-bounce' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-            </button>
-          </div>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h3 className="font-semibold text-gray-800 text-sm">Sales Operations Overview</h3>
         </div>
 
         {/* 6 Metrics Cards Grid (Compact 3x2) */}
