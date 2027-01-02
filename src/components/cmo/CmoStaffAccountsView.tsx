@@ -1635,22 +1635,17 @@ export const CmoStaffAccountsView: React.FC<CmoStaffAccountsViewProps> = ({
           onClick={() => !isDeleting && setDeleteTarget(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-white shadow-2xl border border-red-200 overflow-hidden"
+            className="w-full max-w-[420px] rounded-xl bg-white shadow-2xl border border-red-200 overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 bg-red-50/80 border-b border-red-100">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-4 h-4" />
+            <div className="flex items-center justify-between px-4 py-3 bg-red-50/80 border-b border-red-100">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-3.5 h-3.5" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-bold text-red-900">
-                    {isSupervisorMode ? "Request Account Deletion" : "Delete Staff Account"}
-                  </h2>
-                  <p className="text-[11px] text-red-700">
-                    Dangerous action — please read carefully before continuing.
-                  </p>
-                </div>
+                <h2 className="text-xs sm:text-sm font-bold text-red-900">
+                  {isSupervisorMode ? "Request Account Deletion" : "Delete Staff Account"}
+                </h2>
               </div>
               <button
                 type="button"
@@ -1661,61 +1656,53 @@ export const CmoStaffAccountsView: React.FC<CmoStaffAccountsViewProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleDeleteSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleDeleteSubmit} className="p-4 space-y-3">
               {deleteError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                <div className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700">
                   {deleteError}
                 </div>
               )}
 
-              <div className="rounded-xl border border-red-200/80 bg-red-50/50 p-3.5 text-xs text-red-900 space-y-1.5">
+              <div className="rounded-lg border border-red-200/80 bg-red-50/50 px-3 py-2.5 text-[11px] text-red-900 leading-relaxed">
                 <p className="font-semibold">
-                  You are about to {isSupervisorMode ? "request deletion of" : "permanently remove"}{" "}
-                  <span className="underline">{deleteTarget.name}</span> ({deleteTarget.workerId}).
+                  {isSupervisorMode ? "Request removal of " : "Permanently remove "}
+                  <span className="underline">{deleteTarget.name}</span>{" "}
+                  <span className="font-mono">({deleteTarget.workerId})</span>?
                 </p>
-                <ul className="list-disc pl-4 space-y-1 text-[11px] text-red-800">
-                  <li>
-                    The account will be removed from Staff Management, Organization Chart, and all active login sessions will be revoked immediately.
-                  </li>
-                  <li>
-                    Historical records (tickets, merchants, referral tracking, and work hours logs) remain safely preserved for audit purposes.
-                  </li>
-                  {isSupervisorMode && (
-                    <li className="font-semibold">
-                      Because you are a Supervisor, this request requires C-Level approval before execution.
-                    </li>
-                  )}
-                </ul>
+                <p className="text-red-800/90 mt-1">
+                  Login access &amp; Org Chart visibility will be revoked immediately. Historical tickets, merchants, referrals, and work logs remain safely preserved.
+                  {isSupervisorMode ? " Requires C-Level approval before execution." : ""}
+                </p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Reason for deletion (Optional)
+                <label className="block text-[11px] font-semibold text-gray-700 mb-1">
+                  Reason (Optional)
                 </label>
                 <input
                   type="text"
                   value={deleteReason}
                   onChange={(e) => setDeleteReason(e.target.value)}
                   placeholder="e.g. Resigned, duplicate account..."
-                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-900 focus:border-red-400 focus:outline-none"
+                  className="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs text-gray-900 focus:border-red-400 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-gray-700 mb-1.5">
-                  To confirm, type{" "}
-                  <code className="px-1.5 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono font-bold text-gray-900">
+                <label className="block text-[11px] font-medium text-gray-700 mb-1 leading-relaxed">
+                  Type{" "}
+                  <code className="inline-block whitespace-nowrap px-1.5 py-0.2 rounded bg-gray-100 border border-gray-200 font-mono font-bold text-gray-900">
                     {deleteTarget.workerId}
                   </code>
                   {deleteTarget.email ? (
                     <>
                       {" "}or{" "}
-                      <code className="px-1.5 py-0.5 rounded bg-gray-100 border border-gray-200 font-mono font-bold text-gray-900">
+                      <code className="inline-block whitespace-nowrap px-1.5 py-0.2 rounded bg-gray-100 border border-gray-200 font-mono font-bold text-gray-900">
                         {deleteTarget.email}
                       </code>
                     </>
                   ) : null}{" "}
-                  below:
+                  to confirm:
                 </label>
                 <input
                   type="text"
@@ -1723,7 +1710,7 @@ export const CmoStaffAccountsView: React.FC<CmoStaffAccountsViewProps> = ({
                   value={deleteConfirmInput}
                   onChange={(e) => setDeleteConfirmInput(e.target.value)}
                   placeholder={deleteTarget.workerId}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-xs font-mono text-gray-900 focus:border-red-500 focus:ring-2 focus:ring-red-100 focus:outline-none"
+                  className="w-full rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-mono text-gray-900 focus:border-red-500 focus:ring-2 focus:ring-red-100 focus:outline-none"
                 />
               </div>
 
@@ -1732,21 +1719,21 @@ export const CmoStaffAccountsView: React.FC<CmoStaffAccountsViewProps> = ({
                   type="button"
                   disabled={isDeleting}
                   onClick={() => setDeleteTarget(null)}
-                  className="rounded-lg border border-gray-200 px-3.5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
+                  className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isDeleting || !isDeleteConfirmationValid}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-xs font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-700 px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {isDeleting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Trash2 className="w-3.5 h-3.5" />
                   )}
-                  {isSupervisorMode ? "Submit Deletion Request" : "I understand, delete account"}
+                  {isSupervisorMode ? "Submit Request" : "Delete Account"}
                 </button>
               </div>
             </form>
