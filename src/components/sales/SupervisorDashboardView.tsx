@@ -810,7 +810,6 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
         isOpen={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}
         onSuccess={fetchDashboard}
-        defaultReferralCode="SS01"
       />
 
       {/* Modal Riwayat 30 Hari */}

@@ -685,7 +685,6 @@ export const SalesDashboardView: React.FC = () => {
         isOpen={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}
         onSuccess={fetchDashboard}
-        defaultReferralCode="SL01"
       />
 
       {/* Modal Riwayat 30 Hari */}
