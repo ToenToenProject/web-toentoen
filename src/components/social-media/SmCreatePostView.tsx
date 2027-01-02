@@ -434,19 +434,51 @@ export const SmCreatePostView: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {channels.map((chan) => {
                 const isSelected = activeChannel === chan.channel;
+                const key = chan.channel.toLowerCase();
                 return (
                   <button
                     key={chan.id}
                     type="button"
                     onClick={() => selectChannel(chan.channel)}
-                    className={`relative p-3.5 rounded-xl border text-left transition-all ${
+                    className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                       isSelected
                         ? 'bg-[#E8FAF5] border-[#00c2a8] shadow-2xs'
                         : 'bg-white border-gray-200 hover:border-gray-300'
                     }`}
                   >
-                    <div className="text-xs font-bold text-gray-900">{chan.channel}</div>
-                    <div className="text-[11px] text-gray-400">{chan.handle}</div>
+                    {key === 'facebook' ? (
+                      <div className="w-9 h-9 rounded-lg bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z" />
+                        </svg>
+                      </div>
+                    ) : key === 'instagram' ? (
+                      <div
+                        className="w-9 h-9 rounded-lg text-white flex items-center justify-center shrink-0 shadow-2xs"
+                        style={{
+                          background:
+                            'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)',
+                        }}
+                      >
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="3" y="3" width="18" height="18" rx="5" />
+                          <circle cx="12" cy="12" r="4" />
+                          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                        </svg>
+                      </div>
+                    ) : (
+                      <div className="w-9 h-9 rounded-lg bg-[#0F172A] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                        </svg>
+                      </div>
+                    )}
+
+                    <div className="min-w-0 pr-4">
+                      <div className="text-xs font-bold text-gray-900 truncate">{chan.channel}</div>
+                      <div className="text-[11px] text-gray-400 truncate">{chan.handle}</div>
+                    </div>
+
                     {isSelected && (
                       <span className="absolute top-3 right-3 text-[#00A896] text-xs font-bold">
                         &#10003;
