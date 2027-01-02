@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   SocialMetric,
   CalendarDay,
@@ -10,6 +10,15 @@ import {
 import { smmService } from '@/services/smmService';
 import { SmAnalyticsTab, SmmInsightsChartData, PlatformInsightsData } from './SmAnalyticsTab';
 
+type OverviewPlatformFilter = 'all' | 'instagram' | 'facebook' | 'tiktok';
+
+const PLATFORM_TABS: Array<{ id: OverviewPlatformFilter; label: string; short: string; dot: string }> = [
+  { id: 'all', label: 'All Channels', short: 'All', dot: 'bg-[#00A896]' },
+  { id: 'instagram', label: 'Instagram', short: 'IG', dot: 'bg-pink-500' },
+  { id: 'facebook', label: 'Facebook', short: 'FB', dot: 'bg-blue-500' },
+  { id: 'tiktok', label: 'TikTok', short: 'TT', dot: 'bg-slate-900' },
+];
+
 interface SmDashboardViewProps {
   onCreatePost?: () => void;
 }
@@ -18,9 +27,9 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   const [calendarView, setCalendarView] = useState<'weekly' | 'monthly'>('weekly');
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [kpis, setKpis] = useState<SocialMetric[]>([
-    { title: 'TOTAL ENGAGEMENT RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
-    { title: 'TOTAL IMPRESSION RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
-    { title: 'TOTAL FOLLOWERS GROWTH RATE', value: '+0%', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'ENGAGEMENT RATE', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL VIEWS (30D)', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
+    { title: 'TOTAL FOLLOWERS', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'SCHEDULED POSTS', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'OPEN INBOX', value: '0', subText: 'Loading...', subColor: 'text-gray-400' },
     { title: 'CHANNEL HEALTH', value: '0%', subText: 'Loading...', subColor: 'text-gray-400' },
@@ -30,6 +39,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   const [insightsChart, setInsightsChart] = useState<SmmInsightsChartData | null>(null);
   const [insightsByPlatform, setInsightsByPlatform] = useState<Record<string, PlatformInsightsData> | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'analytics'>('overview');
+  const [platformFilter, setPlatformFilter] = useState<OverviewPlatformFilter>('all');
   const [exporting, setExporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [selectedCalendarPost, setSelectedCalendarPost] = useState<CalendarPostItem | null>(null);
@@ -82,6 +92,87 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
     }
   };
 
+  const displayedKpis = useMemo(() => {
+    const ig = insightsByPlatform?.instagram;
+    const fb = insightsByPlatform?.facebook;
+    const tt = insightsByPlatform?.tiktok;
+
+    if (platformFilter === 'all') {
+      return kpis.map((metric) => {
+        const titleUpper = metric.title.toUpperCase();
+        if (titleUpper.includes('VIEWS') || titleUpper.includes('IMPRESSION')) {
+          return {
+            ...metric,
+            breakdown: [
+              { label: 'IG', value: (ig?.totalViews30d ?? 0).toLocaleString('en-US'), dot: 'bg-pink-500' },
+              { label: 'FB', value: (fb?.totalViews30d ?? 0).toLocaleString('en-US'), dot: 'bg-blue-500' },
+              { label: 'TT', value: (tt?.totalViews30d ?? 0).toLocaleString('en-US'), dot: 'bg-slate-900' },
+            ],
+          };
+        }
+        if (titleUpper.includes('FOLLOWER')) {
+          return {
+            ...metric,
+            breakdown: [
+              { label: 'IG', value: (ig?.followers ?? 0).toLocaleString('en-US'), dot: 'bg-pink-500' },
+              { label: 'FB', value: (fb?.followers ?? 0).toLocaleString('en-US'), dot: 'bg-blue-500' },
+              { label: 'TT', value: (tt?.followers ?? 0).toLocaleString('en-US'), dot: 'bg-slate-900' },
+            ],
+          };
+        }
+        return { ...metric, breakdown: undefined };
+      });
+    }
+
+    const p = insightsByPlatform?.[platformFilter];
+    const pLabel = PLATFORM_TABS.find((t) => t.id === platformFilter)?.label || platformFilter;
+    const views = p?.totalViews30d ?? 0;
+    const viewers = p?.uniqueViewers30d ?? 0;
+    const followers = p?.followers ?? 0;
+    const growth = p?.followerGrowthPct ?? 0;
+    const likes = p?.likesCount ?? 0;
+    const engRate = views > 0 ? Math.round(((likes / views) * 100) * 100) / 100 : 0;
+
+    return [
+      {
+        title: `${pLabel.toUpperCase()} ENGAGEMENT`,
+        value: `${engRate}%`,
+        subText: likes > 0 ? `${likes.toLocaleString('en-US')} total likes` : `From ${pLabel} account`,
+        subColor: 'text-emerald-600',
+        breakdown: undefined,
+      },
+      {
+        title: `${pLabel.toUpperCase()} VIEWS (30D)`,
+        value: views.toLocaleString('en-US'),
+        subText: viewers > 0 ? `${viewers.toLocaleString('en-US')} unique viewers` : 'Last 30 days',
+        subColor: 'text-teal-600',
+        breakdown: undefined,
+      },
+      {
+        title: `${pLabel.toUpperCase()} FOLLOWERS`,
+        value: followers.toLocaleString('en-US'),
+        subText: `${growth >= 0 ? '+' : ''}${growth}% growth (30d)`,
+        subColor: growth >= 0 ? 'text-emerald-600' : 'text-rose-500',
+        breakdown: undefined,
+      },
+      {
+        ...(kpis[3] || { title: 'SCHEDULED POSTS', value: '0', subText: 'Scheduled content', subColor: 'text-gray-400' }),
+        breakdown: undefined,
+      },
+      {
+        ...(kpis[4] || { title: 'OPEN INBOX', value: '0', subText: 'All caught up', subColor: 'text-emerald-600' }),
+        breakdown: undefined,
+      },
+      {
+        title: 'ACCOUNT STATUS',
+        value: p ? 'Connected' : 'Not Synced',
+        subText: p?.handle ? `@${p.handle.replace(/^@/, '')}` : p?.accountName || `${pLabel} channel`,
+        subColor: p ? 'text-emerald-600' : 'text-gray-400',
+        breakdown: undefined,
+      },
+    ];
+  }, [kpis, insightsByPlatform, platformFilter]);
+
   return (
     <div className="space-y-5">
       {/* Header Row */}
@@ -127,30 +218,55 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         </div>
       </div>
 
-      {/* Dashboard Sub-Tabs */}
-      <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab('overview')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            activeTab === 'overview'
-              ? 'bg-[#00A896] text-white shadow-2xs'
-              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-          }`}
-        >
-          Overview
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('analytics')}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            activeTab === 'analytics'
-              ? 'bg-[#00A896] text-white shadow-2xs'
-              : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-          }`}
-        >
-          Analytics
-        </button>
+      {/* Dashboard Sub-Tabs + Platform Scope Filter */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-2.5">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('overview')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'overview'
+                ? 'bg-[#00A896] text-white shadow-2xs'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('analytics')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              activeTab === 'analytics'
+                ? 'bg-[#00A896] text-white shadow-2xs'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            Analytics
+          </button>
+        </div>
+
+        {activeTab === 'overview' && (
+          <div className="inline-flex items-center p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl gap-0.5">
+            {PLATFORM_TABS.map((tab) => {
+              const active = platformFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setPlatformFilter(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-semibold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-slate-200/80'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${tab.dot}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {activeTab === 'analytics' ? (
@@ -164,17 +280,31 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         <>
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {kpis.map((metric: SocialMetric, idx: number) => (
-          <div key={idx} className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs">
-            <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
-              {metric.title}
-            </span>
-            <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums">
-              {metric.value}
+        {displayedKpis.map((metric, idx) => (
+          <div key={idx} className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs flex flex-col justify-between">
+            <div>
+              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
+                {metric.title}
+              </span>
+              <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums">
+                {metric.value}
+              </div>
+              <span className={`text-xs font-medium block mt-1.5 ${metric.subColor || 'text-gray-500'}`}>
+                {metric.subText}
+              </span>
             </div>
-            <span className={`text-xs font-medium block mt-1.5 ${metric.subColor || 'text-gray-500'}`}>
-              {metric.subText}
-            </span>
+
+            {metric.breakdown && (
+              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-3 flex-wrap">
+                {metric.breakdown.map((item) => (
+                  <span key={item.label} className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 tabular-nums">
+                    <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
+                    <span className="font-medium text-slate-400">{item.label}</span>
+                    <span className="font-semibold text-slate-700">{item.value}</span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         ))}
       </div>
