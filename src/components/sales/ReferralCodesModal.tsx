@@ -87,7 +87,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/v1/sales/referral-codes", {
+      const res = await fetch("/api/proxy/sales/referral-codes", {
         credentials: "include",
         headers: getHeaders(),
       });
@@ -114,7 +114,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/v1/sales/referral-codes", {
+      const res = await fetch("/api/proxy/sales/referral-codes", {
         method: "POST",
         credentials: "include",
         headers: getHeaders(),
@@ -143,7 +143,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     if (item.source !== "CUSTOM") return;
     setSaving(true);
     try {
-      await fetch(`/api/v1/sales/referral-codes/${encodeURIComponent(item.id)}`, {
+      await fetch(`/api/proxy/sales/referral-codes/${encodeURIComponent(item.id)}`, {
         method: "PATCH",
         credentials: "include",
         headers: getHeaders(),
@@ -159,7 +159,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     if (item.source !== "CUSTOM") return;
     setSaving(true);
     try {
-      await fetch(`/api/v1/sales/referral-codes/${encodeURIComponent(item.id)}`, {
+      await fetch(`/api/proxy/sales/referral-codes/${encodeURIComponent(item.id)}`, {
         method: "PATCH",
         credentials: "include",
         headers: getHeaders(),
@@ -176,7 +176,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     setErrorMsg(null);
     setRotateNotice(null);
     try {
-      const res = await fetch("/api/v1/sales/my-referral/rotate", {
+      const res = await fetch("/api/proxy/sales/my-referral/rotate", {
         method: "POST",
         credentials: "include",
         headers: getHeaders(),
@@ -211,7 +211,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     setLoadingRecruitsCode(codeStr);
     try {
       const res = await fetch(
-        `/api/v1/sales/referral-codes/${encodeURIComponent(codeStr)}/recruits`,
+        `/api/proxy/sales/referral-codes/${encodeURIComponent(codeStr)}/recruits`,
         {
           credentials: "include",
           headers: getHeaders(),
