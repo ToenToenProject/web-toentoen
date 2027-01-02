@@ -256,11 +256,14 @@ export const DeviceManagementPanel: React.FC = () => {
           )}
 
           {/* Trusted Devices List */}
-          <section className="rounded-xl border border-slate-200/90 bg-white overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-[13px] font-semibold text-slate-900">Trusted Devices</h2>
-              <span className="text-[11px] text-slate-400">
-                Up to {maxDevices} devices per account
+          <section className="rounded-2xl border border-slate-200/90 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.04)] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-teal-100/80 bg-teal-50/40 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#00A896]" />
+                <h2 className="text-[13px] font-semibold text-slate-900">Trusted Devices</h2>
+              </div>
+              <span className="text-[11px] font-medium text-[#007A74]/80">
+                {devices.length} / {maxDevices} active
               </span>
             </div>
 
@@ -279,14 +282,18 @@ export const DeviceManagementPanel: React.FC = () => {
                   return (
                     <div
                       key={d.id}
-                      className="px-5 py-4 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
+                      className={`px-5 py-4 flex flex-wrap items-center justify-between gap-4 transition-colors ${
+                        d.isPrimary ? "bg-teal-50/20 hover:bg-teal-50/35" : "hover:bg-slate-50/70"
+                      }`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                            d.isCurrentDevice
-                              ? "bg-slate-900 text-white"
-                              : "bg-slate-100 text-slate-600"
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            d.isPrimary
+                              ? "bg-[#00A896] text-white shadow-xs"
+                              : d.isCurrentDevice
+                                ? "bg-teal-50 text-[#007A74] ring-1 ring-teal-200/80"
+                                : "bg-slate-100 text-slate-600"
                           }`}
                         >
                           <Icon className="w-4 h-4" />
@@ -299,13 +306,13 @@ export const DeviceManagementPanel: React.FC = () => {
                             </span>
 
                             {d.isPrimary && (
-                              <span className="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-medium tracking-wide">
+                              <span className="px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200/90 text-[#007A74] text-[10.5px] font-semibold">
                                 Primary
                               </span>
                             )}
 
                             {d.isCurrentDevice && (
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
+                              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10.5px] font-medium">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 Current session
                               </span>
@@ -324,25 +331,25 @@ export const DeviceManagementPanel: React.FC = () => {
                       </div>
 
                       {isCurrentPrimary && !d.isPrimary && (
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
                             disabled={busyId === d.id}
                             onClick={() => handleTransferPrimary(d)}
-                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50/70 text-[#007A74] hover:bg-[#00A896] hover:text-white hover:border-[#00A896] text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                             title="Transfer Primary Device ownership to this device"
                           >
-                            Make primary
+                            Set as Primary
                           </button>
                           <button
                             type="button"
                             disabled={busyId === d.id}
                             onClick={() => handleRemoveDevice(d)}
-                            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-lg border border-rose-200/90 bg-rose-50/40 text-rose-600 hover:bg-rose-500 hover:text-white hover:border-rose-500 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                             title="Revoke device access"
                             aria-label="Revoke device access"
                           >
-                            Revoke
+                            Remove
                           </button>
                         </div>
                       )}
@@ -355,21 +362,34 @@ export const DeviceManagementPanel: React.FC = () => {
         </div>
 
         {/* Right Contextual Policy Column */}
-        <aside className="lg:col-span-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-5 space-y-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Access Policy
-          </h3>
+        <aside className="lg:col-span-4 rounded-2xl border border-teal-100 bg-gradient-to-b from-teal-50/60 via-white to-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] p-5 space-y-4">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#007A74]">
+                Access Policy
+              </h3>
+              <span className="text-[11px] font-semibold text-slate-600 tabular-nums">
+                {devices.length} of {maxDevices} slots
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-teal-100/80 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#00A896] transition-all duration-300"
+                style={{ width: `${Math.min(100, (devices.length / Math.max(1, maxDevices)) * 100)}%` }}
+              />
+            </div>
+          </div>
 
           <ul className="space-y-3 text-xs text-slate-600 leading-relaxed">
             <li className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00A896] mt-1.5 shrink-0" />
               <span>
                 Your <strong className="font-semibold text-slate-800">Primary Device</strong>{" "}
-                controls approvals for new browsers and cannot be revoked directly.
+                controls approvals for new browsers and cannot be removed directly.
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00A896] mt-1.5 shrink-0" />
               <span>
                 You can keep up to{" "}
                 <strong className="font-semibold text-slate-800">{maxDevices} trusted devices</strong>{" "}
@@ -377,9 +397,9 @@ export const DeviceManagementPanel: React.FC = () => {
               </span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mt-1.5 shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00A896] mt-1.5 shrink-0" />
               <span>
-                Revoking a device immediately invalidates its access and requires re-approval on
+                Removing a device immediately invalidates its access and requires re-approval on
                 future sign-ins.
               </span>
             </li>
