@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Coffee, Clock, AlertTriangle, Lock, Send, RefreshCw, LogOut, CheckCircle2 } from 'lucide-react';
+import { Coffee, Clock, AlertTriangle, Lock, Send, RefreshCw, LogOut, CheckCircle2, Play } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useWorkHours, formatDurationHMS, computeAutoEndTime } from '@/context/WorkHoursContext';
 import { workHoursService } from '@/services/workHoursService';
@@ -212,51 +212,119 @@ export const WorkHoursGlobalGuard: React.FC = () => {
   // 2. FULL-SCREEN BREAK LOCK OVERLAY
   if (status.activeBreak) {
     const isOverBreak = liveOverBreakSeconds > 0;
+    const totalQuotaSeconds = Math.max(1, (status.policy.dailyBreakMinutes || 60) * 60);
+    const usedPercent = Math.min(100, Math.round((liveBreakSeconds / totalQuotaSeconds) * 100));
+
     return (
-      <div className="fixed inset-0 z-[120] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-md w-full p-7 text-center space-y-5">
+      <div className="fixed inset-0 z-[120] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.28)] border border-slate-200/90 max-w-md w-full overflow-hidden">
+          {/* Top Accent Bar */}
           <div
-            className={`w-16 h-16 rounded-2xl mx-auto flex items-center justify-center ${
-              isOverBreak ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'
+            className={`h-1 w-full ${
+              isOverBreak ? 'bg-rose-500' : 'bg-[#00A896]'
             }`}
-          >
-            {isOverBreak ? <AlertTriangle className="w-8 h-8" /> : <Coffee className="w-8 h-8" />}
-          </div>
+          />
 
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">On Break</h2>
-            <p className="text-xs text-gray-500 mt-1">
-              Workspace is temporarily locked and your work timer is paused until you click End Break.
-            </p>
-          </div>
+          <div className="p-6 space-y-5">
+            {/* Status Row */}
+            <div className="flex items-center justify-between gap-3">
+              <span
+                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
+                  isOverBreak
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
+                    : 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                }`}
+              >
+                <span className="relative flex h-2 w-2">
+                  <span
+                    className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${
+                      isOverBreak ? 'bg-rose-500' : 'bg-amber-500'
+                    }`}
+                  />
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      isOverBreak ? 'bg-rose-500' : 'bg-amber-500'
+                    }`}
+                  />
+                </span>
+                {isOverBreak ? 'Over-Break Logged' : 'On Break · Timer Paused'}
+              </span>
 
-          <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
-              Total Break Time Today
-            </span>
-            <div className={`text-3xl font-mono font-extrabold ${isOverBreak ? 'text-rose-600' : 'text-gray-900'}`}>
-              {formatDurationHMS(liveBreakSeconds)}
+              <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+                {status.policy.dailyBreakMinutes}m daily quota
+              </span>
             </div>
-            {isOverBreak ? (
-              <p className="text-xs font-semibold text-rose-600">
-                Exceeded {status.policy.dailyBreakMinutes} min limit (+{formatDurationHMS(liveOverBreakSeconds)} logged as over-break)
-              </p>
-            ) : (
-              <p className="text-xs font-medium text-teal-700">
-                Remaining daily break quota: {formatDurationHMS(liveRemainingBreakSeconds)}
-              </p>
-            )}
-          </div>
 
-          <button
-            type="button"
-            disabled={busy}
-            onClick={handleEndBreak}
-            className="w-full h-11 rounded-xl bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-colors"
-          >
-            <Clock className="w-4 h-4" />
-            <span>{busy ? 'Processing...' : 'End Break'}</span>
-          </button>
+            {/* Heading */}
+            <div>
+              <h2 className="text-xl font-semibold text-slate-900 tracking-[-0.02em]">
+                {isOverBreak ? 'Break Limit Exceeded' : 'Break in Progress'}
+              </h2>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                Your workspace is temporarily paused. Resume whenever you&apos;re ready to continue
+                working.
+              </p>
+            </div>
+
+            {/* Timer & Quota Progress Card */}
+            <div
+              className={`rounded-xl border p-5 space-y-4 ${
+                isOverBreak
+                  ? 'bg-gradient-to-b from-rose-50/60 to-white border-rose-200/80'
+                  : 'bg-gradient-to-b from-teal-50/60 to-white border-teal-100'
+              }`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Break duration
+                </span>
+                <span
+                  className={`text-[11px] font-semibold tabular-nums ${
+                    isOverBreak ? 'text-rose-600' : 'text-[#007A74]'
+                  }`}
+                >
+                  {isOverBreak
+                    ? `+${formatDurationHMS(liveOverBreakSeconds)} over`
+                    : `${formatDurationHMS(liveRemainingBreakSeconds)} left`}
+                </span>
+              </div>
+
+              <div
+                className={`text-4xl font-bold tracking-tight tabular-nums ${
+                  isOverBreak ? 'text-rose-600' : 'text-slate-900'
+                }`}
+              >
+                {formatDurationHMS(liveBreakSeconds)}
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="h-1.5 w-full rounded-full bg-slate-200/70 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      isOverBreak ? 'bg-rose-500' : 'bg-[#00A896]'
+                    }`}
+                    style={{ width: `${usedPercent}%` }}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+                  <span>0m</span>
+                  <span>{usedPercent}% of daily quota</span>
+                  <span>{status.policy.dailyBreakMinutes}m</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Primary Action */}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={handleEndBreak}
+              className="w-full h-11 rounded-xl bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(0,168,150,0.28)] cursor-pointer transition-all"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>{busy ? 'Resuming...' : 'Resume Work'}</span>
+            </button>
+          </div>
         </div>
       </div>
     );
