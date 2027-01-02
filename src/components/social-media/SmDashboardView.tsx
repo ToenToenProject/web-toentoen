@@ -174,7 +174,7 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
   }, [kpis, insightsByPlatform, platformFilter]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -278,24 +278,24 @@ export const SmDashboardView: React.FC<SmDashboardViewProps> = ({ onCreatePost }
         />
       ) : (
         <>
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Metric Cards (Compact 3x2) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {displayedKpis.map((metric, idx) => (
-          <div key={idx} className="bg-white rounded-xl border border-gray-200/90 p-4 shadow-2xs flex flex-col justify-between">
+          <div key={idx} className="bg-white rounded-xl border border-gray-200/90 px-4 py-3 shadow-2xs flex flex-col justify-between">
             <div>
-              <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1">
+              <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider block">
                 {metric.title}
               </span>
-              <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums">
+              <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums my-1">
                 {metric.value}
               </div>
-              <span className={`text-xs font-medium block mt-1.5 ${metric.subColor || 'text-gray-500'}`}>
+              <span className={`text-[11.5px] font-medium block ${metric.subColor || 'text-gray-500'}`}>
                 {metric.subText}
               </span>
             </div>
 
             {metric.breakdown && (
-              <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-3 flex-wrap">
+              <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-3 flex-wrap">
                 {metric.breakdown.map((item) => (
                   <span key={item.label} className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 tabular-nums">
                     <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />

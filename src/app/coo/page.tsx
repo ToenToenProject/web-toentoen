@@ -72,27 +72,27 @@ export default function CooPage() {
                   onLogout={onLogout}
                 />
 
-                <div className="px-3 sm:px-6 pt-1 space-y-5">
+                <div className="px-3 sm:px-6 pt-1 space-y-4">
                   {/* View: Dashboard */}
                   {currentView === 'dashboard' && (
                     <div className="space-y-4">
-                      {/* Title & Tabs */}
-                      <div>
-                        <h1 className="text-xl font-bold text-gray-900 mb-3">
+                      {/* Compact Single-Row Title & Tabs */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <h1 className="text-xl font-bold text-gray-900 leading-tight">
                           {isCmoUser
                             ? 'Dashboard Chief Marketing Officer (CMO)'
                             : 'Dashboard Chief Operating Officer (COO)'}
                         </h1>
 
                         {/* Admin / Social Media Tabs */}
-                        <div className="flex items-center gap-2">
+                        <div className="inline-flex items-center p-1 bg-white border border-gray-200 rounded-xl shadow-2xs gap-1 self-start sm:self-auto">
                           <button
                             type="button"
                             onClick={() => setDashboardTab('admin')}
-                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                               dashboardTab === 'admin'
-                                ? 'bg-[#00A896] text-white shadow-xs'
-                                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                                ? 'bg-[#00A896] text-white shadow-2xs'
+                                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                             }`}
                           >
                             Performance Overview
@@ -100,10 +100,10 @@ export default function CooPage() {
                           <button
                             type="button"
                             onClick={() => setDashboardTab('social-media')}
-                            className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                               dashboardTab === 'social-media'
-                                ? 'bg-[#00A896] text-white shadow-xs'
-                                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                                ? 'bg-[#00A896] text-white shadow-2xs'
+                                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
                             }`}
                           >
                             Social Media
