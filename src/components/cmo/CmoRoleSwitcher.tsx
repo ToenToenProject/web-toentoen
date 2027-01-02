@@ -39,16 +39,16 @@ export const CmoRoleSwitcher: React.FC<CmoRoleSwitcherProps> = ({ active }) => {
   const visibleLinks = ROLE_LINKS.filter((item) => !item.ceoOnly || canSeeCeo);
 
   return (
-    <div className="hidden md:flex items-center gap-1 bg-gray-100/90 p-1 rounded-xl border border-gray-200 text-xs font-semibold">
+    <div className="hidden md:flex items-center gap-0.5 bg-gray-100/90 p-1 rounded-xl border border-gray-200 text-xs font-semibold shrink-0">
       {visibleLinks.map((item) => {
         const isCurrent = item.id === active;
         if (isCurrent) {
           return (
             <span
               key={item.id}
-              className="px-3 py-1 bg-white text-teal-800 rounded-lg shadow-2xs font-bold flex items-center gap-1.5"
+              className="px-2.5 py-1 bg-white text-teal-800 rounded-lg shadow-2xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
-              <span className="w-2 h-2 rounded-full bg-teal-500" />
+              <span className="w-2 h-2 rounded-full bg-teal-500 shrink-0" />
               <span>{item.label}</span>
             </span>
           );
@@ -59,10 +59,10 @@ export const CmoRoleSwitcher: React.FC<CmoRoleSwitcherProps> = ({ active }) => {
             key={item.id}
             href={item.href}
             title={item.title}
-            className="px-3 py-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1 text-gray-600 hover:text-teal-700 hover:bg-white rounded-lg transition-all flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{item.label}</span>
-            <ExternalLink className="w-3 h-3 opacity-55" />
+            <ExternalLink className="w-3 h-3 opacity-55 shrink-0" />
           </Link>
         );
       })}

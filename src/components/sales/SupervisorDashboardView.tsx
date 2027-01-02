@@ -359,8 +359,8 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
       </div>
 
       {/* SUPPORT OPERATIONS OVERVIEW (Single Combined Card) */}
-      <div className="bg-white border border-gray-200/90 rounded-xl p-4 sm:p-6 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+      <div className="bg-white border border-gray-200/90 rounded-xl p-4 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 mb-3">
           <h3 className="font-semibold text-gray-800 text-sm">Support Operations Overview</h3>
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             {/* Filter Tanggal Interaktif (Modal Popup seperti di Admin) */}
@@ -397,24 +397,24 @@ export const SupervisorDashboardView: React.FC<SupervisorDashboardViewProps> = (
           </div>
         </div>
 
-        {/* 6 Cards Overview */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+        {/* 6 Cards Overview (Compact 3x2) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {overviewCards.map((metric, idx) => (
             <div
               key={idx}
-              className="border border-gray-200/90 rounded-xl p-4 flex flex-col justify-between bg-white hover:border-teal-300 hover:shadow-2xs transition-all"
+              className="border border-gray-200/90 rounded-xl px-4 py-3 flex flex-col justify-between bg-white hover:border-teal-300 hover:shadow-2xs transition-all"
             >
-              <h4 className="text-xs font-semibold text-gray-900 uppercase tracking-wider mb-2">
+              <h4 className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider truncate">
                 {metric.label}
               </h4>
-              <div className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">
+              <div className="text-2xl font-bold text-gray-900 tracking-tight tabular-nums my-1">
                 {metric.value}
               </div>
-              <div className="text-xs text-gray-500">
+              <div className="text-[11.5px] text-gray-500 truncate">
                 {metric.isHighlight ? (
-                  <span className="text-emerald-600 font-semibold flex items-center gap-1.5">
+                  <span className="text-emerald-600 font-semibold inline-flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0 animate-pulse"></span>
-                    <span>{metric.subtitle?.replace(/^[●•\s]+/, '')}</span>
+                    <span className="truncate">{metric.subtitle?.replace(/^[●•\s]+/, '')}</span>
                   </span>
                 ) : (
                   <span className="text-teal-700 font-semibold">{metric.subtitle}</span>
