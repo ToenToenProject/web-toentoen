@@ -4,6 +4,8 @@ export type UserRole =
   | 'ADMIN_SPV'
   | 'SALES'
   | 'SALES_SPV'
+  | 'MARKETING'
+  | 'MARKETING_SPV'
   | 'CONTENT_CREATOR'
   | 'BUSINESS_TEAM'
   | 'IT_TEAM'

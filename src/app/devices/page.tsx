@@ -27,7 +27,7 @@ function resolveActiveTab(fromParam: string | null, role?: string | null): CmoRo
   if (r === "COO" || r === "CMO" || r === "C_LEVEL") return "cmo";
   if (r === "CEO") return "ceo";
   if (r.includes("SALES")) return "sales";
-  if (r === "CONTENT_CREATOR") return "social-media";
+  if (r === "MARKETING" || r === "MARKETING_SPV" || r === "CONTENT_CREATOR") return "social-media";
   return "admin";
 }
 
@@ -47,7 +47,7 @@ function resolveBackHref(fromParam: string | null, role?: string | null): string
   if (r === "CEO") return "/ceo";
   if (r === "SALES_SPV" || r === "SALES_MARKETING_SPV") return "/sales/supervisor";
   if (r === "SALES") return "/sales/staff";
-  if (r === "CONTENT_CREATOR") return "/social-media";
+  if (r === "MARKETING" || r === "MARKETING_SPV" || r === "CONTENT_CREATOR") return "/social-media";
   if (r === "ADMIN_SPV" || r === "SUPERVISOR_ADMIN") return "/admin/supervisor";
   return "/admin/staff";
 }
@@ -111,7 +111,7 @@ function DevicesPageContent() {
     if (normalizedRole.includes("SALES")) {
       return <SalesSidebar currentView="dashboard" onNavigate={() => router.push(backHref)} />;
     }
-    if (normalizedRole === "CONTENT_CREATOR") {
+    if (normalizedRole === "MARKETING" || normalizedRole === "MARKETING_SPV" || normalizedRole === "CONTENT_CREATOR") {
       return <SmSidebar currentView="dashboard" onNavigate={() => router.push("/social-media")} />;
     }
     if (normalizedRole === "CEO") return renderCeoSidebar();

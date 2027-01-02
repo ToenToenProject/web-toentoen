@@ -38,6 +38,8 @@ export function getDashboardPathByRole(
   }
 
   if (
+    roleUpper === 'MARKETING' ||
+    roleUpper === 'MARKETING_SPV' ||
     roleUpper.includes('CONTENT_CREATOR') ||
     roleUpper.includes('SOCIAL') ||
     roleUpper.includes('SMM') ||

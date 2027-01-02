@@ -47,7 +47,9 @@ const ROLE_OPTIONS: Array<{ value: ManageableStaffRole; label: string; badgeClas
   { value: "ADMIN_SPV", label: "Supervisor Admin", badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200" },
   { value: "SALES", label: "Staff Sales", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   { value: "SALES_SPV", label: "Supervisor Sales", badgeClass: "bg-teal-50 text-teal-700 border-teal-200" },
-  { value: "CONTENT_CREATOR", label: "Content Creator", badgeClass: "bg-amber-50 text-amber-700 border-amber-200" },
+  { value: "MARKETING", label: "Staff Marketing", badgeClass: "bg-amber-50 text-amber-700 border-amber-200" },
+  { value: "MARKETING_SPV", label: "Supervisor Marketing", badgeClass: "bg-orange-50 text-orange-700 border-orange-200" },
+  { value: "CONTENT_CREATOR", label: "Staff Marketing", badgeClass: "bg-amber-50 text-amber-700 border-amber-200" },
 ];
 
 interface OneTimeCredentials {
@@ -198,21 +200,22 @@ function StaffCustomSelect<T extends string>({
 
 interface CmoStaffAccountsViewProps {
   mode?: "c_level" | "supervisor";
-  supervisorDivision?: "ADMIN" | "SALES" | "CONTENT_CREATOR";
+  supervisorDivision?: "ADMIN" | "SALES" | "MARKETING";
   initialTab?: "accounts" | "approvals";
 }
 
 const STAFF_ROLES_REQUIRING_SUPERVISOR: ManageableStaffRole[] = [
   "ADMIN",
   "SALES",
+  "MARKETING",
   "CONTENT_CREATOR",
 ];
 
-function getStaffDivisionForRole(role: string): "ADMIN" | "SALES" | "CONTENT_CREATOR" | null {
+function getStaffDivisionForRole(role: string): "ADMIN" | "SALES" | "MARKETING" | null {
   const r = role.toUpperCase();
   if (r === "ADMIN" || r === "STAFF_ADMIN") return "ADMIN";
   if (r === "SALES") return "SALES";
-  if (r === "CONTENT_CREATOR") return "CONTENT_CREATOR";
+  if (r === "MARKETING" || r === "CONTENT_CREATOR") return "MARKETING";
   return null;
 }
 
@@ -851,7 +854,8 @@ export const CmoStaffAccountsView: React.FC<CmoStaffAccountsViewProps> = ({
                   { value: "ADMIN_SPV", label: "Supervisor Admin", dotClass: "bg-indigo-500" },
                   { value: "SALES", label: "Staff Sales", dotClass: "bg-emerald-500" },
                   { value: "SALES_SPV", label: "Supervisor Sales", dotClass: "bg-teal-500" },
-                  { value: "CONTENT_CREATOR", label: "Content Creator", dotClass: "bg-amber-500" },
+                  { value: "MARKETING", label: "Staff Marketing", dotClass: "bg-amber-500" },
+                  { value: "MARKETING_SPV", label: "Supervisor Marketing", dotClass: "bg-orange-500" },
                 ]}
               />
             )}
@@ -1144,7 +1148,8 @@ export const CmoStaffAccountsView: React.FC<CmoStaffAccountsViewProps> = ({
                         { value: "ADMIN_SPV", label: "Supervisor Admin", dotClass: "bg-indigo-500" },
                         { value: "SALES", label: "Staff Sales", dotClass: "bg-emerald-500" },
                         { value: "SALES_SPV", label: "Supervisor Sales", dotClass: "bg-teal-500" },
-                        { value: "CONTENT_CREATOR", label: "Content Creator", dotClass: "bg-amber-500" },
+                        { value: "MARKETING", label: "Staff Marketing", dotClass: "bg-amber-500" },
+                        { value: "MARKETING_SPV", label: "Supervisor Marketing", dotClass: "bg-orange-500" },
                       ]}
                     />
                   )}

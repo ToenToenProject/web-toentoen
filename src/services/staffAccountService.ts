@@ -7,6 +7,8 @@ export type ManageableStaffRole =
   | "ADMIN_SPV"
   | "SALES"
   | "SALES_SPV"
+  | "MARKETING"
+  | "MARKETING_SPV"
   | "CONTENT_CREATOR";
 
 export interface SupervisorSummary {
@@ -16,7 +18,7 @@ export interface SupervisorSummary {
   email?: string | null;
   role: string;
   jobTitle?: string | null;
-  division?: "ADMIN" | "SALES" | "CONTENT_CREATOR" | null;
+  division?: "ADMIN" | "SALES" | "MARKETING" | null;
   roleLabel?: string;
 }
 

@@ -65,9 +65,13 @@ export const SmAuthGuard: React.FC<SmAuthGuardProps> = ({ children }) => {
       const roleUpper = (activeUser.role || '').toUpperCase();
       const hasSmAccess =
         isZulhanAccount(activeUser) ||
+        roleUpper === 'MARKETING' ||
+        roleUpper === 'MARKETING_SPV' ||
         roleUpper === 'CONTENT_CREATOR' ||
         roleUpper === 'SMM' ||
         roleUpper === 'SOCIAL_MEDIA' ||
+        roleUpper === 'MARKETING' ||
+        roleUpper === 'MARKETING_SPV' ||
         roleUpper === 'CONTENT_CREATOR' ||
         roleUpper.includes('SOCIAL') ||
         roleUpper.includes('MARKETING') ||

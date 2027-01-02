@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
         lowerIdentifier.includes('smm') ||
         lowerIdentifier.includes('social')
       ) {
-        role = 'CONTENT_CREATOR';
+        role = 'MARKETING';
         name = 'Silvia Nabila (Social Media)';
         permissions = ['*'];
       }

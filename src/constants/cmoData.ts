@@ -366,7 +366,7 @@ export const CMO_DIVISION_CHANNELS: DivisionChannelRow[] = [
     id: 'mem-a2',
     member: {
       name: 'Farel Dimas',
-      role: 'Content Creator',
+      role: 'Staff Marketing',
       avatar: '/assets/avatars/starter-photo-profile.jpg',
     },
     channels: [

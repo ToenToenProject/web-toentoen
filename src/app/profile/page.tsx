@@ -404,7 +404,7 @@ export default function TeamProfilePage() {
     if (effectiveRoleContext === "cmo") return "cmo";
     if (["ADMIN_SPV", "ADMIN", "STAFF"].includes(normalizedRole)) return "admin";
     if (["SALES", "SALES_SPV"].includes(normalizedRole)) return "sales";
-    if (normalizedRole === "CONTENT_CREATOR") return "social-media";
+    if (normalizedRole === "MARKETING" || normalizedRole === "MARKETING_SPV" || normalizedRole === "CONTENT_CREATOR") return "social-media";
     if (normalizedRole === "CEO") return "ceo";
     return "cmo";
   })();
@@ -485,7 +485,7 @@ export default function TeamProfilePage() {
         />
       );
     }
-    if (normalizedRole === "CONTENT_CREATOR") {
+    if (normalizedRole === "MARKETING" || normalizedRole === "MARKETING_SPV" || normalizedRole === "CONTENT_CREATOR") {
       return (
         <SmSidebar
           currentView="dashboard"

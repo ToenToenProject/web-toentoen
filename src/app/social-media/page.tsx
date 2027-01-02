@@ -38,9 +38,10 @@ function SocialMediaContent() {
         const wUpper = String(user?.workerId || '').toUpperCase();
         const isCLevelUser = isCLevel();
         const isSmmSpv =
+          rUpper === 'MARKETING_SPV' ||
           rUpper === 'CONTENT_CREATOR_SPV' ||
-          (rUpper === 'CONTENT_CREATOR' &&
-            (tUpper.includes('SUPERVISOR') || tUpper.includes('SPV') || wUpper.startsWith('SPV-SMM')));
+          ((rUpper === 'MARKETING' || rUpper === 'CONTENT_CREATOR') &&
+            (tUpper.includes('SUPERVISOR') || tUpper.includes('SPV') || wUpper.startsWith('SPV-SMM') || wUpper.startsWith('SPV-MKT')));
         const canManageStaffAccounts = isCLevelUser || isSmmSpv;
 
         return (
@@ -98,7 +99,7 @@ function SocialMediaContent() {
                 {currentView === 'staff-accounts' && canManageStaffAccounts && (
                   <CmoStaffAccountsView
                     mode={isCLevelUser ? 'c_level' : 'supervisor'}
-                    supervisorDivision="CONTENT_CREATOR"
+                    supervisorDivision="MARKETING"
                   />
                 )}
               </div>
