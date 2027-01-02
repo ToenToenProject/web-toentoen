@@ -86,7 +86,7 @@ export const SalesAuthGuard: React.FC<SalesAuthGuardProps> = ({ allowedRoles, ch
         userRole === 'CMO' ||
         userRole === 'COO' ||
         userRole === 'CEO' ||
-        userRole === 'ADMIN' ||
+        userRole === 'TECHNOLOGY_TEAM_LEADER' ||
         Boolean(activeUser.permissions?.includes('*'));
       if (allowedRoles && allowedRoles.length > 0) {
         const hasMatchingRole = allowedRoles.some((r) => r.toUpperCase() === userRole) || isSuperAdmin;

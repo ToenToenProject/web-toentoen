@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { salesService, RegisterMerchantPayload } from '@/services/salesService';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 
@@ -26,7 +26,7 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
-  defaultReferralCode = 'SL01',
+  defaultReferralCode = '',
 }) => {
   const [formData, setFormData] = useState<RegisterMerchantPayload>({
     name: '',
@@ -41,6 +41,21 @@ export const RegisterMerchantModal: React.FC<RegisterMerchantModalProps> = ({
   const [checkingDuplicate, setCheckingDuplicate] = useState(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        name: '',
+        storeName: '',
+        category: 'Kelontong',
+        ownerPhone: '',
+        referralCode: defaultReferralCode || '',
+        status: 'OPEN',
+      });
+      setDuplicateWarning(null);
+      setErrorMessage(null);
+    }
+  }, [isOpen, defaultReferralCode]);
 
   if (!isOpen) return null;
 

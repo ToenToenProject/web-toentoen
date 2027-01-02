@@ -13,7 +13,16 @@ export default function SalesRedirectPage() {
       if (userStr) {
         const user = JSON.parse(userStr);
         const role = (user?.role || '').toUpperCase();
-        if (role.includes('SUPERVISOR') || role.includes('SPV') || role === 'SALES_SPV') {
+        if (
+          role.includes('SUPERVISOR') ||
+          role.includes('SPV') ||
+          role === 'SALES_SPV' ||
+          role === 'C_LEVEL' ||
+          role === 'CEO' ||
+          role === 'COO' ||
+          role === 'CMO' ||
+          role === 'TECHNOLOGY_TEAM_LEADER'
+        ) {
           router.replace('/sales/supervisor');
           return;
         }

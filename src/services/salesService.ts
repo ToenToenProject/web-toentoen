@@ -252,7 +252,13 @@ export const salesService = {
    * GET /sales/filter-options
    */
   getFilterOptions: async (): Promise<{ salesOptions: SalesFilterOption[] }> => {
-    return fetchSalesApi<{ salesOptions: SalesFilterOption[] }>("/sales/filter-options");
+    const res = await fetchSalesApi<{
+      salesOptions?: SalesFilterOption[];
+      filterSalesOptions?: SalesFilterOption[];
+    }>("/sales/filter-options");
+    return {
+      salesOptions: res?.salesOptions || res?.filterSalesOptions || [],
+    };
   },
 
   /**
@@ -311,18 +317,34 @@ export const salesService = {
   /**
    * Generates direct download URL for sales report CSV.
    */
-  getExportReportUrl: (date?: string): string => {
-    const formattedDate = date || new Date().toISOString().split("T")[0];
+  getExportReportUrl: (
+    date?: string,
+    filters?: { salesIds?: string; status?: string; search?: string }
+  ): string => {
+    const formattedDate =
+      date || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+    const params = new URLSearchParams({ format: "csv", date: formattedDate });
+    if (filters?.salesIds) params.set("salesIds", filters.salesIds);
+    if (filters?.status && filters.status !== "ALL") params.set("status", filters.status);
+    if (filters?.search?.trim()) params.set("search", filters.search.trim());
     const proxyBase = typeof window !== "undefined" ? window.location.origin : "";
-    return `${proxyBase}/api/proxy/sales/export-report?format=csv&date=${formattedDate}`;
+    return `${proxyBase}/api/proxy/sales/export-report?${params.toString()}`;
   },
 
   /**
-   * Downloads sales performance CSV report with authorization headers.
+   * Downloads sales performance CSV report with authorization headers and active filters.
    */
-  exportReport: async (date?: string): Promise<void> => {
-    const formattedDate = date || new Date().toISOString().split("T")[0];
-    const url = `/sales/export-report?format=csv&date=${formattedDate}`;
+  exportReport: async (
+    date?: string,
+    filters?: { salesIds?: string; status?: string; search?: string }
+  ): Promise<void> => {
+    const formattedDate =
+      date || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+    const params = new URLSearchParams({ format: "csv", date: formattedDate });
+    if (filters?.salesIds) params.set("salesIds", filters.salesIds);
+    if (filters?.status && filters.status !== "ALL") params.set("status", filters.status);
+    if (filters?.search?.trim()) params.set("search", filters.search.trim());
+    const url = `/sales/export-report?${params.toString()}`;
     const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     const targetUrl = url.startsWith("http") ? url : `${BASE_URL}${url}`;
 

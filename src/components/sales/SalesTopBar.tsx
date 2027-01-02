@@ -27,8 +27,14 @@ export const SalesTopBar: React.FC<SalesTopBarProps> = ({
     salesService.getMyReferral().then((code) => {
       if (active && code) setLiveReferral(code);
     });
+    const onRotated = (e: Event) => {
+      const nextCode = (e as CustomEvent<string>).detail;
+      if (active && nextCode) setLiveReferral(nextCode);
+    };
+    window.addEventListener('sales:referral-rotated', onRotated);
     return () => {
       active = false;
+      window.removeEventListener('sales:referral-rotated', onRotated);
     };
   }, []);
 

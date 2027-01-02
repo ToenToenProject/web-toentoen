@@ -127,7 +127,11 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
         headers: getHeaders(),
       });
       const json = await res.json().catch(() => ({}));
-      if (res.ok && Array.isArray(json.data)) {
+      if (!res.ok || json.success === false) {
+        setErrorMsg(json.message || `Failed to load referral codes (${res.status}).`);
+        return;
+      }
+      if (Array.isArray(json.data)) {
         setItems(json.data);
       }
     } catch {
@@ -306,6 +310,9 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
       const next = json.data?.referralCode;
       const archived = Boolean(json.data?.archived);
       setConfirmRotateOpen(false);
+      if (next && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("sales:referral-rotated", { detail: next }));
+      }
       setRotateNotice(
         prev
           ? archived

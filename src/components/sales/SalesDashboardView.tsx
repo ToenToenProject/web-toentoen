@@ -89,7 +89,9 @@ export const SalesDashboardView: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(() =>
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+  );
   const [selectedDateObj, setSelectedDateObj] = useState<Date>(() => new Date());
   const [dateLabel, setDateLabel] = useState<string>(() => {
     const now = new Date();
@@ -179,7 +181,10 @@ export const SalesDashboardView: React.FC = () => {
   const handleExportReport = async () => {
     try {
       setIsExporting(true);
-      await salesService.exportReport(selectedDate);
+      await salesService.exportReport(selectedDate, {
+        status: statusFilter,
+        search: debouncedSearch.trim() || undefined,
+      });
     } catch (err) {
       console.error("Export report failed:", err);
       alert("Failed to download sales report. Please try again.");
@@ -222,7 +227,16 @@ export const SalesDashboardView: React.FC = () => {
         const store = (item.store?.name || item.storeName || item.storeInfo?.name || '').toLowerCase();
         const cat = (item.store?.category || item.storeCategory || item.storeInfo?.category || '').toLowerCase();
         const id = (item.merchantInvited?.id || item.merchantId || item.id || '').toLowerCase();
-        return name.includes(q) || store.includes(q) || cat.includes(q) || id.includes(q);
+        const refCode = (item.referralCode || item.sales?.referralCode || '').toLowerCase();
+        const salesName = (item.sales?.name || item.salesRep || '').toLowerCase();
+        return (
+          name.includes(q) ||
+          store.includes(q) ||
+          cat.includes(q) ||
+          id.includes(q) ||
+          refCode.includes(q) ||
+          salesName.includes(q)
+        );
       });
     }
     if (isServerPaginated) {
