@@ -1,8 +1,32 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Plus, Link2, Users, Store, UserCheck, X, CheckCircle2, Ban } from "lucide-react";
+import { Plus, Link2, Users, Store, UserCheck, X, CheckCircle2, Ban, ChevronDown, RefreshCw, Loader2 } from "lucide-react";
 import { CustomSelect } from "@/components/ui/CustomSelect";
+
+interface RecruitedOwnerItem {
+  accountId: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  registeredAt: string | null;
+  stores: Array<{ businessId: string; businessName: string; status: string }>;
+}
+
+interface RecruitedCustomerItem {
+  accountId: string;
+  name: string;
+  phone: string | null;
+  registeredAt: string | null;
+}
+
+interface ReferralRecruitsData {
+  code: string;
+  ownersCount: number;
+  customersCount: number;
+  owners: RecruitedOwnerItem[];
+  customers: RecruitedCustomerItem[];
+}
 
 export interface ReferralCodeSummary {
   id: string;
@@ -53,6 +77,11 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
   const [code, setCode] = useState("");
   const [linkedSalesId, setLinkedSalesId] = useState("");
   const [description, setDescription] = useState("");
+  const [rotating, setRotating] = useState(false);
+  const [rotateNotice, setRotateNotice] = useState<string | null>(null);
+  const [expandedCode, setExpandedCode] = useState<string | null>(null);
+  const [recruitsByCode, setRecruitsByCode] = useState<Record<string, ReferralRecruitsData>>({});
+  const [loadingRecruitsCode, setLoadingRecruitsCode] = useState<string | null>(null);
 
   const loadCodes = useCallback(async () => {
     setLoading(true);
@@ -142,6 +171,61 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
     }
   };
 
+  const handleRotateMyCode = async () => {
+    setRotating(true);
+    setErrorMsg(null);
+    setRotateNotice(null);
+    try {
+      const res = await fetch("/api/v1/sales/my-referral/rotate", {
+        method: "POST",
+        credentials: "include",
+        headers: getHeaders(),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || "Failed to rotate referral code.");
+      }
+      const prev = json.data?.previousCode;
+      const next = json.data?.referralCode;
+      setRotateNotice(
+        prev
+          ? `Your referral code is now ${next}. Previous code (${prev}) is archived and remains tracked.`
+          : `Your new referral code is ${next}.`
+      );
+      await loadCodes();
+    } catch (err: any) {
+      setErrorMsg(err.message || "Failed to rotate referral code.");
+    } finally {
+      setRotating(false);
+    }
+  };
+
+  const handleToggleRecruits = async (codeStr: string) => {
+    if (expandedCode === codeStr) {
+      setExpandedCode(null);
+      return;
+    }
+    setExpandedCode(codeStr);
+    if (recruitsByCode[codeStr]) return;
+
+    setLoadingRecruitsCode(codeStr);
+    try {
+      const res = await fetch(
+        `/api/v1/sales/referral-codes/${encodeURIComponent(codeStr)}/recruits`,
+        {
+          credentials: "include",
+          headers: getHeaders(),
+        }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.data) {
+        setRecruitsByCode((prev) => ({ ...prev, [codeStr]: json.data }));
+      }
+    } finally {
+      setLoadingRecruitsCode(null);
+    }
+  };
+
   return (
     <div
       className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4"
@@ -225,15 +309,37 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
           </form>
 
           <div>
-            <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-              Codes &amp; Tracking ({items.length})
-            </h4>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wide">
+                Codes &amp; Tracking ({items.length})
+              </h4>
+              <button
+                type="button"
+                disabled={rotating}
+                onClick={handleRotateMyCode}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50/70 hover:bg-teal-100/70 text-[#007A74] text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                title="Generate a new personal referral code while keeping your old code archived & tracked"
+              >
+                <RefreshCw className={`w-3 h-3 ${rotating ? "animate-spin" : ""}`} />
+                <span>{rotating ? "Rotating..." : "Rotate My Code"}</span>
+              </button>
+            </div>
+            {rotateNotice && (
+              <div className="mb-3 rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs text-teal-800 font-medium">
+                {rotateNotice}
+              </div>
+            )}
             {loading ? (
               <div className="text-xs text-gray-400 py-6 text-center">Loading referral data...</div>
             ) : (
               <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
-                {items.map((item) => (
-                  <div key={`${item.source}-${item.id}`} className="px-4 py-3 bg-white flex flex-wrap items-center justify-between gap-3">
+                {items.map((item) => {
+                  const isExpanded = expandedCode === item.code;
+                  const recruits = recruitsByCode[item.code];
+                  const isLoadingRecruits = loadingRecruitsCode === item.code;
+                  return (
+                  <div key={`${item.source}-${item.id}`} className="bg-white">
+                    <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold font-mono">
@@ -241,27 +347,34 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                         </span>
                         <span className="text-xs font-semibold text-gray-800">{item.ownerName || "-"}</span>
                         {!item.isActive && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-600">
-                            Inactive
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+                            Archived · Still Tracked
                           </span>
                         )}
                       </div>
                       {item.description && <p className="text-[11px] text-gray-500 mt-0.5">{item.description}</p>}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-3 text-xs">
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 text-blue-700 font-semibold">
-                        <UserCheck className="w-3.5 h-3.5" />
-                        {item.ownersCount} Owner
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-50 text-purple-700 font-semibold">
-                        <Users className="w-3.5 h-3.5" />
-                        {item.customersCount} Customer
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">
-                        <Store className="w-3.5 h-3.5" />
-                        {item.merchantsCount} Merchant
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleRecruits(item.code)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer ${
+                          isExpanded
+                            ? "border-[#00A896] bg-teal-50 text-[#007A74]"
+                            : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
+                        }`}
+                      >
+                        <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+                        <span>{item.ownersCount} Owner</span>
+                        <span className="text-gray-300">·</span>
+                        <Users className="w-3.5 h-3.5 text-purple-600" />
+                        <span>{item.customersCount}</span>
+                        <span className="text-gray-300">·</span>
+                        <Store className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{item.merchantsCount}</span>
+                        <ChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                      </button>
 
                       {item.source === "CUSTOM" && (
                         <>
@@ -286,7 +399,7 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                             type="button"
                             disabled={saving}
                             onClick={() => handleToggleActive(item)}
-                            title={item.isActive ? "Deactivate" : "Activate"}
+                            title={item.isActive ? "Deactivate for new signups (existing recruits stay tracked)" : "Activate"}
                             className="p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer"
                           >
                             {item.isActive ? <Ban className="w-3.5 h-3.5 text-amber-600" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
@@ -294,8 +407,84 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                         </>
                       )}
                     </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="px-4 pb-3.5 pt-1 bg-slate-50/70 border-t border-gray-100 space-y-2.5">
+                        {isLoadingRecruits ? (
+                          <div className="flex items-center gap-2 text-xs text-gray-500 py-2">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00A896]" />
+                            <span>Loading recruited accounts...</span>
+                          </div>
+                        ) : !recruits || (recruits.owners.length === 0 && recruits.customers.length === 0) ? (
+                          <p className="text-xs text-gray-400 py-1">No accounts have registered using this code yet.</p>
+                        ) : (
+                          <>
+                            {recruits.owners.length > 0 && (
+                              <div className="space-y-1.5">
+                                <p className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500">
+                                  Recruited Owners ({recruits.owners.length})
+                                </p>
+                                <div className="space-y-1.5">
+                                  {recruits.owners.map((owner) => (
+                                    <div
+                                      key={owner.accountId}
+                                      className="rounded-lg bg-white border border-gray-200/80 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                                    >
+                                      <div>
+                                        <span className="font-semibold text-gray-900">{owner.name}</span>
+                                        <span className="text-[11px] text-gray-500 ml-2">
+                                          {owner.phone || owner.email || owner.accountId}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        {owner.stores.length > 0 ? (
+                                          owner.stores.map((st) => (
+                                            <span
+                                              key={st.businessId}
+                                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10.5px] font-semibold"
+                                            >
+                                              <Store className="w-3 h-3" />
+                                              {st.businessName}
+                                            </span>
+                                          ))
+                                        ) : (
+                                          <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/70 text-[10.5px] font-medium">
+                                            Registered · No store yet
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {recruits.customers.length > 0 && (
+                              <div className="space-y-1">
+                                <p className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500">
+                                  Recruited Customers ({recruits.customers.length})
+                                </p>
+                                <div className="flex flex-wrap gap-1.5">
+                                  {recruits.customers.map((cust) => (
+                                    <span
+                                      key={cust.accountId}
+                                      className="px-2 py-1 rounded-md bg-white border border-gray-200/80 text-[11px] text-gray-700"
+                                    >
+                                      <span className="font-semibold">{cust.name}</span>
+                                      {cust.phone ? <span className="text-gray-400 ml-1">({cust.phone})</span> : null}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
