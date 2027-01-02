@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Clock, Coffee } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { useWorkHours, formatDurationHMS } from '@/context/WorkHoursContext';
 
 export const WorkHoursTopBarWidget: React.FC = () => {
@@ -21,46 +21,73 @@ export const WorkHoursTopBarWidget: React.FC = () => {
 
   const isOnBreak = Boolean(status.activeBreak);
   const canBreak = status.canStartBreak && liveRemainingBreakSeconds > 0;
+  const isRunning = !isOnBreak && liveWorkSeconds > 0;
+
+  const handleOpenWorkHours = () => {
+    const from =
+      pathname.startsWith('/coo') || pathname.startsWith('/cmo')
+        ? 'coo'
+        : pathname.startsWith('/ceo')
+          ? 'ceo'
+          : pathname.startsWith('/sales')
+            ? 'sales'
+            : pathname.startsWith('/social-media')
+              ? 'social-media'
+              : pathname.startsWith('/admin/supervisor')
+                ? 'admin-spv'
+                : pathname.startsWith('/admin/staff')
+                  ? 'admin-staff'
+                  : '';
+    router.push(from ? `/work-hours?from=${from}` : '/work-hours');
+  };
 
   return (
-    <div className="flex items-center gap-1.5 sm:gap-2">
-      {/* Live Work Timer Chip -> navigates to /work-hours preserving origin context */}
+    <div
+      className={`inline-flex items-center h-9 rounded-full border p-1 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-colors ${
+        isOnBreak
+          ? 'bg-amber-50/60 border-amber-200/90'
+          : 'bg-white border-slate-200/90'
+      }`}
+    >
+      {/* Live Work Timer Segment */}
       <button
         type="button"
-        onClick={() => {
-          const from =
-            pathname.startsWith('/coo') || pathname.startsWith('/cmo')
-              ? 'coo'
-              : pathname.startsWith('/ceo')
-                ? 'ceo'
-                : pathname.startsWith('/sales')
-                  ? 'sales'
-                  : pathname.startsWith('/social-media')
-                    ? 'social-media'
-                    : pathname.startsWith('/admin/supervisor')
-                      ? 'admin-spv'
-                      : pathname.startsWith('/admin/staff')
-                        ? 'admin-staff'
-                        : '';
-          router.push(from ? `/work-hours?from=${from}` : '/work-hours');
-        }}
+        onClick={handleOpenWorkHours}
         title="Open Work Hours & Schedule"
-        className="h-9 px-2.5 sm:px-3 rounded-lg border border-teal-200 bg-teal-50/70 hover:bg-teal-100/70 text-teal-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+        className="h-7 pl-2.5 pr-2.5 rounded-full hover:bg-slate-100/80 inline-flex items-center gap-2 transition-colors cursor-pointer"
       >
-        <Clock className="w-3.5 h-3.5 text-[#00A896] shrink-0" />
-        <span className="font-mono font-bold tabular-nums">{formatDurationHMS(liveWorkSeconds)}</span>
+        <span className="relative flex h-2 w-2 shrink-0">
+          {isRunning && (
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00A896] opacity-60" />
+          )}
+          <span
+            className={`relative inline-flex rounded-full h-2 w-2 ${
+              isOnBreak
+                ? 'bg-amber-500'
+                : isRunning
+                  ? 'bg-[#00A896]'
+                  : 'bg-slate-300'
+            }`}
+          />
+        </span>
+        <span className="text-[12.5px] font-semibold tracking-tight tabular-nums text-slate-800">
+          {formatDurationHMS(liveWorkSeconds)}
+        </span>
       </button>
 
-      {/* Istirahat / End Break Button */}
+      {/* Hairline Divider */}
+      <span className="w-px h-4 bg-slate-200/90 shrink-0" aria-hidden="true" />
+
+      {/* Break / Resume Segment */}
       {isOnBreak ? (
         <button
           type="button"
           disabled={busy}
           onClick={handleEndBreak}
-          className="h-9 px-2.5 sm:px-3 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="ml-1 h-7 px-2.5 rounded-full bg-[#00A896] hover:bg-[#008f80] disabled:opacity-50 text-white text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          <Coffee className="w-3.5 h-3.5 shrink-0" />
-          <span className="hidden sm:inline">End Break</span>
+          <Play className="w-3 h-3 fill-current shrink-0" />
+          <span className="hidden sm:inline">Resume</span>
         </button>
       ) : (
         <button
@@ -69,12 +96,12 @@ export const WorkHoursTopBarWidget: React.FC = () => {
           onClick={handleStartBreak}
           title={
             canBreak
-              ? `Start break (${Math.ceil(liveRemainingBreakSeconds / 60)} min remaining)`
+              ? `Take a break (${Math.ceil(liveRemainingBreakSeconds / 60)} min remaining)`
               : `Daily break quota (${status.policy.dailyBreakMinutes} min) exhausted`
           }
-          className="h-9 px-2.5 sm:px-3 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-45 disabled:cursor-not-allowed text-amber-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="ml-1 h-7 px-2.5 rounded-full text-slate-600 hover:bg-amber-50 hover:text-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          <Coffee className="w-3.5 h-3.5 shrink-0" />
+          <Pause className="w-3 h-3 fill-current shrink-0" />
           <span className="hidden sm:inline">Break</span>
         </button>
       )}
