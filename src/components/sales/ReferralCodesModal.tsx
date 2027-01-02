@@ -285,10 +285,11 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                 value={linkedSalesId}
                 onChange={setLinkedSalesId}
                 options={[
-                  { value: "", label: "Unlinked (Personal / Executive)" },
+                  { value: "", label: "Unlinked (Personal)" },
                   ...salesReps.map((s) => ({
                     value: s.id,
-                    label: `${s.name}${s.workerId ? ` (${s.workerId})` : ""}`,
+                    label: s.name,
+                    description: s.workerId,
                   })),
                 ]}
               />
@@ -436,15 +437,17 @@ export const ReferralCodesModal: React.FC<ReferralCodesModalProps> = ({
                                       <Link2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                                       <CustomSelect
                                         size="xs"
+                                        align="right"
                                         disabled={saving}
-                                        className="min-w-[140px]"
+                                        className="min-w-[155px]"
                                         value={item.linkedSalesId || ""}
                                         onChange={(val) => handleLinkSales(item, val)}
                                         options={[
-                                          { value: "", label: "Link to Sales..." },
+                                          { value: "", label: "Unlinked (No Sales)" },
                                           ...salesReps.map((s) => ({
                                             value: s.id,
                                             label: s.name,
+                                            description: s.workerId,
                                           })),
                                         ]}
                                       />

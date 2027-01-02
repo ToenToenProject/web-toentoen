@@ -66,7 +66,7 @@ export function CustomSelect<T extends string = string>({
     const spaceAbove = rect.top - 12;
     const openUpward = spaceBelow < 180 && spaceAbove > spaceBelow;
     const maxHeight = Math.max(140, Math.min(260, openUpward ? spaceAbove : spaceBelow));
-    const minMenuWidth = Math.max(rect.width, 160);
+    const minMenuWidth = Math.max(rect.width, size === 'xs' ? 175 : 180);
     let left = align === 'right' ? rect.right - minMenuWidth : rect.left;
     if (left + minMenuWidth > viewportW - 8) {
       left = Math.max(8, viewportW - minMenuWidth - 8);
@@ -74,13 +74,13 @@ export function CustomSelect<T extends string = string>({
     if (left < 8) left = 8;
 
     setMenuPos({
-      top: openUpward ? rect.top - 6 : rect.bottom + 6,
+      top: openUpward ? rect.top - 4 : rect.bottom + 4,
       left,
       width: minMenuWidth,
       maxHeight,
       openUpward,
     });
-  }, [align]);
+  }, [align, size]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -152,7 +152,7 @@ export function CustomSelect<T extends string = string>({
         onClick={() => {
           if (!disabled) setOpen((prev) => !prev);
         }}
-        className={`w-full flex items-center justify-between gap-2 border bg-white text-left transition-all ${sizeClasses} ${
+        className={`w-full flex items-center justify-between gap-2 border bg-white text-left transition-all focus:outline-none ${sizeClasses} ${
           disabled
             ? 'opacity-50 cursor-not-allowed bg-gray-50 border-gray-200 text-gray-400'
             : open
@@ -197,15 +197,26 @@ export function CustomSelect<T extends string = string>({
               bottom: menuPos.openUpward ? window.innerHeight - menuPos.top : undefined,
               left: menuPos.left,
               minWidth: menuPos.width,
+              maxWidth: 'min(320px, calc(100vw - 16px))',
               maxHeight: menuPos.maxHeight,
             }}
-            className={`z-[9999] overflow-y-auto rounded-xl border border-gray-200 bg-white py-1.5 shadow-lg shadow-gray-900/10 ${menuClassName}`}
+            className={`z-[9999] overflow-y-auto rounded-lg border border-gray-200 bg-white ${
+              size === 'xs' ? 'py-1' : 'py-1'
+            } shadow-lg shadow-gray-900/10 ${menuClassName}`}
           >
             {options.length === 0 ? (
-              <div className="px-3.5 py-2 text-xs text-gray-400">No options available</div>
+              <div className="px-3 py-1.5 text-xs text-gray-400">No options available</div>
             ) : (
               options.map((opt) => {
                 const isSelected = opt.value === value;
+                const itemPad =
+                  size === 'xs'
+                    ? 'px-2.5 py-1.5 gap-2'
+                    : size === 'sm'
+                      ? 'px-3 py-1.5 gap-2.5'
+                      : 'px-3 py-2 gap-3';
+                const labelText =
+                  size === 'xs' || size === 'sm' ? 'text-xs' : 'text-xs sm:text-sm';
                 return (
                   <button
                     key={opt.value}
@@ -218,37 +229,37 @@ export function CustomSelect<T extends string = string>({
                       onChange(opt.value);
                       setOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between gap-3 px-3.5 py-2 text-left transition-colors ${
+                    className={`w-full flex items-center justify-between ${itemPad} text-left transition-colors focus:outline-none ${
                       opt.disabled
                         ? 'opacity-45 cursor-not-allowed bg-gray-50/50'
                         : isSelected
-                          ? 'bg-teal-50/70 cursor-pointer'
+                          ? 'bg-teal-50/80 cursor-pointer'
                           : 'hover:bg-gray-50 cursor-pointer'
                     }`}
                   >
-                    <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex items-start gap-2 min-w-0">
                       {opt.dotClass && (
                         <span
-                          className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${opt.dotClass}`}
+                          className={`w-2 h-2 rounded-full shrink-0 mt-1 ${opt.dotClass}`}
                         />
                       )}
                       <div className="min-w-0">
                         <div
-                          className={`text-xs sm:text-sm font-medium truncate ${
+                          className={`${labelText} font-medium leading-snug whitespace-nowrap ${
                             isSelected ? 'text-[#008f80]' : 'text-gray-900'
                           }`}
                         >
                           {opt.label}
                         </div>
                         {opt.description && (
-                          <div className="text-[11px] text-gray-500 leading-snug">
+                          <div className="text-[10.5px] text-gray-500 leading-tight whitespace-nowrap">
                             {opt.description}
                           </div>
                         )}
                       </div>
                     </div>
                     {isSelected && (
-                      <Check className="w-4 h-4 text-[#00A896] shrink-0" />
+                      <Check className="w-3.5 h-3.5 text-[#00A896] shrink-0" />
                     )}
                   </button>
                 );
