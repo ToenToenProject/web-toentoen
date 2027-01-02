@@ -15,6 +15,7 @@ import {
 import { DatePickerModal } from '@/components/ui/DatePickerModal';
 import { ShowEntriesDropdown } from '@/components/common/ShowEntriesDropdown';
 import { Header } from '@/components/admin/dashboard/Header';
+import { AgentScorecardTable } from '@/components/admin/dashboard/AgentScorecardTable';
 import { getOpsSocket } from '@/lib/socket';
 
 const getInitialTodayString = () => {
@@ -951,6 +952,9 @@ function SupervisorDashboardContent() {
                         </div>
                     </div>
                 </div>
+
+                {/* CS AGENT PERFORMANCE SCORECARD */}
+                <AgentScorecardTable />
             </div>
 
             {/* MODAL POPUP PILIH TANGGAL (REALTIME & INTERAKTIF) */}

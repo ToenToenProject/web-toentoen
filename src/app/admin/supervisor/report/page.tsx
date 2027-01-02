@@ -233,7 +233,7 @@ function SupervisorReportContent() {
 
     const [catRes, masterRes] = await Promise.allSettled([
       adminApi.getReportCategories(),
-      fetch('/api/v1/master-categories', { credentials: 'include', headers }).then((r) => r.json()),
+      fetch('/api/proxy/master-categories', { credentials: 'include', headers }).then((r) => r.json()),
     ]);
 
     if (catRes.status === 'fulfilled' && Array.isArray(catRes.value?.data)) {
@@ -302,7 +302,7 @@ function SupervisorReportContent() {
     setInlineSaving(true);
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      const res = await fetch('/api/v1/master-categories', {
+      const res = await fetch('/api/proxy/master-categories', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -331,7 +331,7 @@ function SupervisorReportContent() {
     setInlineSaving(true);
     try {
       const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-      await fetch(`/api/v1/master-categories/${encodeURIComponent(catId)}`, {
+      await fetch(`/api/proxy/master-categories/${encodeURIComponent(catId)}`, {
         method: 'DELETE',
         credentials: 'include',
         headers: {

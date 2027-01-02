@@ -50,7 +50,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/v1/master-categories?include_inactive=true", {
+      const res = await fetch("/api/proxy/master-categories?include_inactive=true", {
         credentials: "include",
         headers: getHeaders(),
       });
@@ -79,7 +79,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/v1/master-categories", {
+      const res = await fetch("/api/proxy/master-categories", {
         method: "POST",
         credentials: "include",
         headers: getHeaders(),
@@ -110,7 +110,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`/api/v1/master-categories/${encodeURIComponent(item.id)}`, {
+      const res = await fetch(`/api/proxy/master-categories/${encodeURIComponent(item.id)}`, {
         method: "PATCH",
         credentials: "include",
         headers: getHeaders(),
@@ -130,7 +130,7 @@ export const CLevelCategoryManagerModal: React.FC<CLevelCategoryManagerModalProp
     setSaving(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`/api/v1/master-categories/${encodeURIComponent(id)}`, {
+      const res = await fetch(`/api/proxy/master-categories/${encodeURIComponent(id)}`, {
         method: "DELETE",
         credentials: "include",
         headers: getHeaders(),

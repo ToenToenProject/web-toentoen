@@ -16,6 +16,8 @@ import {
   Store,
   Ban,
   Mail,
+  Shield,
+  Zap,
 } from 'lucide-react';
 
 const ITEMS = [
@@ -68,6 +70,16 @@ const ITEMS = [
     href: '/admin/supervisor/staff',
     label: 'Staff Accounts',
     icon: UserPlus,
+  },
+  {
+    href: '/admin/supervisor/audit-logs',
+    label: 'Audit Logs',
+    icon: Shield,
+  },
+  {
+    href: '/admin/supervisor/automation',
+    label: 'Automation & Broadcast',
+    icon: Zap,
   },
 ];
 

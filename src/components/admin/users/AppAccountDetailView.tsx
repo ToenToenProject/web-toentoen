@@ -21,6 +21,7 @@ import {
 } from './AppAccountStatusBadge';
 import { KycDetailSkeleton } from '@/components/ui/Skeleton';
 import { usePermission } from '@/hooks/usePermission';
+import { InternalNotesPanel } from '@/components/admin/common/InternalNotesPanel';
 
 interface DropdownOption<T extends string> {
   value: T;
@@ -658,6 +659,11 @@ export function AppAccountDetailView({
                 )}
               </div>
             </section>
+
+            {/* Internal Notes & Tagging (Staff Only) */}
+            {!readOnly && (
+              <InternalNotesPanel entityType="APP_ACCOUNT" entityId={accountId} compact />
+            )}
           </div>
         </div>
       ) : null}

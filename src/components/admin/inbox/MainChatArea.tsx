@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Zap } from 'lucide-react';
 import { ChatSession } from '@/constants/api/admin/types';
 import { StatusBadge } from './StatusBadge';
 import { CaseAssignmentBar } from '@/components/admin/common/CaseAssignmentBar';
 import { ConfirmSolveModal } from '@/components/admin/common/ConfirmSolveModal';
+import { InternalNotesPanel } from '@/components/admin/common/InternalNotesPanel';
+import { adminOpsService, CannedResponseItem } from '@/services/adminOpsService';
 
 interface MainChatAreaProps {
   activeChat: ChatSession;
@@ -29,6 +32,21 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
   const [isSending, setIsSending] = useState(false);
   const [previewAttachmentUrl, setPreviewAttachmentUrl] = useState<string | null>(null);
   const [confirmSolveOpen, setConfirmSolveOpen] = useState(false);
+  const [cannedOpen, setCannedOpen] = useState(false);
+  const [cannedList, setCannedList] = useState<CannedResponseItem[]>([]);
+
+  useEffect(() => {
+    adminOpsService
+      .listCannedResponses({ activeOnly: true })
+      .then((list) => setCannedList(Array.isArray(list) ? list : []))
+      .catch(() => setCannedList([]));
+  }, []);
+
+  const handleInsertCanned = (item: CannedResponseItem) => {
+    setMessage((prev) => (prev ? `${prev}\n${item.content}` : item.content));
+    setCannedOpen(false);
+    adminOpsService.trackCannedUsage(item.id).catch(() => {});
+  };
   const handleSend = async () => {
     if (!message.trim()) return;
     
@@ -207,10 +225,61 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
               className="w-full bg-gray-50 rounded-xl p-3 sm:p-4 pb-14 sm:pb-4 sm:pr-32 border border-gray-200 focus:outline-none focus:ring-1 focus:ring-teal-500 resize-none h-28 sm:h-24 text-sm disabled:opacity-50"
             ></textarea>
             
-            <div className="absolute bottom-4 left-4 flex space-x-3 text-gray-400">
-              <button className="hover:text-gray-600"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg></button>
-              <button className="hover:text-gray-600"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
-              <button className="hover:text-gray-600"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></button>
+            <div className="absolute bottom-4 left-4 flex items-center space-x-2 text-gray-400">
+              <button type="button" className="hover:text-gray-600"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg></button>
+              <button type="button" className="hover:text-gray-600"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setCannedOpen((v) => !v)}
+                  disabled={assignmentMeta?.can_reply === false}
+                  title="Insert Canned Response"
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold border transition-colors cursor-pointer ${
+                    cannedOpen
+                      ? 'bg-teal-50 text-teal-700 border-teal-200'
+                      : 'bg-white text-gray-600 border-gray-200 hover:border-teal-200 hover:text-teal-700'
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5 text-[#00A896]" />
+                  <span className="hidden sm:inline">Templates</span>
+                </button>
+                {cannedOpen && (
+                  <div className="absolute bottom-9 left-0 w-72 bg-white border border-gray-200 rounded-xl shadow-xl z-40 overflow-hidden">
+                    <div className="px-3 py-2 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-gray-700 uppercase">Canned Responses</span>
+                      <button
+                        type="button"
+                        onClick={() => setCannedOpen(false)}
+                        className="text-[11px] text-gray-400 hover:text-gray-700 cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                    <div className="max-h-56 overflow-y-auto divide-y divide-gray-100">
+                      {cannedList.length === 0 ? (
+                        <p className="p-3 text-xs text-gray-400 text-center">No active templates yet.</p>
+                      ) : (
+                        cannedList.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleInsertCanned(item)}
+                            className="w-full text-left px-3 py-2 hover:bg-teal-50/50 transition-colors cursor-pointer"
+                          >
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-[10px] font-bold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded">
+                                {item.shortcut}
+                              </span>
+                              <span className="text-xs font-semibold text-gray-900 truncate">{item.title}</span>
+                            </div>
+                            <p className="text-[11px] text-gray-500 line-clamp-2 mt-0.5">{item.content}</p>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             
             <div className="absolute bottom-4 right-4">
@@ -261,6 +330,10 @@ export const MainChatArea: React.FC<MainChatAreaProps> = ({
           <p className="text-sm font-medium text-gray-900 mb-3 break-all">{activeChat.ticketTitle}</p>
           <StatusBadge status={activeChat.status} />
         </div>
+
+        {activeChat.ticketId && (
+          <InternalNotesPanel entityType="TICKET" entityId={activeChat.ticketId} compact />
+        )}
       </aside>
       {previewAttachmentUrl && (
         <div
