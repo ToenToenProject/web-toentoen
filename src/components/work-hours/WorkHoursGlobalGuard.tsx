@@ -218,43 +218,39 @@ export const WorkHoursGlobalGuard: React.FC = () => {
     return (
       <div className="fixed inset-0 z-[120] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.28)] border border-slate-200/90 max-w-md w-full overflow-hidden">
-          {/* Top Accent Bar */}
+          {/* Clean Header Band */}
           <div
-            className={`h-1 w-full ${
-              isOverBreak ? 'bg-rose-500' : 'bg-[#00A896]'
+            className={`px-6 py-4 border-b flex items-center justify-between gap-3 ${
+              isOverBreak
+                ? 'bg-gradient-to-r from-rose-50/90 via-rose-50/30 to-white border-rose-100'
+                : 'bg-gradient-to-r from-teal-50/90 via-teal-50/30 to-white border-teal-100/80'
             }`}
-          />
-
-          <div className="p-6 space-y-5">
-            {/* Status Row */}
-            <div className="flex items-center justify-between gap-3">
-              <span
-                className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                  isOverBreak
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
-                    : 'bg-amber-50 text-amber-800 border border-amber-200/80'
-                }`}
-              >
-                <span className="relative flex h-2 w-2">
-                  <span
-                    className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${
-                      isOverBreak ? 'bg-rose-500' : 'bg-amber-500'
-                    }`}
-                  />
-                  <span
-                    className={`relative inline-flex rounded-full h-2 w-2 ${
-                      isOverBreak ? 'bg-rose-500' : 'bg-amber-500'
-                    }`}
-                  />
-                </span>
-                {isOverBreak ? 'Over-Break Logged' : 'On Break · Timer Paused'}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span
+                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-60 ${
+                    isOverBreak ? 'bg-rose-500' : 'bg-[#00A896]'
+                  }`}
+                />
+                <span
+                  className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                    isOverBreak ? 'bg-rose-500' : 'bg-[#00A896]'
+                  }`}
+                />
               </span>
-
-              <span className="text-[11px] font-medium text-slate-400 tabular-nums">
-                {status.policy.dailyBreakMinutes}m daily quota
+              <span className="text-xs font-semibold text-slate-900 truncate">
+                {isOverBreak ? 'Over-Break Logged' : 'On Break'}
               </span>
+              <span className="text-xs text-slate-400 hidden sm:inline">· Timer paused</span>
             </div>
 
+            <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200/80 text-[11px] font-medium text-slate-500 tabular-nums shrink-0">
+              {status.policy.dailyBreakMinutes}m quota
+            </span>
+          </div>
+
+          <div className="p-6 space-y-5">
             {/* Heading */}
             <div>
               <h2 className="text-xl font-semibold text-slate-900 tracking-[-0.02em]">
